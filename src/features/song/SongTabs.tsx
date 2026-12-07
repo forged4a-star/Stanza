@@ -136,6 +136,16 @@ export function TakesHeader({ inboxCount, onInbox }: { inboxCount: number; onInb
         testID="open-full-take"
         color={useTheme().record}
       />
+      <ActionCard
+        icon="mic-circle-outline"
+        title="Sing-along coach"
+        subtitle="Sing a part and see how close you are to the tune"
+        onPress={async () => {
+          await flushSaves();
+          if (id) router.push(`/coach/${id}`);
+        }}
+        testID="open-coach"
+      />
       <ActionCard icon="file-tray-outline" title={`Inbox (${inboxCount})`} subtitle="Loose ideas you recorded anywhere. Move them into this song." onPress={onInbox} testID="open-inbox" />
     </View>
   );

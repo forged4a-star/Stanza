@@ -14,6 +14,7 @@ const WHERE = {
   'progress-next': 'open-shape',
   'progress-items': 'open-shape',
   'open-full-take': 'open-takes',
+  'open-coach': 'open-takes',
   'open-inbox': 'open-takes',
   'open-versions': 'open-song-sheet',
   'open-replay': 'open-song-sheet',

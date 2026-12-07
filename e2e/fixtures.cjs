@@ -95,6 +95,8 @@ function png(name, [r, g, b], w = 320, h = 568) {
 module.exports = {
   png,
   // C4 E4 G4 E4 at ~120 bpm (quarter notes), then silence, repeating
+  // one note (C4) sung and held without a break, so any stretch of it is that note
+  steadyWav: () => write('steady', hum([[60, 6]], 0)),
   humWav: () => write('hum', [...hum([[60, 0.44], [64, 0.44], [67, 0.94], [64, 0.44]]), ...new Array(SR * 2).fill(0)]),
   // a G major chord ringing, with a low G in the bass
   chordWav: () => write('chord', chord([43, 47, 50, 55, 59, 67], 4)),
