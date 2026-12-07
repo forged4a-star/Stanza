@@ -169,6 +169,7 @@ export function Chip({ label, selected, onPress, color, onLongPress, testID }: {
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
+      aria-selected={!!selected}
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.chip,
@@ -274,6 +275,7 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
         onLayout={(e) => (spots.current[o.value] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width })}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
+        aria-selected={on}
         accessibilityLabel={o.label}
         style={[styles.segItem, scrolls && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: space.md }, { minHeight: t.sp(38), borderRadius: t.r.md }, on && { backgroundColor: t.surface, borderColor: alpha(t.accent, 0.55), borderWidth: 1 }, on && fx({ boxShadow: t.shadow.card })]}
       >

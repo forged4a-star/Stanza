@@ -21,6 +21,7 @@ const WHERE = {
   'edit-tags': 'open-song-sheet',
   'share-song': 'open-song-sheet',
   'song-sheet-tabs': 'open-song-sheet',
+  'make-video': 'open-song-sheet',
 };
 
 /** Song page controls that sit on its Details sub-tab. */

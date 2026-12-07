@@ -10,6 +10,7 @@ import { contourOf, wordMoves, type Contour } from '../../core/dsp/contour';
 import { router } from 'expo-router';
 import { findLine, flushSaves, useSong } from '../../store/song';
 import { ABPanel } from './ABPanel';
+import { makeVideo } from '../video/VideoList';
 import { ChartSheet } from './ChartSheet';
 import { ContourView } from './ContourView';
 import { BottomSheet } from '../../ui/BottomSheet';
@@ -78,7 +79,7 @@ export function TakeRow({ rec, player, onChanged, context, onCompare, compareWit
     const v = await choose(rec.title, [
       { label: 'Rename', value: 'rename' },
       { label: rec.starred ? 'Unstar' : 'Star as best take', value: 'star' },
-      ...(doc && rec.songId === doc.song.id ? [{ label: 'Chords from this take', value: 'chart' }] : []),
+      ...(doc && rec.songId === doc.song.id ? [{ label: 'Chords from this take', value: 'chart' }, { label: 'Make a video from this take', value: 'video' }] : []),
       ...(onCompare ? [{ label: compareWith && compareWith.id !== rec.id ? `Compare with “${compareWith.title}”` : 'Compare with another take (A/B)', value: 'compare' }] : []),
       { label: 'Edit transcript', value: 'transcript' },
       { label: 'Share audio', value: 'share' },
@@ -86,6 +87,7 @@ export function TakeRow({ rec, player, onChanged, context, onCompare, compareWit
       { label: 'Delete take', value: 'delete', danger: true },
     ]);
     if (v === 'chart') return setChart(true);
+    if (v === 'video' && doc) return void makeVideo(doc.song.id, rec.id);
     if (v === 'compare') return onCompare?.(rec);
     const db = await getDb();
     if (v === 'rename') {

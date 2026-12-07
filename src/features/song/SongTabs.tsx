@@ -43,6 +43,7 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
             style={({ pressed }) => [styles.tab, pressed && { opacity: 0.6 }]}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={x.id === 'takes' && takes ? `${x.label} (${takes})` : x.label}
             accessibilityHint={x.hint}
             testID={x.testID}
@@ -78,6 +79,7 @@ export function ToolPill({ icon, label, onPress, active, testID, hint }: { icon:
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={active === undefined ? undefined : { selected: active }}
+      aria-selected={active}
       testID={testID}
     >
       <Icon name={icon} size={16} color={active ? t.accent : t.textDim} />

@@ -13,6 +13,7 @@ import { askText, choose, confirm, toast } from '../../ui/Dialogs';
 import { Button, Chip, Field, ListItem, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { copyExport, copyWithToast, exportSong, type CopyKind, type ExportKind } from '../export/exportActions';
+import { VideoList } from '../video/VideoList';
 import { Share, Platform } from 'react-native';
 import { roomFor, shareSong, stopSharing, useCollab } from '../../collab/collab';
 
@@ -247,6 +248,8 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
         )}
         {tab === 'export' && (
           <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+            <SectionTitle>Lyric video</SectionTitle>
+            <VideoList songId={s.id} />
             <SectionTitle>Lyrics</SectionTitle>
             <WithCopy onCopy={() => copy('txt')} testID="copy-lyrics">
               <Button title="Text file (.txt)" icon="document-text-outline" onPress={() => run('txt')} busy={busy === 'txt'} testID="export-txt" />
