@@ -662,3 +662,85 @@ Song tab → Export → "Lyric card studio", or a section's menu → "Make a lyr
 1. Fonts on the phone PNG match the preview (react-native-svg's toDataURL).
 2. A photo background picked from the gallery.
 3. The carousel save to the gallery (several files at once).
+
+## Redesign: Home, Library 2.0 and a bottom bar
+
+- **Home** (the new start screen) is built from blocks:
+  - The blocks: continue writing, quick actions, recent, pinned, songs by status, an idea, inbox, setlists, writing stats, goals, things you made.
+  - **Arrange** lets you move, resize and hide blocks, or start from a layout: Writer, Performer, Producer or Minimal.
+- **Bottom bar**: Home, Songs, Capture (a loose idea), Inbox, Sets. Labels can be turned off.
+- **Library 2.0**:
+  - four views: list, grid, board (idea → draft → finished; tap a card to move it) and shelves (by folder)
+  - sort by recent, title, newest or progress
+  - group by status or folder
+  - **saved views** (up to 20)
+- **Appearance → Layout**: open on Home or straight into the last song, the Home layout, the Library's default view, and nav labels. There are also six new looks (ocean, rose, studio, ember, lavender, slate).
+- **Verified**: unit tests on the block and library logic, 9 browser checks (`e2e/home.e2e.cjs`), and every older suite now starts from `/write`.
+- **Fixed after your screenshots**: the text in the new Home and Library cards sat against the card edges. They are now padded.
+
+## Release kit (Task 4, feature A)
+
+Song tab → Export → **Release kit**.
+- **One look for everything**: your song's card, a saved style, or one of 16 starting looks. "Design it in Card Studio" opens the studio.
+- **What to make** (each can be ticked or unticked):
+  - the hook card (the chorus, otherwise the part you repeat most)
+  - a card for each part
+  - a carousel of all the lyrics
+  - a 9:16 story card
+  - a **lyric video draft of the hook**: it uses the newest take of that part, otherwise the newest full-song take, times the words, and is opened in the editor for you to export
+  - a **caption**: title — artist, your handle, and your hashtags (each once). Nothing is written for you.
+- **Make** saves every card (to your photos on a phone, as downloads on a PC) and copies the caption, with a tick or a reason next to each item.
+- **Checklist and post date** are saved with the song.
+- **Verified**: 10 unit tests and 5 browser checks (`e2e/kit.e2e.cjs`): 5 PNGs downloaded, caption text, checks that persist.
+
+## Sing-along coach (Task 4, feature B)
+
+Takes tab → **Sing-along coach**.
+- **Pick a part.**
+  - Parts with a drawn melody are scored note by note.
+  - Parts without one are scored on staying in the song's key.
+- **Sing.**
+  - "Hear it" plays the tune first. Then a 4-click count-in, and your pitch is drawn over the target notes as you sing.
+  - The live readout shows the note and cents: green within half a step, amber within a whole step.
+- **Results**:
+  - a score out of 100 and a score per line, with **Again** to sing one line
+  - the 3 notes to work on, in words (“ful” in “beautiful morning”: about a third of a step flat)
+  - a history chart for each part
+  - Takes already recorded of the part can be scored too.
+- **Fair scoring**:
+  - Singing an octave up or down counts.
+  - The ends of each note are ignored, so sliding in and out isn't penalised.
+  - A late or early start (up to 0.4 s live, 2 s for takes) is lined up first.
+  - Short gaps don't count as misses.
+- **Verified**:
+  - 12 unit tests with a synthetic singer, including detuned, octave-off, late and silent singers.
+  - 4 browser checks (`e2e/coach.e2e.cjs`) with a fake microphone: a steady C4 against drawn C4s scores 100. A setup slip drew the notes a semitone off, and that run scored 27 with the right words listed.
+
+## Backing band (Task 4, feature C)
+
+Music → Play → **Backing band (drums and bass)**.
+- **Feels**: Pop, Rock, Ballad, Folk, Hip-hop, Four on the floor.
+- **Energy per part**: Low, Mid or High, prefilled from the part's intensity, otherwise from its kind (chorus High, verse Mid, intro/outro Low). High adds a crash at the start and a fill into the next part.
+- **Players**: drums, bass and chords, each with a level and on/off, plus the chord sound (piano, acoustic, electric, pad).
+- **Play** the whole song or one part. Parts are mixed one at a time while the music plays.
+- **Save as a take**: the whole song as a WAV named “Band – <feel>”, ready for the full-song take or as a lyric video's sound.
+- **Drums are made by the app**, so there are no audio files. They sound like a demo, not a studio kit.
+- **Verified**:
+  - 13 unit tests: drums finite and under full scale, the kick low and the hat high, High busier than Low, bass on the chord roots, timing, the limiter at 0.98, muting and levels
+  - 4 browser checks (`e2e/band.e2e.cjs`): settings kept, play/stop, a saved take of the right length
+  - A 4-minute song renders in about 0.5 s on a PC; expect a few seconds on a phone.
+
+## Stress tests (`src/stress.test.ts`)
+- **Big library**: 1,500 songs list in under 1.5 s, and sorting, grouping and the board handle all of them.
+- **Odd settings**: Home and Library settings full of junk still give a working screen.
+- **Long lyrics**: a 300-line song splits into readable cards on every look family.
+- **Strange words**: a 120-letter word, emoji, right-to-left text and blank lines stay inside the card.
+- **Release kit edge cases**: an empty song, a song of blank lines and a song with 30 parts. A caption from blank titles and junk hashtags stays tidy.
+- **Noisy microphone**: the Coach with random pitches, dropouts and junk numbers always gives a score from 0 to 100.
+- **Band at the edges**: the band in 3/4, 6/8, 7/8, 5/4, 2/2 and 12/8 at 0, 20, 300 and 1000 bpm, with slash, half-diminished and unknown chords. The audio stays finite and never goes above 0.98.
+
+### Not tried on a phone (please check)
+1. Release kit: saving 6–10 cards to the gallery in one go (permission asked once?), and opening the video draft.
+2. Coach: a real voice in a real room (noise, a quiet voice). The coach uses the same pitch tracker as the tuner.
+3. Band: playback smoothness on a slower phone, and how long "Save as a take" takes for a long song.
+4. Home and the bottom bar under a gesture-navigation phone's home indicator.
