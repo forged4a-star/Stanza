@@ -27,7 +27,7 @@ const shots = process.argv[2] || null;
   const lineTexts = (section) => page.evaluate((s) => [...document.querySelectorAll(`[data-testid^="line-${s}-"][data-testid$="-text"]`)].map((e) => e.innerText), section);
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await openEditor(page, 'line-0-0-text', 'section-0-input');
     const box = id('section-0-input');

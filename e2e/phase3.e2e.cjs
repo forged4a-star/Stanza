@@ -35,7 +35,7 @@ const shots = process.argv[2] || null;
   const barTexts = async (section) => id(`chord-grid-${section}`).evaluate((el) => [...el.querySelectorAll('[data-testid^="bar-"]')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Chord Test');
     await id('line-0-0-text').click();

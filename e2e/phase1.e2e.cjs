@@ -58,7 +58,7 @@ async function main() {
   };
   const choose = (label) => id('dialog').getByRole('button', { name: label, exact: true }).click();
 
-  await page.goto(BASE);
+  await page.goto(BASE + '/write');
   await id('lyric-page').waitFor({ timeout: 30000 });
 
   await check('new song opens on the lyric page and autosaves the title', async () => {

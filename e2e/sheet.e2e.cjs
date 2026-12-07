@@ -35,7 +35,7 @@ const shots = process.argv[2] || null;
   };
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Sheet Song');
     await id('line-0-0-text').click();

@@ -52,7 +52,7 @@ const shots = process.argv[2] || null;
   };
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Shape Song');
     await id('line-0-0-text').click();
@@ -138,7 +138,7 @@ const shots = process.argv[2] || null;
       await page.getByText(/Synced: 1 sent/).waitFor({ timeout: 10000 });
       const pb = await devB.newPage();
       pb.on('pageerror', (e) => errors.push('B: ' + e.message));
-      await pb.goto(BASE);
+      await pb.goto(BASE + '/write');
       await id('lyric-page', pb).waitFor({ timeout: 30000 });
       await setupSync(pb, 'Bob');
       await id('sync-now', pb).click();

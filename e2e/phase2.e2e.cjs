@@ -35,7 +35,7 @@ const shots = process.argv[2] || null;
   const underlined = (testId) => id(testId).evaluate((el) => [...el.querySelectorAll('div,span')].filter((n) => (n.style.textDecorationLine || n.style.textDecoration || '').includes('underline')).map((n) => n.textContent));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('line-0-0-text').click();
     for (const [i, text] of ['the night is bright and I feel alright', 'my rhymes are so fantastic', 'my style is like elastic', 'Peter picked a peck of pickled peppers'].entries()) {

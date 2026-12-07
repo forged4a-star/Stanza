@@ -23,7 +23,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8082/Stanza/';
   };
   try {
     await check('opens from the sub-folder with every file found', async () => {
-      await page.goto(BASE);
+      await page.goto(BASE + '/write');
       await id('lyric-page').waitFor({ timeout: 30000 });
       assert.deepEqual(bad, []);
     });

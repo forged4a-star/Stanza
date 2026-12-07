@@ -31,7 +31,7 @@ const shots = process.argv[2] || null;
   const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Video Song');
     await id('save-saved').waitFor({ timeout: 10000 });

@@ -1210,3 +1210,75 @@ export async function saveSongCard(d: SqlDriver, songId: string, spec: CardSpec,
     [songId, JSON.stringify(spec), JSON.stringify(content), Date.now()]
   );
 }
+
+// ------------------------------------------------------------------ home
+
+/** songs with a goal (not in the Trash), soonest due first */
+export async function listGoals(d: SqlDriver, limit = 5): Promise<{ songId: string; goal: Goal }[]> {
+  const rows = await d.all<Row>(
+    `SELECT g.song_id, g.data FROM song_goals g JOIN songs s ON s.id = g.song_id WHERE s.deleted_at IS NULL
+     ORDER BY CASE WHEN g.due_at IS NULL THEN 1 ELSE 0 END, g.due_at, g.created_at DESC LIMIT ?`,
+    [limit]
+  );
+  return rows.map((r) => ({ songId: String(r.song_id), goal: parseGoal(r.data as string) })).filter((x): x is { songId: string; goal: Goal } => !!x.goal);
+}
+
+export interface MadeItem {
+  kind: 'video' | 'card';
+  id: string;
+  songId: string;
+  title: string;
+  updatedAt: number;
+}
+
+/** lyric videos and cards, newest first */
+export async function listRecentMade(d: SqlDriver, limit = 8): Promise<MadeItem[]> {
+  const rows = await d.all<Row>(
+    `SELECT 'video' AS kind, v.id AS id, v.song_id AS song_id, CASE WHEN v.title != '' THEN v.title ELSE s.title END AS title, v.updated_at AS updated_at
+       FROM videos v JOIN songs s ON s.id = v.song_id WHERE s.deleted_at IS NULL
+     UNION ALL
+     SELECT 'card', c.song_id, c.song_id, s.title, c.updated_at FROM song_cards c JOIN songs s ON s.id = c.song_id WHERE s.deleted_at IS NULL
+     ORDER BY updated_at DESC LIMIT ?`,
+    [limit]
+  );
+  return rows.map((r) => ({ kind: r.kind === 'card' ? 'card' : 'video', id: String(r.id), songId: String(r.song_id), title: String(r.title ?? ''), updatedAt: Number(r.updated_at) }));
+}
+
+// ------------------------------------------------------------------ release kit, coach, band (raw JSON; callers parse)
+
+async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string): Promise<unknown | null> {
+  const r = await d.first<Row>(`SELECT data FROM ${table} WHERE song_id = ?`, [songId]);
+  return r ? parseJson<unknown>(r.data, null) : null;
+}
+
+async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string, data: unknown): Promise<void> {
+  await d.run(`INSERT INTO ${table} (song_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(song_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [songId, JSON.stringify(data), Date.now()]);
+}
+
+export const getKit = (d: SqlDriver, songId: string) => getJson(d, 'song_kits', songId);
+export const saveKit = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_kits', songId, data);
+export const getBand = (d: SqlDriver, songId: string) => getJson(d, 'song_bands', songId);
+export const saveBand = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_bands', songId, data);
+
+export interface CoachRun {
+  id: string;
+  songId: string;
+  sectionId: string;
+  score: number;
+  data: unknown;
+  createdAt: number;
+}
+
+export async function addCoachRun(d: SqlDriver, r: { songId: string; sectionId: string; score: number; data: unknown }, at = Date.now()): Promise<string> {
+  const id = newId();
+  await d.run(`INSERT INTO coach_runs (id, song_id, section_id, score, data, created_at) VALUES (?, ?, ?, ?, ?, ?)`, [id, r.songId, r.sectionId, r.score, JSON.stringify(r.data), at]);
+  return id;
+}
+
+/** runs oldest first (for a progress chart) */
+export async function listCoachRuns(d: SqlDriver, songId: string, sectionId?: string): Promise<CoachRun[]> {
+  const rows = sectionId
+    ? await d.all<Row>(`SELECT * FROM coach_runs WHERE song_id = ? AND section_id = ? ORDER BY created_at, rowid`, [songId, sectionId])
+    : await d.all<Row>(`SELECT * FROM coach_runs WHERE song_id = ? ORDER BY created_at, rowid`, [songId]);
+  return rows.map((r) => ({ id: String(r.id), songId: String(r.song_id), sectionId: String(r.section_id), score: Number(r.score), data: parseJson<unknown>(r.data, null), createdAt: Number(r.created_at) }));
+}

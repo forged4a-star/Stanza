@@ -16,7 +16,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
     console.log('ok');
   };
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Shapes Song');
     await id('open-chords').click();

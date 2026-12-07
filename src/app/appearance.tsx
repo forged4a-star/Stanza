@@ -14,8 +14,10 @@ import { LINE_SPACING, LYRIC_SIZE, resolveTheme } from '../ui/themeEngine';
 import { useSettings } from '../store/settings';
 import { askText, toast } from '../ui/Dialogs';
 import { alpha } from '../ui/color';
-import { Button, Field, IconButton, Icon, Row, SectionTitle, Segmented, Slider, Toggle, cardStyle, pageStyle } from '../ui/kit';
+import { Button, Chip, ToggleRow, Field, IconButton, Icon, Row, SectionTitle, Segmented, Slider, Toggle, cardStyle, pageStyle } from '../ui/kit';
 import { displayText, font, space, TAP, useIsDark, useTheme } from '../ui/theme';
+import { HOME_PRESETS } from '../core/home/blocks';
+import { LIB_VIEWS } from '../core/library/view';
 
 const fx = (o: object) => o as object;
 
@@ -71,6 +73,7 @@ export default function Appearance() {
       <Preview />
 
       <ScrollView contentContainerStyle={{ paddingBottom: 80 + insets.bottom }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="appearance-scroll">
+        <LayoutSection />
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Look</SectionTitle>
         </View>
@@ -298,6 +301,36 @@ function FontPicker({ value, onPick, testPrefix, sample, bold }: { value: FontKe
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** How the app is put together: where it starts, Home's layout, the library's default view, the bottom bar. */
+function LayoutSection() {
+  const t = useTheme();
+  const s = useSettings();
+  return (
+    <View style={{ paddingHorizontal: space.lg }}>
+      <SectionTitle>Layout</SectionTitle>
+      <Text style={{ color: t.textDim, fontSize: font.small, marginBottom: space.xs }}>Open the app on</Text>
+      <Row style={{ gap: space.xs, flexWrap: 'wrap' }}>
+        <Chip label="Home" selected={s.startScreen === 'home'} onPress={() => s.set({ startScreen: 'home' })} testID="start-home" />
+        <Chip label="The last song" selected={s.startScreen === 'write'} onPress={() => s.set({ startScreen: 'write' })} testID="start-write" />
+      </Row>
+      <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.md, marginBottom: space.xs }}>Home layout</Text>
+      <Row style={{ gap: space.xs, flexWrap: 'wrap' }}>
+        {HOME_PRESETS.map((p) => (
+          <Chip key={p.id} label={p.name} selected={JSON.stringify(s.home) === JSON.stringify(p.layout)} onPress={() => s.set({ home: p.layout })} testID={`home-layout-${p.id}`} />
+        ))}
+        <Chip label="Arrange Home…" onPress={() => router.push('/home')} testID="edit-home" />
+      </Row>
+      <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.md, marginBottom: space.xs }}>Songs open as</Text>
+      <Row style={{ gap: space.xs, flexWrap: 'wrap' }}>
+        {LIB_VIEWS.map((v) => (
+          <Chip key={v} label={v[0].toUpperCase() + v.slice(1)} selected={s.library.view === v} onPress={() => s.set({ library: { ...s.library, view: v } })} testID={`lib-default-${v}`} />
+        ))}
+      </Row>
+      <ToggleRow label="Words under the bottom bar icons" value={s.navLabels} onChange={(v) => s.set({ navLabels: v })} testID="nav-labels" />
     </View>
   );
 }

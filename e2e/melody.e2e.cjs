@@ -44,7 +44,7 @@ const ROW = 18;
     await page.waitForTimeout(150);
   };
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Melody Tools');
     await id('line-0-0-text').click();

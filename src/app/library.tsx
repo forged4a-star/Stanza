@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { openSong } from '../features/nav/openSong';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SONG_STATUSES, type Folder, type SongStatus } from '../core/model';
 import { getDb } from '../db/client';
@@ -16,6 +16,11 @@ import { ProgressRing } from '../ui/ProgressRing';
 import { Chip, Empty, Icon, IconButton, Row, pageStyle, cardStyle } from '../ui/kit';
 import { ACCENT_SWATCHES } from '../ui/looks';
 import { displayText, font, radius, space, TAP, useTheme } from '../ui/theme';
+import { groupSongs, nextStatus, sortSongs, type LibraryPrefs, type SavedView } from '../core/library/view';
+import { newId } from '../core/util/id';
+import { SongBoard, SongGrid, Shelves, ViewBar } from '../features/library/views';
+import { useSettings } from '../store/settings';
+import { AppNav } from '../ui/AppNav';
 
 /** each song gets its own colour, so the list is easy to scan */
 const songColor = (id: string) => {
@@ -36,7 +41,12 @@ export default function Library() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<SongStatus | null>(null);
+  const params = useLocalSearchParams<{ status?: string; import?: string; search?: string }>();
+  const [status, setStatus] = useState<SongStatus | null>(SONG_STATUSES.includes(params.status as SongStatus) ? (params.status as SongStatus) : null);
+  const { width } = useWindowDimensions();
+  const lib = useSettings((x) => x.library);
+  const setLib = (patch: Partial<LibraryPrefs>) => useSettings.getState().set({ library: { ...useSettings.getState().library, ...patch } });
+  const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [folder, setFolder] = useState<string | null | 'all'>('all');
   const [tag, setTag] = useState<string | null>(null);
   const [trash, setTrash] = useState(false);
@@ -45,6 +55,34 @@ export default function Library() {
   const [tags, setTags] = useState<{ tag: string; count: number }[]>([]);
   const [counts, setCounts] = useState({ inbox: 0, scraps: 0, sets: 0 });
   const [importing, setImporting] = useState(false);
+
+  useEffect(() => {
+    if (SONG_STATUSES.includes(params.status as SongStatus)) setStatus(params.status as SongStatus);
+    if (params.import === '1') setImporting(true);
+    if (params.search === '1') setTimeout(() => searchRef.current?.focus(), 300);
+  }, [params.status, params.import, params.search]);
+  const sorted = useMemo(() => sortSongs(songs, lib.sort), [songs, lib.sort]);
+  const open = (s: repo.SongListItem) => (trash ? void songMenu(s) : openSong(s.id));
+  const cycleStatus = async (s: repo.SongListItem) => {
+    await repo.updateSong(await getDb(), s.id, { status: nextStatus(s.status) });
+    void load();
+  };
+  const saveView = async () => {
+    const name = await askText('Save this view', '', { placeholder: 'e.g. Drafts for the EP', ok: 'Save' });
+    if (!name?.trim()) return;
+    const v: SavedView = { id: newId(), name: name.trim().slice(0, 40), query, status, tag, folder, view: lib.view, sort: lib.sort, group: lib.group };
+    setLib({ saved: [...lib.saved, v].slice(-20) });
+  };
+  const applyView = (v: SavedView) => {
+    setQuery(v.query);
+    setStatus(v.status);
+    setTag(v.tag);
+    setFolder(v.folder);
+    setLib({ view: v.view, sort: v.sort, group: v.group });
+  };
+  const deleteView = async (v: SavedView) => {
+    if (await confirm(`Delete the view “${v.name}”?`, undefined, 'Delete', true)) setLib({ saved: useSettings.getState().library.saved.filter((x) => x.id !== v.id) });
+  };
 
   const load = useCallback(async () => {
     const db = await getDb();
@@ -143,6 +181,7 @@ export default function Library() {
             placeholder="Search lyrics, titles, transcripts"
             placeholderTextColor={t.textFaint}
             style={{ flex: 1, color: t.text, fontSize: font.body, minHeight: TAP }}
+            ref={searchRef}
             testID="library-search"
             autoCorrect={false}
           />
@@ -172,11 +211,25 @@ export default function Library() {
             }}
           />
         </ScrollView>
+        {!trash && <ViewBar view={lib.view} sort={lib.sort} group={lib.group} saved={lib.saved} onView={(v) => setLib({ view: v })} onSort={(x) => setLib({ sort: x })} onGroup={(g) => setLib({ group: g })} onApply={applyView} onSave={() => void saveView()} onDelete={(v) => void deleteView(v)} />}
       </View>
+      {!trash && lib.view !== 'list' ? (
+        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
+          {!sorted.length ? (
+            <Empty icon={query ? 'search' : 'musical-notes-outline'} title={query ? 'Nothing matches' : 'No songs here yet'} />
+          ) : lib.view === 'grid' ? (
+            <SongGrid songs={sorted} width={Math.min(width, 900)} group={lib.group} folders={folders} onOpen={open} onMenu={(x) => void songMenu(x)} />
+          ) : lib.view === 'board' ? (
+            <SongBoard songs={sorted} onOpen={open} onMenu={(x) => void songMenu(x)} onStatus={(x) => void cycleStatus(x)} />
+          ) : (
+            <Shelves songs={sorted} folders={folders} onOpen={open} onMenu={(x) => void songMenu(x)} />
+          )}
+        </ScrollView>
+      ) : (
       <FlatList
-        data={songs}
+        data={lib.group === 'none' || trash ? sorted : groupedFlat(sorted, lib.group, folders)}
         keyExtractor={(s) => s.id}
-        contentContainerStyle={{ padding: space.lg, paddingBottom: 140 + insets.bottom, gap: space.sm }}
+        contentContainerStyle={{ padding: space.lg, paddingBottom: space.xl, gap: space.sm }}
         ListHeaderComponent={
           !trash && !query ? (
             <View>
@@ -192,7 +245,10 @@ export default function Library() {
           ) : undefined
         }
         ListEmptyComponent={<Empty icon={query ? 'search' : 'musical-notes-outline'} title={query ? 'Nothing matches' : trash ? 'Trash is empty' : 'No songs here yet'} />}
-        renderItem={({ item: s }) => (
+        renderItem={({ item: s }) =>
+          'header' in s ? (
+            <Text style={[{ color: t.textDim, marginTop: space.sm }, displayText(t, 16)]}>{s.header}</Text>
+          ) : (
           <Pressable
             onPress={() => (trash ? songMenu(s) : openSong(s.id))}
             onLongPress={() => songMenu(s)}
@@ -221,10 +277,12 @@ export default function Library() {
               ))}
             </Row>
           </Pressable>
-        )}
+          )
+        }
       />
+      )}
       <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" />
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]} pointerEvents="box-none">
+      <View style={styles.bottom} pointerEvents="box-none">
         <Pressable onPress={() => setTrash(!trash)} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="button" testID="toggle-trash">
           <Icon name={trash ? 'musical-notes-outline' : 'trash-outline'} size={18} color={t.textDim} />
           <Text style={{ color: t.textDim }}>{trash ? 'Songs' : 'Trash'}</Text>
@@ -260,8 +318,14 @@ export default function Library() {
           <Text style={{ color: t.accentText, fontWeight: '700' }}>New song</Text>
         </Pressable>
       </View>
+      <AppNav active="songs" />
     </View>
   );
+}
+
+/** list rows with a header row before each group */
+function groupedFlat(items: repo.SongListItem[], by: 'status' | 'folder', folders: Folder[]): (repo.SongListItem | { id: string; header: string })[] {
+  return groupSongs(items, by, folders).flatMap((g) => [{ id: `h-${g.key}`, header: g.title }, ...g.items]);
 }
 
 function Shortcut({ icon, label, count, onPress, testID }: { icon: 'file-tray-outline' | 'trash-bin-outline' | 'list-outline'; label: string; count: number; onPress: () => void; testID?: string }) {
@@ -281,7 +345,7 @@ const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, paddingLeft: space.md, gap: space.sm },
   card: { borderRadius: radius.md, padding: space.lg, borderWidth: StyleSheet.hairlineWidth },
   badge: { fontSize: font.tiny, textTransform: 'uppercase', letterSpacing: 0.6, borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1, overflow: 'hidden' },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.lg },
+  bottom: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   shortcut: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP + 4, paddingHorizontal: space.md, borderRadius: radius.md },
 });

@@ -337,3 +337,60 @@ describe('card styles and song cards', () => {
     expect(v!.user_version).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('home queries', () => {
+  it('lists goals soonest first and skips trashed songs', async () => {
+    const db = await openTestDb();
+    const a = await repo.createSong(db, { title: 'A' });
+    const b = await repo.createSong(db, { title: 'B' });
+    const c = await repo.createSong(db, { title: 'C' });
+    const goal = (dueAt: number | null) => ({ reqs: [{ type: 'lines' as const, count: 4 }], dueAt, createdAt: 1 });
+    await repo.saveGoal(db, a.song.id, goal(null));
+    await repo.saveGoal(db, b.song.id, goal(500));
+    await repo.saveGoal(db, c.song.id, goal(100));
+    await repo.trashSong(db, c.song.id);
+    expect((await repo.listGoals(db)).map((g) => g.songId)).toEqual([b.song.id, a.song.id]);
+  });
+
+  it('lists videos and cards together, newest first', async () => {
+    const { newProject } = await import('../core/video/types');
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'Made' });
+    await repo.saveVideo(db, newProject(doc.song.id, 'Edit one', 5));
+    await new Promise((r) => setTimeout(r, 5));
+    await repo.saveSongCard(db, doc.song.id, DEFAULT_SPEC, { lineIds: [], lines: [], highlights: [], title: '', artist: '', handle: '', sectionLabel: '' });
+    const made = await repo.listRecentMade(db);
+    expect(made.map((m) => m.kind)).toEqual(['card', 'video']);
+    expect(made[1].title).toBe('Edit one');
+    expect(made[0].title).toBe('Made');
+  });
+});
+
+describe('kits, coach runs and bands (migration 6)', () => {
+  it('round-trip per song and go with the song', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'K' });
+    const sid = doc.song.id;
+    expect(await repo.getKit(db, sid)).toBeNull();
+    await repo.saveKit(db, sid, { hashtags: '#new' });
+    expect(await repo.getKit(db, sid)).toEqual({ hashtags: '#new' });
+    await repo.saveKit(db, sid, { hashtags: '#two' });
+    expect(await repo.getKit(db, sid)).toEqual({ hashtags: '#two' });
+
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'a', score: 70, data: { lines: [] } }, 10);
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'a', score: 85, data: { lines: [] } }, 20);
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'b', score: 50, data: {} }, 30);
+    const runs = await repo.listCoachRuns(db, sid, 'a');
+    expect(runs.map((r) => r.score)).toEqual([70, 85]);
+    expect((await repo.listCoachRuns(db, sid)).length).toBe(3);
+
+    expect(await repo.getBand(db, sid)).toBeNull();
+    await repo.saveBand(db, sid, { feel: 'rock' });
+    expect(await repo.getBand(db, sid)).toEqual({ feel: 'rock' });
+
+    await db.run('DELETE FROM songs WHERE id = ?', [sid]);
+    expect((await db.first<{ n: number }>('SELECT (SELECT COUNT(*) FROM song_kits) + (SELECT COUNT(*) FROM coach_runs) + (SELECT COUNT(*) FROM song_bands) AS n'))?.n).toBe(0);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(6);
+  });
+});

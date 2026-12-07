@@ -24,7 +24,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
     await page.waitForTimeout(400);
   };
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Look Song');
     await id('line-0-0-text').click();
@@ -90,7 +90,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
 
     await check('the editor uses the same typeface, size and line height as the preview', async () => {
       const prev = { font: await css('preview-lyric', 'fontFamily'), size: await css('preview-lyric', 'fontSize'), lh: await css('preview-lyric', 'lineHeight') };
-      await page.goto(BASE);
+      await page.goto(BASE + '/write');
       await id('lyric-page').waitFor({ timeout: 30000 });
       await id('line-0-0-text').click();
       await id('section-0-input').waitFor();

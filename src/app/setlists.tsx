@@ -8,6 +8,7 @@ import * as repo from '../db/repo';
 import { askText, choose, confirm } from '../ui/Dialogs';
 import { Button, Empty, Icon, IconButton, Row, cardStyle, pageStyle } from '../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../ui/theme';
+import { AppNav } from '../ui/AppNav';
 
 export default function Setlists() {
   const t = useTheme();
@@ -65,6 +66,7 @@ export default function Setlists() {
           </Pressable>
         )}
       />
+      <AppNav active="sets" />
     </View>
   );
 }

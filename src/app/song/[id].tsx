@@ -233,6 +233,15 @@ export default function SongPage() {
       {/* top bar: library, title, save state, song menu */}
       <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
         <IconButton
+          icon="home-outline"
+          label="Home"
+          onPress={async () => {
+            await flushSaves();
+            router.dismissTo('/home');
+          }}
+          testID="open-home"
+        />
+        <IconButton
           icon="library-outline"
           label="Library"
           onPress={async () => {

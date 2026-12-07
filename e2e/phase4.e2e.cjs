@@ -58,7 +58,7 @@ const ROW = 18;
   const notes = () => id('melody-0').evaluate((el) => [...el.querySelectorAll('[data-testid^="note-0-"]')].map((n) => n.getAttribute('aria-label')));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Melody Test');
     await id('line-0-0-text').click();
@@ -174,7 +174,7 @@ const ROW = 18;
     await check('chord detector names a chord heard through the mic', async () => {
       const b2 = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${chordWav()}`] });
       const p2 = await (await b2.newContext({ viewport: { width: 400, height: 860 }, permissions: ['microphone'] })).newPage();
-      await p2.goto(BASE);
+      await p2.goto(BASE + '/write');
       await p2.getByTestId('lyric-page').waitFor({ timeout: 30000 });
       await p2.getByTestId('open-chords').click();
       await p2.getByTestId('chords-sheet').waitFor();

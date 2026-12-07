@@ -34,7 +34,7 @@ const shots = process.argv[2] || null;
   const count = (sel) => preview().evaluate((el, s) => el.querySelectorAll(s).length, sel);
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Card Song');
     await id('save-saved').waitFor({ timeout: 10000 });

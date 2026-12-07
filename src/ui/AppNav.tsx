@@ -1,0 +1,62 @@
+/**
+ * The bar along the bottom of the top-level screens: Home, Songs, Capture,
+ * Inbox and Sets. Inside a song its own tab bar takes over.
+ */
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { startCapture } from '../features/capture/capture';
+import { useSettings } from '../store/settings';
+import { Icon, type IconName } from './kit';
+import { alpha } from './color';
+import { font, useTheme } from './theme';
+
+export type NavTab = 'home' | 'songs' | 'inbox' | 'sets';
+
+const ITEMS: { id: NavTab | 'capture'; label: string; icon: IconName; on: IconName; href?: string }[] = [
+  { id: 'home', label: 'Home', icon: 'home-outline', on: 'home', href: '/home' },
+  { id: 'songs', label: 'Songs', icon: 'library-outline', on: 'library', href: '/library' },
+  { id: 'capture', label: 'Capture', icon: 'mic-outline', on: 'mic' },
+  { id: 'inbox', label: 'Inbox', icon: 'file-tray-outline', on: 'file-tray', href: '/inbox' },
+  { id: 'sets', label: 'Sets', icon: 'list-outline', on: 'list', href: '/setlists' },
+];
+
+export function AppNav({ active }: { active: NavTab }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const labels = useSettings((s) => s.navLabels);
+  return (
+    <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: alpha(t.border, 0.8), backgroundColor: t.surface, paddingBottom: Math.max(insets.bottom, 4), paddingTop: 4 }} accessibilityRole="tablist">
+      {ITEMS.map((it) => {
+        const on = it.id === active;
+        const capture = it.id === 'capture';
+        return (
+          <Pressable
+            key={it.id}
+            onPress={() => {
+              if (capture) startCapture({ songId: null, label: 'Idea' });
+              else if (!on) router.dismissTo(it.href as '/');
+            }}
+            accessibilityRole={capture ? 'button' : 'tab'}
+            accessibilityState={{ selected: on }}
+            aria-selected={on}
+            accessibilityLabel={capture ? 'Record an idea' : it.label}
+            testID={`nav-${it.id}`}
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 2 }}
+          >
+            {capture ? (
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.record, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="mic" size={22} color="#fff" />
+              </View>
+            ) : (
+              <>
+                <Icon name={on ? it.on : it.icon} size={22} color={on ? t.accent : t.textDim} />
+                {labels && <Text style={{ fontSize: font.small - 2, color: on ? t.accent : t.textDim, fontWeight: on ? '700' : '500' }}>{it.label}</Text>}
+              </>
+            )}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
