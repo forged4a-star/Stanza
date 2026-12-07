@@ -5,11 +5,14 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
+import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
@@ -154,7 +157,7 @@ class StanzaVideoModule : Module() {
           EditedMediaItem.Builder(item)
             .setRemoveAudio(true)
             .setFrameRate(plan.fps)
-            .setEffects(Effects(ImmutableList.of(), ImmutableList.of(crop(plan), ClipMotion(plan, cut))))
+            .setEffects(Effects(ImmutableList.of<AudioProcessor>(), ImmutableList.of<Effect>(crop(plan), ClipMotion(plan, cut))))
             .build()
         )
       }
@@ -163,7 +166,7 @@ class StanzaVideoModule : Module() {
       // overlay exports, or no clips: one solid colour for the whole length
       val colour = if (plan.solid == "transparent") "#000000" else plan.solid
       val item = MediaItem.Builder().setUri(solidImage(cacheDir, colour, plan)).setImageDurationMs(totalMs).build()
-      video.add(EditedMediaItem.Builder(item).setFrameRate(plan.fps).setEffects(Effects(ImmutableList.of(), ImmutableList.of(crop(plan)))).build())
+      video.add(EditedMediaItem.Builder(item).setFrameRate(plan.fps).setEffects(Effects(ImmutableList.of<AudioProcessor>(), ImmutableList.of<Effect>(crop(plan)))).build())
     }
     val sequences = ArrayList<EditedMediaItemSequence>()
     sequences.add(EditedMediaItemSequence(video))
@@ -177,7 +180,7 @@ class StanzaVideoModule : Module() {
     }
     val overlay = LyricOverlay(plan, fontPaths)
     return Composition.Builder(sequences)
-      .setEffects(Effects(ImmutableList.of(), ImmutableList.of(OverlayEffect(ImmutableList.of(overlay)))))
+      .setEffects(Effects(ImmutableList.of<AudioProcessor>(), ImmutableList.of<Effect>(OverlayEffect(ImmutableList.of<TextureOverlay>(overlay)))))
       .build()
   }
 }
