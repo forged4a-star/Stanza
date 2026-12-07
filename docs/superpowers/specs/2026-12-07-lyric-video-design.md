@@ -63,7 +63,7 @@ Two ways out of the same editor:
 - APKs are built by GitHub Actions. Android native code can only be **compiled** in that build, not run in this environment. The writer is the first to run it, so expect a round or two of fixes.
 - The PC path runs in Chromium (the browser version and the Electron desktop app) and can be tested here end to end with Playwright.
 - Phone memory and storage. Imported clips can be large, so they are referenced or copied once, never held in memory whole.
-- New native dependencies are standard Expo modules where one exists: **expo-image-picker** to pick clips from the gallery, and **expo-media-library** to save to the gallery. Google's **AndroidX Media3** (Transformer, Effect, Common) does the encoding.
+- New native dependencies are standard Expo modules where one exists: **expo-image-picker** to pick clips from the gallery, **expo-media-library** to save to the gallery, and **expo-video** with **expo-video-thumbnails** for the preview. Google's **AndroidX Media3** (Transformer, Effect, Common) does the encoding.
 
 ## Approaches considered
 
@@ -113,7 +113,7 @@ It is stored in a new table, so the song itself is untouched.
 
    A line never starts before the previous one ends.
 4. Each word gets its start (first syllable) and its end (the start of the next word, or the end of the voiced stretch). Each line gets a **confidence** score.
-5. Low-confidence lines are highlighted in the editor as "check this line".
+5. Low-confidence lines are highlighted in the editor as "check this line". Lines the take does not contain (a partial take) are left untimed and flagged, rather than squeezed in.
 
 It is an approximation. The timeline editor is the real correction tool.
 
@@ -124,7 +124,7 @@ It is an approximation. The timeline editor is the real correction tool.
 - **Look:** one default look, readable over busy video (bold font with a soft shadow, lower-middle of the frame).
 - **Accents:** placed on words whose syllable is held long (from the pitch track) or that are much louder than the line around them. At most about one accent per line, so it stays tasteful.
 - **Intensity per line:** suggested from the line's loudness and pitch height compared with the rest of the section.
-- **Clips:** cut at each line by default.
+- **Clips:** cut at each line by default. For "every N bars", the beat comes from the sound itself (the existing tempo detector), falling back to the song's tempo, with a nudge to line up the first beat.
 
 The writer can redo any part of the draft without losing their own changes elsewhere.
 
@@ -173,6 +173,10 @@ This keeps the plan the same for the Kotlin and web renderers while each measure
 
 The look of the editor follows the app's current theme for now. The coming redesign project will restyle it.
 
+**Preview:** clips play with expo-video. A phone cannot switch a dozen videos a second smoothly, so during rapid-fire bursts the preview shows still frames grabbed from those clips (expo-video-thumbnails); the export uses the real moving frames. Everything else (timing, text, cuts, zooms, shake, flash) previews as it exports.
+
+**Saved videos** are listed on the song (Song tab → Export → "Lyric videos") to reopen and re-export.
+
 ### 7. Exporting
 
 - **Phone:** a local Expo module (Kotlin).
@@ -213,6 +217,9 @@ The writer can use the editor and the PC export before the phone export is ready
 - Lyrics only on screen, no chords, no watermark.
 - iOS export left for later.
 - Lyric edits after timing keep the times of unchanged lines and flag the rest.
+- "Every N bars" cuts use the tempo detected in the sound, falling back to the song's tempo.
+- Rapid-fire bursts preview as still frames; the export uses moving video.
+- Saved videos are listed on the song (Song tab → Export).
 
 ## Left to the builder
 
