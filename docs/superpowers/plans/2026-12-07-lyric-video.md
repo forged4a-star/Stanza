@@ -440,6 +440,7 @@
 - Create: `src/store/video.ts`, `src/app/video/[id].tsx`, `src/features/video/SetupStep.tsx`, `src/features/video/VideoList.tsx`, `e2e/video.e2e.cjs`
 - Modify:
   - `src/features/song/SongSheet.tsx`, Export tab: add a "Lyric video" section with a "Make a lyric video" button (`testID make-video`) and a `VideoList` of saved videos (each item has `testID video-<title>`).
+  - `VideoList`: long-press a video → "Delete video" asks "Also delete its clips from Stanza?", then calls `deleteVideo` and then `deleteClipFiles`.
   - `src/features/takes/TakesSheet.tsx`: add a take-menu item "Make a video from this take" (value `video`).
   - `e2e/nav.cjs`: add `'make-video': 'open-song-sheet'` to `WHERE`.
   - `scripts/e2e.sh`: add `video` to the suite list.
@@ -453,6 +454,8 @@
   ```
   - `update` re-runs `buildPlan`, and autosaves 600 ms after the last change through `saveVideo`.
   - `timeLyrics` decodes the sound, cuts out `start..end`, and runs `alignLyrics`, then `applyDraft(…, { keepEdits: true })`. With `onlyLineIds` it re-times just those lines and leaves the others' timings untouched.
+  - `timeLyrics` also sets `bpm` from `detectTempo(samples, sr)` (`src/core/dsp/analyze.ts`) when its confidence is ≥ 0.3, otherwise from the song's `bpm`.
+  - `open(id)` runs `reconcile(project, videoLines(doc, sectionIds))`, so lyric edits since the last visit are flagged. E2e: edit a timed line's words and reopen. That line shows as untimed (`line-untimed-<i>`), and the other lines keep their chips.
 - `SetupStep`:
   - **Section chips:** multi-select. They must form a consecutive run; otherwise show "Pick sections that follow each other".
   - **Sound:** a list of the song's takes, plus "Import an audio file".
@@ -502,6 +505,8 @@
   - "Pin to line…".
   - Cut mode `cut-lines` / `cut-bars`, and bars per cut 1 or 2.
   - A "Shuffle" button that changes `seed`.
+  - In bars mode, a "First beat" nudge (−/+ 0.05 s, `beat-offset`) sets `beatOffset`.
+- Lines whose `confidence` is under 0.5 show a "check this line" dot on their timeline label (`check-line-<i>`).
 
 - [ ] **Step 1: Append failing e2e checks.**
   - Play for 2 s and expect `preview-time` to advance.
