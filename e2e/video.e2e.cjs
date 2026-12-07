@@ -66,6 +66,91 @@ const shots = process.argv[2] || null;
       await shot('editor');
     });
 
+    await check('preview plays and shows the time', async () => {
+      await id('preview-frame').waitFor();
+      assert.match(await id('preview-time').innerText(), /^0:00/);
+      await id('preview-play').click();
+      await page.waitForTimeout(2200);
+      await id('preview-play').click();
+      assert.doesNotMatch(await id('preview-time').innerText(), /^0:00 /, 'time moved on');
+    });
+
+    await check('the preview shows the sung words, spaced apart', async () => {
+      const at = await id('word-0-0').getAttribute('aria-label');
+      const t0 = Number(at.match(/starts at ([\d.]+) s/)[1]);
+      const ruler = await id('timeline-ruler').boundingBox();
+      await page.mouse.click(ruler.x + (t0 + 0.6) * 100, ruler.y + ruler.height / 2);
+      await page.waitForTimeout(300);
+      await page.getByTestId('video-editor').evaluate((el) => el.scrollTo({ top: 0 }));
+      await page.waitForTimeout(200);
+      const boxes = await page.getByTestId('preview-frame').evaluate((el) =>
+        [...el.querySelectorAll('div[dir="auto"]')].filter((d) => d.textContent && d.textContent.trim() && !/Transparent/.test(d.textContent)).map((d) => ({ t: d.textContent, r: d.getBoundingClientRect() }))
+      );
+      const words = boxes.map((b) => b.t);
+      assert.ok(words.includes('see'), `preview shows ${JSON.stringify(words)}`);
+      const sorted = boxes.filter((b) => b.r.top === boxes[0].r.top).sort((a, b) => a.r.left - b.r.left);
+      for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i].r.left >= sorted[i - 1].r.right + 2, `${sorted[i - 1].t} and ${sorted[i].t} run together`);
+      await shot('preview-words');
+    });
+
+    const startOf = async (tid) => Number((await id(tid).getAttribute('aria-label')).match(/starts at ([\d.]+) s/)[1]);
+    await check('drag a word to retime it', async () => {
+      const before = await startOf('word-0-1');
+      const box = await id('word-0-1').boundingBox();
+      await page.mouse.move(box.x + 6, box.y + box.height / 2);
+      await page.mouse.down();
+      for (let k = 1; k <= 10; k++) await page.mouse.move(box.x + 6 + k * 5, box.y + box.height / 2);
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      const after = await startOf('word-0-1');
+      assert.ok(Math.abs(after - before - 0.5) <= 0.1 || after > before, `moved from ${before} to ${after}`);
+    });
+
+    await check('tap a word: give it an accent; the line gets max intensity and the preview flashes', async () => {
+      await id('word-0-1').click();
+      await id('word-sheet').waitFor();
+      await page.waitForTimeout(600);
+      await id('accent-grow').click();
+      await page.waitForTimeout(200);
+      await closeTop(page);
+      assert.match(await id('word-0-1').getAttribute('aria-label'), /grow/);
+      await id('line-label-0').click();
+      await id('line-sheet').waitFor();
+      await page.waitForTimeout(600); // let the sheet finish sliding up before measuring
+      const s = await id('line-intensity').boundingBox();
+      await page.mouse.move(s.x + 4, s.y + s.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(s.x + s.width - 2, s.y + s.height / 2, { steps: 6 });
+      await page.mouse.up();
+      assert.equal(await id('line-intensity').getAttribute('aria-valuenow'), '100');
+      await closeTop(page);
+      await id('word-0-1').click();
+      await id('word-sheet').waitFor();
+      await id('word-play').click();
+      await page.waitForTimeout(300);
+      await closeTop(page);
+      const op = await id('preview-flash').evaluate((el) => Number(getComputedStyle(el).opacity));
+      assert.ok(op > 0.3, `flash opacity ${op}`);
+      await shot('flash');
+    });
+
+    await check('add a look shift and switch to a green background', async () => {
+      const lane = await id('timeline-look').boundingBox();
+      await page.mouse.move(lane.x + 40, lane.y + lane.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(800);
+      await page.mouse.up();
+      await id('look-sheet').waitFor();
+      await id('look-big').click();
+      await page.waitForTimeout(300);
+      await id('shift-0').waitFor();
+      await id('bg-green').click();
+      await page.waitForTimeout(300);
+      assert.equal(await id('preview-frame').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(0, 255, 0)');
+      await id('bg-clips').click();
+      await shot('green');
+    });
+
     await check('the video is saved on the song and reopens', async () => {
       await id('video-back').click();
       await id('open-song-sheet').click();
@@ -120,6 +205,7 @@ const shots = process.argv[2] || null;
     console.log('\nVideo e2e: all checks passed');
   } catch (e) {
     console.log('FAILED');
+    if (errors.length) console.log('Browser errors:\n' + errors.join('\n'));
     if (shots) await page.screenshot({ path: `${shots}/failure.png` }).catch(() => {});
     console.error(e);
     await browser.close();

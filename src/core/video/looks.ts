@@ -125,6 +125,8 @@ export interface Placed {
 
 export const MARGIN = 80;
 const MIN_SHRINK = 0.6;
+/** word gap as a multiple of the font's space */
+export const WORD_GAP = 1.4;
 
 /**
  * Lay a line out: words left to right in centred rows, wrapping inside the
@@ -133,7 +135,8 @@ const MIN_SHRINK = 0.6;
  */
 export function layoutLine(words: string[], measure: (w: string, size: number) => number, look: Look, frameWidth = WIDTH): Placed[] {
   const usable = frameWidth - MARGIN * 2;
-  const space = measure(' ', look.size) || look.size * 0.3;
+  // a wider gap than a plain space: words grow and wobble when they animate, and must still read as separate words
+  const space = (measure(' ', look.size) || look.size * 0.3) * WORD_GAP;
   const sized = words.map((w) => {
     let size = look.size;
     let width = measure(w, size);

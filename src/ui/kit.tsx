@@ -330,6 +330,9 @@ export function Field(props: TextInputProps & { label?: string }) {
 }
 
 /** A simple slider (0..1) with large touch area. */
+/** clamp to 0..1, and snap to the ends within 2% so the minimum and maximum are easy to hit with a finger */
+const snapEnds = (v: number) => (v >= 0.98 ? 1 : v <= 0.02 ? 0 : Math.max(0, Math.min(1, v)));
+
 export function Slider({ value, onChange, label, testID, rainbow }: { value: number; onChange: (v: number) => void; label: string; testID?: string; rainbow?: boolean }) {
   const t = useTheme();
   const [w, setW] = useState(1);
@@ -341,11 +344,14 @@ export function Slider({ value, onChange, label, testID, rainbow }: { value: num
   const pan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      // keep the drag: a sheet or scroll view around the slider must not take it over halfway
+      onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => {
         startX.current = e.nativeEvent.locationX;
-        onChangeRef.current(Math.max(0, Math.min(1, startX.current / wRef.current)));
+        onChangeRef.current(snapEnds(startX.current / wRef.current));
       },
-      onPanResponderMove: (_, g) => onChangeRef.current(Math.max(0, Math.min(1, (startX.current + g.dx) / wRef.current))),
+      onPanResponderMove: (_, g) => onChangeRef.current(snapEnds((startX.current + g.dx) / wRef.current)),
     })
   ).current;
   const v = Math.max(0, Math.min(1, value));

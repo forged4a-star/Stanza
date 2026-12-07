@@ -114,7 +114,7 @@ export function SetupStep({ onTimed }: { onTimed: () => void }) {
             testID="sound-trim"
           />
           <Text style={{ color: tooLong ? t.warn : t.textDim, fontSize: font.small }} testID="sound-range">
-            {`${clock(project.sound.start)} – ${clock(project.sound.end)} (${Math.round(length)} s)`}
+            {`${clock(project.sound.start)} – ${clock(project.sound.end)} (${length.toFixed(1)} s)`}
             {tooLong ? '  Pick up to 90 seconds' : ''}
           </Text>
         </>
