@@ -5,7 +5,7 @@ export interface SvgHandle {
   toDataURL?: (cb: (base64: string) => void, options?: { width?: number; height?: number }) => void;
 }
 
-function base64ToBytes(b64: string): Uint8Array {
+export function base64ToBytes(b64: string): Uint8Array {
   const clean = b64.replace(/^data:image\/png;base64,/, '').replace(/\s+/g, '');
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   const lookup = new Uint8Array(128);
