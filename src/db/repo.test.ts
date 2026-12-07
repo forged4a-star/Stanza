@@ -217,7 +217,7 @@ describe('writing history', () => {
   it('the database migrates to the new version', async () => {
     const db = await openTestDb();
     const row = await db.first<{ user_version: number }>('PRAGMA user_version');
-    expect(row?.user_version).toBeGreaterThanOrEqual(3);
+    expect(row?.user_version).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -282,5 +282,27 @@ describe('setlists', () => {
   });
   it('returns null for a missing set', async () => {
     expect(await repo.getSetlist(await openTestDb(), 'nope')).toBeNull();
+  });
+});
+
+describe('videos', () => {
+  it('saves, lists, loads and deletes a video project; it goes with its song', async () => {
+    const { newProject } = await import('../core/video/types');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'V' });
+    const p = newProject(doc.song.id, 'First edit', 5);
+    await repo.saveVideo(db, p);
+    expect((await repo.listVideos(db, doc.song.id)).map((v) => v.title)).toEqual(['First edit']);
+    const back = (await repo.getVideo(db, p.id))!;
+    expect(back.title).toBe('First edit');
+    expect(back.updatedAt).toBeGreaterThanOrEqual(5);
+    const gone = await repo.deleteVideo(db, p.id);
+    expect(gone?.id).toBe(p.id);
+    expect(await repo.getVideo(db, p.id)).toBeNull();
+    await repo.saveVideo(db, newProject(doc.song.id, 'Second', 6));
+    await db.run('DELETE FROM songs WHERE id = ?', [doc.song.id]);
+    expect((await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM videos'))?.n).toBe(0);
+    const v = await db.first<{ user_version: number }>('PRAGMA user_version');
+    expect(v!.user_version).toBeGreaterThanOrEqual(4);
   });
 });

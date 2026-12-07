@@ -4,6 +4,7 @@
  */
 import { compact, type EditEvent } from '../core/lyrics/replay';
 import { parseGoal, type Goal } from '../core/song/goals';
+import { parseProject, type VideoProject } from '../core/video/types';
 import {
   type ChordBar,
   type Folder,
@@ -1135,4 +1136,34 @@ export async function updateSetlistItem(d: SqlDriver, itemId: string, patch: { t
   if (patch.note !== undefined) await d.run(`UPDATE setlist_items SET note = ? WHERE id = ?`, [patch.note, itemId]);
   const r = await d.first<Row>(`SELECT setlist_id FROM setlist_items WHERE id = ?`, [itemId]);
   if (r) await touchSetlist(d, r.setlist_id);
+}
+
+// ------------------------------------------------------------------ lyric videos
+
+export async function listVideos(d: SqlDriver, songId: string): Promise<{ id: string; title: string; updatedAt: number }[]> {
+  const rows = await d.all<Row>(`SELECT id, title, updated_at FROM videos WHERE song_id = ? ORDER BY updated_at DESC`, [songId]);
+  return rows.map((r) => ({ id: r.id, title: r.title, updatedAt: Number(r.updated_at) }));
+}
+
+export async function getVideo(d: SqlDriver, id: string): Promise<VideoProject | null> {
+  const r = await d.first<Row>(`SELECT data FROM videos WHERE id = ?`, [id]);
+  return r ? parseProject(r.data) : null;
+}
+
+/** Insert or update. Stamps updatedAt. */
+export async function saveVideo(d: SqlDriver, p: VideoProject): Promise<void> {
+  const now = Math.max(Date.now(), p.updatedAt);
+  const data = JSON.stringify({ ...p, updatedAt: now });
+  await d.run(
+    `INSERT INTO videos (id, song_id, title, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, data = excluded.data, updated_at = excluded.updated_at`,
+    [p.id, p.songId, p.title, data, p.createdAt, now]
+  );
+}
+
+/** Removes the project and returns it, so the caller can remove its clip files. */
+export async function deleteVideo(d: SqlDriver, id: string): Promise<VideoProject | null> {
+  const p = await getVideo(d, id);
+  await d.run(`DELETE FROM videos WHERE id = ?`, [id]);
+  return p;
 }

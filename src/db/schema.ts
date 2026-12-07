@@ -146,6 +146,18 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX setlist_items_list ON setlist_items(setlist_id, sort);
   `,
+  // 4: lyric videos
+  `
+  CREATE TABLE videos (
+    id TEXT PRIMARY KEY NOT NULL,
+    song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    title TEXT NOT NULL DEFAULT '',
+    data TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX videos_song ON videos(song_id, updated_at);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {
