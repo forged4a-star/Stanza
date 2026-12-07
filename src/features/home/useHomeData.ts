@@ -1,9 +1,10 @@
 /** Everything Home shows, loaded each time Home comes into view. */
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { goalProgress, type GoalProgress } from '../../core/song/goals';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
+import { flushSaves } from '../../store/song';
 
 export interface HomeData {
   loaded: boolean;
@@ -20,7 +21,11 @@ const EMPTY: HomeData = { loaded: false, songs: [], lastId: null, ideas: [], ide
 
 export function useHomeData(): { data: HomeData; reload: () => void } {
   const [data, setData] = useState<HomeData>(EMPTY);
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    // only the newest load may show; a slower earlier one must not overwrite it
+    const mine = ++seq.current;
+    await flushSaves();
     const db = await getDb();
     const [songs, lastId, ideas, sets, goalRows, made] = await Promise.all([repo.listSongs(db), repo.lastOpenedSongId(db), repo.listIdeas(db), repo.listSetlists(db), repo.listGoals(db), repo.listRecentMade(db)]);
     const goals: HomeData['goals'] = [];
@@ -30,6 +35,7 @@ export function useHomeData(): { data: HomeData; reload: () => void } {
       const takes = (await repo.listRecordings(db, g.songId)).length;
       goals.push({ songId: g.songId, title: doc.song.title || 'Untitled', progress: goalProgress(g.goal, doc, takes) });
     }
+    if (mine !== seq.current) return;
     setData({
       loaded: true,
       songs,

@@ -256,6 +256,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
             </WithCopy>
             <ToggleRow label="Title and [Verse] labels when copying" hint="Off: just the words, a blank line between sections" value={labels} onChange={setLabels} testID="copy-labels" />
             <Button title="PDF lyric sheet" icon="document-outline" onPress={() => run('pdf-lyrics')} busy={busy === 'pdf-lyrics'} />
+            <Button title="Release kit (cards, video, caption)" icon="rocket-outline" onPress={() => doc && router.push({ pathname: '/kit/[songId]', params: { songId: doc.song.id } })} testID="open-kit" />
             <Button title="Lyric card studio (pictures)" icon="image-outline" onPress={() => doc && router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id } })} testID="open-card-image" />
             <SectionTitle>Chords and melody</SectionTitle>
             <Row>

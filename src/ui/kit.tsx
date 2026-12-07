@@ -249,7 +249,7 @@ export function Toggle({ value }: { value: boolean }) {
 export function ToggleRow({ label, value, onChange, hint, testID }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string; testID?: string }) {
   const t = useTheme();
   return (
-    <Pressable onPress={() => onChange(!value)} style={[styles.item, { minHeight: t.sp(TAP + 8), borderBottomColor: alpha(t.border, 0.7) }]} accessibilityRole="switch" accessibilityState={{ checked: value }} accessibilityLabel={label} testID={testID}>
+    <Pressable onPress={() => onChange(!value)} style={[styles.item, { minHeight: t.sp(TAP + 8), borderBottomColor: alpha(t.border, 0.7) }]} accessibilityRole="switch" accessibilityState={{ checked: value }} aria-checked={value} accessibilityLabel={label} testID={testID}>
       <View style={{ flex: 1 }}>
         <Text style={{ color: t.text, fontSize: font.body }}>{label}</Text>
         {!!hint && <Text style={{ color: t.textDim, fontSize: font.small, marginTop: 2 }}>{hint}</Text>}

@@ -25,8 +25,8 @@ export function cardPng(page: CardPage): Promise<Uint8Array> {
   });
 }
 
-export async function exportCards(pages: CardPage[], name: string): Promise<{ saved: number; where: 'downloads' | 'gallery' }> {
-  if (pages.length === 1) {
+export async function exportCards(pages: CardPage[], name: string, opts: { noShare?: boolean } = {}): Promise<{ saved: number; where: 'downloads' | 'gallery' }> {
+  if (pages.length === 1 && !opts.noShare) {
     // a single card goes straight to the share sheet (save to gallery is one of its choices)
     await shareFile(`${safeFileName(name)}.png`, 'image/png', await cardPng(pages[0]));
     return { saved: 1, where: 'gallery' };
@@ -34,7 +34,7 @@ export async function exportCards(pages: CardPage[], name: string): Promise<{ sa
   let saved = 0;
   for (let i = 0; i < pages.length; i++) {
     const bytes = await cardPng(pages[i]);
-    const f = new File(Paths.cache, `${safeFileName(name)} ${i + 1} of ${pages.length}.png`);
+    const f = new File(Paths.cache, pages.length > 1 ? `${safeFileName(name)} ${i + 1} of ${pages.length}.png` : `${safeFileName(name)}.png`);
     if (f.exists) f.delete();
     f.create();
     f.write(bytes);

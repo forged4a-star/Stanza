@@ -61,7 +61,7 @@ let lastAt = 0;
 
 const emptyContent = (): CardContent => ({ lineIds: [], lines: [], highlights: [], title: '', artist: '', handle: '', sectionLabel: '' });
 
-function linesOf(doc: SongDoc): { lines: CardLine[]; sections: StudioSection[] } {
+export function linesOf(doc: SongDoc): { lines: CardLine[]; sections: StudioSection[] } {
   const names = sectionDisplayNames(doc.sections);
   const lines: CardLine[] = [];
   const sections: StudioSection[] = [];

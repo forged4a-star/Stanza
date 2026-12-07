@@ -50,6 +50,7 @@ const shots = process.argv[2] || null;
       await newSong('Zebra Song', 'stripes in the moonlight');
       await newSong('apple song', 'falling from the tree');
       await newSong('Home Song', 'the porch light is on');
+      await page.waitForFunction(() => /Home Song/.test(document.querySelector('[data-testid="block-continue"]')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
       assert.match(await id('block-continue').innerText(), /Home Song/);
       assert.match(await id('block-continue').innerText(), /porch light/);
       await id('continue-open').click();

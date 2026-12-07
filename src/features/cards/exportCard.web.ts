@@ -14,7 +14,7 @@ export async function cardPng(page: CardPage): Promise<Uint8Array> {
   return sceneToPng(page.ops, page.width, page.height);
 }
 
-export async function exportCards(pages: CardPage[], name: string): Promise<{ saved: number; where: 'downloads' | 'gallery' }> {
+export async function exportCards(pages: CardPage[], name: string, _opts: { noShare?: boolean } = {}): Promise<{ saved: number; where: 'downloads' | 'gallery' }> {
   for (let i = 0; i < pages.length; i++) {
     const bytes = await cardPng(pages[i]);
     await shareFile(`${name}${pages.length > 1 ? ` (${i + 1} of ${pages.length})` : ''}.png`, 'image/png', bytes);
