@@ -27,7 +27,6 @@ import { stopPlayer } from '../../features/chords/player';
 import { ShapeSheet } from '../../features/shape/ShapeSheet';
 import { RhymeWebSheet } from '../../features/shape/RhymeWebSheet';
 import { CardSheet } from '../../features/cards/CardSheet';
-import { CardImageSheet } from '../../features/export/CardImageSheet';
 import { ReplaySheet } from '../../features/replay/ReplaySheet';
 import { ImportSheet } from '../../features/import/ImportSheet';
 import { connectSong, disconnect, sendPresence, useCollab } from '../../collab/collab';
@@ -49,7 +48,7 @@ import { Icon, IconButton, pageStyle } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
 import { alpha } from '../../ui/color';
 
-type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'image' | 'replay' | 'comments' | 'import';
+type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import';
 
 export default function SongPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -62,6 +61,12 @@ export default function SongPage() {
   const capturePhase = useCapturePhase();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [tab, setTab] = useState<SongTab>('write');
+  // another song opens on its words, not on whatever tab the last one was left on
+  const [tabFor, setTabFor] = useState(id);
+  if (tabFor !== id) {
+    setTabFor(id);
+    setTab('write');
+  }
   const cardLabel = useCardLabel();
   const [lineMenu, setLineMenu] = useState<string | null>(null);
   const [compare, setCompare] = useState<[number, number] | null>(null);
@@ -356,7 +361,6 @@ export default function SongPage() {
       <ImportSheet visible={sheet === 'import'} onClose={() => setSheet(null)} mode="append" />
       <RhymeWebSheet visible={sheet === 'web'} onClose={() => setSheet(null)} />
       <CardSheet visible={sheet === 'cards'} onClose={() => setSheet(null)} />
-      <CardImageSheet visible={sheet === 'image'} onClose={() => setSheet(null)} />
       <ReplaySheet visible={sheet === 'replay'} onClose={() => setSheet(null)} />
       <CommentsSheet visible={sheet === 'comments'} onClose={() => setSheet(null)} lineId={activeLineId} />
     </View>

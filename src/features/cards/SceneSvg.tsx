@@ -3,7 +3,8 @@
  * thumbnails, and (on the phone) the PNG export.
  */
 import { forwardRef, type ReactNode } from 'react';
-import Svg, { Circle, Defs, G, Image, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop, Text } from 'react-native-svg';
+import { Platform } from 'react-native';
+import Svg, { Circle, Defs, G, Image, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop, Text, TSpan } from 'react-native-svg';
 import type { Op } from '../../core/cards/scene';
 import { familyFor, gradientLine, splitAlpha } from './fonts';
 
@@ -68,10 +69,51 @@ function TextOp({ op }: { op: Extract<Op, { kind: 'text' }> }) {
   );
 }
 
+type TextOpT = Extract<Op, { kind: 'text' }>;
+
+/** Text runs on one row that only differ in colour or weight. */
+const sameRow = (a: TextOpT, b: TextOpT) =>
+  a.y === b.y && a.size === b.size && a.font === b.font && a.letterSpacing === b.letterSpacing && a.anchor === 'start' && b.anchor === 'start' && !!a.italic === !!b.italic && a.effect?.kind === b.effect?.kind && a.effect?.colour === b.effect?.colour;
+
+/**
+ * Phone: draw a row of words as one text with a span per run, so the font
+ * spaces the words itself (the layout's widths there are estimates). The
+ * browser measures exactly and draws each run where the layout put it.
+ */
+function RowOp({ ops }: { ops: TextOpT[] }) {
+  const op = ops[0];
+  const fx = op.effect;
+  const fxc = fx ? splitAlpha(fx.colour) : null;
+  const base = { x: op.x, y: op.y, fontSize: op.size, letterSpacing: op.letterSpacing * op.size };
+  const spans = (mode: 'fill' | 'shadow' | 'glow') =>
+    ops.map((o, k) => {
+      const family = familyFor(o.font, o.weight);
+      const c = splitAlpha(o.fill);
+      const font = { fontFamily: family, fontWeight: family ? undefined : o.weight > 1 ? ('bold' as const) : ('normal' as const) };
+      const text = (k ? ' ' : '') + o.text;
+      if (mode === 'shadow') return <TSpan key={k} {...font} fill={fxc!.colour} fillOpacity={Math.min(1, fxc!.opacity * 1.2)}>{text}</TSpan>;
+      if (mode === 'glow') return <TSpan key={k} {...font} fill="none" stroke={fxc!.colour} strokeOpacity={0.45} strokeWidth={o.size * 0.16} strokeLinejoin="round">{text}</TSpan>;
+      return (
+        <TSpan key={k} {...font} fill={c.colour} fillOpacity={c.opacity} stroke={fx?.kind === 'outline' ? fxc!.colour : undefined} strokeWidth={fx?.kind === 'outline' ? Math.max(2, o.size * 0.04) : undefined}>
+          {text}
+        </TSpan>
+      );
+    });
+  return (
+    <G>
+      {fx?.kind === 'shadow' && <Text {...base} x={op.x + op.size * 0.04} y={op.y + op.size * 0.06}>{spans('shadow')}</Text>}
+      {fx?.kind === 'glow' && <Text {...base}>{spans('glow')}</Text>}
+      <Text {...base}>{spans('fill')}</Text>
+    </G>
+  );
+}
+
+const GROUP_ROWS = Platform.OS !== 'web';
+
 export const SceneSvg = forwardRef<unknown, { ops: Op[]; width: number; height: number; scale: number; testID?: string }>(function SceneSvg({ ops, width, height, scale, testID }, ref) {
   const key = `s${++uid}`;
   const defs: ReactNode[] = [];
-  const body: ReactNode[] = ops.map((op, i) => {
+  const draw = (op: Op, i: number): ReactNode => {
     const id = `${key}-${i}`;
     switch (op.kind) {
       case 'rect': {
@@ -108,7 +150,21 @@ export const SceneSvg = forwardRef<unknown, { ops: Op[]; width: number; height: 
       case 'text':
         return <TextOp key={i} op={op} />;
     }
-  });
+  };
+  const body: ReactNode[] = [];
+  for (let i = 0; i < ops.length; i++) {
+    const op = ops[i];
+    if (GROUP_ROWS && op.kind === 'text') {
+      let j = i + 1;
+      while (j < ops.length && ops[j].kind === 'text' && sameRow(op, ops[j] as TextOpT)) j++;
+      if (j - i > 1) {
+        body.push(<RowOp key={i} ops={ops.slice(i, j) as TextOpT[]} />);
+        i = j - 1;
+        continue;
+      }
+    }
+    body.push(draw(op, i));
+  }
   return (
     <Svg ref={ref as never} width={width * scale} height={height * scale} viewBox={`0 0 ${width} ${height}`} testID={testID}>
       <Defs>{defs}</Defs>

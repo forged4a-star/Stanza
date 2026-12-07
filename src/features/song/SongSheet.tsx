@@ -17,7 +17,7 @@ import { VideoList } from '../video/VideoList';
 import { Share, Platform } from 'react-native';
 import { roomFor, shareSong, stopSharing, useCollab } from '../../collab/collab';
 
-export type SongSheetAction = 'versions' | 'sound' | 'image' | 'replay';
+export type SongSheetAction = 'versions' | 'sound' | 'replay';
 
 export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onClose: () => void; onOpen: (a: SongSheetAction) => void }) {
   const t = useTheme();
@@ -256,7 +256,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
             </WithCopy>
             <ToggleRow label="Title and [Verse] labels when copying" hint="Off: just the words, a blank line between sections" value={labels} onChange={setLabels} testID="copy-labels" />
             <Button title="PDF lyric sheet" icon="document-outline" onPress={() => run('pdf-lyrics')} busy={busy === 'pdf-lyrics'} />
-            <Button title="Lyric card (picture)" icon="image-outline" onPress={() => onOpen('image')} testID="open-card-image" />
+            <Button title="Lyric card studio (pictures)" icon="image-outline" onPress={() => doc && router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id } })} testID="open-card-image" />
             <SectionTitle>Chords and melody</SectionTitle>
             <Row>
               <Text style={{ color: t.textDim, flex: 1 }}>Transpose {transpose > 0 ? `+${transpose}` : transpose}</Text>

@@ -157,25 +157,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       assert.match(await id('section-0').innerText(), /beta line two/);
     });
 
-    await check('lyric card: a picture of a section, as a real PNG', async () => {
-      await id('open-song-sheet').click();
-      await page.getByRole('tab', { name: 'Export' }).click();
-      await id('open-card-image').click();
-      await id('card-image-sheet').waitFor();
-      await page.waitForTimeout(450);
-      await id('cardimg-preview').waitFor();
-      assert.match(await id('cardimg-preview').innerText(), /alpha line one/);
-      await id('cardimg-theme-ink').click();
-      await id('cardimg-ratio').getByRole('tab', { name: /Tall/ }).click();
-      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), id('cardimg-share').click()]);
-      assert.match(dl.suggestedFilename(), /Batch Three - card\.png/);
-      const chunks = [];
-      for await (const c of await dl.createReadStream()) chunks.push(c);
-      const bytes = Buffer.concat(chunks);
-      assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
-      assert.ok(bytes.length > 2000);
-      await closeSheet();
-    });
+    // the lyric card check lives in cards.e2e.cjs now (Card Studio)
 
     await check('writing stats and the ring on the song list', async () => {
       await page.waitForTimeout(4600); // stats are written to the device a few seconds after the last edit

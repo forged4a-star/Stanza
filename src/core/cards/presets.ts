@@ -138,6 +138,11 @@ export function remixColours(spec: CardSpec, seed: number): CardSpec {
   const moods = family?.moods ?? MOODS;
   const choices = PALETTES.filter((p) => moods.includes(p.mood) && p.bg !== spec.background.base);
   const pick = choices[Math.floor(rand(seed)() * choices.length)] ?? PALETTES[0];
+  return applyPalette(spec, pick);
+}
+
+/** Recolour a card with a palette, keeping its layout. */
+export function applyPalette(spec: CardSpec, pick: Palette): CardSpec {
   const recoloured = merge(spec, colours(pick));
   // gradients take the palette's pair (and accent for three stops)
   if (spec.background.stops.length === 3) recoloured.background.stops = [pick.bg, pick.bg2, pick.accent];

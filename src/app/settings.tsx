@@ -53,6 +53,9 @@ export default function SettingsScreen() {
         <ToggleRow label="Cliché and repetition flags" hint="Off by default" value={s.clicheFlags} onChange={(v) => s.set({ clicheFlags: v })} />
         <ToggleRow label="Idea of the day" hint="A writing prompt on the song list. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
         <View style={{ paddingHorizontal: space.lg }}>
+          <SectionTitle>Lyric cards</SectionTitle>
+          <Field label="Artist name on cards" value={s.artistName} onChangeText={(v) => s.setLive({ artistName: v })} placeholder="e.g. Sam Rivers" testID="settings-artist" />
+          <Field label="Handle on cards" value={s.handle} onChangeText={(v) => s.setLive({ handle: v })} placeholder="@yourname" autoCapitalize="none" autoCorrect={false} testID="settings-handle" />
           <SectionTitle>Chord player</SectionTitle>
           <VolumeSlider />
           <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.sm }}>Sound output</Text>

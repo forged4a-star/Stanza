@@ -264,6 +264,7 @@ export interface SongListItem {
   pinned: boolean;
   folderId: string | null;
   updatedAt: number;
+  createdAt: number;
   openedAt: number;
   tags: string[];
   /** first non-empty lyric line */
@@ -313,7 +314,7 @@ export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongLi
   }
   const order = q.sort === 'title' ? 'pinned DESC, title COLLATE NOCASE' : q.sort === 'opened' ? 'pinned DESC, opened_at DESC, rowid DESC' : 'pinned DESC, updated_at DESC, rowid DESC';
   const rows = await d.all<Row>(
-    `SELECT id, title, status, pinned, folder_id, updated_at, opened_at, deleted_at, search_text,
+    `SELECT id, title, status, pinned, folder_id, created_at, updated_at, opened_at, deleted_at, search_text,
        (SELECT group_concat(tag, ',') FROM song_tags WHERE song_id = songs.id) AS tags,
        (SELECT l.text FROM lines l JOIN sections s ON s.id = l.section_id WHERE s.song_id = songs.id AND trim(l.text) != '' ORDER BY s.sort, l.sort LIMIT 1) AS preview,
        (SELECT COUNT(*) FROM lines l JOIN sections s ON s.id = l.section_id WHERE s.song_id = songs.id AND trim(l.text) != '') AS n_lines,
@@ -336,6 +337,7 @@ export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongLi
       pinned: !!r.pinned,
       folderId: r.folder_id ?? null,
       updatedAt: Number(r.updated_at),
+      createdAt: Number(r.created_at),
       openedAt: Number(r.opened_at),
       deletedAt: r.deleted_at == null ? null : Number(r.deleted_at),
       tags: r.tags ? String(r.tags).split(',') : [],

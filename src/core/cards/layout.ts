@@ -52,9 +52,30 @@ const LABEL_SPACE = 60;
 
 const FONT_OF: Record<FontId, Parameters<typeof estimateWidth>[2]> = { sans: 'Inter', serif: 'Lora', display: 'Lora', hand: 'Caveat', mono: 'JetBrainsMono', grotesk: 'SpaceGrotesk', system: 'Inter' };
 
+export type CardMeasurer = (text: string, size: number, font: FontId, weight: 1 | 2 | 3) => number;
+let measurer: CardMeasurer | null = null;
+const measured = new Map<string, number>();
+
+/** Measure with the real fonts where the platform can (the browser's canvas); otherwise widths are estimated. */
+export function setCardMeasurer(m: CardMeasurer | null): void {
+  measurer = m;
+  measured.clear();
+}
+
 /** Width of text on a card at a size, with the card's font, weight and letter spacing. */
 export function textWidth(text: string, size: number, font: FontId, weight: 1 | 2 | 3, letterSpacing = 0): number {
-  return estimateWidth(text, size, FONT_OF[font], weight > 1) + letterSpacing * size * [...text].length;
+  let w: number;
+  if (measurer) {
+    const k = `${font}|${weight}|${size}|${text}`;
+    const hit = measured.get(k);
+    if (hit !== undefined) w = hit;
+    else {
+      w = measurer(text, size, font, weight);
+      if (measured.size > 20000) measured.clear();
+      measured.set(k, w);
+    }
+  } else w = estimateWidth(text, size, FONT_OF[font], weight > 1);
+  return w + letterSpacing * size * [...text].length;
 }
 
 function applyCase(s: string, c: CardSpec['text']['case']): string {

@@ -9,6 +9,8 @@ import { sanitizeCustom } from '../ui/lookCode';
 export type ThemePref = 'system' | 'light' | 'dark';
 export type { PaletteName } from '../ui/themeEngine';
 import type { PaletteName } from '../ui/themeEngine';
+import { DEFAULT_HOME, normalizeHome, type HomeLayout } from '../core/home/blocks';
+import { DEFAULT_LIBRARY, normalizeLibraryPrefs, type LibraryPrefs } from '../core/library/view';
 
 export interface Settings {
   theme: ThemePref;
@@ -74,6 +76,19 @@ export interface Settings {
   suggestBorrowed: boolean;
   suggestSecondary: boolean;
   suggestPivots: boolean;
+  /** shown on lyric cards */
+  artistName: string;
+  handle: string;
+  /** favourite lyric card presets */
+  cardFavs: string[];
+  /** what the app opens on */
+  startScreen: 'home' | 'write';
+  /** the blocks on Home, in order */
+  home: HomeLayout;
+  /** how the song library is shown, and saved views */
+  library: LibraryPrefs;
+  /** words under the icons in the bottom bar */
+  navLabels: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -113,6 +128,13 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestBorrowed: false,
   suggestSecondary: false,
   suggestPivots: false,
+  artistName: '',
+  handle: '',
+  cardFavs: [],
+  startScreen: 'home',
+  home: DEFAULT_HOME,
+  library: DEFAULT_LIBRARY,
+  navLabels: true,
 };
 
 interface SettingsStore extends Settings {
@@ -143,7 +165,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     const db = await getDb();
     const saved = await repo.getSetting<Partial<Settings>>(db, 'prefs', {});
     // saved looks and tweaks may be from another version or hand-edited: keep only what is valid
-    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), loaded: true });
+    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], loaded: true });
   },
   set: (patch) => {
     set(patch);

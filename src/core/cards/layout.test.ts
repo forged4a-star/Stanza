@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutCard, paginate } from './layout';
+import { layoutCard, paginate, textWidth } from './layout';
 import { DEFAULT_SPEC, parseSpec, type CardContent, type CardSpec } from './spec';
 
 const content = (lines: string[], extra: Partial<CardContent> = {}): CardContent => ({
@@ -137,5 +137,32 @@ describe('paginate', () => {
   });
   it('a short section is one page', () => {
     expect(paginate(spec(), content(['one', 'two']))).toHaveLength(1);
+  });
+});
+
+describe('real text measuring', () => {
+  it('uses a registered measurer for widths, and goes back to the estimate when it is removed', async () => {
+    const { setCardMeasurer } = await import('./layout');
+    const est = textWidth('hello', 50, 'sans', 1);
+    setCardMeasurer((text, size) => text.length * size);
+    try {
+      expect(textWidth('hello', 50, 'sans', 1)).toBe(250);
+      expect(textWidth('hello', 50, 'sans', 1, 0.1)).toBe(250 + 0.1 * 50 * 5);
+    } finally {
+      setCardMeasurer(null);
+    }
+    expect(textWidth('hello', 50, 'sans', 1)).toBe(est);
+  });
+
+  it('places the next word one measured space after the last', async () => {
+    const { setCardMeasurer, layoutCard: lay } = await import('./layout');
+    setCardMeasurer((text, size) => text.length * size * 0.5);
+    try {
+      const l = lay({ ...DEFAULT_SPEC, text: { ...DEFAULT_SPEC.text, size: 40 } }, { lineIds: ['a'], lines: [{ id: 'a', text: 'ab cde', chords: [] }], highlights: [], title: '', artist: '', handle: '', sectionLabel: '' });
+      expect(l.runs[0].width).toBe(40);
+      expect(l.runs[1].x - l.runs[0].x).toBe(40 + 20);
+    } finally {
+      setCardMeasurer(null);
+    }
   });
 });
