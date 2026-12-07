@@ -158,6 +158,21 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX videos_song ON videos(song_id, updated_at);
   `,
+  // 5: lyric card styles and the last card made for each song
+  `
+  CREATE TABLE card_styles (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    spec TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE song_cards (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    spec TEXT NOT NULL,
+    content TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

@@ -5,6 +5,7 @@
 import { compact, type EditEvent } from '../core/lyrics/replay';
 import { parseGoal, type Goal } from '../core/song/goals';
 import { parseProject, type VideoProject } from '../core/video/types';
+import { parseSpec, type CardContent, type CardSpec } from '../core/cards/spec';
 import {
   type ChordBar,
   type Folder,
@@ -1166,4 +1167,44 @@ export async function deleteVideo(d: SqlDriver, id: string): Promise<VideoProjec
   const p = await getVideo(d, id);
   await d.run(`DELETE FROM videos WHERE id = ?`, [id]);
   return p;
+}
+
+// ------------------------------------------------------------------ lyric cards
+
+export interface CardStyle {
+  id: string;
+  name: string;
+  spec: CardSpec;
+  createdAt: number;
+}
+
+export async function listCardStyles(d: SqlDriver): Promise<CardStyle[]> {
+  const rows = await d.all<Row>(`SELECT id, name, spec, created_at FROM card_styles ORDER BY created_at DESC, rowid DESC`);
+  return rows.map((r) => ({ id: r.id, name: r.name, spec: parseSpec(parseJson(r.spec, {})), createdAt: Number(r.created_at) }));
+}
+
+export async function saveCardStyle(d: SqlDriver, name: string, spec: CardSpec): Promise<string> {
+  const id = newId();
+  await d.run(`INSERT INTO card_styles (id, name, spec, created_at) VALUES (?, ?, ?, ?)`, [id, name.trim().slice(0, 60) || 'My style', JSON.stringify(spec), Date.now()]);
+  return id;
+}
+
+export async function deleteCardStyle(d: SqlDriver, id: string): Promise<void> {
+  await d.run(`DELETE FROM card_styles WHERE id = ?`, [id]);
+}
+
+export async function getSongCard(d: SqlDriver, songId: string): Promise<{ spec: CardSpec; content: CardContent } | null> {
+  const r = await d.first<Row>(`SELECT spec, content FROM song_cards WHERE song_id = ?`, [songId]);
+  if (!r) return null;
+  const content = parseJson<CardContent | null>(r.content, null);
+  if (!content || !Array.isArray(content.lineIds)) return null;
+  return { spec: parseSpec(parseJson(r.spec, {})), content };
+}
+
+export async function saveSongCard(d: SqlDriver, songId: string, spec: CardSpec, content: CardContent): Promise<void> {
+  await d.run(
+    `INSERT INTO song_cards (song_id, spec, content, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(song_id) DO UPDATE SET spec = excluded.spec, content = excluded.content, updated_at = excluded.updated_at`,
+    [songId, JSON.stringify(spec), JSON.stringify(content), Date.now()]
+  );
 }

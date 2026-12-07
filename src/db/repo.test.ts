@@ -306,3 +306,34 @@ describe('videos', () => {
     expect(v!.user_version).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe('card styles and song cards', () => {
+  it('styles save, list newest first, delete', async () => {
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const a = await repo.saveCardStyle(db, 'First', { ...DEFAULT_SPEC, presetId: 'x' });
+    await new Promise((r) => setTimeout(r, 5));
+    const b = await repo.saveCardStyle(db, 'Second', DEFAULT_SPEC);
+    const list = await repo.listCardStyles(db);
+    expect(list.map((s) => s.name)).toEqual(['Second', 'First']);
+    expect(list[1].spec.presetId).toBe('x');
+    await repo.deleteCardStyle(db, a);
+    expect((await repo.listCardStyles(db)).map((s) => s.id)).toEqual([b]);
+  });
+  it('a song card saves, replaces, and goes with its song', async () => {
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'C' });
+    expect(await repo.getSongCard(db, doc.song.id)).toBeNull();
+    const content = { lineIds: ['a'], lines: [], highlights: ['a:1'], title: 'C', artist: '', handle: '', sectionLabel: '' };
+    await repo.saveSongCard(db, doc.song.id, DEFAULT_SPEC, content);
+    await repo.saveSongCard(db, doc.song.id, { ...DEFAULT_SPEC, presetId: 'p' }, { ...content, highlights: [] });
+    const got = (await repo.getSongCard(db, doc.song.id))!;
+    expect(got.spec.presetId).toBe('p');
+    expect(got.content.highlights).toEqual([]);
+    await db.run('DELETE FROM songs WHERE id = ?', [doc.song.id]);
+    expect(await repo.getSongCard(db, doc.song.id)).toBeNull();
+    const v = await db.first<{ user_version: number }>('PRAGMA user_version');
+    expect(v!.user_version).toBeGreaterThanOrEqual(5);
+  });
+});
