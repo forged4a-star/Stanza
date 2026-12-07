@@ -175,3 +175,35 @@ export function layoutLine(words: string[], measure: (w: string, size: number) =
   });
   return out;
 }
+
+/**
+ * Words that grow (accents, high intensity) would cover their neighbours.
+ * Given each word's current scale, this returns a sideways shift per word so
+ * every row stays centred and no word overlaps the next. Words are drawn
+ * scaled about their own centre at x + width/2 + dx.
+ */
+export function reflow(placed: Placed[], scales: number[]): number[] {
+  const dx = new Array(placed.length).fill(0);
+  const rows = new Map<number, number[]>();
+  placed.forEach((p, i) => {
+    if (!p) return;
+    if (!rows.has(p.row)) rows.set(p.row, []);
+    rows.get(p.row)!.push(i);
+  });
+  for (const idx of rows.values()) {
+    idx.sort((a, b) => placed[a].x - placed[b].x);
+    const first = placed[idx[0]];
+    const last = placed[idx[idx.length - 1]];
+    const centre = (first.x + last.x + last.width) / 2;
+    const gaps = idx.slice(1).map((j, k) => placed[j].x - (placed[idx[k]].x + placed[idx[k]].width));
+    const widths = idx.map((i) => placed[i].width * Math.max(0, scales[i] ?? 1));
+    const total = widths.reduce((a, b) => a + b, 0) + gaps.reduce((a, b) => a + b, 0);
+    let left = centre - total / 2;
+    idx.forEach((i, k) => {
+      const s = Math.max(0, scales[i] ?? 1);
+      dx[i] = left - placed[i].x - (placed[i].width * (1 - s)) / 2;
+      left += widths[k] + (gaps[k] ?? 0);
+    });
+  }
+  return dx;
+}

@@ -82,3 +82,34 @@ describe('layoutLine', () => {
     expect(p[0].size).toBeGreaterThanOrEqual(LOOKS.big.size * 0.6 - 1e-6);
   });
 });
+
+import { reflow } from './looks';
+describe('reflow', () => {
+  const measure = (w: string, size: number) => w.length * size * 0.55;
+  it('a growing word pushes its neighbours aside instead of covering them', () => {
+    const placed = layoutLine(['see', 'me', 'now'], measure, LOOKS.bold);
+    const dx = reflow(placed, [1, 1.7, 1]);
+    const left = (i: number, s: number) => placed[i].x + dx[i] + (placed[i].width * (1 - s)) / 2;
+    const right = (i: number, s: number) => placed[i].x + dx[i] + (placed[i].width * (1 + s)) / 2;
+    expect(right(0, 1)).toBeLessThanOrEqual(left(1, 1.7) + 1e-6);
+    expect(right(1, 1.7)).toBeLessThanOrEqual(left(2, 1) + 1e-6);
+  });
+  it('keeps the row centred', () => {
+    const placed = layoutLine(['see', 'me', 'now'], measure, LOOKS.bold);
+    const dx = reflow(placed, [1.3, 1.3, 1.3]);
+    const l = placed[0].x + dx[0] + (placed[0].width * (1 - 1.3)) / 2;
+    const r = placed[2].x + dx[2] + (placed[2].width * (1 + 1.3)) / 2;
+    expect(Math.abs(l - (1080 - r))).toBeLessThan(1);
+  });
+  it('changes nothing at normal size', () => {
+    const placed = layoutLine(['and', 'I', 'fall'], measure, LOOKS.bold);
+    expect(reflow(placed, [1, 1, 1]).every((d) => Math.abs(d) < 1e-9)).toBe(true);
+  });
+  it('rows are reflowed separately', () => {
+    const words = 'we keep driving through the night until the morning comes'.split(' ');
+    const placed = layoutLine(words, measure, LOOKS.bold);
+    const dx = reflow(placed, words.map((_, i) => (i === 0 ? 1.5 : 1)));
+    const row1 = placed.map((p, i) => (p.row === 1 ? dx[i] : 0));
+    expect(row1.every((d) => Math.abs(d) < 1e-9)).toBe(true);
+  });
+});

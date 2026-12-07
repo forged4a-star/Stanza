@@ -14,6 +14,7 @@ import { alpha } from '../../ui/color';
 import { Button, Chip, Icon, IconButton, Row } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { ClipsPanel } from './ClipsPanel';
+import { ExportSheet } from './ExportSheet';
 import { LineSheet } from './LineSheet';
 import { LookPanel, type LookMode } from './LookPanel';
 import { Preview } from './Preview';
@@ -28,7 +29,7 @@ const BACKGROUNDS: { id: Background; label: string }[] = [
   { id: 'transparent', label: 'Clear' },
 ];
 
-export function VideoEditor({ onExport }: { onExport?: () => void }) {
+export function VideoEditor() {
   const t = useTheme();
   const { width: winW, height: winH } = useWindowDimensions();
   const { project, lines, plan, planError, update } = useVideo();
@@ -40,6 +41,7 @@ export function VideoEditor({ onExport }: { onExport?: () => void }) {
   const [line, setLine] = useState<string | null>(null);
   const [look, setLook] = useState<LookMode | null>(null);
   const [clipsOpen, setClipsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const raf = useRef(0);
   const sound = project?.sound ?? null;
   const duration = sound ? sound.end - sound.start : 0;
@@ -134,7 +136,7 @@ export function VideoEditor({ onExport }: { onExport?: () => void }) {
           <Button compact icon="film-outline" title={`Clips (${project.clips.length})`} onPress={() => setClipsOpen(true)} testID="open-clips" />
           <Button compact icon="remove" title="" onPress={() => setZoom((z) => Math.max(0.25, z / 1.5))} testID="zoom-out" />
           <Button compact icon="add" title="" onPress={() => setZoom((z) => Math.min(4, z * 1.5))} testID="zoom-in" />
-          {onExport && <Button compact kind="primary" icon="share-outline" title="Export" onPress={onExport} testID="open-export" />}
+          <Button compact kind="primary" icon="share-outline" title="Export" onPress={() => (player.pause(), setPlaying(false), setExportOpen(true))} testID="open-export" />
         </Row>
       </View>
 
@@ -176,6 +178,7 @@ export function VideoEditor({ onExport }: { onExport?: () => void }) {
       <LineSheet lineId={line} onClose={() => setLine(null)} />
       <LookPanel mode={look} onClose={() => setLook(null)} />
       <ClipsPanel visible={clipsOpen} onClose={() => setClipsOpen(false)} />
+      <ExportSheet visible={exportOpen} onClose={() => setExportOpen(false)} />
     </ScrollView>
   );
 }

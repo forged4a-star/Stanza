@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
-import { layoutLine, LOOKS, type Placed } from '../../core/video/looks';
+import { layoutLine, LOOKS, reflow, type Placed } from '../../core/video/looks';
 import { fontFor } from '../../core/video/measure';
 import { measurer } from '../../video/textMeasure';
 import type { RenderPlan } from '../../core/video/plan';
@@ -38,6 +38,19 @@ export function Preview({ plan, time, playing, width, solid, clips }: { plan: Re
     [plan]
   );
 
+  // growing words push their neighbours aside (the same rule as the export)
+  const shifts = useMemo(() => {
+    const m = new Map<number, number[]>();
+    if (!frame || !plan) return m;
+    const scales = new Map<number, number[]>();
+    for (const w of frame.words) {
+      if (!scales.has(w.line)) scales.set(w.line, new Array(plan.lines[w.line].words.length).fill(1));
+      scales.get(w.line)![w.word] = Math.max(1, w.scale);
+    }
+    for (const [li, sc] of scales) if (layouts[li]) m.set(li, reflow(layouts[li], sc));
+    return m;
+  }, [frame, plan, layouts]);
+
   const transparent = solid === 'transparent';
   return (
     <View
@@ -51,6 +64,7 @@ export function Preview({ plan, time, playing, width, solid, clips }: { plan: Re
         const line = plan!.lines[w.line];
         const placed = layouts[w.line]?.[w.word];
         if (!placed) return null;
+        const shift = shifts.get(w.line)?.[w.word] ?? 0;
         const look = LOOKS[line.look];
         const size = placed.size * k;
         return (
@@ -58,7 +72,7 @@ export function Preview({ plan, time, playing, width, solid, clips }: { plan: Re
             key={`${w.line}-${w.word}`}
             style={{
               position: 'absolute',
-              left: (placed.x + w.dx) * k,
+              left: (placed.x + w.dx + shift) * k,
               top: (placed.y + w.dy) * k - size * 0.65,
               fontSize: size,
               lineHeight: size * 1.3,

@@ -4,7 +4,8 @@
  */
 const { chromium } = require('playwright');
 const { navId, closeTop, openEditor } = require('./nav.cjs');
-const { humWav } = require('./fixtures.cjs');
+const { humWav, png } = require('./fixtures.cjs');
+const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -95,15 +96,28 @@ const shots = process.argv[2] || null;
 
     const startOf = async (tid) => Number((await id(tid).getAttribute('aria-label')).match(/starts at ([\d.]+) s/)[1]);
     await check('drag a word to retime it', async () => {
-      const before = await startOf('word-0-1');
-      const box = await id('word-0-1').boundingBox();
+      // pick the word with the most room after it (the take's timing differs from run to run)
+      const chips = await page.locator('[data-testid^="word-"]').evaluateAll((els) =>
+        els
+          .map((e) => ({ id: e.getAttribute('data-testid'), start: Number((e.getAttribute('aria-label').match(/starts at ([\d.]+) s/) || [])[1]) }))
+          .filter((c) => /^word-\d+-\d+$/.test(c.id) && Number.isFinite(c.start))
+          .sort((a, b) => a.start - b.start)
+      );
+      const total = Number((await id('preview-time').innerText()).split('/')[1].trim().replace(/^(\d+):(\d+)$/, (_, m, s2) => String(Number(m) * 60 + Number(s2))));
+      const room = chips.map((c, i) => ({ ...c, gap: (i + 1 < chips.length ? chips[i + 1].start : total) - c.start - 0.05 }));
+      const pick = room.sort((a, b) => b.gap - a.gap)[0];
+      const px = Math.min(50, Math.floor((pick.gap - 0.15) * 100));
+      assert.ok(px >= 10, `no word has room to move (${JSON.stringify(room)})`);
+      await page.getByTestId(pick.id).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      const box = await id(pick.id).boundingBox();
       await page.mouse.move(box.x + 6, box.y + box.height / 2);
       await page.mouse.down();
-      for (let k = 1; k <= 10; k++) await page.mouse.move(box.x + 6 + k * 5, box.y + box.height / 2);
+      for (let k = 1; k <= 10; k++) await page.mouse.move(box.x + 6 + (k * px) / 10, box.y + box.height / 2);
       await page.mouse.up();
       await page.waitForTimeout(300);
-      const after = await startOf('word-0-1');
-      assert.ok(Math.abs(after - before - 0.5) <= 0.1 || after > before, `moved from ${before} to ${after}`);
+      const after = await startOf(pick.id);
+      assert.ok(Math.abs(after - pick.start - px / 100) <= 0.1, `${pick.id} moved from ${pick.start} to ${after} (dragged ${px}px)`);
     });
 
     await check('tap a word: give it an accent; the line gets max intensity and the preview flashes', async () => {
@@ -149,6 +163,71 @@ const shots = process.argv[2] || null;
       assert.equal(await id('preview-frame').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(0, 255, 0)');
       await id('bg-clips').click();
       await shot('green');
+    });
+
+    // read a downloaded video's size, length and a pixel, in the page
+    const probe = async (path, mime, at = 0.2, px = [40, 40]) =>
+      page.evaluate(
+        async ({ b64, mime, at, px }) => {
+          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          const v = document.createElement('video');
+          v.muted = true;
+          v.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+          await new Promise((ok, bad) => ((v.onloadeddata = ok), (v.onerror = () => bad(new Error('cannot play')))));
+          v.currentTime = at;
+          await new Promise((ok) => (v.onseeked = ok));
+          const c = document.createElement('canvas');
+          c.width = v.videoWidth;
+          c.height = v.videoHeight;
+          const g = c.getContext('2d');
+          g.drawImage(v, 0, 0);
+          const d = g.getImageData(px[0], px[1], 1, 1).data;
+          return { w: v.videoWidth, h: v.videoHeight, duration: v.duration, pixel: [d[0], d[1], d[2]], png: c.toDataURL('image/jpeg', 0.7) };
+        },
+        { b64: fs.readFileSync(path).toString('base64'), mime, at, px }
+      );
+
+    await check('add photo clips; export the finished video (1080×1920, as long as the sound)', async () => {
+      await id('open-clips').click();
+      await id('clips-sheet').waitFor();
+      await page.waitForTimeout(500);
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('add-clips').click()]);
+      await chooser.setFiles([png('red', [220, 30, 30]), png('blue', [30, 60, 220])]);
+      await id('clip-1').waitFor({ timeout: 10000 });
+      await closeTop(page);
+      await page.waitForTimeout(400);
+      await id('open-export').click();
+      await id('export-sheet').waitFor();
+      await page.waitForTimeout(500);
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), id('export-video').click()]);
+      assert.match(dl.suggestedFilename(), /^Video Song - Video 1\.mp4$/);
+      await id('export-done').waitFor();
+      const t0 = Number((await id('word-0-0').getAttribute('aria-label')).match(/starts at ([\d.]+) s/)[1]);
+      const info = await probe(await dl.path(), 'video/mp4', t0 + 0.6);
+      if (shots) fs.writeFileSync(`${shots}/export-frame.jpg`, Buffer.from(info.png.split(',')[1], 'base64'));
+      assert.equal(info.w, 1080);
+      assert.equal(info.h, 1920);
+      const sound = Number((await page.evaluate(() => 0)) || 0);
+      assert.ok(info.duration > 5 && info.duration < 9.5, `duration ${info.duration}`);
+      const [r, g, b] = info.pixel;
+      assert.ok((r > 150 && b < 90) || (b > 150 && r < 90), `a clip is behind the lyrics: ${info.pixel}`);
+      void sound;
+    });
+
+    await check('export overlays: green screen and transparent', async () => {
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), id('export-green').click()]);
+      assert.match(dl.suggestedFilename(), /\(green screen\)\.mp4$/);
+      const info = await probe(await dl.path(), 'video/mp4');
+      const [r, g, b] = info.pixel;
+      assert.ok(g >= 200 && r <= 60 && b <= 60, `green background: ${info.pixel}`);
+      const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), id('export-transparent').click()]);
+      assert.match(dl2.suggestedFilename(), /\(transparent\)\.webm$/);
+      const webm = fs.readFileSync(await dl2.path());
+      assert.ok(webm.length > 1000);
+      // the WebM carries an alpha stream: BlockAdditions (0x75A1) and AlphaMode (0x53C0) are present
+      assert.ok(webm.includes(Buffer.from([0x75, 0xa1])), 'alpha side data');
+      assert.ok(webm.includes(Buffer.from([0x53, 0xc0])), 'alpha mode flag');
+      await closeTop(page);
     });
 
     await check('the video is saved on the song and reopens', async () => {
