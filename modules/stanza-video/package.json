@@ -1,0 +1,7 @@
+{
+  "name": "stanza-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stanza's lyric video encoder for Android (Media3 Transformer).",
+  "main": "index.ts"
+}

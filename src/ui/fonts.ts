@@ -13,7 +13,8 @@ import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold';
 import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 
-const ASSETS = {
+/** every bundled font module, by its family name (the video exporter reads the files) */
+export const ASSETS = {
   Caveat_500Medium,
   Caveat_700Bold,
   Fraunces_500Medium,

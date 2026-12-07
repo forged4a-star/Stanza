@@ -58,6 +58,15 @@ describe('buildPlan', () => {
       expect(wordIn(pl, 40, 0, 0)).toBeDefined();
     }
   });
+  it('carries the cut list for the phone exporter, matching the frames', () => {
+    const pl = plan(project());
+    expect(pl.cuts.length).toBeGreaterThan(0);
+    expect(pl.cuts[0].start).toBe(0);
+    expect(pl.cuts[pl.cuts.length - 1].end).toBeCloseTo(10, 6);
+    const c = pl.cuts[1];
+    expect(pl.frames[Math.ceil(c.start * 30) + 1].clip!.index).toBe(c.clip);
+    expect(plan(project({ background: 'green' })).cuts).toEqual([]);
+  });
   it('clip frames point inside their clip', () => {
     const pl = plan(project());
     const f = pl.frames[100];

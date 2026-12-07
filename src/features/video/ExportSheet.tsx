@@ -11,6 +11,7 @@ import { alpha } from '../../ui/color';
 import { Button, SectionTitle } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { canExport, exportVideo, type ExportResult } from '../../video/exporter';
+import { clipExists } from '../../video/media';
 import { saveToGallery, savesToGallery, shareVideo } from '../../video/save';
 
 const PLAN_ERRORS = { 'too-long': 'Pick up to 90 seconds first (Part and sound).', 'no-sound': 'Pick a sound first.', 'nothing-timed': 'Time your lyrics first.' };
@@ -25,7 +26,16 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
   if (!project) return null;
 
   const run = async (bg: Background) => {
-    const plan = buildPlan({ ...project, background: bg }, lines);
+    // clips whose files are gone are left out (their time goes to the neighbours) and listed afterwards
+    const missing: string[] = [];
+    const clips = await Promise.all(
+      project.clips.map(async (c) => {
+        const ok = await clipExists(c.file).catch(() => false);
+        if (!ok) missing.push(c.file);
+        return ok ? { ...c, missing: undefined } : { ...c, missing: true };
+      })
+    );
+    const plan = buildPlan({ ...project, clips, background: bg }, lines);
     if ('error' in plan) return toast(PLAN_ERRORS[plan.error]);
     setBusy(bg);
     setDone(null);
@@ -34,6 +44,7 @@ export function ExportSheet({ visible, onClose }: { visible: boolean; onClose: (
     try {
       const name = `${doc?.song.title.trim() || 'Untitled'} - ${project.title}`;
       const r = await exportVideo(plan, setProgress, abort.current.signal, name);
+      r.skipped = [...new Set([...missing, ...r.skipped])];
       setDone(r);
       if (Platform.OS === 'web' && r.bytes) await shareFile(r.name, r.mime, r.bytes);
     } catch (e) {

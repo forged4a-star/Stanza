@@ -37,6 +37,8 @@ export interface RenderPlan {
   solid: string;
   lines: { lineId: string; words: string[]; look: LookId }[];
   clips: ClipRef[];
+  /** the clip cuts the frames were made from (the phone exporter assembles clips from these) */
+  cuts: Cut[];
   sound: SoundRef | null;
 }
 
@@ -168,6 +170,7 @@ export function buildPlan(p: VideoProject, lines: VideoLine[]): RenderPlan | Pla
     solid,
     lines: planLines.map((pl) => ({ lineId: pl.line.lineId, words: pl.line.words.map((w) => w.text), look: pl.look })),
     clips: p.clips,
+    cuts,
     sound: p.sound,
   };
 }
