@@ -460,3 +460,18 @@ export function startTransport(bars: ChordBar[], opts: TransportOptions): Schedu
   }
   return schedule;
 }
+
+/** the sample rate sounds should be rendered at to play without resampling */
+export function outputRate(): number {
+  return context().sampleRate;
+}
+
+/**
+ * Play already-rendered audio at an audio-clock time (default: right away),
+ * through the master volume and limiter. Returns a stop that fades it out.
+ */
+export function playPcm(data: Float32Array, at = 0): { stop: () => void; start: number; end: number } {
+  const c = context();
+  const v = playBuffer(toBuffer(data), at || c.currentTime + 0.05, data.length / c.sampleRate);
+  return { stop: () => fadeOut(v, c.currentTime), start: v.start, end: v.end };
+}

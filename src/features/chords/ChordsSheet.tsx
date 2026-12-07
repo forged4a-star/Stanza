@@ -19,7 +19,8 @@ import { PROGRESSIONS, realiseProgression, suggestNext } from '../../core/music/
 import { keyName, parseChord, parseKey, romanNumeral, type Key } from '../../core/music/theory';
 import { sectionDisplayNames } from '../../core/model';
 import { useSettings } from '../../store/settings';
-import { findLine, useSong } from '../../store/song';
+import { findLine, flushSaves, useSong } from '../../store/song';
+import { router } from 'expo-router';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, toast } from '../../ui/Dialogs';
 import { Button, Chip, Icon, IconButton, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
@@ -161,6 +162,17 @@ function PlayTab() {
   };
   return (
     <View>
+      <Button
+        icon="people-outline"
+        title="Backing band (drums and bass)"
+        onPress={async () => {
+          stopPlayer();
+          await flushSaves();
+          router.push(`/band/${doc.song.id}`);
+        }}
+        style={{ alignSelf: 'flex-start', marginBottom: space.md }}
+        testID="open-band"
+      />
       {playable.length === 0 && <Text style={{ color: t.textDim, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip label="Whole song" selected={scope === 'song'} onPress={() => setScope('song')} />
