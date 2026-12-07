@@ -610,3 +610,55 @@ Also: tab rows with five or more options now scroll sideways instead of cutting 
 - A section's menu has **Copy the words**, and the setlist page has **Copy the run sheet**.
 - On the phone this uses `expo-clipboard` (a new native module, so it needs the new build; it is not in Expo Go's older builds of this app). In the browser it uses the browser clipboard, with a fallback. If the clipboard is blocked, the text is shown in a box to select by hand.
 - The lockfile gained only the one `expo-clipboard` entry (Expo's own installer is blocked in this environment, so it was added by hand and checked with `npm ci`).
+
+## Lyric videos ("edit" export)
+
+Song tab → Export → Lyric videos (or a take's menu → "Make a video from this take").
+- **Set-up**: pick the sections, the sound (a take or an imported file) and the stretch to use (90 s at most), then "Time my lyrics". The app listens to the singing and places every word; each line shows how sure it is.
+- **Editor**:
+  - preview over your clips
+  - a timeline where you drag word chips to fix the timing
+  - per-line and per-word intensity sliders (low / mid / max; max gives rapid clip bursts, flashes and shakes)
+  - accent words
+  - five looks
+  - clips and photos you drop in
+- **Export**:
+  - a full video over clips
+  - green screen, black or **transparent** overlays for CapCut
+  - On a PC: WebM (transparent) or MP4.
+  - On Android: H.264 + AAC through a native Media3 module (`modules/stanza-video`).
+- **Verified**:
+  - unit tests on alignment, intensity, cuts, layout and plan
+  - 11 browser checks, including real encoded files
+  - The Android module **compiles in CI** (run 47750776784, APK built).
+
+### Not tried on a phone (please check)
+1. Export a video over 3+ clips on Android, then play it in the gallery (sound in sync, no black frames).
+2. A green-screen export, keyed in CapCut.
+3. Time lyrics on a real sung take (a noisy room, a quiet voice).
+4. Dragging word chips with a finger on the timeline.
+5. A max-intensity burst over 20+ short clips (phone speed).
+
+## Lyric Card Studio
+
+Song tab → Export → "Lyric card studio", or a section's menu → "Make a lyric card".
+- **322 presets**: 16 families × 2 variants × mood-matched palettes, in 16 categories. Search, favourites (♥), "Surprise me" and "New colours" (same layout, another palette).
+- **Text**:
+  - which lines go on the card
+  - tap words to make them stand out (colour, marker, underline, box, bold)
+  - font, weight, case, alignment, size (fit or fixed), line and letter spacing, colours, chords over the words
+- **Colours**: 42 palettes, plus solid, gradient (2–3 stops, any angle), glow, 5 patterns, your own photo (darken and tint), film grain and dark edges.
+- **Extras**: 5 shapes (4:5, square, story, 16:9, 3:4), margin, 5 frames, shadow/outline/glow, quote marks, accent bar, divider, part name.
+- **Credits**: title, artist name, handle (also in Settings → Lyric cards), footer, position, alignment, colour.
+- **Undo and redo** cover every change.
+- **Saved styles** can be copied as a code (`stanza-card/1/…`) and pasted on any song or device.
+- **Save**: one PNG (1080 wide), or a **carousel**, where long passages split into several cards that each stay readable, numbered 1/3, 2/3… On the phone the cards go to your photos; in the browser they download.
+- **Verified**:
+  - 551 unit tests
+  - 9 browser checks: presets, every panel, undo, style codes across songs, PNG size and colour, carousel, reopening
+  - the full 21-suite regression
+
+### Not tried on a phone
+1. Fonts on the phone PNG match the preview (react-native-svg's toDataURL).
+2. A photo background picked from the gallery.
+3. The carousel save to the gallery (several files at once).
