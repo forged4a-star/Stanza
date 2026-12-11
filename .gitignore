@@ -50,3 +50,4 @@ stanza-source.zip
 
 # Desktop and web builds
 dist-pages/
+*-failure.png
