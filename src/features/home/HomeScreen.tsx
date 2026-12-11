@@ -4,6 +4,7 @@
  * and offers whole layouts.
  */
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { PresetNote } from '../worlds/PresetNote';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -64,6 +65,8 @@ export function HomeScreen() {
             </>
           )}
         </Row>
+
+        <PresetNote style={{ marginBottom: space.md }} />
 
         {editing && (
           <View style={{ marginBottom: space.lg }}>

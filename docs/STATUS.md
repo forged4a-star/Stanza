@@ -844,3 +844,41 @@ The app now opens on **Choose a world**. A world keeps one project's songs, stor
    - A world deleted on one device comes back from the other device's sync file. Deletions aren't carried yet; that's stage 4.
    - An idea moved to another world doesn't carry the move through a sync file, because ideas have no edit time. Songs and setlists do.
    - Songs that arrive through live co-writing land in Open World.
+
+## Interface styles, stage 1 (Dec 11)
+
+The app now has **interface styles** (presets). A style sets the colours, type, corners, rule weight and the shape of the main screens. Design: `docs/superpowers/specs/2026-12-11-ui-presets-design.md`. Plan: `docs/superpowers/plans/2026-12-11-ui-presets-stage1.md`.
+
+1. **Poster + Tabs** is the new default.
+   - Muted dark with a sand accent, square corners, hairline rules and mono labels.
+   - **Choose a world** shows posters: the world you were in last is a big poster, the others two to a row. Each takes the world's colour, with a faint halftone texture.
+   - **A world's home** is its poster, then edge-to-edge tabs:
+     - Songs: Open Songs, the world's songs and ideas, Organise
+     - Story and Comics: say "Coming in the next update"
+     - Cast: characters and places, plus a link to the full page
+   - Shared pieces follow the style:
+     - square buttons, chips, toggles and toasts
+     - outlined plain buttons
+     - edge-to-edge tabs with a 2px accent underline in place of the segmented pills
+     - mono section labels
+     - a bottom bar with an accent underline and a square capture button
+   - Always dark, whatever the phone's setting.
+2. **Legacy** is the app as it was: the 32 looks, light or dark, and every tweak. It is drawn by exactly the same code path as before.
+3. **Settings → Interface style** shows every style as a small preview. Tapping one applies it at once.
+   - On a style other than Legacy, Look & feel keeps the accent colour, the fonts, lyric size and line spacing. The looks gallery, light/dark, shape and background controls are Legacy's.
+4. **A one-time "New look" note** appears on the world chooser and on Home. It offers Got it, Use Legacy, and See styles.
+5. The style travels in the sync file with the look ("use the look from your other device").
+6. **Verified**:
+   - Unit tests `src/ui/presets.test.ts`:
+     - contrast for every style
+     - Legacy equals the old theme exactly
+     - always dark
+     - which tweaks apply
+     - fallback for an unknown style
+   - Browser test `e2e/presets.e2e.cjs`, 8 checks: the gallery, applying a style, posters, world tabs (including Cast and Songs), surviving a reload, Settings and Look & feel on a style, and back to Legacy.
+   - The older browser suites run on Legacy. The e2e build sets `EXPO_PUBLIC_DEFAULT_PRESET=legacy`.
+7. **Next (stage 2)**: the other 14 styles from the mockups, and the editorial and console layouts. Then Comics, then Story.
+8. **Known limits**:
+   - Screens without their own layout (song editor, sheets) follow the style through colours, corners and type only.
+   - A few places still draw their own rounded shapes.
+   - Body text stays in the phone's font in every style. Headings, lyrics and labels use the style's fonts.
