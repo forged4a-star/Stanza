@@ -877,7 +877,17 @@ The app now has **interface styles** (presets). A style sets the colours, type, 
      - fallback for an unknown style
    - Browser test `e2e/presets.e2e.cjs`, 8 checks: the gallery, applying a style, posters, world tabs (including Cast and Songs), surviving a reload, Settings and Look & feel on a style, and back to Legacy.
    - The older browser suites run on Legacy. The e2e build sets `EXPO_PUBLIC_DEFAULT_PRESET=legacy`.
-7. **Next (stage 2)**: the other 14 styles from the mockups, and the editorial and console layouts. Then Comics, then Story.
+7. **All 16 styles are in** (stage 2 was done straight after stage 1):
+   - Poster + Tabs, Poster Grid, Workspace Tabs, Editorial, Studio Console
+   - Launcher, Launcher Edge, Ink & Paper, Ink & Paper Edge, Soft, Soft Edge
+   - Ink & Paper Dark, Graphite & Amber, Ink & Slate, Newsprint, Legacy
+   - **Layouts**:
+     - Editorial: the worlds and a world's home as a numbered contents page with serif headings.
+     - Console: boxed rows in typewriter type, with level-meter bars.
+     - Launcher and Soft use a floating bottom bar.
+   - Ink & Paper and Soft are light styles. Wherever the accent is used as text, a readable "ink" version is used instead (a test checks it), so pale yellow never lands on paper.
+   - The browser test switches to every style in turn. Each time it checks the chooser, a world's home (Songs, Story, Comics, characters, edit, switch) and the bottom bar.
+   - Next: Comics, then Story.
 8. **Known limits**:
    - Screens without their own layout (song editor, sheets) follow the style through colours, corners and type only.
    - A few places still draw their own rounded shapes.
