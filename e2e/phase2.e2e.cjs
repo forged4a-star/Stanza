@@ -1,5 +1,6 @@
 /** Phase 2 in the browser: sound highlighting modes/settings, counts panel, word tools. */
 const { chromium } = require('playwright');
+const { navId, closeTop } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -10,7 +11,7 @@ const shots = process.argv[2] || null;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  const id = (x) => page.getByTestId(x);
+  const id = navId(page);
   const check = async (name, fn) => {
     process.stdout.write(`• ${name} … `);
     await fn();
@@ -22,7 +23,7 @@ const shots = process.argv[2] || null;
   };
   const closeSheet = async () => {
     // the newest sheet is on top
-    await page.getByRole('button', { name: 'Close sheet' }).last().click();
+    await closeTop(page);
     await page.waitForTimeout(400);
   };
   const open = async (btn, sheet) => {
@@ -34,7 +35,7 @@ const shots = process.argv[2] || null;
   const underlined = (testId) => id(testId).evaluate((el) => [...el.querySelectorAll('div,span')].filter((n) => (n.style.textDecorationLine || n.style.textDecoration || '').includes('underline')).map((n) => n.textContent));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('line-0-0-text').click();
     for (const [i, text] of ['the night is bright and I feel alright', 'my rhymes are so fantastic', 'my style is like elastic', 'Peter picked a peck of pickled peppers'].entries()) {
@@ -135,7 +136,12 @@ const shots = process.argv[2] || null;
       await id('word-input').press('Enter');
       await id('rhyme-perfect').click();
       await id('word-results').getByRole('button', { name: /^delight,/ }).click();
-      await id('dialog').getByRole('button', { name: /Use instead/ }).click();
+      // the swap is previewed first: the new line, its syllable count and its rhymes
+      await id('swap-preview').waitFor();
+      assert.match(await id('swap-line').innerText(), /delight/);
+      assert.match(await id('swap-scan').innerText(), /syllable/);
+      assert.match(await id('swap-rhyme').innerText(), /Rhyme:/);
+      await id('swap-use').click();
       await page.waitForTimeout(500);
       assert.equal(await id('line-0-0-text').innerText(), 'the night is bright and I feel delight');
     });

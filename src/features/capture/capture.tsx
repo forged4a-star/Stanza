@@ -4,13 +4,13 @@
  *
  * Targets: a line, a section, a song, or nothing (→ the Inbox).
  */
+import { ensureMic } from '../../audio/micPermission';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import {
   RecordingPresets,
-  requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
   useAudioRecorderState,
@@ -24,6 +24,7 @@ import { useSong } from '../../store/song';
 import { toast } from '../../ui/Dialogs';
 import { Icon } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme } from '../../ui/theme';
+import { currentWorldId } from '../../store/world';
 
 export interface CaptureTarget {
   songId: string | null;
@@ -31,6 +32,8 @@ export interface CaptureTarget {
   lineId?: string | null;
   /** what the take is "of", used in its title: "Chorus", "Verse 2 · line 3", "Idea" */
   label: string;
+  /** the caller shows its own recording controls, so the floating bar stays hidden */
+  hideBar?: boolean;
 }
 
 interface CaptureStore {
@@ -98,9 +101,7 @@ export function CaptureHost() {
   async function begin() {
     useCapture.setState({ phase: 'starting' });
     try {
-      const perm = await requestRecordingPermissionsAsync();
-      if (!perm.granted) {
-        toast('Microphone access is off. Turn it on in Settings to record.');
+      if (!(await ensureMic())) {
         useCapture.setState({ phase: 'idle', target: null });
         return;
       }
@@ -147,7 +148,7 @@ export function CaptureHost() {
       });
       const title = tg.songId ? `${tg.label} take ${rec.takeNo}` : `Idea – ${shortTime(new Date(rec.createdAt))}`;
       await repo.updateRecording(db, rec.id, { title });
-      if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id);
+      if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
       toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
       if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
       void processPendingRecordings().then(() => {
@@ -161,7 +162,7 @@ export function CaptureHost() {
     }
   }
 
-  if (phase === 'idle') return null;
+  if (phase === 'idle' || target?.hideBar) return null;
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end' }]}>
       <View

@@ -12,8 +12,10 @@ import { startCapture, useCapturePhase } from '../features/capture/capture';
 import { addTextIdea } from '../features/inbox/InboxSheet';
 import { TakeRow, useTakePlayer } from '../features/takes/TakesSheet';
 import { choose, toast } from '../ui/Dialogs';
-import { Button, Empty, IconButton, Row } from '../ui/kit';
-import { font, space, TAP, useTheme } from '../ui/theme';
+import { Button, Empty, IconButton, Row, pageStyle } from '../ui/kit';
+import { font, space, TAP, useTheme, displayText } from '../ui/theme';
+import { AppNav } from '../ui/AppNav';
+import { currentWorldId } from '../store/world';
 
 type Item = Idea & { recording: Recording | null };
 
@@ -23,7 +25,7 @@ export default function InboxScreen() {
   const [items, setItems] = useState<Item[]>([]);
   const player = useTakePlayer();
   const phase = useCapturePhase();
-  const load = useCallback(async () => setItems(await repo.listIdeas(await getDb())), []);
+  const load = useCallback(async () => setItems(await repo.listIdeas(await getDb(), false, currentWorldId())), []);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -32,21 +34,21 @@ export default function InboxScreen() {
 
   const send = async (it: Item) => {
     const db = await getDb();
-    const songs = await repo.listSongs(db, { sort: 'opened' });
+    const songs = await repo.listSongs(db, { sort: 'opened', world: currentWorldId() });
     const v = await choose('Put this idea in…', [{ label: 'A new song', value: '__new' }, ...songs.slice(0, 12).map((s) => ({ label: s.title || 'Untitled', value: s.id }))]);
     if (!v) return;
     let songId = v;
-    if (v === '__new') songId = (await repo.createSong(db, { title: it.kind === 'text' ? it.text.split('\n')[0].slice(0, 40) : '' })).song.id;
+    if (v === '__new') songId = (await repo.createSong(db, { world: currentWorldId(), title: it.kind === 'text' ? it.text.split('\n')[0].slice(0, 40) : '' })).song.id;
     await repo.useIdea(db, it.id, songId, null);
     toast('Added');
     openSong(songId);
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={[pageStyle(t), { paddingTop: insets.top }]}>
       <Row style={{ minHeight: TAP + 4, paddingHorizontal: space.xs }}>
         <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
-        <Text style={{ flex: 1, color: t.text, fontSize: font.title, fontWeight: '700' }} accessibilityRole="header">
+        <Text style={[{ flex: 1, color: t.text }, displayText(t, font.title + 2)]} accessibilityRole="header">
           Inbox
         </Text>
       </Row>
@@ -85,6 +87,7 @@ export default function InboxScreen() {
           </View>
         ))}
       </ScrollView>
+      <AppNav active="inbox" />
     </View>
   );
 }

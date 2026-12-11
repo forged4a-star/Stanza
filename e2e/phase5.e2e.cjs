@@ -4,6 +4,7 @@
  * (browser contexts) through a real Stanza server.
  */
 const { chromium } = require('playwright');
+const { navId, closeTop } = require('./nav.cjs');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -21,7 +22,7 @@ const shots = process.argv[2] || null;
   const page = await devA.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const id = (x, p = page) => p.getByTestId(x);
+  const id = (x, p = page) => navId(p)(x);
   const check = async (name, fn) => {
     process.stdout.write(`• ${name} … `);
     await fn();
@@ -32,7 +33,7 @@ const shots = process.argv[2] || null;
     await p.waitForTimeout(350);
   };
   const closeSheet = async (p = page) => {
-    await p.getByRole('button', { name: 'Close sheet' }).last().click();
+    await closeTop(p);
     await p.waitForTimeout(400);
   };
   const tab = (name, p = page) => p.getByRole('tab', { name, exact: true }).click();
@@ -51,7 +52,7 @@ const shots = process.argv[2] || null;
   };
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Shape Song');
     await id('line-0-0-text').click();
@@ -66,15 +67,40 @@ const shots = process.argv[2] || null;
       await id('open-song-sheet').click();
       await id('open-shape').click();
       await id('shape-sheet').waitFor();
+      await tab('Feeling');
       await page.waitForTimeout(450);
       await id('feeling-input-0').fill('restless');
       await id('feeling-input-1').fill('breaking open');
+      // bring the slider out from under the bottom bar before tapping it
+      await page.getByTestId('intensity-1').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(200);
       const box = await id('intensity-1').boundingBox();
       await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
       const arc = await id('feeling-arc').innerText();
       assert.match(arc, /restless/);
       assert.match(arc, /breaking open/);
       if (shots) await page.screenshot({ path: `${shots}/p5-feeling.png` });
+    });
+
+    await check('energy map: drag the arc, see when the song plays against it', async () => {
+      await tab('Energy');
+      const box = await id('energy-chart').boundingBox();
+      const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
+      // quiet verse, big chorus: the chorus has the shorter line, so the song agrees
+      let [x, y] = at(0.06, 0.8);
+      await page.mouse.click(x, y);
+      [x, y] = at(0.94, 0.15);
+      await page.mouse.click(x, y);
+      await id('energy-ok').waitFor();
+      // now ask for a big verse and a small chorus: it disagrees and names a lever
+      [x, y] = at(0.06, 0.1);
+      await page.mouse.click(x, y);
+      [x, y] = at(0.94, 0.85);
+      await page.mouse.click(x, y);
+      await id('energy-advice').waitFor();
+      const adv = await id('energy-advice').innerText();
+      assert.match(adv, /bigger|Plays bigger/);
+      assert.match(adv, /Verse|Chorus/);
     });
 
     await check('contrast meter compares verse and chorus', async () => {
@@ -115,7 +141,7 @@ const shots = process.argv[2] || null;
       await page.getByText(/Synced: 1 sent/).waitFor({ timeout: 10000 });
       const pb = await devB.newPage();
       pb.on('pageerror', (e) => errors.push('B: ' + e.message));
-      await pb.goto(BASE);
+      await pb.goto(BASE + '/write');
       await id('lyric-page', pb).waitFor({ timeout: 30000 });
       await setupSync(pb, 'Bob');
       await id('sync-now', pb).click();

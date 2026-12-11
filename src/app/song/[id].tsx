@@ -1,5 +1,8 @@
 /**
- * The lyric page — home. Everything else opens as a sheet over it.
+ * The song screen. A tab bar along the bottom splits it into five places:
+ * Write (the lyrics and writing tools), Music (play the chords), Takes
+ * (recordings and the Inbox), Shape (structure and how finished it is) and
+ * Song (details, history, export). Quick tools still open as sheets.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
@@ -16,11 +19,15 @@ import { useSongAnalysis } from '../../features/editor/useSongAnalysis';
 import { caret, type LineDisplay } from '../../features/editor/LyricLine';
 import { SoundSheet } from '../../features/sound/SoundSheet';
 import { ChordGrid } from '../../features/chords/ChordGrid';
+import { ChordSheetView } from '../../features/chords/ChordSheetView';
 import { prepareFor } from '../../audio/engine';
 import { ChordPicker, openChordPicker } from '../../features/chords/ChordPicker';
 import { ChordsSheet } from '../../features/chords/ChordsSheet';
 import { stopPlayer } from '../../features/chords/player';
 import { ShapeSheet } from '../../features/shape/ShapeSheet';
+import { RhymeWebSheet } from '../../features/shape/RhymeWebSheet';
+import { CardSheet } from '../../features/cards/CardSheet';
+import { ReplaySheet } from '../../features/replay/ReplaySheet';
 import { ImportSheet } from '../../features/import/ImportSheet';
 import { connectSong, disconnect, sendPresence, useCollab } from '../../collab/collab';
 import { CommentsSheet } from '../../collab/CommentsSheet';
@@ -30,15 +37,21 @@ import { WordSheet, type WordTarget } from '../../features/words/WordSheet';
 import { analyzeLine, wordAtOffset } from '../../core/phonetics/line';
 import { InboxSheet } from '../../features/inbox/InboxSheet';
 import { SongSheet, type SongSheetAction } from '../../features/song/SongSheet';
+import { ShapeHeader, SONG_TABS, SongTabBar, TakesHeader, ToolPill, ToolStrip, useCardLabel, type SongTab } from '../../features/song/SongTabs';
+import { MoreButton, MoreSheet, useSlot } from '../../ui/modules';
+import { SheetInline } from '../../ui/BottomSheet';
 import { TakesSheet } from '../../features/takes/TakesSheet';
+import { BackToDraft, DRAFT, DraftView, type DraftTool } from '../../features/draft/DraftView';
 import { VersionsSheet } from '../../features/versions/VersionsSheet';
 import { useSettings } from '../../store/settings';
 import { findLine, flushSaves, useSong } from '../../store/song';
 import { choose, toast } from '../../ui/Dialogs';
-import { Icon, IconButton } from '../../ui/kit';
-import { font, radius, space, TAP, useTheme } from '../../ui/theme';
+import { Icon, IconButton, pageStyle } from '../../ui/kit';
+import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
+import { alpha } from '../../ui/color';
+import { currentWorldId } from '../../store/world';
 
-type Sheet = null | 'song' | 'takes' | 'versions' | 'arrange' | 'inbox' | 'sound' | 'words' | 'chords' | 'shape' | 'comments' | 'import';
+type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import' | 'more';
 
 export default function SongPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,6 +63,14 @@ export default function SongPage() {
   const settings = useSettings();
   const capturePhase = useCapturePhase();
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [tab, setTab] = useState<SongTab>('write');
+  // another song opens on its words, not on whatever tab the last one was left on
+  const [tabFor, setTabFor] = useState(id);
+  if (tabFor !== id) {
+    setTabFor(id);
+    setTab('write');
+  }
+  const cardLabel = useCardLabel();
   const [lineMenu, setLineMenu] = useState<string | null>(null);
   const [compare, setCompare] = useState<[number, number] | null>(null);
   const [inboxCount, setInboxCount] = useState(0);
@@ -64,14 +85,17 @@ export default function SongPage() {
         .getState()
         .open(id)
         .catch(() => router.replace('/library'));
+      // leaving for another screen (band, take, kit…) from a sheet: come back to the words,
+      // every time, instead of whatever a race between params and focus left open
+      return () => setTab('write');
     }, [id])
   );
 
   useEffect(() => {
     void getDb()
-      .then((db) => repo.listIdeas(db))
+      .then((db) => repo.listIdeas(db, false, currentWorldId()))
       .then((l) => setInboxCount(l.length));
-  }, [sheet, capturePhase]);
+  }, [sheet, capturePhase, tab]);
 
   const analysis = useSongAnalysis(doc, { highlight: settings.highlight, modes: settings.soundModes, sensitivity: settings.sensitivity, scope: settings.scope, flags: settings.clicheFlags });
   const names = useMemo(() => (doc ? sectionDisplayNames(doc.sections) : []), [doc]);
@@ -115,7 +139,7 @@ export default function SongPage() {
   const kbCover = kbTop === null ? 0 : Math.max(0, winH - kbTop);
   useEffect(() => {
     scrollBus.by = (dy) => scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true });
-    scrollBus.visibleBottom = () => (kbTop ?? winH) - 84;
+    scrollBus.visibleBottom = () => (kbTop !== null ? kbTop - 84 : winH - 150);
   }, [kbTop, winH]);
 
   // stop the chord player when leaving the song
@@ -171,12 +195,16 @@ export default function SongPage() {
     if (k) useSong.getState().addSection(k as SectionKind);
   };
 
-  const openFromSongSheet = (a: SongSheetAction) => {
-    if (a === 'compare') {
-      setSheet(null);
-      openCompare();
-    } else setSheet(a);
+  const openFromSongSheet = (a: SongSheetAction) => setSheet(a);
+  const openFromShape = (a: 'web' | 'arrange' | 'compare') => (a === 'compare' ? openCompare() : setSheet(a));
+  const goTab = (x: SongTab) => {
+    if (x === tab) return;
+    Keyboard.dismiss();
+    if (x !== 'write') useSong.setState({ focus: null });
+    setTab(x);
   };
+  const backToWrite = () => setTab('write');
+  const keyboardUp = kbTop !== null;
 
   /** Look up the word under the caret (or the last word of the active line). */
   const openWords = () => {
@@ -202,14 +230,80 @@ export default function SongPage() {
     setCompare([b === 0 ? 1 : 0, b]);
   };
 
+  const draft = !!id && settings.drafts.includes(id);
+  const setDraft = (on: boolean) => {
+    Keyboard.dismiss();
+    useSong.setState({ focus: null });
+    const rest = settings.drafts.filter((x) => x !== id);
+    settings.set({ drafts: on ? [...rest, id!] : rest });
+    setTab('write');
+  };
+  const onDraftTool = (x: DraftTool) => {
+    Keyboard.dismiss();
+    if (x === 'record') recordHere();
+    else if (x === 'words') openWords();
+    else if (x === 'sound' || x === 'cards' || x === 'import') setSheet(x);
+    else if (x === 'sections') setDraft(false);
+    else goTab(x);
+  };
+
+  const writeTools = useSlot('song.tools');
+  const songTabs = useSlot('song.tabs');
+  /** a writing tool by its module id; `then` runs first (closes the More panel) */
+  const tool = (x: string, then?: () => void) => {
+    const run = (f: () => void) => () => (then?.(), f());
+    switch (x) {
+      case 'draft':
+        return <ToolPill key={x} icon="document-outline" label="Draft mode" hint="A clean black page: just your words, every tool in one menu" onPress={run(() => setDraft(true))} testID="toggle-draft" />;
+      case 'words':
+        return <ToolPill key={x} icon="book-outline" label="Words" hint="Rhymes, thesaurus and dictionary for the word you're on" onPress={run(openWords)} testID="open-words" />;
+      case 'highlight':
+        return <ToolPill key={x} icon="color-palette-outline" label="Highlight" hint="Sound highlighting, rhyme types and counts" active={settings.highlight} onPress={run(() => setSheet('sound'))} testID="open-sound" />;
+      case 'sheet':
+        return (
+          <ToolPill
+            key={x}
+            icon="musical-notes-outline"
+            label="Chord sheet"
+            hint={settings.chordSheet ? 'Back to the lyric editor' : 'Read-only chord sheet view'}
+            active={settings.chordSheet}
+            onPress={run(() => {
+              Keyboard.dismiss();
+              // a stale "focus this line" request would reopen the editor with the keyboard
+              useSong.setState({ focus: null });
+              settings.set({ chordSheet: !settings.chordSheet });
+            })}
+            testID="toggle-sheet"
+          />
+        );
+      case 'cards':
+        return <ToolPill key={x} icon="albums-outline" label={cardLabel} hint="Write inside a rule, like only one-syllable words" onPress={run(() => setSheet('cards'))} testID="open-cards" />;
+      case 'import':
+        return <ToolPill key={x} icon="clipboard-outline" label="Import" hint="Paste lyrics; sections are labelled for you to confirm" onPress={run(() => setSheet('import'))} testID="open-import" />;
+      default:
+        return null;
+    }
+  };
+
   if (!doc || doc.song.id !== id) {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={[pageStyle(t), { paddingTop: draft ? 0 : insets.top }, draft && { backgroundColor: DRAFT.bg }]}>
+      {draft && tab === 'write' && <DraftView doc={doc} onTool={onDraftTool} />}
+      {draft && tab !== 'write' && <BackToDraft onBack={backToWrite} />}
       {/* top bar: library, title, save state, song menu */}
-      <View style={[styles.top, { borderBottomColor: t.border }]}>
+      {!draft && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
+        <IconButton
+          icon="home-outline"
+          label="Home"
+          onPress={async () => {
+            await flushSaves();
+            router.dismissTo('/home');
+          }}
+          testID="open-home"
+        />
         <IconButton
           icon="library-outline"
           label="Library"
@@ -224,7 +318,7 @@ export default function SongPage() {
           onChangeText={(v) => useSong.getState().setTitle(v)}
           placeholder="Untitled"
           placeholderTextColor={t.textFaint}
-          style={[styles.title, { color: t.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+          style={[styles.title, { color: t.text }, displayText(t, 22), Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           accessibilityLabel="Song title"
           testID="song-title"
           returnKeyType="done"
@@ -232,10 +326,9 @@ export default function SongPage() {
         <View style={styles.saveDot} accessibilityLabel={saveState === 'saved' ? 'All changes saved' : saveState === 'saving' ? 'Saving' : 'Save failed, retrying'} testID={`save-${saveState}`}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: saveState === 'saved' ? t.ok : saveState === 'saving' ? t.textFaint : t.danger, opacity: saveState === 'saved' ? 0.6 : 1 }} />
         </View>
-        <IconButton icon="ellipsis-horizontal" label="Song options" onPress={() => setSheet('song')} testID="open-song-sheet" />
-      </View>
+      </View>}
 
-      {collabStatus !== 'off' && (
+      {collabStatus !== 'off' && !draft && (
         <Pressable onPress={() => setSheet('comments')} style={[styles.live, { backgroundColor: t.surface2 }]} accessibilityRole="button" accessibilityLabel="Co-writers and comments" testID="live-bar">
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: collabStatus === 'live' ? t.ok : t.warn }} />
           <Text style={{ color: t.textDim, fontSize: font.small, flex: 1 }} numberOfLines={1}>
@@ -245,54 +338,56 @@ export default function SongPage() {
           <Text style={{ color: t.textDim, fontSize: font.small }} testID="comment-count">{openComments}</Text>
         </Pressable>
       )}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          ref={scrollRef}
-          onScroll={(e) => (scrollY.current = e.nativeEvent.contentOffset.y)}
-          scrollEventThrottle={32}
-          contentContainerStyle={[styles.page, { paddingBottom: 140 + insets.bottom + (Platform.OS === 'ios' ? 0 : kbCover) }]} keyboardShouldPersistTaps={Platform.OS === "web" ? "always" : "handled"} keyboardDismissMode="interactive" testID="lyric-page">
-          {doc.sections.map((s, i) => (
-            <SectionBlock
-              key={s.id}
-              section={s}
-              index={i}
-              name={names[i]}
-              analysis={analysis}
-              display={display}
-              onMenu={onSectionMenu}
-              onRecord={recordSection}
-              extra={
-                s.bars.length || s.melody.length || melodyOpen[s.id] ? (
-                  <>
-                    {s.bars.length > 0 && <ChordGrid section={s} index={i} label={chordLabel} />}
-                    {melodyOpen[s.id] ? <MelodyRoll section={s} index={i} /> : <MelodyChip section={s} />}
-                  </>
-                ) : null
-              }
-            />
-          ))}
-          <Pressable onPress={addSection} style={[styles.addSection, { borderColor: t.border }]} accessibilityRole="button" testID="add-section">
-            <Icon name="add" size={18} color={t.textDim} />
-            <Text style={{ color: t.textDim, fontSize: font.body }}>Section</Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      {/* Write: the lyrics. Kept mounted (only hidden) so scroll position and edits survive tab switches. */}
+      <View style={{ flex: 1, display: tab === 'write' && !draft ? 'flex' : 'none' }}>
+        <ToolStrip>
+          {/* a mode that's on keeps its switch in view, so it's easy to turn off */}
+          {[...writeTools.shown, ...(settings.chordSheet && !writeTools.shown.includes('sheet') ? ['sheet'] : [])].map((x) => tool(x))}
+          <MoreButton slot="song" onPress={() => setSheet('more')} />
+        </ToolStrip>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            ref={scrollRef}
+            onScroll={(e) => (scrollY.current = e.nativeEvent.contentOffset.y)}
+            scrollEventThrottle={32}
+            contentContainerStyle={[styles.page, { paddingBottom: 110 + (Platform.OS === 'ios' ? 0 : kbCover) }]} keyboardShouldPersistTaps={Platform.OS === "web" ? "always" : "handled"} keyboardDismissMode="interactive" testID="lyric-page">
+            {settings.chordSheet ? (
+              <ChordSheetView doc={doc} names={names} label={chordLabel} />
+            ) : (
+              doc.sections.map((s, i) => (
+              <SectionBlock
+                key={s.id}
+                section={s}
+                index={i}
+                name={names[i]}
+                analysis={analysis}
+                display={display}
+                onMenu={onSectionMenu}
+                onRecord={recordSection}
+                extra={
+                  s.bars.length || s.melody.length || melodyOpen[s.id] ? (
+                    <>
+                      {s.bars.length > 0 && <ChordGrid section={s} index={i} label={chordLabel} />}
+                      {melodyOpen[s.id] ? <MelodyRoll section={s} index={i} /> : <MelodyChip section={s} />}
+                    </>
+                  ) : null
+                }
+              />
+              ))
+            )}
+            {!settings.chordSheet && <Pressable onPress={addSection} style={[styles.addSection, { borderColor: alpha(t.accent, 0.4), borderRadius: t.r.md, backgroundColor: alpha(t.accent, 0.05) }]} accessibilityRole="button" testID="add-section">
+              <Icon name="add" size={18} color={t.textDim} />
+              <Text style={{ color: t.textDim, fontSize: font.body }}>Section</Text>
+            </Pressable>}
+          </ScrollView>
+        </KeyboardAvoidingView>
 
-      {/* bottom: a few quiet tools within thumb reach, and the record button */}
-      {capturePhase === 'idle' && (
-        <View style={[styles.bottom, { paddingBottom: (kbCover ? 0 : insets.bottom) + space.sm, bottom: kbCover }]} pointerEvents="box-none">
-          <View style={[styles.tools, { backgroundColor: t.surface, borderColor: t.border }]}>
-            <IconButton icon="albums-outline" label={`Takes (${recordingsCount})`} onPress={() => setSheet('takes')} testID="open-takes" />
-            <IconButton icon="file-tray-outline" label={`Inbox (${inboxCount})`} onPress={() => setSheet('inbox')} testID="open-inbox" />
-
-            <IconButton icon="book-outline" label="Words: rhymes, thesaurus, dictionary" onPress={openWords} testID="open-words" />
-            <IconButton icon="color-palette-outline" label="Sound: highlighting and counts" active={settings.highlight} onPress={() => setSheet('sound')} testID="open-sound" />
-            <IconButton icon="musical-notes-outline" label="Chords: play, circle of fifths, ideas, shapes" onPress={() => setSheet('chords')} testID="open-chords" />
-          </View>
+        {/* the record button, in thumb reach; it rides above the keyboard */}
+        {capturePhase === 'idle' && (
           <Pressable
             onPress={recordHere}
             onLongPress={() => startCapture({ songId: null, label: 'Idea' })}
-            style={({ pressed }) => [styles.rec, { backgroundColor: t.record }, pressed && { transform: [{ scale: 0.95 }] }]}
+            style={({ pressed }) => [styles.rec, { bottom: space.md + kbCover, backgroundColor: t.record }, ({ backgroundImage: `linear-gradient(145deg, ${t.record} 0%, ${t.accent2} 140%)`, boxShadow: `0 10px 26px ${alpha(t.record, 0.5)}` } as object), pressed && { transform: [{ scale: 0.95 }] }]}
             accessibilityRole="button"
             accessibilityLabel="Record"
             accessibilityHint="Records a take for the section you're on. Long-press to record a loose idea to the Inbox."
@@ -300,11 +395,27 @@ export default function SongPage() {
           >
             <Icon name="mic" size={28} color="#fff" />
           </Pressable>
-        </View>
-      )}
+        )}
+      </View>
 
-      <SongSheet visible={sheet === 'song'} onClose={() => setSheet(null)} onOpen={openFromSongSheet} />
-      <TakesSheet visible={sheet === 'takes'} onClose={() => setSheet(null)} />
+      {/* the other tabs are full pages */}
+      <SheetInline.Provider value>
+        <ChordsSheet visible={tab === 'music'} onClose={backToWrite} />
+        <TakesSheet visible={tab === 'takes'} onClose={backToWrite} header={<TakesHeader inboxCount={inboxCount} onInbox={() => { setTab('write'); setSheet('inbox'); }} />} />
+        <ShapeSheet visible={tab === 'shape'} onClose={backToWrite} header={<ShapeHeader onOpen={openFromShape} />} />
+        <SongSheet visible={tab === 'song'} onClose={backToWrite} onOpen={openFromSongSheet} />
+      </SheetInline.Provider>
+
+      {!keyboardUp && capturePhase === 'idle' && !draft && <SongTabBar tab={tab} onTab={goTab} takes={recordingsCount} bottomInset={insets.bottom} />}
+
+      <MoreSheet visible={sheet === 'more'} onClose={() => setSheet(null)} slots={['song.tools', 'song.tabs']} empty={!writeTools.hidden.length && !songTabs.hidden.length}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {writeTools.hidden.filter((x) => !(x === 'sheet' && settings.chordSheet)).map((x) => tool(x, () => setSheet(null)))}
+          {SONG_TABS.filter((x) => songTabs.hidden.includes(x.id)).map((x) => (
+            <ToolPill key={x.id} icon={x.icon} label={x.label} hint={x.hint} onPress={() => (setSheet(null), goTab(x.id))} testID={x.testID} />
+          ))}
+        </View>
+      </MoreSheet>
       <VersionsSheet visible={sheet === 'versions'} onClose={() => setSheet(null)} />
       <ArrangeSheet visible={sheet === 'arrange'} onClose={() => setSheet(null)} />
       <InboxSheet visible={sheet === 'inbox'} onClose={() => setSheet(null)} />
@@ -312,10 +423,11 @@ export default function SongPage() {
       <CompareSheet pair={compare} onClose={() => setCompare(null)} />
       <SoundSheet visible={sheet === 'sound'} onClose={() => setSheet(null)} analysis={analysis} />
       <WordSheet target={wordTarget} onClose={() => setWordTarget(null)} />
-      <ChordsSheet visible={sheet === 'chords'} onClose={() => setSheet(null)} />
       <ChordPicker />
       <ImportSheet visible={sheet === 'import'} onClose={() => setSheet(null)} mode="append" />
-      <ShapeSheet visible={sheet === 'shape'} onClose={() => setSheet(null)} />
+      <RhymeWebSheet visible={sheet === 'web'} onClose={() => setSheet(null)} />
+      <CardSheet visible={sheet === 'cards'} onClose={() => setSheet(null)} />
+      <ReplaySheet visible={sheet === 'replay'} onClose={() => setSheet(null)} />
       <CommentsSheet visible={sheet === 'comments'} onClose={() => setSheet(null)} lineId={activeLineId} />
     </View>
   );
@@ -323,12 +435,10 @@ export default function SongPage() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: TAP + 4 },
-  title: { flex: 1, minWidth: 0, width: 0, fontSize: font.body + 2, fontWeight: '600', paddingHorizontal: space.sm, minHeight: TAP },
+  title: { flex: 1, minWidth: 0, width: 0, paddingHorizontal: space.sm, minHeight: TAP },
   saveDot: { width: 20, alignItems: 'center' },
   live: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, minHeight: 34 },
   page: { paddingHorizontal: space.md, paddingTop: space.lg, maxWidth: 760, width: '100%', alignSelf: 'center' },
   addSection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: TAP, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, marginLeft: 22, marginRight: 46 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md, gap: space.md },
-  tools: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.xs, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
-  rec: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  rec: { position: 'absolute', right: space.lg, width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', elevation: 6 },
 });

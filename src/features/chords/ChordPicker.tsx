@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { create } from 'zustand';
-import { previewChord } from '../../audio/engine';
+import { prepareChords, previewChord } from '../../audio/engine';
+import { feelSwaps, MOODS, type Mood } from '../../core/music/feel';
 import { suggestNext } from '../../core/music/suggest';
 import { diatonicChords, keyPrefersFlats, noteName, parseChord, parseKey, QUALITY_BY_SUFFIX } from '../../core/music/theory';
 import { useSettings } from '../../store/settings';
@@ -14,6 +15,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { Button, Chip, Icon, IconButton, Row, SectionTitle } from '../../ui/kit';
 import { font, radius, space, useTheme } from '../../ui/theme';
 import { GuitarDiagram, PianoKeys } from './ChordDiagram';
+import { VolumeSlider } from './VolumeSlider';
 
 export type PickerTarget =
   | { kind: 'bar'; sectionId: string; bar: number | null; slot: number }
@@ -74,6 +76,7 @@ export function ChordPicker() {
   const [bass, setBass] = useState<number | null>(null);
   const [slashMode, setSlashMode] = useState(false);
   const [shape, setShape] = useState(0);
+  const [mood, setMood] = useState<Mood | null>(null);
   const key = parseKey(doc?.song.key);
   const flats = key ? keyPrefersFlats(key) : useSettings.getState().preferFlats;
   const existing = target ? currentChord(target) : null;
@@ -86,8 +89,17 @@ export function ChordPicker() {
     setBass(c ? c.bass : null);
     setSlashMode(false);
     setShape(0);
+    setMood(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
+
+  // warm the chords you're likely to try, in the background, so hearing them is instant
+  useEffect(() => {
+    if (!target) return;
+    const tm = setTimeout(() => void prepareChords(inKey, instrument, doc?.song.capo ?? 0), 300);
+    return () => clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, instrument, doc?.song.key]);
 
   const name = root === null ? null : noteName(root, flats) + quality + (bass !== null && bass !== root ? '/' + noteName(bass, flats) : '');
   const prev = target ? previousChord(target) : null;
@@ -153,6 +165,9 @@ export function ChordPicker() {
           </Pressable>
         )}
       </View>
+      <View style={{ paddingHorizontal: space.lg }}>
+        <VolumeSlider compact />
+      </View>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         {name && (
           <View style={{ alignItems: 'center', marginBottom: space.sm }}>
@@ -170,6 +185,31 @@ export function ChordPicker() {
                 </Pressable>
               ))}
             </Row>
+          </>
+        )}
+        {name && (
+          <>
+            <SectionTitle>Change the feel</SectionTitle>
+            <Row style={{ flexWrap: 'wrap' }}>
+              {MOODS.map((m) => (
+                <Chip key={m.id} label={m.label} selected={mood === m.id} onPress={() => setMood(mood === m.id ? null : m.id)} testID={`mood-${m.id}`} />
+              ))}
+            </Row>
+            {mood && (
+              <View style={{ marginTop: space.sm, gap: 6 }} testID="feel-swaps">
+                {feelSwaps(name, mood).length === 0 ? (
+                  <Text style={{ color: t.textDim, fontSize: font.small }}>No {MOODS.find((m) => m.id === mood)!.label.toLowerCase()} version of {name}. Try another mood.</Text>
+                ) : (
+                  feelSwaps(name, mood).map((sw) => (
+                    <Pressable key={sw.chord} onPress={() => choose(sw.chord)} style={[styles.swap, { backgroundColor: t.surface2 }]} accessibilityRole="button" accessibilityLabel={`${sw.chord}: ${sw.why}`} testID={`swap-${sw.chord}`}>
+                      <Text style={{ color: t.text, fontWeight: '700', fontSize: font.body + 1, minWidth: 64 }}>{sw.chord}</Text>
+                      <Text style={{ color: t.textDim, flex: 1, fontSize: font.small + 1 }}>{sw.why}</Text>
+                      <Icon name="play" size={16} color={t.accent} />
+                    </Pressable>
+                  ))
+                )}
+              </View>
+            )}
           </>
         )}
         <SectionTitle>{key ? `In ${doc?.song.key}` : 'Common chords'}</SectionTitle>
@@ -220,5 +260,6 @@ const styles = StyleSheet.create({
   nameBox: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cell: { width: '15%', minWidth: 48, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  swap: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, minHeight: 48, borderRadius: radius.md },
   idea: { borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 4, alignItems: 'center', minWidth: 56 },
 });

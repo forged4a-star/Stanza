@@ -1,5 +1,6 @@
 /** Phase 3 in the browser: chords, player, circle of fifths, suggestions, picker, shapes, detector. */
 const { chromium } = require('playwright');
+const { clickTab, navId, closeTop } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -11,7 +12,7 @@ const shots = process.argv[2] || null;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  const id = (x) => page.getByTestId(x);
+  const id = navId(page);
   const check = async (name, fn) => {
     process.stdout.write(`• ${name} … `);
     await fn();
@@ -22,7 +23,7 @@ const shots = process.argv[2] || null;
     await page.waitForTimeout(350);
   };
   const closeSheet = async () => {
-    await page.getByRole('button', { name: 'Close sheet' }).last().click();
+    await closeTop(page);
     await page.waitForTimeout(400);
   };
   const open = async (btn, sheet) => {
@@ -30,11 +31,11 @@ const shots = process.argv[2] || null;
     await id(sheet).waitFor();
     await page.waitForTimeout(450);
   };
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
+  const tab = (name) => clickTab(page, name);
   const barTexts = async (section) => id(`chord-grid-${section}`).evaluate((el) => [...el.querySelectorAll('[data-testid^="bar-"]')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Chord Test');
     await id('line-0-0-text').click();
@@ -154,6 +155,12 @@ const shots = process.argv[2] || null;
       await page.waitForTimeout(200);
       assert.equal(await id('player-bpm').inputValue(), '120');
       await id('tap-tempo').click();
+      // volume slider: tap near the right end, it follows and is remembered
+      const vb = await id('volume').boundingBox();
+      await page.mouse.click(vb.x + vb.width * 0.9, vb.y + vb.height / 2);
+      await page.waitForTimeout(600);
+      const vol = Number(await id('volume').getAttribute('aria-valuenow'));
+      assert.ok(vol >= 85 && vol <= 95, 'volume ~90: ' + vol);
       await id('metronome').click();
       await id('player-play').click();
       await closeSheet();

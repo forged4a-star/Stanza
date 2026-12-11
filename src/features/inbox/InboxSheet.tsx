@@ -18,6 +18,7 @@ import { measureZones, zoneAt } from '../editor/dropZones';
 import { NO_SELECT } from '../../ui/DraggableList';
 import { startCapture } from '../capture/capture';
 import { TakeRow, useTakePlayer } from '../takes/TakesSheet';
+import { currentWorldId } from '../../store/world';
 
 type Item = Idea & { recording: Recording | null };
 
@@ -28,7 +29,7 @@ export async function addTextIdea(kind: 'text' | 'chords') {
     ok: 'Add to Inbox',
   });
   if (!v?.trim()) return false;
-  await repo.addIdea(await getDb(), kind, v.trim());
+  await repo.addIdea(await getDb(), kind, v.trim(), null, currentWorldId());
   toast('Added to Inbox');
   return true;
 }
@@ -41,7 +42,7 @@ export function InboxSheet({ visible, onClose }: { visible: boolean; onClose: ()
   const [ghost, setGhost] = useState<{ text: string; x: number; y: number } | null>(null);
   const player = useTakePlayer();
 
-  const load = async () => setItems(await repo.listIdeas(await getDb()));
+  const load = async () => setItems(await repo.listIdeas(await getDb(), false, currentWorldId()));
   useEffect(() => {
     if (visible) void load();
     else player.stop();

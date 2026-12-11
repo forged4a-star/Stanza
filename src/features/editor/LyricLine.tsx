@@ -11,7 +11,7 @@ import type { Mark } from '../../core/phonetics/sound';
 import { useSong } from '../../store/song';
 import { toast } from '../../ui/Dialogs';
 import { Icon } from '../../ui/kit';
-import { font, space, useTheme, type Theme } from '../../ui/theme';
+import { font, lyricText, space, useTheme, type Theme } from '../../ui/theme';
 import type { LineMeta } from './useSongAnalysis';
 import { useCollab } from '../../collab/collab';
 
@@ -56,7 +56,7 @@ function markColors(t: Theme, marks: Mark[] | undefined): { bg?: string; underli
 function LyricLineImpl({ line, meta, display, placeholder, testID }: Props) {
   const t = useTheme();
   const [editing, setEditing] = useState(false);
-  const [height, setHeight] = useState(font.lyricLine);
+  const [height, setHeight] = useState(t.lyric.lineHeight);
   const inputRef = useRef<TextInputInstance>(null);
   const selection = useRef({ start: 0, end: 0 });
   const focus = useSong((s) => (s.focus?.lineId === line.id ? s.focus : null));
@@ -104,21 +104,21 @@ function LyricLineImpl({ line, meta, display, placeholder, testID }: Props) {
   const commentCount = useCollab((c) => c.comments.filter((x) => x.lineId === line.id && !x.resolved).length);
   const count = meta?.syllables ?? 0;
   const mismatch = meta?.mismatch;
-  const lyricStyle = [styles.lyric, { color: t.text }];
+  const lyricStyle = [styles.lyric, lyricText(t), { color: t.text }];
 
   let body;
   if (display.showStress || line.chords.length > 0 || (display.showChords && line.text.trim())) {
-    body = <SyllableGrid line={line} meta={meta} display={display} t={t} />;
+    body = <SyllableGrid line={line} meta={meta} display={display} t={t} onTap={startEdit} />;
   } else {
     body = (
       <Text style={lyricStyle} testID={testID ? testID + '-text' : undefined}>
-        {line.text ? <HighlightedText line={line} meta={meta} display={display} t={t} /> : <Text style={{ color: t.textFaint }}>{placeholder ?? ' '}</Text>}
+        {line.text ? <HighlightedText line={line} meta={meta} display={display} t={t} onTap={startEdit} /> : <Text style={{ color: t.textFaint }}>{placeholder ?? ' '}</Text>}
       </Text>
     );
   }
 
   return (
-    <View style={styles.row} testID={testID}>
+    <View style={[styles.row, { minHeight: t.lyric.lineHeight + 6 }]} testID={testID}>
       <View style={styles.left}>
         {line.locked ? <Icon name="lock-closed" size={13} color={t.textFaint} /> : line.alts.length ? <Text style={[styles.badge, { color: t.textDim, borderColor: t.border }]}>{line.alts.length + 1}</Text> : null}
         {commentCount > 0 && <Icon name="chatbubble" size={11} color={t.accent} />}
@@ -128,7 +128,7 @@ function LyricLineImpl({ line, meta, display, placeholder, testID }: Props) {
           {body}
         </Pressable>
       </Animated.View>
-      <Pressable style={styles.margin} onPress={() => mismatch && toast(`${count} syllables here, ${mismatch.other} in ${mismatch.where}`)} accessibilityLabel={`${count} syllables${mismatch ? `, differs from ${mismatch.where}` : ''}`}>
+      <Pressable style={[styles.margin, { minHeight: t.lyric.lineHeight }]} onPress={() => mismatch && toast(`${count} syllables here, ${mismatch.other} in ${mismatch.where}`)} accessibilityLabel={`${count} syllables${mismatch ? `, differs from ${mismatch.where}` : ''}`}>
         {display.showSyllables && count > 0 && (
           <Text style={[styles.count, { color: mismatch ? t.warn : t.textFaint, fontWeight: mismatch ? '700' : '400' }]} testID={testID ? testID + '-count' : undefined}>
             {count}
@@ -149,9 +149,14 @@ function findLineNow(id: string): Line | null {
 }
 
 /** Inline text with per-syllable highlight spans (fast path). */
-function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme }) {
+/*
+ * Every word span that answers a long-press must also answer a tap: on Android
+ * a Text with only onLongPress takes the touch, so a short tap on the word
+ * would do nothing instead of opening the line for editing.
+ */
+function HighlightedText({ line, meta, display, t, onTap }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme; onTap: () => void }) {
   if (!meta || (!meta.marks.some((m) => m.length) && !meta.flags.length)) {
-    return <WordTapText text={line.text} lineId={line.id} display={display} />;
+    return <WordTapText text={line.text} lineId={line.id} display={display} onTap={onTap} />;
   }
   const out: React.ReactNode[] = [];
   let pos = 0;
@@ -163,6 +168,7 @@ function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMet
     out.push(
       <Text
         key={'s' + i}
+        onPress={onTap}
         onLongPress={display.onWord ? () => display.onWord!(word.text, line.id) : undefined}
         style={[
           bg ? { backgroundColor: bg, borderRadius: 3 } : null,
@@ -180,14 +186,14 @@ function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMet
   return <>{out}</>;
 }
 
-function WordTapText({ text, lineId, display }: { text: string; lineId: string; display: LineDisplay }) {
+function WordTapText({ text, lineId, display, onTap }: { text: string; lineId: string; display: LineDisplay; onTap: () => void }) {
   if (!display.onWord) return <>{text}</>;
   const parts = text.split(/(\s+)/);
   return (
     <>
       {parts.map((p, i) =>
         /\S/.test(p) ? (
-          <Text key={i} onLongPress={() => display.onWord!(p.replace(/^[^\w']+|[^\w']+$/g, ''), lineId)}>
+          <Text key={i} onPress={onTap} onLongPress={() => display.onWord!(p.replace(/^[^\w']+|[^\w']+$/g, ''), lineId)}>
             {p}
           </Text>
         ) : (
@@ -202,8 +208,8 @@ function WordTapText({ text, lineId, display }: { text: string; lineId: string; 
  * Word-by-word layout with a row above for chords and a row below for stress
  * dots, aligned to each syllable.
  */
-function SyllableGrid({ line, meta, display, t }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme }) {
-  if (!meta || !line.text) return <Text style={[styles.lyric, { color: t.textFaint }]}> </Text>;
+function SyllableGrid({ line, meta, display, t, onTap }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme; onTap: () => void }) {
+  if (!meta || !line.text) return <Text style={[styles.lyric, lyricText(t), { color: t.textFaint }]}> </Text>;
   const { info } = meta;
   const chordAt = new Map(line.chords.map((c) => [c.syl, c.chord]));
   const words: React.ReactNode[] = [];
@@ -221,13 +227,13 @@ function SyllableGrid({ line, meta, display, t }: { line: Line; meta: LineMeta |
       sylViews.push(
         <View key={si} style={styles.sylCol}>
           {(display.showChords || line.chords.length > 0) && (
-            <Pressable onPress={display.onChordTap ? () => display.onChordTap!(line.id, si) : undefined} hitSlop={6} style={styles.chordCell} accessibilityRole="button" accessibilityLabel={chord ? `Chord ${chord}` : 'Add chord here'}>
+            <Pressable onPress={display.onChordTap ? () => display.onChordTap!(line.id, si) : onTap} hitSlop={6} style={styles.chordCell} accessibilityRole="button" accessibilityLabel={chord ? `Chord ${chord}` : 'Add chord here'}>
               <Text style={[styles.chord, { color: t.chord }]} numberOfLines={1}>
                 {chord ? (display.chordLabel ? display.chordLabel(chord) : chord) : ' '}
               </Text>
             </Pressable>
           )}
-          <Text style={[styles.lyric, { color: t.text }]}>
+          <Text style={[styles.lyric, lyricText(t), { color: t.text }]}>
             {k === 0 && lead ? lead : null}
             <Text style={[bg ? { backgroundColor: bg, borderRadius: 3 } : null, underline ? { textDecorationLine: 'underline', textDecorationColor: underline } : null]}>
               {line.text.slice(s.start, end).replace(/\s+$/, '')}
@@ -254,7 +260,7 @@ function SyllableGrid({ line, meta, display, t }: { line: Line; meta: LineMeta |
     );
     pos = (info.words[wi + 1]?.start ?? line.text.length);
   });
-  if (!info.words.length) return <Text style={[styles.lyric, { color: t.text }]}>{line.text}</Text>;
+  if (!info.words.length) return <Text style={[styles.lyric, lyricText(t), { color: t.text }]}>{line.text}</Text>;
   return <View style={styles.grid}>{words}</View>;
 }
 

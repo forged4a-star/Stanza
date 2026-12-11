@@ -1,5 +1,6 @@
 /** Phase 4 in the browser: piano roll, scale lock, syllable links, checks, range, hum-to-MIDI. */
 const { chromium } = require('playwright');
+const { clickTab, navId, closeTop } = require('./nav.cjs');
 const { humWav, chordWav } = require('./fixtures.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
@@ -15,7 +16,7 @@ const ROW = 18;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  const id = (x) => page.getByTestId(x);
+  const id = navId(page);
   const check = async (name, fn) => {
     process.stdout.write(`• ${name} … `);
     await fn();
@@ -26,7 +27,7 @@ const ROW = 18;
     await page.waitForTimeout(350);
   };
   const closeSheet = async () => {
-    await page.getByRole('button', { name: 'Close sheet' }).last().click();
+    await closeTop(page);
     await page.waitForTimeout(400);
   };
   const open = async (btn, sheet) => {
@@ -34,7 +35,7 @@ const ROW = 18;
     await id(sheet).waitFor();
     await page.waitForTimeout(450);
   };
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
+  const tab = (name) => clickTab(page, name);
   // the roll shows 25 rows; find the row of a MIDI note from the C labels
   const rowOf = async (midi) => {
     const labels = await id('melody-0').evaluate((el) => [...el.querySelectorAll('div')].map((d) => d.textContent).filter((x) => /^[A-G]#?\d$/.test(x)));
@@ -57,7 +58,7 @@ const ROW = 18;
   const notes = () => id('melody-0').evaluate((el) => [...el.querySelectorAll('[data-testid^="note-0-"]')].map((n) => n.getAttribute('aria-label')));
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/write');
     await id('lyric-page').waitFor({ timeout: 30000 });
     await id('song-title').fill('Melody Test');
     await id('line-0-0-text').click();
@@ -173,12 +174,12 @@ const ROW = 18;
     await check('chord detector names a chord heard through the mic', async () => {
       const b2 = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${chordWav()}`] });
       const p2 = await (await b2.newContext({ viewport: { width: 400, height: 860 }, permissions: ['microphone'] })).newPage();
-      await p2.goto(BASE);
+      await p2.goto(BASE + '/write');
       await p2.getByTestId('lyric-page').waitFor({ timeout: 30000 });
       await p2.getByTestId('open-chords').click();
       await p2.getByTestId('chords-sheet').waitFor();
       await p2.waitForTimeout(450);
-      await p2.getByRole('tab', { name: 'Listen', exact: true }).click();
+      await clickTab(p2, 'Listen');
       await p2.getByTestId('detect-toggle').click();
       await p2.waitForTimeout(2500);
       const heard = await p2.getByTestId('detected-chord').innerText();

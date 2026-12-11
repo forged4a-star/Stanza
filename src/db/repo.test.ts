@@ -3,6 +3,7 @@ import { newId } from '../core/util/id';
 import { openTestDb } from '../test/nodeDb';
 import * as repo from './repo';
 import { SaveQueue } from './saveQueue';
+import { MIGRATIONS } from './schema';
 
 describe('songs', () => {
   it('creates, loads, edits, lists and searches', async () => {
@@ -174,5 +175,223 @@ describe('backup', () => {
     const copy = await repo.importSongDoc(db2, dump.songs[0], { keepIds: true });
     expect(copy.song.id).toBe(doc.song.id);
     expect(repo.sameContent(copy, doc)).toBe(true);
+  });
+});
+
+describe('writing history', () => {
+  const ev = (at: number, text: string) => ({ at, kind: 'sec' as const, id: 'a', text });
+  it('saves, lists in time order, and goes away with the song', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'H' });
+    await repo.addEditEvents(db, doc.song.id, [ev(30, 'three'), ev(10, 'one'), { at: 20, kind: 'title', title: 'Hi' }]);
+    const list = await repo.listEditEvents(db, doc.song.id);
+    expect(list.map((e) => e.at)).toEqual([10, 20, 30]);
+    expect(list[1]).toEqual({ at: 20, kind: 'title', title: 'Hi' });
+    expect(list[0]).toMatchObject({ kind: 'sec', id: 'a', text: 'one' });
+    expect(await repo.countEditEvents(db, doc.song.id)).toBe(3);
+    await repo.purgeSong(db, doc.song.id);
+    expect(await repo.countEditEvents(db, doc.song.id)).toBe(0);
+  });
+  it('histories of different songs do not mix, and can be cleared', async () => {
+    const db = await openTestDb();
+    const a = await repo.createSong(db, { title: 'A' });
+    const b = await repo.createSong(db, { title: 'B' });
+    await repo.addEditEvents(db, a.song.id, [ev(1, 'x')]);
+    await repo.addEditEvents(db, b.song.id, [ev(2, 'y'), ev(3, 'yy')]);
+    expect(await repo.countEditEvents(db, a.song.id)).toBe(1);
+    await repo.clearEditEvents(db, b.song.id);
+    expect(await repo.countEditEvents(db, b.song.id)).toBe(0);
+    expect(await repo.countEditEvents(db, a.song.id)).toBe(1);
+  });
+  it('a long history is folded so it stays small, without losing the end result', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'Long' });
+    const base = { at: 0, kind: 'base' as const, state: { title: '', sections: [{ id: 'a', kind: 'verse' as const, label: '', lines: [''] }] } };
+    await repo.addEditEvents(db, doc.song.id, [base, ...Array.from({ length: 60 }, (_, i) => ev(i + 1, 'y'.repeat(i + 1)))]);
+    expect(await repo.compactEditEvents(db, doc.song.id, 50, 20)).toBe(true);
+    const list = await repo.listEditEvents(db, doc.song.id);
+    expect(list.length).toBe(21);
+    expect(list[0].kind).toBe('base');
+    expect((list.at(-1) as { text: string }).text.length).toBe(60);
+    expect(await repo.compactEditEvents(db, doc.song.id, 50, 20)).toBe(false); // already small
+  });
+  it('the database migrates to the new version', async () => {
+    const db = await openTestDb();
+    const row = await db.first<{ user_version: number }>('PRAGMA user_version');
+    expect(row?.user_version).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('song goals', () => {
+  it('saves, replaces and clears one goal per song', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'G' });
+    expect(await repo.getGoal(db, doc.song.id)).toBeNull();
+    await repo.saveGoal(db, doc.song.id, { reqs: [{ type: 'take', count: 1 }], dueAt: 123, createdAt: 1 });
+    await repo.saveGoal(db, doc.song.id, { reqs: [{ type: 'sections', kind: 'verse', count: 2 }], dueAt: null, createdAt: 1 });
+    expect(await repo.getGoal(db, doc.song.id)).toEqual({ reqs: [{ type: 'sections', kind: 'verse', count: 2 }], dueAt: null, createdAt: 1 });
+    await repo.clearGoal(db, doc.song.id);
+    expect(await repo.getGoal(db, doc.song.id)).toBeNull();
+  });
+  it('goes away with its song', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'G' });
+    await repo.saveGoal(db, doc.song.id, { reqs: [{ type: 'take', count: 1 }], dueAt: null, createdAt: 1 });
+    await db.run('DELETE FROM songs WHERE id = ?', [doc.song.id]);
+    expect((await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM song_goals'))?.n).toBe(0);
+  });
+});
+
+describe('setlists', () => {
+  it('builds, reorders, edits and deletes a set', async () => {
+    const db = await openTestDb();
+    const a = await repo.createSong(db, { title: 'A' });
+    const b = await repo.createSong(db, { title: 'B' });
+    const id = await repo.createSetlist(db, '  Friday ');
+    const i1 = await repo.addToSetlist(db, id, a.song.id);
+    const i2 = await repo.addToSetlist(db, id, b.song.id);
+    const i3 = await repo.addToSetlist(db, id, a.song.id); // an encore of the same song
+    let set = (await repo.getSetlist(db, id))!;
+    expect(set.name).toBe('Friday');
+    expect(set.items.map((i) => i.songId)).toEqual([a.song.id, b.song.id, a.song.id]);
+    await repo.reorderSetlist(db, id, [i3, i1, i2]);
+    set = (await repo.getSetlist(db, id))!;
+    expect(set.items.map((i) => i.id)).toEqual([i3, i1, i2]);
+    await repo.updateSetlistItem(db, i1, { transpose: 40, note: 'capo up' });
+    expect((await repo.getSetlist(db, id))!.items.find((i) => i.id === i1)).toMatchObject({ transpose: 11, note: 'capo up' });
+    await repo.removeFromSetlist(db, i3);
+    expect((await repo.getSetlist(db, id))!.items).toHaveLength(2);
+    expect(await repo.listSetlists(db)).toMatchObject([{ id, name: 'Friday', songs: 2 }]);
+    await repo.renameSetlist(db, id, 'Saturday');
+    expect((await repo.getSetlist(db, id))!.name).toBe('Saturday');
+    await repo.deleteSetlist(db, id);
+    expect(await repo.getSetlist(db, id)).toBeNull();
+    expect((await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM setlist_items'))?.n).toBe(0);
+  });
+  it('hides songs in the Trash and shows them again once restored', async () => {
+    const db = await openTestDb();
+    const a = await repo.createSong(db, { title: 'A' });
+    const b = await repo.createSong(db, { title: 'B' });
+    const id = await repo.createSetlist(db, 'Set');
+    await repo.addToSetlist(db, id, a.song.id);
+    await repo.addToSetlist(db, id, b.song.id);
+    await repo.trashSong(db, a.song.id);
+    expect((await repo.getSetlist(db, id))!.items.map((i) => i.songId)).toEqual([b.song.id]);
+    expect((await repo.listSetlists(db))[0].songs).toBe(1);
+    await db.run('UPDATE songs SET deleted_at = NULL WHERE id = ?', [a.song.id]);
+    expect((await repo.getSetlist(db, id))!.items).toHaveLength(2);
+  });
+  it('returns null for a missing set', async () => {
+    expect(await repo.getSetlist(await openTestDb(), 'nope')).toBeNull();
+  });
+});
+
+describe('videos', () => {
+  it('saves, lists, loads and deletes a video project; it goes with its song', async () => {
+    const { newProject } = await import('../core/video/types');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'V' });
+    const p = newProject(doc.song.id, 'First edit', 5);
+    await repo.saveVideo(db, p);
+    expect((await repo.listVideos(db, doc.song.id)).map((v) => v.title)).toEqual(['First edit']);
+    const back = (await repo.getVideo(db, p.id))!;
+    expect(back.title).toBe('First edit');
+    expect(back.updatedAt).toBeGreaterThanOrEqual(5);
+    const gone = await repo.deleteVideo(db, p.id);
+    expect(gone?.id).toBe(p.id);
+    expect(await repo.getVideo(db, p.id)).toBeNull();
+    await repo.saveVideo(db, newProject(doc.song.id, 'Second', 6));
+    await db.run('DELETE FROM songs WHERE id = ?', [doc.song.id]);
+    expect((await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM videos'))?.n).toBe(0);
+    const v = await db.first<{ user_version: number }>('PRAGMA user_version');
+    expect(v!.user_version).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('card styles and song cards', () => {
+  it('styles save, list newest first, delete', async () => {
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const a = await repo.saveCardStyle(db, 'First', { ...DEFAULT_SPEC, presetId: 'x' });
+    await new Promise((r) => setTimeout(r, 5));
+    const b = await repo.saveCardStyle(db, 'Second', DEFAULT_SPEC);
+    const list = await repo.listCardStyles(db);
+    expect(list.map((s) => s.name)).toEqual(['Second', 'First']);
+    expect(list[1].spec.presetId).toBe('x');
+    await repo.deleteCardStyle(db, a);
+    expect((await repo.listCardStyles(db)).map((s) => s.id)).toEqual([b]);
+  });
+  it('a song card saves, replaces, and goes with its song', async () => {
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'C' });
+    expect(await repo.getSongCard(db, doc.song.id)).toBeNull();
+    const content = { lineIds: ['a'], lines: [], highlights: ['a:1'], title: 'C', artist: '', handle: '', sectionLabel: '' };
+    await repo.saveSongCard(db, doc.song.id, DEFAULT_SPEC, content);
+    await repo.saveSongCard(db, doc.song.id, { ...DEFAULT_SPEC, presetId: 'p' }, { ...content, highlights: [] });
+    const got = (await repo.getSongCard(db, doc.song.id))!;
+    expect(got.spec.presetId).toBe('p');
+    expect(got.content.highlights).toEqual([]);
+    await db.run('DELETE FROM songs WHERE id = ?', [doc.song.id]);
+    expect(await repo.getSongCard(db, doc.song.id)).toBeNull();
+    const v = await db.first<{ user_version: number }>('PRAGMA user_version');
+    expect(v!.user_version).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('home queries', () => {
+  it('lists goals soonest first and skips trashed songs', async () => {
+    const db = await openTestDb();
+    const a = await repo.createSong(db, { title: 'A' });
+    const b = await repo.createSong(db, { title: 'B' });
+    const c = await repo.createSong(db, { title: 'C' });
+    const goal = (dueAt: number | null) => ({ reqs: [{ type: 'lines' as const, count: 4 }], dueAt, createdAt: 1 });
+    await repo.saveGoal(db, a.song.id, goal(null));
+    await repo.saveGoal(db, b.song.id, goal(500));
+    await repo.saveGoal(db, c.song.id, goal(100));
+    await repo.trashSong(db, c.song.id);
+    expect((await repo.listGoals(db)).map((g) => g.songId)).toEqual([b.song.id, a.song.id]);
+  });
+
+  it('lists videos and cards together, newest first', async () => {
+    const { newProject } = await import('../core/video/types');
+    const { DEFAULT_SPEC } = await import('../core/cards/spec');
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'Made' });
+    await repo.saveVideo(db, newProject(doc.song.id, 'Edit one', 5));
+    await new Promise((r) => setTimeout(r, 5));
+    await repo.saveSongCard(db, doc.song.id, DEFAULT_SPEC, { lineIds: [], lines: [], highlights: [], title: '', artist: '', handle: '', sectionLabel: '' });
+    const made = await repo.listRecentMade(db);
+    expect(made.map((m) => m.kind)).toEqual(['card', 'video']);
+    expect(made[1].title).toBe('Edit one');
+    expect(made[0].title).toBe('Made');
+  });
+});
+
+describe('kits, coach runs and bands (migration 6)', () => {
+  it('round-trip per song and go with the song', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'K' });
+    const sid = doc.song.id;
+    expect(await repo.getKit(db, sid)).toBeNull();
+    await repo.saveKit(db, sid, { hashtags: '#new' });
+    expect(await repo.getKit(db, sid)).toEqual({ hashtags: '#new' });
+    await repo.saveKit(db, sid, { hashtags: '#two' });
+    expect(await repo.getKit(db, sid)).toEqual({ hashtags: '#two' });
+
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'a', score: 70, data: { lines: [] } }, 10);
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'a', score: 85, data: { lines: [] } }, 20);
+    await repo.addCoachRun(db, { songId: sid, sectionId: 'b', score: 50, data: {} }, 30);
+    const runs = await repo.listCoachRuns(db, sid, 'a');
+    expect(runs.map((r) => r.score)).toEqual([70, 85]);
+    expect((await repo.listCoachRuns(db, sid)).length).toBe(3);
+
+    expect(await repo.getBand(db, sid)).toBeNull();
+    await repo.saveBand(db, sid, { feel: 'rock' });
+    expect(await repo.getBand(db, sid)).toEqual({ feel: 'rock' });
+
+    await db.run('DELETE FROM songs WHERE id = ?', [sid]);
+    expect((await db.first<{ n: number }>('SELECT (SELECT COUNT(*) FROM song_kits) + (SELECT COUNT(*) FROM coach_runs) + (SELECT COUNT(*) FROM song_bands) AS n'))?.n).toBe(0);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(MIGRATIONS.length);
   });
 });

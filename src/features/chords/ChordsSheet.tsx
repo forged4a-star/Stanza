@@ -8,23 +8,35 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions
 import { previewChord } from '../../audio/engine';
 import { startMic } from '../../audio/mic';
 import { PATTERNS } from '../../core/audio/patterns';
+import { decodeStrum } from '../../core/audio/strumCode';
+import { customPatternId, emptyStrum, type CustomStrum } from '../../core/audio/strums';
+import { StrumEditor } from './StrumEditor';
 import { INSTRUMENTS, tapTempo } from '../../core/audio/synth';
+import { capoAdvice, describeCapo } from '../../core/music/capoAdvice';
+import { describeMovement, easiestFingering } from '../../core/music/fingering';
 import { detectChord, type DetectedChord } from '../../core/music/detect';
 import { PROGRESSIONS, realiseProgression, suggestNext } from '../../core/music/suggest';
 import { keyName, parseChord, parseKey, romanNumeral, type Key } from '../../core/music/theory';
 import { sectionDisplayNames } from '../../core/model';
 import { useSettings } from '../../store/settings';
-import { findLine, useSong } from '../../store/song';
+import { findLine, flushSaves, useSong } from '../../store/song';
+import { router } from 'expo-router';
 import { BottomSheet } from '../../ui/BottomSheet';
-import { toast } from '../../ui/Dialogs';
+import { askText, choose, toast } from '../../ui/Dialogs';
+import { useSlot } from '../../ui/modules';
 import { Button, Chip, Icon, IconButton, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
-import { font, radius, space, useTheme } from '../../ui/theme';
+import { displayText, font, radius, space, useTheme } from '../../ui/theme';
 import { GuitarDiagram, PianoKeys } from './ChordDiagram';
+import { VolumeSlider } from './VolumeSlider';
+import { PracticeTab } from './PracticeTab';
+import { TunerPanel } from './TunerPanel';
 import { FN_COLOURS } from './ChordPicker';
 import { CircleOfFifths } from './CircleOfFifths';
 import { playScope, stopPlayer, togglePlay, usePlayer } from './player';
 
-type Tab = 'play' | 'circle' | 'ideas' | 'shapes' | 'detect';
+type Tab = 'play' | 'practice' | 'circle' | 'ideas' | 'shapes' | 'detect';
+const MORE = '__more';
+const TAB_LABEL: Record<Tab, string> = { play: 'Play', practice: 'Practice', circle: 'Circle', ideas: 'Ideas', shapes: 'Shapes', detect: 'Listen' };
 
 /** The section new chords go to: the one being edited, else the first. */
 function targetSection() {
@@ -43,28 +55,35 @@ function appendBars(chords: string[]) {
 
 export function ChordsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('play');
+  const musicTabs = useSlot('music.tabs');
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Chords" height={0.8} light testID="chords-sheet">
+    <BottomSheet visible={visible} onClose={onClose} title="Music" height={0.8} light testID="chords-sheet">
       <View style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
         <Segmented
           value={tab}
-          onChange={setTab}
+          onChange={(v) => {
+            if (v !== MORE) return setTab(v as Tab);
+            const hidden = musicTabs.hidden as Tab[];
+            void choose('More music tools', [...hidden.map((x) => ({ label: TAB_LABEL[x], value: x as string })), { label: 'Customise these tabs…', value: 'customise' }]).then((x) => {
+              if (x === 'customise') router.push('/interface');
+              else if (x) setTab(x as Tab);
+            });
+          }}
           options={[
-            { value: 'play', label: 'Play' },
-            { value: 'circle', label: 'Circle' },
-            { value: 'ideas', label: 'Ideas' },
-            { value: 'shapes', label: 'Shapes' },
-            { value: 'detect', label: 'Listen' },
+            ...(musicTabs.shown as Tab[]).map((x) => ({ value: x as Tab | typeof MORE, label: TAB_LABEL[x] })),
+            ...(musicTabs.shown.includes(tab) ? [] : [{ value: tab as Tab | typeof MORE, label: TAB_LABEL[tab] }]),
+            { value: MORE, label: 'More' },
           ]}
           testID="chords-tabs"
         />
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl }}>
         {tab === 'play' && <PlayTab />}
+        {tab === 'practice' && <PracticeTab />}
         {tab === 'circle' && <CircleTab />}
         {tab === 'ideas' && <IdeasTab />}
         {tab === 'shapes' && <ShapesTab />}
-        {tab === 'detect' && <DetectTab active={visible} />}
+        {tab === 'detect' && <ListenTab active={visible} />}
       </ScrollView>
     </BottomSheet>
   );
@@ -111,7 +130,7 @@ function BpmControl() {
             returnKeyType="done"
             maxLength={3}
             selectTextOnFocus
-            style={{ color: t.text, fontSize: 40, fontWeight: '700', textAlign: 'center', minWidth: 120, paddingVertical: 0 }}
+            style={[{ color: t.text, textAlign: 'center', minWidth: 120, paddingVertical: 0 }, displayText(t, 44)]}
             accessibilityLabel="Tempo in beats per minute. Type a number."
             testID="player-bpm"
           />
@@ -143,12 +162,25 @@ function PlayTab() {
   const player = usePlayer();
   const names = sectionDisplayNames(doc.sections);
   const playable = doc.sections.map((s, i) => ({ s, i })).filter(({ s }) => s.bars.length || s.melody.length);
-  const [scope, setScope] = useState<string>(player.scope ?? 'song');
+  const [scope, setScope] = useState<string>(player.scope && player.scope !== 'strum-preview' ? player.scope : 'song');
+  const [strumEditor, setStrumEditor] = useState<{ strum: CustomStrum; existing: boolean } | null>(null);
+  const selectedCustom = settings.customStrums.find((c) => customPatternId(c) === settings.pattern) ?? null;
   const restart = () => {
     if (usePlayer.getState().playing) playScope(usePlayer.getState().scope ?? scope);
   };
   return (
     <View>
+      <Button
+        icon="people-outline"
+        title="Backing band (drums and bass)"
+        onPress={async () => {
+          stopPlayer();
+          await flushSaves();
+          router.push(`/band/${doc.song.id}`);
+        }}
+        style={{ alignSelf: 'flex-start', marginBottom: space.md }}
+        testID="open-band"
+      />
       {playable.length === 0 && <Text style={{ color: t.textDim, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip label="Whole song" selected={scope === 'song'} onPress={() => setScope('song')} />
@@ -157,11 +189,12 @@ function PlayTab() {
         ))}
       </Row>
       <BpmControl />
+      <VolumeSlider />
       <Row style={{ marginTop: space.lg, justifyContent: 'center', gap: space.lg }}>
         <Pressable
           onPress={() => (player.playing ? stopPlayer() : playScope(scope))}
           disabled={!playable.length}
-          style={[styles.bigPlay, { backgroundColor: playable.length ? t.accent : t.surface2 }]}
+          style={[styles.bigPlay, { backgroundColor: playable.length ? t.accent : t.surface2 }, playable.length ? ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object) : null]}
           accessibilityRole="button"
           accessibilityLabel={player.playing ? 'Stop' : 'Play'}
           testID="player-play"
@@ -184,7 +217,37 @@ function PlayTab() {
         {PATTERNS.map((p) => (
           <Chip key={p.id} label={p.label} selected={settings.pattern === p.id} onPress={() => (settings.set({ pattern: p.id }), setTimeout(restart, 0))} />
         ))}
+        {settings.customStrums.map((c) => (
+          <Chip
+            key={c.id}
+            label={`★ ${c.name}`}
+            selected={settings.pattern === customPatternId(c)}
+            onPress={() => (settings.set({ pattern: customPatternId(c) }), setTimeout(restart, 0))}
+            onLongPress={() => setStrumEditor({ strum: c, existing: true })}
+            testID={`custom-${c.name}`}
+          />
+        ))}
       </Row>
+      <Row style={{ marginTop: space.sm }}>
+        <Button
+          compact
+          icon="download-outline"
+          title="Import code"
+          onPress={async () => {
+            const text = await askText('Paste a strum code', '', { placeholder: 'stanza-strum/1/…', ok: 'Add' });
+            if (text === null) return;
+            const r = decodeStrum(text);
+            if (!r.ok) return toast(r.error);
+            settings.set({ customStrums: [...settings.customStrums, r.strum], pattern: customPatternId(r.strum) });
+            toast(`Added "${r.strum.name}" and selected it`);
+            setTimeout(restart, 0);
+          }}
+          testID="import-strum"
+        />
+        <Button compact icon="add" title="New strum" onPress={() => setStrumEditor({ strum: emptyStrum(), existing: false })} testID="new-strum" />
+        {selectedCustom && <Button compact icon="create-outline" title={`Edit "${selectedCustom.name}"`} onPress={() => setStrumEditor({ strum: selectedCustom, existing: true })} testID="edit-strum" />}
+      </Row>
+      <StrumEditor initial={strumEditor?.strum ?? null} existing={!!strumEditor?.existing} onClose={() => (setStrumEditor(null), setTimeout(restart, 0))} />
     </View>
   );
 }
@@ -330,6 +393,19 @@ function ShapesTab() {
     }
     return set;
   }, [doc]);
+  // chords in the order they are played (consecutive repeats collapsed), then the least-effort shapes for them
+  const sequence = useMemo(() => {
+    const seq: string[] = [];
+    for (const s of doc.sections) for (const b of s.bars) for (const c of b.chords) if (seq[seq.length - 1] !== c) seq.push(c);
+    return seq;
+  }, [doc]);
+  const capoOptions = useMemo(() => capoAdvice(chords).slice(0, 3), [chords]);
+  const path = useMemo(() => easiestFingering(sequence, { capo: doc.song.capo, avoidBarres: settings.avoidBarres, loop: true }), [sequence, doc.song.capo, settings.avoidBarres]);
+  const chosen = useMemo(() => {
+    const m = new Map<string, (typeof path)[number]['shape']>();
+    for (const st of path) if (!m.has(st.chord)) m.set(st.chord, st.shape);
+    return m;
+  }, [path]);
   return (
     <View>
       <Row style={{ justifyContent: 'space-between' }}>
@@ -339,6 +415,24 @@ function ShapesTab() {
           <Button compact title="+" onPress={() => useSong.getState().setMeta({ capo: Math.min(11, doc.song.capo + 1) })} testID="capo-up" />
         </Row>
       </Row>
+      {chords.length >= 2 && (
+        <View style={{ marginTop: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: t.surface2, gap: space.xs }} testID="capo-help">
+          <Text style={{ color: t.text, fontWeight: '700' }}>Easiest capo for these chords</Text>
+          <Text style={{ color: t.textDim, fontSize: font.small }}>It sounds exactly the same; only the shapes you play change.</Text>
+          {capoOptions.map((o) => (
+            <Row key={o.capo} style={{ justifyContent: 'space-between' }}>
+              <Text style={{ color: t.text, flex: 1, fontSize: font.small + 1 }} testID={`capo-option-${o.capo}`}>
+                {describeCapo(o)}
+              </Text>
+              {o.capo !== doc.song.capo ? (
+                <Button compact title={o.capo ? `Use capo ${o.capo}` : 'No capo'} onPress={() => useSong.getState().setMeta({ capo: o.capo })} testID={`use-capo-${o.capo}`} />
+              ) : (
+                <Text style={{ color: t.accent, fontSize: font.small, fontWeight: '700' }}>in use</Text>
+              )}
+            </Row>
+          ))}
+        </View>
+      )}
       <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
         <Text style={{ color: t.text, fontSize: font.body }}>Transpose song{doc.song.key ? ` (${doc.song.key})` : ''}</Text>
         <Row>
@@ -349,7 +443,20 @@ function ShapesTab() {
       <ToggleRow label="Roman numerals" hint={key ? `Show chords as numbers in ${keyName(key)}` : 'Set a song key first'} value={settings.romanChords} onChange={(v) => settings.set({ romanChords: v })} testID="toggle-roman" />
       <ToggleRow label="Place chords over lyrics" hint="Shows a tap target above every syllable" value={settings.showChords} onChange={(v) => settings.set({ showChords: v })} testID="toggle-place-chords" />
       {doc.song.capo > 0 && <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.sm }}>Shapes are shown relative to the capo (they sound as written).</Text>}
+      <ToggleRow label="Avoid barre chords" hint="Picks open shapes where they exist" value={settings.avoidBarres} onChange={(v) => settings.set({ avoidBarres: v })} testID="toggle-avoid-barres" />
       {chords.length === 0 && <Text style={{ color: t.textDim, marginTop: space.md }}>No chords in this song yet.</Text>}
+      {path.length > 1 && (
+        <View testID="easy-fingering" style={{ marginTop: space.sm }}>
+          <SectionTitle>Easiest way to play the changes</SectionTitle>
+          <Text style={{ color: t.textDim, fontSize: font.small, marginBottom: space.xs }}>Standard shapes, picked so your hand moves as little as possible from chord to chord (including back to the start).</Text>
+          {path.slice(1).map((st, i) => (
+            <Text key={i} style={{ color: t.text, fontSize: font.small + 1, paddingVertical: 2 }}>
+              {path[i].chord} → {st.chord}
+              <Text style={{ color: t.textDim }}>  {describeMovement(st.from)}</Text>
+            </Text>
+          ))}
+        </View>
+      )}
       <View style={styles.shapes} testID="shapes">
         {chords.map((c) => (
           <Pressable key={c} onPress={() => previewChord(c, settings.instrument, doc.song.capo)} style={[styles.shape, { backgroundColor: t.surface2 }]} accessibilityRole="button" accessibilityLabel={`Play ${c}`}>
@@ -357,7 +464,7 @@ function ShapesTab() {
               {c}
               {settings.romanChords && key ? <Text style={{ color: t.textDim, fontSize: font.small }}> {romanNumeral(c, key)}</Text> : null}
             </Text>
-            <GuitarDiagram chord={c} capo={doc.song.capo} size={0.9} />
+            <GuitarDiagram chord={c} capo={doc.song.capo} size={0.9} shape={chosen.get(c)} />
             <PianoKeys chord={c} width={130} />
           </Pressable>
         ))}
@@ -367,6 +474,24 @@ function ShapesTab() {
 }
 
 // ------------------------------------------------------------------ detect
+
+function ListenTab({ active }: { active: boolean }) {
+  const [mode, setMode] = useState<'chords' | 'tuner'>('chords');
+  return (
+    <View style={{ gap: space.md }}>
+      <Segmented
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: 'chords', label: 'Name a chord' },
+          { value: 'tuner', label: 'Tuner and drone' },
+        ]}
+        testID="listen-mode"
+      />
+      {mode === 'chords' ? <DetectTab active={active} /> : <TunerPanel active={active} />}
+    </View>
+  );
+}
 
 function DetectTab({ active }: { active: boolean }) {
   const t = useTheme();

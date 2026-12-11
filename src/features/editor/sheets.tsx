@@ -1,4 +1,6 @@
 /** Line options, section arrangement and the side-by-side compare view. */
+import { router } from 'expo-router';
+import { copyWithToast } from '../export/exportActions';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SECTION_KIND_NAMES, SECTION_KINDS, parallelSectionIndex, sectionDisplayNames, type SectionKind } from '../../core/model';
@@ -105,6 +107,8 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     { label: sec.feeling ? `Feeling: ${sec.feeling}` : 'Name the feeling', value: 'feeling' },
     { label: 'Change type', value: 'kind' },
     { label: 'Rename', value: 'rename' },
+    { label: 'Copy the words', value: 'copy' },
+    { label: 'Make a lyric card', value: 'card' },
     { label: 'Duplicate', value: 'dup' },
     { label: sec.collapsed ? 'Expand' : 'Collapse', value: 'collapse' },
     ...(p !== null ? [{ label: `Compare with ${names[p]}`, value: 'compare' }] : [{ label: 'Compare with…', value: 'compare' }]),
@@ -113,9 +117,18 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     { label: 'Delete section', value: 'delete', danger: true },
   ]);
   switch (choice) {
+    case 'card':
+      router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id, section: sectionId } });
+      break;
     case 'chords':
       openChordPicker({ kind: 'bar', sectionId, bar: null, slot: 0 });
       break;
+    case 'copy': {
+      const words = sec.lines.map((l) => l.text).join('\n').replace(/\s+$/, '');
+      if (words) await copyWithToast(words, `Copied the ${names[idx]} words`);
+      else toast('Nothing written in this section yet');
+      break;
+    }
     case 'melody':
       openMelody(sectionId, true);
       break;

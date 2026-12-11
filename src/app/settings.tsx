@@ -1,33 +1,51 @@
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { presetById } from '../ui/presets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { transcriptionAvailable } from '../audio/transcribe';
 import { dumpLibrary } from '../db/repo';
 import { getDb } from '../db/client';
 import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
+import { WritingStats } from '../features/stats/WritingStats';
 import { toast } from '../ui/Dialogs';
+import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
+import { VolumeSlider } from '../features/chords/VolumeSlider';
+import { engineStats, previewChord } from '../audio/engine';
 import { useEffect, useState } from 'react';
 import { loadSyncConfig, runSync, saveSyncConfig, startAutoSync, useSync } from '../sync/runner';
-import { Button, Field } from '../ui/kit';
+import { Button, Field, pageStyle } from '../ui/kit';
 import { IconButton, ListItem, Row, SectionTitle, Segmented, ToggleRow } from '../ui/kit';
-import { font, space, TAP, useTheme } from '../ui/theme';
+import { font, space, TAP, useTheme, displayText } from '../ui/theme';
 
 export default function SettingsScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const s = useSettings();
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={[pageStyle(t), { paddingTop: insets.top }]}>
       <Row style={{ minHeight: TAP + 4, paddingHorizontal: space.xs }}>
         <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <Text style={{ flex: 1, color: t.text, fontSize: font.title, fontWeight: '700' }} accessibilityRole="header">
+        <Text style={[{ flex: 1, color: t.text }, displayText(t, font.title + 2)]} accessibilityRole="header">
           Settings
         </Text>
       </Row>
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Appearance</SectionTitle>
+        </View>
+        <ListItem icon="school-outline" title="Study shelf" subtitle="Paste other people's songs and see how they work: structure, rhyme, themes, pressure and release." onPress={() => router.push('/study')} testID="open-study" />
+        <ListItem icon="albums-outline" title="Interface style" subtitle={`${presetById(s.preset).name}. Every style we designed, and Legacy.`} onPress={() => router.push('/style')} testID="open-style" />
+        <ListItem
+          icon="color-palette-outline"
+          title="Look & feel"
+          subtitle={presetById(s.preset).legacy ? 'Looks, colours, fonts, shapes. Make it yours.' : 'Accent colour and fonts on top of your style.'}
+          onPress={() => router.push('/appearance')}
+          testID="open-appearance"
+        />
+        <ListItem icon="options-outline" title="Interface" subtitle="What each screen shows, and in what order. The rest waits under More." onPress={() => router.push('/interface')} testID="open-interface" />
+        <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
+          {presetById(s.preset).legacy && (
           <Segmented
             value={s.theme}
             onChange={(v) => s.set({ theme: v })}
@@ -38,6 +56,7 @@ export default function SettingsScreen() {
             ]}
             testID="theme-picker"
           />
+          )}
           <SectionTitle>Lyric page</SectionTitle>
         </View>
         <ToggleRow label="Syllable counts" value={s.showSyllables} onChange={(v) => s.set({ showSyllables: v })} />
@@ -45,6 +64,29 @@ export default function SettingsScreen() {
         <ToggleRow label="Rhyme scheme letters" value={s.showScheme} onChange={(v) => s.set({ showScheme: v })} />
         <ToggleRow label="Sound highlighting" value={s.highlight} onChange={(v) => s.set({ highlight: v })} />
         <ToggleRow label="Cliché and repetition flags" hint="Off by default" value={s.clicheFlags} onChange={(v) => s.set({ clicheFlags: v })} />
+        <ToggleRow label="Idea of the day" hint="A writing prompt on the song list. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
+        <View style={{ paddingHorizontal: space.lg }}>
+          <SectionTitle>Lyric cards</SectionTitle>
+          <Field label="Artist name on cards" value={s.artistName} onChangeText={(v) => s.setLive({ artistName: v })} placeholder="e.g. Sam Rivers" testID="settings-artist" />
+          <Field label="Handle on cards" value={s.handle} onChangeText={(v) => s.setLive({ handle: v })} placeholder="@yourname" autoCapitalize="none" autoCorrect={false} testID="settings-handle" />
+          <SectionTitle>Chord player</SectionTitle>
+          <VolumeSlider />
+          <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.sm }}>Sound output</Text>
+          <Segmented
+            value={s.audioMode}
+            onChange={(v) => s.set({ audioMode: v })}
+            options={[
+              { value: 'smooth', label: 'Smooth (recommended)' },
+              { value: 'fast', label: 'Fastest response' },
+            ]}
+            testID="audio-mode"
+          />
+          <Text style={{ color: t.textFaint, fontSize: font.small, marginTop: 4 }}>
+            Smooth uses bigger audio buffers so playback never crackles. Fastest response reacts a little quicker to taps but can crackle on some phones.
+          </Text>
+          <AudioInfo />
+        </View>
+        <WritingStats />
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Capture</SectionTitle>
         </View>
@@ -71,6 +113,33 @@ export default function SettingsScreen() {
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Your data</SectionTitle>
         </View>
+        <ListItem
+          icon="phone-portrait-outline"
+          title="Make a sync file"
+          subtitle="Every song, take, idea, setlist and your progress in one file. Send it to your tablet or PC (Quick Share, Drive, USB) and open it there."
+          onPress={async () => {
+            try {
+              toast(`Sync file made: ${await makeSyncFile()}`);
+            } catch (e) {
+              toast(String((e as Error).message ?? e));
+            }
+          }}
+          testID="make-sync-file"
+        />
+        <ListItem
+          icon="git-merge-outline"
+          title="Open a sync file"
+          subtitle="Merge one made on another device. Newer copies win; yours are kept in Versions."
+          onPress={async () => {
+            try {
+              const done = await openSyncFile();
+              if (done) toast(done);
+            } catch (e) {
+              toast(String((e as Error).message ?? e));
+            }
+          }}
+          testID="open-sync-file"
+        />
         <ListItem
           icon="cloud-download-outline"
           title="Back up all songs (JSON)"
@@ -121,6 +190,32 @@ function SyncSettings() {
           {sync.status === 'ok' ? `Synced: ${sync.message}` : sync.message || `Last sync: ${when}`}
         </Text>
       </Row>
+    </View>
+  );
+}
+
+/** What the audio engine is doing: useful when something sounds wrong. */
+function AudioInfo() {
+  const t = useTheme();
+  const [info, setInfo] = useState('');
+  return (
+    <View style={{ gap: space.sm }}>
+      <Button
+        compact
+        title="Play a test chord"
+        icon="musical-note-outline"
+        onPress={() => {
+          previewChord('C', useSettings.getState().instrument);
+          const e = engineStats();
+          setInfo(`Output ${e.sampleRate} Hz · ${e.latency === 'playback' ? 'smooth' : 'fast'} mode · ${e.buffers} sounds ready · ${e.voices} sources playing · volume ${Math.round(e.volume * 100)}%`);
+        }}
+        testID="audio-test"
+      />
+      {!!info && (
+        <Text style={{ color: t.textDim, fontSize: font.small }} testID="audio-info">
+          {info}
+        </Text>
+      )}
     </View>
   );
 }

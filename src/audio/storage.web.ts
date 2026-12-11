@@ -6,7 +6,7 @@ import { newId } from '../core/util/id';
 import { getDb } from '../db/client';
 
 const urls = new Map<string, string>();
-const mimeFor = (ext: string) => (ext === 'webm' ? 'audio/webm' : ext === 'wav' ? 'audio/wav' : ext === 'ogg' ? 'audio/ogg' : 'audio/mp4');
+const mimeFor = (ext: string) => (ext === 'png' ? 'image/png' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : ext === 'webm' ? 'audio/webm' : ext === 'wav' ? 'audio/wav' : ext === 'ogg' ? 'audio/ogg' : 'audio/mp4');
 
 export async function writeAudio(bytes: Uint8Array, ext: string): Promise<string> {
   const name = `${newId()}.${ext}`;

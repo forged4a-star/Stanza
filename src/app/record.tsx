@@ -12,6 +12,7 @@ import { getDb } from '../db/client';
 import * as repo from '../db/repo';
 import { startCapture } from '../features/capture/capture';
 import { useTheme } from '../ui/theme';
+import { currentWorldId } from '../store/world';
 
 export default function RecordLink() {
   const t = useTheme();
@@ -20,7 +21,7 @@ export default function RecordLink() {
     (async () => {
       const db = await getDb();
       const target = song ? await repo.loadSong(db, song) : null;
-      const home = target?.song.id ?? (await repo.lastOpenedSongId(db));
+      const home = target?.song.id ?? (await repo.lastOpenedSongId(db, currentWorldId()));
       router.replace(home ? `/song/${home}` : '/library');
       // start once the page is up; loose ideas go to the Inbox
       setTimeout(() => startCapture(target ? { songId: target.song.id, label: target.song.title || 'Song' } : { songId: null, label: 'Idea' }), 400);
