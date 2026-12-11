@@ -809,3 +809,38 @@ What you asked for: fewer buttons on every screen, every part of the interface c
    - Browser test `e2e/syncfile.e2e.cjs`: two separate browser profiles act as phone and tablet, covering first copy, "already up to date", a newer edit replacing the old copy with the old one kept in Versions, and a wrong file refused.
    - **Not checked on real devices yet**: the Android share sheet and file picker with a large file of takes.
 4. **Next**: same-Wi-Fi sync with the phone as the hub, so this happens without carrying a file.
+
+## Worlds, stage 1 (Dec 11)
+
+The app now opens on **Choose a world**. A world keeps one project's songs, story, comics and characters together. Design: `docs/superpowers/specs/2026-12-11-worlds-stories-comics-design.md`. Plan: `docs/superpowers/plans/2026-12-11-worlds-stage1.md`.
+
+1. **The world chooser**:
+   - Each world is a card showing its cover colour, notes, what's in it and when it was last opened.
+   - **Open World** is always first and can't be deleted. Every song, idea and setlist from before this update is in it, untouched.
+   - **New world** asks for a name, a cover colour and notes.
+   - **Open straight into the last world** skips the chooser at start. Home's world name (top left) brings you back to the launcher.
+2. **The launcher** has three big cards: **Songs**, **Story** and **Comics / Manga**.
+   - Songs is the whole song app, showing only that world's songs, ideas and setlists. New ones are made in that world from anywhere: Home, the Songs list, Inbox, capture, Scrapyard, Word sheet, Takes, Import.
+   - Story and Comics/Manga say "Coming in the next update". Comics is stage 2.
+   - Edit world covers the name, colour and notes, and Delete. Deleting moves the world's songs, ideas and setlists to Open World; only its characters and places are removed.
+3. **Characters & places** for each world:
+   - Each has a name, a role (or kind of place), a description, notes and a colour.
+   - You can search them, drag them into order, and undo a delete.
+4. **Organise** (Open World's extras, available in every world):
+   - inbox quick capture
+   - collections, mixing songs, ideas and setlists (long-press one to rename or delete it)
+   - type filters
+   - tags
+   - search
+   - **Stale**: songs and ideas untouched for 30 days
+   - **Promote to a world…** from any item's ⋯ menu
+5. **Move to world…** is in the song menu (Song tab → Details). When moving, you can tick characters to bring along as copies.
+6. **The sync file** now carries worlds, characters and places, collections, and which world each song is in. A song moved on one device moves on the other.
+   - Anything that points at a world the device doesn't know goes to Open World, so nothing disappears.
+7. **Verified**:
+   - Unit tests: `src/db/worlds.test.ts` (8, including an upgrade from the old schema), `src/db/repo.world.test.ts`, `src/core/worlds/*.test.ts` and 3 new sync tests.
+   - Browser test `e2e/worlds.e2e.cjs`, 7 checks: the chooser, a new world and its launcher, songs kept apart per world, characters and places after a reload, moving a song, the Open World tools, and skipping the chooser.
+8. **Known limits**:
+   - A world deleted on one device comes back from the other device's sync file. Deletions aren't carried yet; that's stage 4.
+   - An idea moved to another world doesn't carry the move through a sync file, because ideas have no edit time. Songs and setlists do.
+   - Songs that arrive through live co-writing land in Open World.

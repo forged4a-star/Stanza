@@ -38,7 +38,7 @@ const shots = process.argv[2] || null;
 
   try {
     await check('the app opens on Home with the calm blocks', async () => {
-      await page.goto(BASE);
+      await page.goto(BASE + '/home');
       await id('home').waitFor({ timeout: 30000 });
       const order = await blockOrder();
       assert.deepEqual(order.slice(0, 3), ['block-continue', 'block-quick', 'block-recent']);
@@ -73,7 +73,7 @@ const shots = process.argv[2] || null;
       await page.waitForTimeout(500);
       assert.ok(!(await shown('block-idea')));
       const before = await blockOrder();
-      await page.goto(BASE);
+      await page.goto(BASE + '/home');
       await id('home').waitFor({ timeout: 30000 });
       await page.waitForTimeout(500);
       assert.deepEqual(await blockOrder(), before);
@@ -153,13 +153,18 @@ const shots = process.argv[2] || null;
       await page.goto(BASE + '/appearance');
       await id('start-write').click();
       await page.waitForTimeout(500);
+      // the app opens on the world chooser; Songs then starts where the setting says
       await page.goto(BASE);
+      await id('world-card-open-world').click({ timeout: 30000 });
+      await id('space-songs').click();
       await id('lyric-page').waitFor({ timeout: 30000 });
       assert.equal(await id('song-title').inputValue(), 'Home Song');
       await page.goto(BASE + '/appearance');
       await id('start-home').click();
       await page.waitForTimeout(500);
       await page.goto(BASE);
+      await id('world-card-open-world').click({ timeout: 30000 });
+      await id('space-songs').click();
       await id('home').waitFor({ timeout: 30000 });
     });
 

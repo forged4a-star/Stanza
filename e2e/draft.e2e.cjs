@@ -20,7 +20,7 @@ const shots = process.argv[2] || null;
   const shown = async (x) => (await id(x).count()) > 0 && (await id(x).first().isVisible());
 
   try {
-    await page.goto(BASE);
+    await page.goto(BASE + '/home');
     await id('home').waitFor({ timeout: 30000 });
 
     await check('Draft on Home opens a clean black page: no sections, no tab bar', async () => {

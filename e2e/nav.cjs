@@ -21,6 +21,7 @@ const WHERE = {
   'open-stage': 'open-song-sheet',
   'open-mic': 'open-song-sheet',
   'edit-tags': 'open-song-sheet',
+  'move-world': 'open-song-sheet',
   'share-song': 'open-song-sheet',
   'song-sheet-tabs': 'open-song-sheet',
   'make-video': 'open-song-sheet',
@@ -38,7 +39,7 @@ const MORE = new Set([
 ]);
 
 /** Song page controls that sit on its Details sub-tab. */
-const DETAILS = new Set(['open-versions', 'open-replay', 'open-stage', 'open-mic', 'edit-tags', 'share-song']);
+const DETAILS = new Set(['open-versions', 'open-replay', 'open-stage', 'open-mic', 'edit-tags', 'share-song', 'move-world']);
 
 const ACTIONS = new Set(['click', 'dblclick', 'tap', 'hover', 'focus', 'fill', 'press', 'pressSequentially', 'type', 'check', 'uncheck', 'waitFor', 'boundingBox', 'dispatchEvent', 'scrollIntoViewIfNeeded', 'selectText', 'setInputFiles']);
 
