@@ -292,6 +292,81 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX comic_lines_panel ON comic_lines(panel_id, sort);
   `,
+  // 9: stories (folders and sections, prose and outline, versions), the plot map, and links between things in a world
+  `
+  CREATE TABLE stories (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL DEFAULT 'open-world',
+    title TEXT NOT NULL,
+    goal_words INTEGER NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX stories_world ON stories(world_id, updated_at);
+  CREATE TABLE story_nodes (
+    id TEXT PRIMARY KEY NOT NULL,
+    story_id TEXT NOT NULL,
+    parent_id TEXT,
+    kind TEXT NOT NULL DEFAULT 'section',
+    role TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL DEFAULT 'prose',
+    prose TEXT NOT NULL DEFAULT '',
+    outline TEXT NOT NULL DEFAULT '[]',
+    words INTEGER NOT NULL DEFAULT 0,
+    sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX story_nodes_story ON story_nodes(story_id, parent_id, sort);
+  CREATE TABLE story_versions (
+    id TEXT PRIMARY KEY NOT NULL,
+    node_id TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    prose TEXT NOT NULL DEFAULT '',
+    outline TEXT NOT NULL DEFAULT '[]',
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX story_versions_node ON story_versions(node_id, at);
+  CREATE TABLE plot_acts (
+    id TEXT PRIMARY KEY NOT NULL,
+    story_id TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE TABLE plot_beats (
+    id TEXT PRIMARY KEY NOT NULL,
+    act_id TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'custom',
+    tension INTEGER NOT NULL DEFAULT 5,
+    notes TEXT NOT NULL DEFAULT '',
+    sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX plot_beats_act ON plot_beats(act_id, sort);
+  CREATE TABLE world_links (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL DEFAULT 'open-world',
+    a_type TEXT NOT NULL,
+    a_id TEXT NOT NULL,
+    b_type TEXT NOT NULL,
+    b_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX world_links_a ON world_links(a_type, a_id);
+  CREATE INDEX world_links_b ON world_links(b_type, b_id);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

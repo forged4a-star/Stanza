@@ -3,6 +3,7 @@ import * as repo from '../db/repo';
 import { openTestDb } from '../test/nodeDb';
 import * as worlds from '../db/worlds';
 import * as comics from '../db/comics';
+import * as stories from '../db/stories';
 import { collectSync, mergeSync, packSync, unpackSync, type SyncBlobs } from './syncFile';
 
 /** an in-memory audio store, like the phone's files */
@@ -211,6 +212,33 @@ describe('sync file', () => {
     await mergeSync(b, file2.bundle, { audio: file2.audio, blobs: bBlobs });
     expect((await comics.loadComic(b, comic.id))!.pages[0].panels).toHaveLength(0);
     expect((await comics.loadComic(b, comic.id))!.pages).toHaveLength(1);
+  });
+
+  it('carries stories: the manuscript, versions, the plot map and links', async () => {
+    const a = await deviceWithSong();
+    const soap = await worlds.createWorld(a.db, { name: 'This is Soap' });
+    const st = await stories.createStory(a.db, { world: soap.id, title: 'The Long Wash' });
+    const f = await stories.addNode(a.db, st.id, { kind: 'folder', title: 'Part one' });
+    const sec = await stories.addNode(a.db, st.id, { kind: 'section', title: 'Scene 1', parentId: f.id });
+    await stories.updateNode(a.db, sec.id, { prose: 'my own words here' });
+    await stories.saveVersion(a.db, sec.id, 'First');
+    await stories.applyTemplate(a.db, st.id, 'three-act');
+    const beat = (await stories.loadPlot(a.db, st.id))[0].beats[0];
+    await stories.link(a.db, soap.id, { type: 'beat', id: beat.id }, { type: 'section', id: sec.id });
+    const file = await roundTrip(a.db, a.blobs);
+    const b = await openTestDb();
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    expect(await stories.listStories(b, soap.id)).toMatchObject([{ title: 'The Long Wash', sections: 1, words: 4 }]);
+    const tree = await stories.loadTree(b, st.id);
+    expect(tree[0].children[0].prose).toBe('my own words here');
+    expect((await stories.listVersions(b, sec.id)).map((v) => v.label)).toEqual(['First']);
+    expect((await stories.loadPlot(b, st.id)).map((x) => x.beats.length)).toEqual([2, 3, 2]);
+    expect(await stories.linksOf(b, { type: 'section', id: sec.id })).toEqual([{ type: 'beat', id: beat.id }]);
+    // a section deleted there is deleted here
+    await stories.deleteNode(a.db, sec.id);
+    const file2 = await roundTrip(a.db, a.blobs);
+    await mergeSync(b, file2.bundle, { audio: file2.audio, blobs: memBlobs() });
+    expect((await stories.loadTree(b, st.id))[0].children).toEqual([]);
   });
 
   it('a song moved to a world on the other device moves here too', async () => {

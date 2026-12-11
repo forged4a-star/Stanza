@@ -38,7 +38,7 @@ export function MoveToWorld({ target, onClose, onMoved }: { target: MoveTarget |
     const name = await askText('New world', '', { placeholder: 'e.g. This is Soap', ok: 'Create' });
     if (!name?.trim()) return;
     const w = await createWorld(await getDb(), { name, color: WORLD_COLORS[Math.floor(Math.random() * WORLD_COLORS.length)] });
-    setWorlds((ws) => [...ws, { ...w, songs: 0, ideas: 0, setlists: 0, characters: 0, places: 0, comics: 0 }]);
+    setWorlds((ws) => [...ws, { ...w, songs: 0, ideas: 0, setlists: 0, characters: 0, places: 0, comics: 0, stories: 0 }]);
     setTo(w.id);
   };
 
