@@ -10,7 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BLOCK_INFO, HOME_PRESETS, DEFAULT_HOME, moveBlock, sizeBlock, toggleBlock, type BlockKind, type HomeLayout } from '../../core/home/blocks';
 import { useSettings } from '../../store/settings';
 import { AppNav } from '../../ui/AppNav';
-import { Button, Chip, IconButton, Row, cardStyle, pageStyle } from '../../ui/kit';
+import { Button, Chip, Icon, IconButton, Row, cardStyle, pageStyle } from '../../ui/kit';
+import { useWorldId } from '../../store/world';
+import { useWorld } from '../worlds/useWorld';
 import { displayText, font, space, useTheme } from '../../ui/theme';
 import { HomeBlock } from './blocks';
 import { useHomeData } from './useHomeData';
@@ -25,6 +27,8 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const layout = useSettings((s) => s.home);
   const { data } = useHomeData();
+  const worldId = useWorldId();
+  const { world } = useWorld(worldId);
   const [editing, setEditing] = useState(false);
   const save = (l: HomeLayout) => useSettings.getState().set({ home: l });
   const shown = layout.filter((b) => !b.hidden);
@@ -38,6 +42,13 @@ export function HomeScreen() {
             <Text style={[{ color: t.text }, displayText(t, 26)]} accessibilityRole="header" numberOfLines={1}>
               {greeting()}
             </Text>
+            <Pressable onPress={() => router.push(`/world/${worldId}`)} accessibilityRole="button" accessibilityLabel={`World: ${world?.name ?? ''}. Switch workspace or world`} testID="home-world" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginBottom: 2 }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: world?.kind === 'open' ? t.textFaint : world?.color || t.accent }} />
+              <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>
+                {world?.name ?? ' '}
+              </Text>
+              <Icon name="swap-horizontal" size={14} color={t.textDim} />
+            </Pressable>
             <Text style={{ color: t.textDim, fontSize: font.small }}>
               {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
               {data.loaded ? ` · ${data.songs.length} ${data.songs.length === 1 ? 'song' : 'songs'}` : ''}
