@@ -11,6 +11,7 @@ export type { PaletteName } from '../ui/themeEngine';
 import type { PaletteName } from '../ui/themeEngine';
 import { DEFAULT_HOME, normalizeHome, type HomeLayout } from '../core/home/blocks';
 import { defaultModules, normalizeModules, type ModulesLayout } from '../core/ui/modules';
+import { normalizeSpace, OPEN_WORLD_ID, type Space } from '../core/worlds/resolve';
 import { DEFAULT_LIBRARY, normalizeLibraryPrefs, type LibraryPrefs } from '../core/library/view';
 
 export interface Settings {
@@ -94,6 +95,12 @@ export interface Settings {
   drafts: string[];
   /** which buttons, tools and tabs each screen shows, in order (the rest are under More) */
   modules: ModulesLayout;
+  /** the world in use (see db/worlds.ts) */
+  world: string;
+  /** the workspace last opened in a world */
+  lastSpace: Space;
+  /** open straight into the last world instead of the world chooser */
+  skipChooser: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -142,6 +149,9 @@ export const DEFAULT_SETTINGS: Settings = {
   navLabels: true,
   drafts: [],
   modules: defaultModules(),
+  world: OPEN_WORLD_ID,
+  lastSpace: 'songs',
+  skipChooser: false,
 };
 
 interface SettingsStore extends Settings {
@@ -172,7 +182,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     const db = await getDb();
     const saved = await repo.getSetting<Partial<Settings>>(db, 'prefs', {});
     // saved looks and tweaks may be from another version or hand-edited: keep only what is valid
-    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [], modules: normalizeModules(saved.modules), loaded: true });
+    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [], modules: normalizeModules(saved.modules), world: typeof saved.world === 'string' && saved.world ? saved.world : OPEN_WORLD_ID, lastSpace: normalizeSpace(saved.lastSpace), skipChooser: saved.skipChooser === true, loaded: true });
   },
   set: (patch) => {
     set(patch);

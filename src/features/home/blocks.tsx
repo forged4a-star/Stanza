@@ -21,6 +21,7 @@ import { startCapture } from '../capture/capture';
 import { IdeaCard } from '../ideas/IdeaCard';
 import { WritingStats } from '../stats/WritingStats';
 import type { HomeData } from './useHomeData';
+import { currentWorldId } from '../../store/world';
 
 const songColor = (id: string) => {
   let h = 0;
@@ -31,7 +32,7 @@ const songColor = (id: string) => {
 export const openSongFromHome = (id: string) => router.push(`/song/${id}`);
 
 export async function newSongFromHome(opts: { draft?: boolean } = {}) {
-  const doc = await repo.createSong(await getDb());
+  const doc = await repo.createSong(await getDb(), { world: currentWorldId() });
   if (opts.draft) {
     const st = useSettings.getState();
     st.set({ drafts: [...st.drafts, doc.song.id] });

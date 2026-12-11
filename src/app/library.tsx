@@ -22,6 +22,7 @@ import { SongBoard, SongGrid, Shelves, ViewBar } from '../features/library/views
 import { useSettings } from '../store/settings';
 import { AppNav } from '../ui/AppNav';
 import { MoreButton, MoreSheet, useSlot } from '../ui/modules';
+import { currentWorldId } from '../store/world';
 
 /** each song gets its own colour, so the list is easy to scan */
 const songColor = (id: string) => {
@@ -87,10 +88,10 @@ export default function Library() {
 
   const load = useCallback(async () => {
     const db = await getDb();
-    setSongs(await repo.listSongs(db, { query, status, folderId: folder, tag, trash }));
+    setSongs(await repo.listSongs(db, { query, status, folderId: folder, tag, trash, world: currentWorldId() }));
     setFolders(await repo.listFolders(db));
-    setTags(await repo.allTags(db));
-    setCounts({ inbox: (await repo.listIdeas(db)).length, scraps: (await repo.listScraps(db, '', 10000)).length, sets: (await repo.listSetlists(db)).length });
+    setTags(await repo.allTags(db, currentWorldId()));
+    setCounts({ inbox: (await repo.listIdeas(db, false, currentWorldId())).length, scraps: (await repo.listScraps(db, '', 10000)).length, sets: (await repo.listSetlists(db, currentWorldId())).length });
   }, [query, status, folder, tag, trash]);
 
   useFocusEffect(
@@ -104,7 +105,7 @@ export default function Library() {
 
   const newSong = async () => {
     const db = await getDb();
-    const doc = await repo.createSong(db, { folderId: folder && folder !== 'all' ? folder : null });
+    const doc = await repo.createSong(db, { folderId: folder && folder !== 'all' ? folder : null, world: currentWorldId() });
     openSong(doc.song.id);
   };
 

@@ -16,6 +16,7 @@ import { Button, Chip, Field, IconButton, Row } from '../../ui/kit';
 import { font, radius, space, useTheme } from '../../ui/theme';
 import { openSong } from '../nav/openSong';
 import { lyricsFromImage, ocrAvailable } from './ocr';
+import { currentWorldId } from '../../store/world';
 
 const WHY: Record<ImportedSection['why'], string> = {
   header: 'from its heading',
@@ -94,7 +95,7 @@ export function ImportSheet({ visible, onClose, mode }: { visible: boolean; onCl
             };
           }),
         };
-        const made = await repo.importSongDoc(await getDb(), doc);
+        const made = await repo.importSongDoc(await getDb(), doc, { world: currentWorldId() });
         onClose();
         openSong(made.song.id);
       }

@@ -49,6 +49,7 @@ import { choose, toast } from '../../ui/Dialogs';
 import { Icon, IconButton, pageStyle } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
 import { alpha } from '../../ui/color';
+import { currentWorldId } from '../../store/world';
 
 type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import' | 'more';
 
@@ -92,7 +93,7 @@ export default function SongPage() {
 
   useEffect(() => {
     void getDb()
-      .then((db) => repo.listIdeas(db))
+      .then((db) => repo.listIdeas(db, false, currentWorldId()))
       .then((l) => setInboxCount(l.length));
   }, [sheet, capturePhase, tab]);
 

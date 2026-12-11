@@ -10,6 +10,7 @@ import { toast } from '../../ui/Dialogs';
 import { Button, Row, Icon } from '../../ui/kit';
 import { alpha } from '../../ui/color';
 import { font, radius, space, useTheme } from '../../ui/theme';
+import { currentWorldId } from '../../store/world';
 
 export function IdeaCard({ onStart }: { onStart: () => void }) {
   const t = useTheme();
@@ -53,7 +54,7 @@ export function IdeaCard({ onStart }: { onStart: () => void }) {
           compact
           title="Save to Inbox"
           onPress={async () => {
-            await repo.addIdea(await getDb(), 'text', idea.prompt);
+            await repo.addIdea(await getDb(), 'text', idea.prompt, null, currentWorldId());
             toast('Saved to Inbox');
           }}
           testID="idea-save"

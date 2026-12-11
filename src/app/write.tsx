@@ -5,14 +5,15 @@ import { router } from 'expo-router';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
 import { useTheme } from '../ui/theme';
+import { currentWorldId } from '../store/world';
 
 export default function Write() {
   const t = useTheme();
   useEffect(() => {
     (async () => {
       const db = await getDb();
-      let id = await repo.lastOpenedSongId(db);
-      if (!id) id = (await repo.createSong(db)).song.id;
+      let id = await repo.lastOpenedSongId(db, currentWorldId());
+      if (!id) id = (await repo.createSong(db, { world: currentWorldId() })).song.id;
       router.replace(`/song/${id}`);
     })();
   }, []);

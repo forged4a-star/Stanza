@@ -15,6 +15,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { choose, toast } from '../../ui/Dialogs';
 import { Button, Chip, Empty, Icon, Row, SectionTitle, Segmented } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme } from '../../ui/theme';
+import { currentWorldId } from '../../store/world';
 
 type Tab = 'rhymes' | 'synonyms' | 'meaning' | 'related';
 type RhymeKind = 'perfect' | 'near' | 'multi';
@@ -125,7 +126,7 @@ export function WordSheet({ target, onClose }: { target: WordTarget | null; onCl
     } else if (v === 'inbox') {
       const { getDb } = await import('../../db/client');
       const repo = await import('../../db/repo');
-      await repo.addIdea(await getDb(), 'text', w);
+      await repo.addIdea(await getDb(), 'text', w, null, currentWorldId());
       toast('Saved to Inbox');
     }
   };

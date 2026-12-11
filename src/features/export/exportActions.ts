@@ -11,6 +11,7 @@ import { copyToClipboard } from '../../platform/clipboard';
 import { pickFile, shareFile, sharePdf } from '../../platform/share';
 import { flushSaves } from '../../store/song';
 import { askText, toast } from '../../ui/Dialogs';
+import { currentWorldId } from '../../store/world';
 
 export type ExportKind = 'txt' | 'chordsheet' | 'pdf-lyrics' | 'pdf-chords' | 'chordpro' | 'midi' | 'zip' | 'handoff';
 
@@ -94,7 +95,7 @@ export async function importProject(): Promise<string | null> {
   if (!picked) return null;
   const { bundle, audio } = readProjectZip(picked.bytes);
   const db = await getDb();
-  const doc = await repo.importSongDoc(db, bundle.doc);
+  const doc = await repo.importSongDoc(db, bundle.doc, { world: currentWorldId() });
   // map old section/line ids to new by position
   const secMap = new Map<string, string>();
   const lineMap = new Map<string, string>();

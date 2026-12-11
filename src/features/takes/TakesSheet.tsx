@@ -20,6 +20,7 @@ import { alpha } from '../../ui/color';
 import { font, radius, space, useTheme } from '../../ui/theme';
 import { exportTake } from '../export/exportActions';
 import { startCapture } from '../capture/capture';
+import { currentWorldId } from '../../store/world';
 
 const fmt = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -100,7 +101,7 @@ export function TakeRow({ rec, player, onChanged, context, onCompare, compareWit
     } else if (v === 'share') await exportTake(rec.id).catch(() => toast('Could not share this take'));
     else if (v === 'inbox') {
       await repo.updateRecording(db, rec.id, { songId: null, sectionId: null, lineId: null });
-      await repo.addIdea(db, 'audio', '', rec.id);
+      await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
       toast('Moved to Inbox');
     } else if (v === 'delete') {
       if (await confirm('Delete this take?', 'The audio is removed from this device.', 'Delete', true)) {

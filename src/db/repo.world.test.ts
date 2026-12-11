@@ -11,8 +11,8 @@ describe('world scoping', () => {
     const b = await repo.createSong(db, { title: 'World song', world: w.id });
     await repo.setSongTags(db, a.song.id, ['loose']);
     await repo.setSongTags(db, b.song.id, ['soap']);
-    await repo.addIdea(db, 'line', 'open idea');
-    await repo.addIdea(db, 'line', 'world idea', null, w.id);
+    await repo.addIdea(db, 'text', 'open idea');
+    await repo.addIdea(db, 'text', 'world idea', null, w.id);
     await repo.createSetlist(db, 'Open set');
     await repo.createSetlist(db, 'World set', w.id);
 

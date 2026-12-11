@@ -24,6 +24,7 @@ import { useSong } from '../../store/song';
 import { toast } from '../../ui/Dialogs';
 import { Icon } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme } from '../../ui/theme';
+import { currentWorldId } from '../../store/world';
 
 export interface CaptureTarget {
   songId: string | null;
@@ -147,7 +148,7 @@ export function CaptureHost() {
       });
       const title = tg.songId ? `${tg.label} take ${rec.takeNo}` : `Idea – ${shortTime(new Date(rec.createdAt))}`;
       await repo.updateRecording(db, rec.id, { title });
-      if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id);
+      if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
       toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
       if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
       void processPendingRecordings().then(() => {

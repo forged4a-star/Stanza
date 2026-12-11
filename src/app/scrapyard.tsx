@@ -10,6 +10,7 @@ import { useSong } from '../store/song';
 import { choose, toast } from '../ui/Dialogs';
 import { Empty, Icon, IconButton, Row, pageStyle } from '../ui/kit';
 import { font, radius, space, TAP, useTheme, displayText } from '../ui/theme';
+import { currentWorldId } from '../store/world';
 
 export default function Scrapyard() {
   const t = useTheme();
@@ -38,7 +39,7 @@ export default function Scrapyard() {
       router.back();
     }
     if (v === 'inbox') {
-      await repo.addIdea(db, 'text', s.text);
+      await repo.addIdea(db, 'text', s.text, null, currentWorldId());
       toast('Sent to Inbox');
     }
     if (v === 'delete') {

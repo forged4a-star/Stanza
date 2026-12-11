@@ -15,6 +15,7 @@ import { choose, toast } from '../ui/Dialogs';
 import { Button, Empty, IconButton, Row, pageStyle } from '../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../ui/theme';
 import { AppNav } from '../ui/AppNav';
+import { currentWorldId } from '../store/world';
 
 type Item = Idea & { recording: Recording | null };
 
@@ -24,7 +25,7 @@ export default function InboxScreen() {
   const [items, setItems] = useState<Item[]>([]);
   const player = useTakePlayer();
   const phase = useCapturePhase();
-  const load = useCallback(async () => setItems(await repo.listIdeas(await getDb())), []);
+  const load = useCallback(async () => setItems(await repo.listIdeas(await getDb(), false, currentWorldId())), []);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -33,11 +34,11 @@ export default function InboxScreen() {
 
   const send = async (it: Item) => {
     const db = await getDb();
-    const songs = await repo.listSongs(db, { sort: 'opened' });
+    const songs = await repo.listSongs(db, { sort: 'opened', world: currentWorldId() });
     const v = await choose('Put this idea in…', [{ label: 'A new song', value: '__new' }, ...songs.slice(0, 12).map((s) => ({ label: s.title || 'Untitled', value: s.id }))]);
     if (!v) return;
     let songId = v;
-    if (v === '__new') songId = (await repo.createSong(db, { title: it.kind === 'text' ? it.text.split('\n')[0].slice(0, 40) : '' })).song.id;
+    if (v === '__new') songId = (await repo.createSong(db, { world: currentWorldId(), title: it.kind === 'text' ? it.text.split('\n')[0].slice(0, 40) : '' })).song.id;
     await repo.useIdea(db, it.id, songId, null);
     toast('Added');
     openSong(songId);

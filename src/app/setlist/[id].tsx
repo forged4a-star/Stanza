@@ -14,6 +14,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, toast } from '../../ui/Dialogs';
 import { Button, Empty, IconButton, ListItem, Row, cardStyle, pageStyle } from '../../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../../ui/theme';
+import { currentWorldId } from '../../store/world';
 
 
 export default function SetlistPage() {
@@ -166,7 +167,7 @@ function SongPicker({ visible, onClose, onPick }: { visible: boolean; onClose: (
   const t = useTheme();
   const [songs, setSongs] = useState<repo.SongListItem[]>([]);
   useEffect(() => {
-    if (visible) void getDb().then((db) => repo.listSongs(db)).then(setSongs);
+    if (visible) void getDb().then((db) => repo.listSongs(db, { world: currentWorldId() })).then(setSongs);
   }, [visible]);
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Add a song" height={0.7} testID="song-picker">

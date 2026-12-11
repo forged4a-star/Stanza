@@ -9,12 +9,13 @@ import { askText, choose, confirm } from '../ui/Dialogs';
 import { Button, Empty, Icon, IconButton, Row, cardStyle, pageStyle } from '../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../ui/theme';
 import { AppNav } from '../ui/AppNav';
+import { currentWorldId } from '../store/world';
 
 export default function Setlists() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [lists, setLists] = useState<repo.SetlistSummary[]>([]);
-  const load = useCallback(async () => setLists(await repo.listSetlists(await getDb())), []);
+  const load = useCallback(async () => setLists(await repo.listSetlists(await getDb(), currentWorldId())), []);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -24,7 +25,7 @@ export default function Setlists() {
   const create = async () => {
     const name = await askText('New setlist', '', { placeholder: 'e.g. Friday at the bar', ok: 'Create' });
     if (name === null) return;
-    const id = await repo.createSetlist(await getDb(), name);
+    const id = await repo.createSetlist(await getDb(), name, currentWorldId());
     router.push(`/setlist/${id}`);
   };
   const menu = async (l: repo.SetlistSummary) => {
