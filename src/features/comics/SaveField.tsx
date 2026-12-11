@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { TextInputProps } from 'react-native';
 import { Field } from '../../ui/kit';
 
-export function SaveField({ value, onSave, ...rest }: Omit<TextInputProps, 'value' | 'onChangeText'> & { value: string; onSave: (v: string) => void; label?: string }) {
+export function SaveField({ value, onSave, onLive, ...rest }: Omit<TextInputProps, 'value' | 'onChangeText'> & { value: string; onSave: (v: string) => void; onLive?: (v: string) => void; label?: string }) {
   const [text, setText] = useState(value);
   const pending = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -25,6 +25,7 @@ export function SaveField({ value, onSave, ...rest }: Omit<TextInputProps, 'valu
       value={text}
       onChangeText={(v) => {
         setText(v);
+        onLive?.(v);
         pending.current = v;
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(flush, 500);

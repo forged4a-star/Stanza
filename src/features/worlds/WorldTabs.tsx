@@ -1,7 +1,7 @@
 /**
  * The world home in the tab layouts: the world's poster, then edge-to-edge
  * tabs for Songs, Story, Comics and Cast. Songs lists this world's songs and
- * ideas and opens the Songs workspace; Story and Comics say when they arrive.
+ * ideas and opens the Songs workspace; Story and Comics list their work.
  */
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -12,8 +12,9 @@ import { getDb } from '../../db/client';
 import { listIdeas, listSongs, type SongListItem } from '../../db/repo';
 import { listEntities, type WorldEntity, type WorldSummary } from '../../db/worlds';
 import { createComic, listComics, type ComicSummary } from '../../db/comics';
+import { createStory, listStories, type StorySummary } from '../../db/stories';
 import { askText } from '../../ui/Dialogs';
-import { Button, Icon, ListItem, type IconName } from '../../ui/kit';
+import { Button, Icon, ListItem } from '../../ui/kit';
 import { displayText, font, space, useTheme, type Theme } from '../../ui/theme';
 import { Poster } from './Poster';
 
@@ -21,14 +22,10 @@ type Tab = Space | 'cast';
 
 const TABS: { id: Tab; title: string; testID: string; ready: boolean }[] = [
   { id: 'songs', title: 'Songs', testID: 'wtab-songs', ready: true },
-  { id: 'story', title: 'Story', testID: 'space-story', ready: false },
+  { id: 'story', title: 'Story', testID: 'space-story', ready: true },
   { id: 'comics', title: 'Comics', testID: 'space-comics', ready: true },
   { id: 'cast', title: 'Cast', testID: 'wtab-cast', ready: true },
 ];
-
-const SOON: Record<'story', { title: string; icon: IconName; blurb: string }> = {
-  story: { title: 'Story', icon: 'book-outline', blurb: 'Folders, chapters and scenes, outlines and a plot map.' },
-};
 
 export const labelStyle = (t: Theme) => ({ color: t.textDim, fontSize: font.tiny + 1, letterSpacing: 1.2, textTransform: 'uppercase' as const, ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' as const }) });
 
@@ -39,12 +36,14 @@ export function WorldTabs({ world, onOpenSongs }: { world: WorldSummary; onOpenS
   const [ideas, setIdeas] = useState<{ id: string; text: string }[]>([]);
   const [cast, setCast] = useState<WorldEntity[]>([]);
   const [comics, setComics] = useState<ComicSummary[]>([]);
+  const [stories, setStories] = useState<StorySummary[]>([]);
   const load = useCallback(async () => {
     const db = await getDb();
     setSongs((await listSongs(db, { world: world.id, sort: 'updated' })).slice(0, 30));
     setIdeas((await listIdeas(db, false, world.id)).slice(0, 8));
     setCast(await listEntities(db, world.id));
     setComics(await listComics(db, world.id));
+    setStories(await listStories(db, world.id));
   }, [world.id]);
   useFocusEffect(
     useCallback(() => {
@@ -139,12 +138,29 @@ export function WorldTabs({ world, onOpenSongs }: { world: WorldSummary; onOpenS
       )}
 
       {tab === 'story' && (
-        <View style={{ padding: space.lg, gap: space.sm }}>
-          <Icon name={SOON[tab].icon} size={28} color={t.preset.spaces[tab]} />
-          <Text style={[{ color: t.text }, displayText(t, 22)]}>{SOON[tab].title}</Text>
-          <Text style={{ color: t.textDim, fontSize: font.body }}>{SOON[tab].blurb}</Text>
-          <Text style={[label, { color: t.preset.spaces[tab] }]}>Coming in the next update</Text>
-          <Text style={{ color: t.textDim, fontSize: font.small }}>{`${SOON[tab].title} arrives in the next update. Your world's characters and places will be ready for it.`}</Text>
+        <View>
+          <View style={{ padding: space.lg, gap: space.sm }}>
+            <Button
+              kind="primary"
+              icon="add"
+              title="New story"
+              onPress={async () => {
+                const title = await askText('New story', '', { placeholder: 'e.g. The Long Wash', ok: 'Create' });
+                if (title === null) return;
+                const st = await createStory(await getDb(), { world: world.id, title });
+                router.push(`/story/${st.id}`);
+              }}
+              testID="new-story"
+              style={{ alignSelf: 'stretch' }}
+            />
+            <Text style={{ color: t.textDim, fontSize: font.small }}>Folders, chapters and scenes in prose or outline, saved versions, and a plot map with a tension line.</Text>
+          </View>
+          <Text style={[label, { paddingHorizontal: space.lg, marginBottom: space.xs }]}>{`Stories · ${stories.length}`}</Text>
+          {stories.map((st) => (
+            <ListItem key={st.id} icon="book-outline" title={st.title} subtitle={`${st.sections} section${st.sections === 1 ? '' : 's'} · ${st.words} word${st.words === 1 ? '' : 's'}`} onPress={() => router.push(`/story/${st.id}`)} testID={`story-${st.title}`} right={<Icon name="chevron-forward" size={18} color={t.textFaint} />} />
+          ))}
+          <View style={{ height: space.md }} />
+          <ListItem icon="albums-outline" title="All stories" subtitle="Rename, word goal, delete" onPress={() => router.push(`/world/${world.id}/stories`)} testID="world-stories" />
         </View>
       )}
 

@@ -14,6 +14,7 @@ import * as C from '../../db/comics';
 import { listEntities, type WorldEntity } from '../../db/worlds';
 import { ArtThumb, pickArt } from '../../features/comics/art';
 import { SaveField } from '../../features/comics/SaveField';
+import { LinksBlock } from '../../features/stories/LinksBlock';
 import { shareFile, sharePdf } from '../../platform/share';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
 import { alpha } from '../../ui/color';
@@ -199,6 +200,7 @@ export default function ComicEditor() {
             </Row>
             {page.art && <ArtThumb name={page.art} height={260} label={`Page ${ix + 1} art`} testID="page-art" />}
             <SaveField key={`notes-${page.id}`} value={page.notes} onSave={(notes) => void getDb().then((db) => C.updatePage(db, page.id, { notes }))} placeholder="Page notes: pacing, the page turn, what this page is for" multiline style={{ minHeight: 44, textAlignVertical: 'top', paddingTop: space.sm }} testID="page-notes" />
+            <LinksBlock key={`links-${page.id}`} worldId={comic.worldId} of={{ type: 'comic_page', id: page.id }} types={['section', 'beat', 'song']} title="Adapts" hint="Link the story sections or plot beats this page shows." testID="page-links" />
             {warnings.length > 0 && (
               <View style={[cardStyle(t, { padded: true, accentEdge: t.warn }), { gap: 4 }]} testID="page-warnings">
                 {warnings.map((w) => (

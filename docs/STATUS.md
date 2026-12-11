@@ -854,7 +854,7 @@ The app now has **interface styles** (presets). A style sets the colours, type, 
    - **Choose a world** shows posters: the world you were in last is a big poster, the others two to a row. Each takes the world's colour, with a faint halftone texture.
    - **A world's home** is its poster, then edge-to-edge tabs:
      - Songs: Open Songs, the world's songs and ideas, Organise
-     - Story and Comics: say "Coming in the next update"
+     - Story and Comics: start one and list the world's work (they were "Coming" in stage 1; both are in now, see below)
      - Cast: characters and places, plus a link to the full page
    - Shared pieces follow the style:
      - square buttons, chips, toggles and toasts
@@ -887,8 +887,65 @@ The app now has **interface styles** (presets). A style sets the colours, type, 
      - Launcher and Soft use a floating bottom bar.
    - Ink & Paper and Soft are light styles. Wherever the accent is used as text, a readable "ink" version is used instead (a test checks it), so pale yellow never lands on paper.
    - The browser test switches to every style in turn. Each time it checks the chooser, a world's home (Songs, Story, Comics, characters, edit, switch) and the bottom bar.
-   - Next: Comics, then Story.
+   - Comics and Story followed (below).
 8. **Known limits**:
    - Screens without their own layout (song editor, sheets) follow the style through colours, corners and type only.
    - A few places still draw their own rounded shapes.
    - Body text stays in the phone's font in every style. Headings, lyrics and labels use the style's fonts.
+
+## Comics / Manga (Dec 11)
+
+A world's **Comics** workspace holds comics and manga as scripts: pages of numbered panels. The app stores and counts what you write. It never writes panels, dialogue or captions.
+
+1. **A comic** starts with page 1 holding panel 1. Its menu has rename, reading order (comic left to right, or manga right to left; the page strip flips), export, and delete with undo.
+2. **A page** has notes, optional art, and its panels. Its menu: add after, attach art, duplicate, move earlier or later, split at a panel, delete with undo.
+3. **A panel** has what is drawn, a shot (wide, close-up …), a size (splash, half page …), optional art, and lines.
+   - Each line is dialogue, caption, SFX or thought. Dialogue and thought name a character from the world's cast.
+   - Panels and lines move, duplicate and delete from their menus.
+4. **Attach art**: pick an image from the phone for any panel or page. It is copied into the app, shown as a thumbnail, and opens full size on a tap. The art travels in the sync file.
+5. **Checks** (counts only): a page with more than 6 panels, and a panel with more than 35 words of lettering, get a quiet note.
+6. **Export**: the script as text or as a printable PDF, and a lettering list grouped by character.
+7. **Adapts**: a page can be linked to the story sections or plot beats it shows (see Story).
+8. **Verified**:
+   - Unit tests: `src/db/comics.test.ts` (7), `src/core/comics/script.test.ts` (5), and a sync test that carries comics with their art.
+   - Browser test `e2e/comics.e2e.cjs`, 9 checks: panels and lines with a character, art on a panel and a page, pages, split, undo, manga order, exports, reload.
+9. **Not tried on a phone**: picking images from the Android photo picker, and printing the PDF.
+
+## Story (Dec 11)
+
+A world's **Story** workspace is for narrative writing. Each story has two tabs, **Manuscript** and **Plot map**. Again, the app keeps and arranges your words and never writes any.
+
+Design calls I made without you (all easy to change):
+- **Manuscript** is a tree of folders and sections. Sections and folders move from their menu (up, down, into a folder, out of a folder), the same way as comic panels. I chose menus over drag because drag in a nested tree is fiddly on a phone.
+- **Every section keeps both prose and an outline.** Switching between them never loses either. Prose is counted live; outline points indent up to 5 levels.
+- **Plot map**: acts are columns of beats. Each beat has a kind (setup, inciting incident, turn, midpoint, twist, climax, resolution, or plain beat) and a tension value from 0 to 10. A tension line runs across the whole story above the columns.
+- **Templates** only add empty, labelled structure: Three acts, Five acts, Hero's journey, Kishōtenketsu, or Blank. Nothing is filled in for you.
+- **Links** are typed and work both ways. A beat or section links to sections, beats, songs, comic pages, characters and places. A comic page's links are its "Adapts" list. A song's menu has "In the story", which lists the beats and sections it is linked to.
+- **Appears in**: a character's or place's page lists the sections and songs that use their name (whole word, any case), and the comic pages where a character speaks or is named.
+- **Search**: the search button on a world's home searches that world's songs (titles and lyrics), sections, beats, comic panels, characters and places.
+
+What is there:
+1. Stories: create, rename, word goal (a thin bar under the title fills toward it), delete with undo.
+2. Sections: labels (chapter, scene, prologue …), focus mode (only the text and the count), saved versions with labels. Restoring a version saves what was there first, so nothing is lost.
+3. Export the manuscript as plain text, Markdown, or a printable PDF, in reading order with folder headings.
+4. Everything is in the sync file. Versions are combined from both devices; everything else keeps the newer copy. Deleting a world moves its stories to Open World. Worlds show a story count.
+5. **Verified**:
+   - Unit tests: `src/db/stories.test.ts` (8), `src/core/stories/manuscript.test.ts` (6), `src/db/appears.test.ts`, `src/db/search.test.ts`, and a sync test for stories.
+   - Browser test `e2e/story.e2e.cjs`, 15 checks:
+     - folders and sections
+     - prose and outline
+     - versions and focus mode
+     - moving in and out of folders
+     - a template and the tension line
+     - beat tension, kind and links
+     - Markdown export
+     - comic page "Adapts"
+     - appears-in
+     - search
+     - reload
+   - The browser test found one real bug, now fixed: after looking at the outline, the prose field came back empty (the text was safe in the database).
+6. **Known limits**:
+   - No drag to reorder; moves are from menus.
+   - The tension line is drawn, not dragged: tension is set with − and + on the beat.
+   - Appears-in matches the name as a whole word, so "Soap's" counts but a nickname like "Soapy" does not.
+   - Not tried on a phone: the PDF export and long prose on a small keyboard.

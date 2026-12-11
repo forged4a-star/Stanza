@@ -25,7 +25,7 @@ interface SpaceCard {
 
 const SPACES: SpaceCard[] = [
   { id: 'songs', title: 'Songs', icon: 'musical-notes', blurb: 'Lyrics, chords, melody, takes and setlists.', ready: true },
-  { id: 'story', title: 'Story', icon: 'book', blurb: 'Folders, chapters and scenes, outlines and a plot map.', ready: false },
+  { id: 'story', title: 'Story', icon: 'book', blurb: 'Folders, chapters and scenes, outlines and a plot map.', ready: true },
   { id: 'comics', title: 'Comics / Manga', icon: 'grid', blurb: 'Pages and numbered panels: what is drawn, dialogue, captions, and your own art.', ready: true },
 ];
 
@@ -60,6 +60,7 @@ export default function Launcher() {
     const st = useSettings.getState();
     st.set({ lastSpace: s.id, world: id });
     if (s.id === 'comics') router.push(`/world/${id}/comics`);
+    else if (s.id === 'story') router.push(`/world/${id}/stories`);
     else router.push(st.startScreen === 'write' ? '/write' : '/home');
   };
 
@@ -83,6 +84,7 @@ export default function Launcher() {
       <Row style={{ paddingHorizontal: space.xs, minHeight: 52, alignItems: 'center' }}>
         <IconButton icon="arrow-back" label="All worlds" onPress={toChooser} testID="switch-world" />
         <View style={{ flex: 1 }} />
+        <IconButton icon="search" label="Search this world" onPress={() => router.push(`/world/${id}/search`)} testID="world-search" />
         <IconButton icon="create-outline" label="Edit world" onPress={() => setEditing(true)} testID="world-edit" />
       </Row>
       {world && t.preset.layout.worldHome === 'tabs' && <WorldTabs world={world} onOpenSongs={() => launch(SPACES[0])} />}
@@ -125,6 +127,8 @@ export default function Launcher() {
                   <Text style={{ color: t.textDim, fontSize: font.body }}>{s.blurb}</Text>
                   {s.id === 'songs' ? (
                     <Text style={{ color: t.textFaint, fontSize: font.small }}>{`${world.songs} song${world.songs === 1 ? '' : 's'} · ${world.ideas} idea${world.ideas === 1 ? '' : 's'}`}</Text>
+                  ) : s.id === 'story' ? (
+                    <Text style={{ color: t.textFaint, fontSize: font.small }}>{`${world.stories} stor${world.stories === 1 ? 'y' : 'ies'}`}</Text>
                   ) : s.ready ? (
                     <Text style={{ color: t.textFaint, fontSize: font.small }}>{`${world.comics} comic${world.comics === 1 ? '' : 's'}`}</Text>
                   ) : (

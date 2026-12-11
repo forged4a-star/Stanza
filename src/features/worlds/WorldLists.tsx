@@ -104,7 +104,7 @@ interface Entry {
 
 const ENTRIES: Entry[] = [
   { id: 'songs', title: 'Songs', blurb: 'Lyrics, chords, melody, takes and setlists.', ready: true },
-  { id: 'story', title: 'Story', blurb: 'Folders, chapters and scenes, outlines and a plot map.', ready: false },
+  { id: 'story', title: 'Story', blurb: 'Folders, chapters and scenes, outlines and a plot map.', ready: true },
   { id: 'comics', title: 'Comics / Manga', blurb: 'Pages and numbered panels: what is drawn, dialogue, captions, and your own art.', ready: true },
 ];
 
@@ -166,7 +166,7 @@ export function WorldHomeList({ variant, world, onLaunch }: { variant: Variant; 
       </View>
       {variant === 'editorial' && <View style={{ borderTopWidth: t.preset.line, borderTopColor: t.border }} />}
       {ENTRIES.map((e, i) =>
-        row(e.id, i + 1, e.title, e.id === 'songs' ? `${world.songs} song${world.songs === 1 ? '' : 's'} · ${world.ideas} idea${world.ideas === 1 ? '' : 's'}` : e.id === 'comics' ? `${world.comics} comic${world.comics === 1 ? '' : 's'} · ${e.blurb}` : e.blurb, () => onLaunch(e.id), `space-${e.id}`, `${e.title}${e.ready ? '' : ', coming in the next update'}`, {
+        row(e.id, i + 1, e.title, e.id === 'songs' ? `${world.songs} song${world.songs === 1 ? '' : 's'} · ${world.ideas} idea${world.ideas === 1 ? '' : 's'}` : e.id === 'comics' ? `${world.comics} comic${world.comics === 1 ? '' : 's'} · ${e.blurb}` : e.id === 'story' ? `${world.stories} stor${world.stories === 1 ? 'y' : 'ies'} · ${e.blurb}` : e.blurb, () => onLaunch(e.id), `space-${e.id}`, `${e.title}${e.ready ? '' : ', coming in the next update'}`, {
           ready: e.ready,
           meter: e.id === 'songs' ? world.songs : undefined,
           accent: t.preset.spaces[e.id],

@@ -6,11 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WORLD_COLORS } from '../../../core/worlds/format';
 import { getDb } from '../../../db/client';
 import { deleteEntity, listEntities, reorderEntities, saveEntity, type EntityKind, type WorldEntity } from '../../../db/worlds';
+import { appearsIn, type Appearance } from '../../../db/appears';
 import { useWorld } from '../../../features/worlds/useWorld';
 import { BottomSheet } from '../../../ui/BottomSheet';
 import { confirm, toast } from '../../../ui/Dialogs';
 import { DraggableList } from '../../../ui/DraggableList';
-import { Button, Empty, Field, Icon, IconButton, Row, Segmented, cardStyle, pageStyle } from '../../../ui/kit';
+import { Button, Empty, Field, Icon, IconButton, ListItem, Row, Segmented, cardStyle, pageStyle } from '../../../ui/kit';
 import { displayText, font, space, useTheme } from '../../../ui/theme';
 
 const ROW = 76;
@@ -169,8 +170,43 @@ function EntityEditor({ value, onClose, onSave, onDelete }: { value: Partial<Wor
           </Row>
         </View>
         <Button kind="primary" icon="checkmark" title="Save" disabled={!d.name?.trim()} onPress={() => value && onSave({ ...d, worldId: value.worldId!, kind, name: d.name ?? '' })} testID="entity-save" />
+        {existing && value?.id && <AppearsIn entity={value as WorldEntity} onGo={onClose} />}
         {existing && <Button kind="danger" icon="trash-outline" title={`Delete ${w.one}`} onPress={() => onDelete(value as WorldEntity)} testID="entity-delete" />}
       </ScrollView>
     </BottomSheet>
+  );
+}
+
+/** where this character or place turns up across the world's stories, comics and songs */
+function AppearsIn({ entity, onGo }: { entity: WorldEntity; onGo: () => void }) {
+  const t = useTheme();
+  const [hits, setHits] = useState<Appearance[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void getDb()
+      .then((db) => appearsIn(db, entity.worldId, entity))
+      .then((h) => live && setHits(h));
+    return () => {
+      live = false;
+    };
+  }, [entity]);
+  return (
+    <View testID="appears-in">
+      <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '600', marginBottom: 2 }}>Appears in</Text>
+      {hits && hits.length === 0 && <Text style={{ color: t.textFaint, fontSize: font.small }}>{`“${entity.name}” is not in any story, comic or song in this world yet.`}</Text>}
+      {(hits ?? []).map((h) => (
+        <ListItem
+          key={h.route + h.label}
+          icon={h.route.startsWith('/story') ? 'document-text-outline' : h.route.startsWith('/comic') ? 'grid-outline' : 'musical-notes-outline'}
+          title={`${h.label} · ${h.note}`}
+          subtitle={h.snippet || undefined}
+          onPress={() => {
+            onGo();
+            router.push(h.route as never);
+          }}
+          testID={`appears-${h.label}`}
+        />
+      ))}
+    </View>
   );
 }

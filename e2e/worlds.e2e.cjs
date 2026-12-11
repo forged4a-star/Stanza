@@ -52,11 +52,9 @@ const shots = process.argv[2] || null;
       assert.equal(await id('launcher-name').innerText(), 'This is Soap');
       soapId = page.url().split('/world/')[1].split(/[/?#]/)[0];
       assert.ok(soapId && soapId !== 'open-world');
-      assert.match(await id('space-story').getAttribute('aria-label'), /coming in the next update/);
+      assert.equal(await id('space-story').getAttribute('aria-label'), 'Story');
       assert.equal(await id('space-comics').getAttribute('aria-label'), 'Comics / Manga');
       assert.equal(await id('space-songs').getAttribute('aria-label'), 'Songs');
-      await id('space-story').click();
-      await page.getByText(/arrives in the next update/).waitFor({ timeout: 5000 });
       await shot('launcher');
     });
 

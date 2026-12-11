@@ -11,6 +11,7 @@ import { flushSaves, useSong } from '../../store/song';
 import { useSettings } from '../../store/settings';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
+import { linkViews } from '../stories/links';
 import { Button, Chip, Field, ListItem, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { copyExport, copyWithToast, exportSong, type CopyKind, type ExportKind } from '../export/exportActions';
@@ -183,6 +184,20 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
                 setMoving({ type: 'song', id: s.id, title: s.title, fromWorld: from });
               }}
               testID="move-world"
+            />
+            <ListItem
+              icon="flag-outline"
+              title="In the story"
+              subtitle="Plot beats and story sections this song is linked to"
+              onPress={async () => {
+                const views = await linkViews(await getDb(), { type: 'song', id: s.id });
+                if (!views.length) return toast('Not linked to a story yet. Link it from a beat or a section in Story.');
+                const pick = await choose('In the story', views.map((v, i) => ({ label: `${v.label} · ${v.note}`, value: String(i) })));
+                if (pick === null) return;
+                onClose();
+                router.push(views[Number(pick)].route as never);
+              }}
+              testID="song-story-links"
             />
             <View style={{ paddingHorizontal: space.lg }}>
               <SectionTitle>Share and perform</SectionTitle>
