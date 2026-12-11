@@ -16,6 +16,8 @@ import { copyExport, copyWithToast, exportSong, type CopyKind, type ExportKind }
 import { VideoList } from '../video/VideoList';
 import { Share, Platform } from 'react-native';
 import { roomFor, shareSong, stopSharing, useCollab } from '../../collab/collab';
+import { worldOf } from '../../db/worlds';
+import { MoveToWorld, type MoveTarget } from '../worlds/MoveToWorld';
 
 export type SongSheetAction = 'versions' | 'sound' | 'replay';
 
@@ -26,6 +28,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
   const settings = useSettings();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [tab, setTab] = useState<'song' | 'view' | 'export'>('song');
+  const [moving, setMoving] = useState<MoveTarget | null>(null);
   const [bpmText, setBpmText] = useState('');
   const [keyText, setKeyText] = useState('');
   const [transpose, setTranspose] = useState(0);
@@ -169,6 +172,17 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
               }}
               testID="edit-tags"
             />
+            <ListItem
+              icon="planet-outline"
+              title="Move to world…"
+              subtitle="Put this song in a project world, or back in Open World"
+              onPress={async () => {
+                await flushSaves();
+                const from = (await worldOf(await getDb(), 'song', s.id)) ?? 'open-world';
+                setMoving({ type: 'song', id: s.id, title: s.title, fromWorld: from });
+              }}
+              testID="move-world"
+            />
             <View style={{ paddingHorizontal: space.lg }}>
               <SectionTitle>Share and perform</SectionTitle>
             </View>
@@ -284,6 +298,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
           </View>
         )}
       </ScrollView>
+      <MoveToWorld target={moving} onClose={() => setMoving(null)} />
     </BottomSheet>
   );
 }
