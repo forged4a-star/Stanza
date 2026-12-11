@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as repo from '../db/repo';
 import { openTestDb } from '../test/nodeDb';
 import * as worlds from '../db/worlds';
+import * as comics from '../db/comics';
 import { collectSync, mergeSync, packSync, unpackSync, type SyncBlobs } from './syncFile';
 
 /** an in-memory audio store, like the phone's files */
@@ -180,6 +181,36 @@ describe('sync file', () => {
     // a second import adds nothing
     const again = await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
     expect(again).toMatchObject({ rowsAdded: 0, rowsUpdated: 0, songsUpdated: 0 });
+  });
+
+  it('carries comics, their pages, panels, lines and attached art', async () => {
+    const a = await deviceWithSong();
+    const soap = await worlds.createWorld(a.db, { name: 'This is Soap' });
+    const comic = await comics.createComic(a.db, { world: soap.id, title: 'Issue 1', manga: true });
+    const page = (await comics.loadComic(a.db, comic.id))!.pages[0];
+    await comics.updatePanel(a.db, page.panels[0].id, { description: 'Laundromat', art: 'art-1.png' });
+    await comics.updatePage(a.db, page.id, { art: 'page-1.png' });
+    const line = await comics.addLine(a.db, page.panels[0].id, 'sfx');
+    await comics.updateLine(a.db, line.id, { text: 'THUNK' });
+    a.blobs.files.set('art-1.png', new Uint8Array([9, 9]));
+    a.blobs.files.set('page-1.png', new Uint8Array([7]));
+    const file = await roundTrip(a.db, a.blobs);
+    const b = await openTestDb();
+    const bBlobs = memBlobs();
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: bBlobs });
+    const got = (await comics.loadComic(b, comic.id))!;
+    expect(got.comic).toMatchObject({ title: 'Issue 1', manga: true, worldId: soap.id });
+    expect(got.pages[0]).toMatchObject({ art: 'page-1.png' });
+    expect(got.pages[0].panels[0]).toMatchObject({ description: 'Laundromat', art: 'art-1.png' });
+    expect(got.pages[0].panels[0].lines.map((l) => l.text)).toEqual(['THUNK']);
+    expect([...(bBlobs.files.get('art-1.png') ?? [])]).toEqual([9, 9]);
+    expect([...(bBlobs.files.get('page-1.png') ?? [])]).toEqual([7]);
+    // a panel deleted on one device is deleted on the other, and nothing is cut away
+    await comics.deletePanel(a.db, page.panels[0].id);
+    const file2 = await roundTrip(a.db, a.blobs);
+    await mergeSync(b, file2.bundle, { audio: file2.audio, blobs: bBlobs });
+    expect((await comics.loadComic(b, comic.id))!.pages[0].panels).toHaveLength(0);
+    expect((await comics.loadComic(b, comic.id))!.pages).toHaveLength(1);
   });
 
   it('a song moved to a world on the other device moves here too', async () => {

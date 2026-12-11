@@ -242,6 +242,56 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (collection_id, item_type, item_id)
   );
   `,
+  // 8: comics and manga. No cascading keys: sync replaces whole rows, and deletes are soft so they travel and can be undone.
+  `
+  CREATE TABLE comics (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL DEFAULT 'open-world',
+    title TEXT NOT NULL,
+    manga INTEGER NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX comics_world ON comics(world_id, updated_at);
+  CREATE TABLE comic_pages (
+    id TEXT PRIMARY KEY NOT NULL,
+    comic_id TEXT NOT NULL,
+    sort REAL NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    art TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX comic_pages_comic ON comic_pages(comic_id, sort);
+  CREATE TABLE comic_panels (
+    id TEXT PRIMARY KEY NOT NULL,
+    page_id TEXT NOT NULL,
+    sort REAL NOT NULL DEFAULT 0,
+    description TEXT NOT NULL DEFAULT '',
+    shot TEXT NOT NULL DEFAULT '',
+    size TEXT NOT NULL DEFAULT '',
+    art TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX comic_panels_page ON comic_panels(page_id, sort);
+  CREATE TABLE comic_lines (
+    id TEXT PRIMARY KEY NOT NULL,
+    panel_id TEXT NOT NULL,
+    sort REAL NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL DEFAULT 'dialogue',
+    character_id TEXT,
+    text TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX comic_lines_panel ON comic_lines(panel_id, sort);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

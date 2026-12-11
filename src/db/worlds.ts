@@ -27,6 +27,7 @@ export interface WorldSummary extends World {
   setlists: number;
   characters: number;
   places: number;
+  comics: number;
 }
 
 export type EntityKind = 'character' | 'place';
@@ -81,7 +82,8 @@ export async function listWorlds(d: SqlDriver): Promise<WorldSummary[]> {
        (SELECT COUNT(*) FROM ideas i WHERE i.world_id = w.id AND i.used_in_song_id IS NULL) AS n_ideas,
        (SELECT COUNT(*) FROM setlists l WHERE l.world_id = w.id) AS n_sets,
        (SELECT COUNT(*) FROM world_entities e WHERE e.world_id = w.id AND e.kind = 'character') AS n_chars,
-       (SELECT COUNT(*) FROM world_entities e WHERE e.world_id = w.id AND e.kind = 'place') AS n_places
+       (SELECT COUNT(*) FROM world_entities e WHERE e.world_id = w.id AND e.kind = 'place') AS n_places,
+       (SELECT COUNT(*) FROM comics c WHERE c.world_id = w.id AND c.deleted_at IS NULL) AS n_comics
      FROM worlds w ORDER BY (w.kind = 'open') DESC, w.opened_at DESC, w.created_at DESC, w.rowid DESC`
   );
   return rows.map((r) => ({
@@ -91,6 +93,7 @@ export async function listWorlds(d: SqlDriver): Promise<WorldSummary[]> {
     setlists: Number(r.n_sets),
     characters: Number(r.n_chars),
     places: Number(r.n_places),
+    comics: Number(r.n_comics),
   }));
 }
 
@@ -121,7 +124,7 @@ export async function touchWorld(d: SqlDriver, id: string, at = Date.now()): Pro
 export async function deleteWorld(db: Db, id: string): Promise<boolean> {
   if (id === OPEN_WORLD || !(await getWorld(db, id))) return false;
   await db.tx(async (d) => {
-    for (const t of ['songs', 'ideas', 'setlists', 'collections']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id = ?`, [OPEN_WORLD, id]);
+    for (const t of ['songs', 'ideas', 'setlists', 'collections', 'comics']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id = ?`, [OPEN_WORLD, id]);
     await d.run(`DELETE FROM world_entities WHERE world_id = ?`, [id]);
     await d.run(`DELETE FROM worlds WHERE id = ?`, [id]);
   });

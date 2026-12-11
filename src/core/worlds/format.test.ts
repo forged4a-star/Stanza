@@ -15,5 +15,6 @@ describe('world card text', () => {
   it('countsLabel lists only what a world has', () => {
     expect(countsLabel({ songs: 0, ideas: 0, setlists: 0, characters: 0, places: 0 })).toBe('Empty so far');
     expect(countsLabel({ songs: 1, ideas: 3, setlists: 0, characters: 2, places: 1 })).toBe('1 song · 3 ideas · 2 characters · 1 place');
+    expect(countsLabel({ songs: 2, ideas: 0, setlists: 0, characters: 0, places: 0, stories: 1, comics: 2 })).toBe('2 songs · 1 story · 2 comics');
   });
 });

@@ -19,8 +19,8 @@ export function openedLabel(at: number, now = Date.now()): string {
 
 const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
-export function countsLabel(c: { songs: number; ideas: number; setlists: number; characters: number; places: number }): string {
-  const parts = [c.songs && n(c.songs, 'song'), c.ideas && n(c.ideas, 'idea'), c.setlists && n(c.setlists, 'setlist'), c.characters && n(c.characters, 'character'), c.places && n(c.places, 'place')].filter(Boolean);
+export function countsLabel(c: { songs: number; ideas: number; setlists: number; characters: number; places: number; stories?: number; comics?: number }): string {
+  const parts = [c.songs && n(c.songs, 'song'), c.stories && (c.stories === 1 ? '1 story' : `${c.stories} stories`), c.comics && n(c.comics, 'comic'), c.ideas && n(c.ideas, 'idea'), c.setlists && n(c.setlists, 'setlist'), c.characters && n(c.characters, 'character'), c.places && n(c.places, 'place')].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Empty so far';
 }
 
