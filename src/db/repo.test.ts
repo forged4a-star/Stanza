@@ -3,6 +3,7 @@ import { newId } from '../core/util/id';
 import { openTestDb } from '../test/nodeDb';
 import * as repo from './repo';
 import { SaveQueue } from './saveQueue';
+import { MIGRATIONS } from './schema';
 
 describe('songs', () => {
   it('creates, loads, edits, lists and searches', async () => {
@@ -391,6 +392,6 @@ describe('kits, coach runs and bands (migration 6)', () => {
 
     await db.run('DELETE FROM songs WHERE id = ?', [sid]);
     expect((await db.first<{ n: number }>('SELECT (SELECT COUNT(*) FROM song_kits) + (SELECT COUNT(*) FROM coach_runs) + (SELECT COUNT(*) FROM song_bands) AS n'))?.n).toBe(0);
-    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(6);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(MIGRATIONS.length);
   });
 });

@@ -195,6 +195,53 @@ export const MIGRATIONS: string[] = [
     updated_at INTEGER NOT NULL
   );
   `,
+  // 7: worlds. Everything that already exists starts in Open World.
+  `
+  CREATE TABLE worlds (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'world',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    opened_at INTEGER NOT NULL DEFAULT 0
+  );
+  INSERT INTO worlds (id, name, color, notes, kind, created_at, updated_at, opened_at) VALUES ('open-world', 'Open World', '', '', 'open', 0, 0, 0);
+  ALTER TABLE songs ADD COLUMN world_id TEXT NOT NULL DEFAULT 'open-world';
+  ALTER TABLE ideas ADD COLUMN world_id TEXT NOT NULL DEFAULT 'open-world';
+  ALTER TABLE setlists ADD COLUMN world_id TEXT NOT NULL DEFAULT 'open-world';
+  CREATE INDEX songs_world ON songs(world_id, updated_at);
+  CREATE INDEX ideas_world ON ideas(world_id, created_at);
+  CREATE TABLE world_entities (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    color TEXT NOT NULL DEFAULT '',
+    sort INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX world_entities_world ON world_entities(world_id, kind, sort);
+  CREATE TABLE collections (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE collection_items (
+    collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+    item_type TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (collection_id, item_type, item_id)
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

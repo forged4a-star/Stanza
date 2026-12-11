@@ -125,6 +125,8 @@ export interface NewSongOptions {
   folderId?: string | null;
   /** initial sections; default: one empty verse */
   sections?: { kind: SectionKind; label?: string; lines: string[] }[];
+  /** the world it belongs to (default: Open World) */
+  world?: string;
 }
 
 export async function createSong(db: Db, opts: NewSongOptions = {}): Promise<SongDoc> {
@@ -133,8 +135,8 @@ export async function createSong(db: Db, opts: NewSongOptions = {}): Promise<Son
   const sections = opts.sections ?? [{ kind: 'verse' as SectionKind, lines: [''] }];
   await db.tx(async (d) => {
     await d.run(
-      `INSERT INTO songs (id, title, folder_id, status, created_at, updated_at, opened_at) VALUES (?, ?, ?, 'idea', ?, ?, ?)`,
-      [id, opts.title ?? '', opts.folderId ?? null, now, now, now]
+      `INSERT INTO songs (id, title, folder_id, status, created_at, updated_at, opened_at, world_id) VALUES (?, ?, ?, 'idea', ?, ?, ?, ?)`,
+      [id, opts.title ?? '', opts.folderId ?? null, now, now, now, opts.world ?? 'open-world']
     );
     for (let i = 0; i < sections.length; i++) {
       const s = sections[i];
@@ -253,7 +255,8 @@ export async function purgeSong(db: Db, id: string): Promise<string[]> {
 export async function duplicateSong(db: Db, id: string): Promise<SongDoc | null> {
   const doc = await loadSong(db, id);
   if (!doc) return null;
-  const copy = await importSongDoc(db, { ...doc, song: { ...doc.song, title: (doc.song.title || 'Untitled') + ' (copy)' } });
+  const w = await db.first<Row>(`SELECT world_id FROM songs WHERE id = ?`, [id]);
+  const copy = await importSongDoc(db, { ...doc, song: { ...doc.song, title: (doc.song.title || 'Untitled') + ' (copy)' } }, { world: w?.world_id ?? undefined });
   return copy;
 }
 
@@ -263,6 +266,7 @@ export interface SongListItem {
   status: SongStatus;
   pinned: boolean;
   folderId: string | null;
+  worldId: string;
   updatedAt: number;
   createdAt: number;
   openedAt: number;
@@ -283,11 +287,17 @@ export interface SongQuery {
   query?: string;
   trash?: boolean;
   sort?: 'updated' | 'title' | 'opened';
+  /** only this world's songs (default: every world) */
+  world?: string;
 }
 
 export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongListItem[]> {
   const where: string[] = [q.trash ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL'];
   const params: SqlParam[] = [];
+  if (q.world) {
+    where.push('world_id = ?');
+    params.push(q.world);
+  }
   if (q.folderId !== undefined && q.folderId !== 'all') {
     if (q.folderId === null) where.push('folder_id IS NULL');
     else {
@@ -314,7 +324,7 @@ export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongLi
   }
   const order = q.sort === 'title' ? 'pinned DESC, title COLLATE NOCASE' : q.sort === 'opened' ? 'pinned DESC, opened_at DESC, rowid DESC' : 'pinned DESC, updated_at DESC, rowid DESC';
   const rows = await d.all<Row>(
-    `SELECT id, title, status, pinned, folder_id, created_at, updated_at, opened_at, deleted_at, search_text,
+    `SELECT id, title, status, pinned, folder_id, world_id, created_at, updated_at, opened_at, deleted_at, search_text,
        (SELECT group_concat(tag, ',') FROM song_tags WHERE song_id = songs.id) AS tags,
        (SELECT l.text FROM lines l JOIN sections s ON s.id = l.section_id WHERE s.song_id = songs.id AND trim(l.text) != '' ORDER BY s.sort, l.sort LIMIT 1) AS preview,
        (SELECT COUNT(*) FROM lines l JOIN sections s ON s.id = l.section_id WHERE s.song_id = songs.id AND trim(l.text) != '') AS n_lines,
@@ -336,6 +346,7 @@ export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongLi
       status: r.status,
       pinned: !!r.pinned,
       folderId: r.folder_id ?? null,
+      worldId: r.world_id ?? 'open-world',
       updatedAt: Number(r.updated_at),
       createdAt: Number(r.created_at),
       openedAt: Number(r.opened_at),
@@ -348,14 +359,17 @@ export async function listSongs(d: SqlDriver, q: SongQuery = {}): Promise<SongLi
   });
 }
 
-export async function lastOpenedSongId(d: SqlDriver): Promise<string | null> {
-  const r = await d.first<Row>(`SELECT id FROM songs WHERE deleted_at IS NULL ORDER BY opened_at DESC LIMIT 1`);
+export async function lastOpenedSongId(d: SqlDriver, world?: string): Promise<string | null> {
+  const r = world
+    ? await d.first<Row>(`SELECT id FROM songs WHERE deleted_at IS NULL AND world_id = ? ORDER BY opened_at DESC LIMIT 1`, [world])
+    : await d.first<Row>(`SELECT id FROM songs WHERE deleted_at IS NULL ORDER BY opened_at DESC LIMIT 1`);
   return r ? (r.id as string) : null;
 }
 
-export async function allTags(d: SqlDriver): Promise<{ tag: string; count: number }[]> {
+export async function allTags(d: SqlDriver, world?: string): Promise<{ tag: string; count: number }[]> {
   const rows = await d.all<Row>(
-    `SELECT tag, count(*) AS n FROM song_tags JOIN songs ON songs.id = song_tags.song_id WHERE songs.deleted_at IS NULL GROUP BY tag ORDER BY tag`
+    `SELECT tag, count(*) AS n FROM song_tags JOIN songs ON songs.id = song_tags.song_id WHERE songs.deleted_at IS NULL ${world ? 'AND songs.world_id = ?' : ''} GROUP BY tag ORDER BY tag`,
+    world ? [world] : []
   );
   return rows.map((r) => ({ tag: r.tag, count: Number(r.n) }));
 }
@@ -671,13 +685,13 @@ export async function restoreSnapshot(db: Db, snapshotId: string): Promise<SongD
 // ------------------------------------------------------------------ import a whole doc
 
 /** Insert a song document as a brand-new song (new ids). Used by duplicate and ZIP import. */
-export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: boolean } = {}): Promise<SongDoc> {
+export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: boolean; world?: string } = {}): Promise<SongDoc> {
   const songId = opts.keepIds ? doc.song.id : newId();
   const now = Date.now();
   const lineIdMap = new Map<string, string>();
   await db.tx(async (d) => {
     await d.run(
-      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, created_at, updated_at, opened_at) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, created_at, updated_at, opened_at, world_id) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         songId,
         doc.song.title,
@@ -690,6 +704,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
         opts.keepIds ? doc.song.createdAt : now,
         now,
         now,
+        opts.world ?? 'open-world',
       ]
     );
     for (const t of doc.song.tags) await d.run(`INSERT OR IGNORE INTO song_tags (song_id, tag) VALUES (?, ?)`, [songId, t]);
@@ -820,15 +835,17 @@ export async function deleteRecording(d: SqlDriver, id: string): Promise<string 
 
 // ------------------------------------------------------------------ inbox
 
-export async function addIdea(d: SqlDriver, kind: IdeaKind, text: string, recordingId: string | null = null): Promise<Idea> {
+export async function addIdea(d: SqlDriver, kind: IdeaKind, text: string, recordingId: string | null = null, world?: string): Promise<Idea> {
   const idea: Idea = { id: newId(), kind, text, recordingId, createdAt: Date.now(), usedInSongId: null };
-  await d.run(`INSERT INTO ideas (id, kind, text, recording_id, created_at) VALUES (?, ?, ?, ?, ?)`, [idea.id, kind, text, recordingId, idea.createdAt]);
+  await d.run(`INSERT INTO ideas (id, kind, text, recording_id, created_at, world_id) VALUES (?, ?, ?, ?, ?, ?)`, [idea.id, kind, text, recordingId, idea.createdAt, world ?? 'open-world']);
   return idea;
 }
 
-export async function listIdeas(d: SqlDriver, includeUsed = false): Promise<(Idea & { recording: Recording | null })[]> {
+export async function listIdeas(d: SqlDriver, includeUsed = false, world?: string): Promise<(Idea & { recording: Recording | null })[]> {
+  const where = [includeUsed ? '' : 'i.used_in_song_id IS NULL', world ? 'i.world_id = ?' : ''].filter(Boolean);
   const rows = await d.all<Row>(
-    `SELECT i.*, r.id AS r_id FROM ideas i LEFT JOIN recordings r ON r.id = i.recording_id ${includeUsed ? '' : 'WHERE i.used_in_song_id IS NULL'} ORDER BY i.created_at DESC`
+    `SELECT i.*, r.id AS r_id FROM ideas i LEFT JOIN recordings r ON r.id = i.recording_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY i.created_at DESC`,
+    world ? [world] : []
   );
   const out: (Idea & { recording: Recording | null })[] = [];
   for (const r of rows) out.push({ ...ideaFromRow(r), recording: r.r_id ? await getRecording(d, r.r_id) : null });
@@ -1074,19 +1091,20 @@ export interface SetlistWithItems {
   items: SetlistItem[];
 }
 
-export async function listSetlists(d: SqlDriver): Promise<SetlistSummary[]> {
+export async function listSetlists(d: SqlDriver, world?: string): Promise<SetlistSummary[]> {
   const rows = await d.all<Row>(
     `SELECT l.id, l.name, l.updated_at,
             (SELECT COUNT(*) FROM setlist_items i JOIN songs s ON s.id = i.song_id WHERE i.setlist_id = l.id AND s.deleted_at IS NULL) AS n
-     FROM setlists l ORDER BY l.updated_at DESC`
+     FROM setlists l ${world ? 'WHERE l.world_id = ?' : ''} ORDER BY l.updated_at DESC`,
+    world ? [world] : []
   );
   return rows.map((r) => ({ id: r.id, name: r.name, songs: Number(r.n), updatedAt: Number(r.updated_at) }));
 }
 
-export async function createSetlist(d: SqlDriver, name: string): Promise<string> {
+export async function createSetlist(d: SqlDriver, name: string, world?: string): Promise<string> {
   const id = newId();
   const now = Date.now();
-  await d.run(`INSERT INTO setlists (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)`, [id, name.trim() || 'Setlist', now, now]);
+  await d.run(`INSERT INTO setlists (id, name, created_at, updated_at, world_id) VALUES (?, ?, ?, ?, ?)`, [id, name.trim() || 'Setlist', now, now, world ?? 'open-world']);
   return id;
 }
 
