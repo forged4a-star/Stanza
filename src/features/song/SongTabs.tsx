@@ -78,7 +78,7 @@ export function ToolPill({ icon, label, onPress, active, testID, hint }: { icon:
       onPress={onPress}
       style={({ pressed }) => [
         styles.tool,
-        { borderColor: active ? alpha(t.accent, 0.7) : t.border, backgroundColor: active ? alpha(t.accent, 0.15) : alpha(t.surface, 0.7), borderRadius: 999 },
+        { borderColor: active ? alpha(t.accent, 0.7) : t.border, backgroundColor: active ? alpha(t.accent, 0.15) : alpha(t.surface, 0.7), borderRadius: t.r.pill },
         pressed && { opacity: 0.6 },
       ]}
       accessibilityRole="button"

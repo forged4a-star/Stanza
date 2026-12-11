@@ -8,6 +8,7 @@ import { countsLabel } from '../../../core/worlds/format';
 import { getDb } from '../../../db/client';
 import { deleteWorld, listWorlds, OPEN_WORLD, touchWorld, updateWorld, type WorldSummary } from '../../../db/worlds';
 import { WorldEditor } from '../../../features/worlds/WorldEditor';
+import { WorldTabs } from '../../../features/worlds/WorldTabs';
 import { useSettings } from '../../../store/settings';
 import { confirm, toast } from '../../../ui/Dialogs';
 import { Empty, Icon, IconButton, Row, cardStyle, pageStyle, type IconName } from '../../../ui/kit';
@@ -82,7 +83,8 @@ export default function Launcher() {
         <View style={{ flex: 1 }} />
         <IconButton icon="create-outline" label="Edit world" onPress={() => setEditing(true)} testID="world-edit" />
       </Row>
-      {world && (
+      {world && t.preset.layout.worldHome === 'tabs' && <WorldTabs world={world} onOpenSongs={() => launch(SPACES[0])} />}
+      {world && t.preset.layout.worldHome !== 'tabs' && (
         <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
           <View style={{ gap: 2, marginBottom: space.sm }}>
             <Row style={{ alignItems: 'center' }}>

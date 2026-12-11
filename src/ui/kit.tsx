@@ -47,6 +47,7 @@ export function cardStyle(t: Theme, opts: { accentEdge?: string; padded?: boolea
     ...(opts.padded ? { padding: t.sp(space.md) } : null),
     ...(opts.accentEdge ? { borderLeftWidth: 3, borderLeftColor: opts.accentEdge } : null),
   };
+  if (!t.preset.legacy) return { ...base, backgroundColor: t.surface, borderWidth: t.preset.line, borderColor: t.border, ...fx({ boxShadow: t.shadow.card }) };
   if (t.surfaceStyle === 'outline') return { ...base, borderWidth: 1, borderColor: t.border, backgroundColor: 'transparent' };
   if (t.surfaceStyle === 'flat') return { ...base, backgroundColor: t.surface2 };
   return { ...base, backgroundColor: t.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border, ...fx({ boxShadow: t.shadow.card }) };
@@ -135,7 +136,8 @@ export function Button({
   const t = useTheme();
   const primary = kind === 'primary';
   const fg = primary ? t.accentText : kind === 'danger' ? t.danger : t.text;
-  const bg = primary ? t.accent : kind === 'ghost' ? 'transparent' : kind === 'danger' ? alpha(t.danger, 0.13) : t.surface2;
+  const preset = !t.preset.legacy;
+  const bg = primary ? t.accent : kind === 'ghost' ? 'transparent' : kind === 'danger' ? alpha(t.danger, 0.13) : preset ? 'transparent' : t.surface2;
   return (
     <Pressable
       testID={testID}
@@ -147,6 +149,8 @@ export function Button({
         styles.btn,
         { borderRadius: t.r.md, minHeight: compact ? t.sp(38) : t.sp(TAP), paddingHorizontal: t.sp(compact ? space.md : space.lg), backgroundColor: bg },
         primary && fx({ backgroundImage: t.gradient, boxShadow: disabled ? undefined : t.shadow.glow }),
+        preset && kind === 'plain' && { borderWidth: t.preset.line, borderColor: t.border },
+        preset && kind === 'danger' && { borderWidth: t.preset.line, borderColor: alpha(t.danger, 0.5) },
         pressed && { opacity: 0.82, transform: [{ scale: 0.98 }] },
         (disabled || busy) && { opacity: 0.45 },
         style,
@@ -174,6 +178,7 @@ export function Chip({ label, selected, onPress, color, onLongPress, testID }: {
       style={({ pressed }) => [
         styles.chip,
         { minHeight: t.sp(36), borderColor: selected ? alpha(t.accent, 0.7) : t.border, backgroundColor: selected ? (color ?? alpha(t.accent, 0.15)) : 'transparent' },
+        !t.preset.legacy && { borderRadius: t.r.pill, borderWidth: t.preset.line },
         pressed && { opacity: 0.7 },
       ]}
     >
@@ -240,8 +245,8 @@ export function ListItem({
 export function Toggle({ value }: { value: boolean }) {
   const t = useTheme();
   return (
-    <View style={[styles.toggle, { borderRadius: 16, backgroundColor: value ? t.accent : t.surface2, borderColor: value ? t.accent : t.border }, value && fx({ backgroundImage: t.gradient })]} pointerEvents="none">
-      <View style={[styles.toggleKnob, { backgroundColor: value ? t.accentText : t.textDim, alignSelf: value ? 'flex-end' : 'flex-start' }]} />
+    <View style={[styles.toggle, { borderRadius: t.preset.legacy ? 16 : t.r.sm + 1, backgroundColor: value ? t.accent : t.surface2, borderColor: value ? t.accent : t.border }, value && fx({ backgroundImage: t.gradient })]} pointerEvents="none">
+      <View style={[styles.toggleKnob, { backgroundColor: value ? t.accentText : t.textDim, alignSelf: value ? 'flex-end' : 'flex-start' }, !t.preset.legacy && { borderRadius: t.r.sm }]} />
     </View>
   );
 }
@@ -263,6 +268,7 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
   const t = useTheme();
   // five or more options do not fit side by side on a phone without cutting the words: let the row scroll sideways instead
   const scrolls = options.length >= 5;
+  const tabs = !t.preset.legacy;
   const scroller = useRef<ScrollViewInstance>(null);
   const spots = useRef<Record<string, { x: number; w: number }>>({});
   const [width, setWidth] = useState(0);
@@ -277,9 +283,13 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
         accessibilityState={{ selected: on }}
         aria-selected={on}
         accessibilityLabel={o.label}
-        style={[styles.segItem, scrolls && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: space.md }, { minHeight: t.sp(38), borderRadius: t.r.md }, on && { backgroundColor: t.surface, borderColor: alpha(t.accent, 0.55), borderWidth: 1 }, on && fx({ boxShadow: t.shadow.card })]}
+        style={
+          tabs
+            ? [styles.segItem, scrolls && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: space.md }, { minHeight: t.sp(42), borderBottomWidth: 2, borderBottomColor: on ? t.accent : 'transparent', marginBottom: -t.preset.line }]
+            : [styles.segItem, scrolls && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: space.md }, { minHeight: t.sp(38), borderRadius: t.r.md }, on && { backgroundColor: t.surface, borderColor: alpha(t.accent, 0.55), borderWidth: 1 }, on && fx({ boxShadow: t.shadow.card })]
+        }
       >
-        <Text style={{ color: on ? t.text : t.textDim, fontWeight: on ? '700' : '500', fontSize: font.small + 1 }} numberOfLines={1}>
+        <Text style={{ color: on ? t.text : t.textDim, fontWeight: on ? '700' : '500', fontSize: font.small + 1, ...(tabs && t.preset.labelFont ? { fontFamily: on ? t.preset.labelFontBold : t.preset.labelFont, fontWeight: 'normal', fontSize: font.small, letterSpacing: 0.6 } : null) }} numberOfLines={1}>
           {o.label}
         </Text>
       </Pressable>
@@ -291,17 +301,17 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
   };
   if (!scrolls)
     return (
-      <View testID={testID} style={[styles.seg, { backgroundColor: t.surface2, borderRadius: t.r.md + 2 }]} accessibilityRole="tablist">
+      <View testID={testID} style={[styles.seg, tabs ? { padding: 0, gap: 0, borderBottomWidth: t.preset.line, borderBottomColor: t.border } : { backgroundColor: t.surface2, borderRadius: t.r.md + 2 }]} accessibilityRole="tablist">
         {items}
       </View>
     );
   return (
-    <View testID={testID} style={{ backgroundColor: t.surface2, borderRadius: t.r.md + 2 }} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View testID={testID} style={tabs ? { borderBottomWidth: t.preset.line, borderBottomColor: t.border } : { backgroundColor: t.surface2, borderRadius: t.r.md + 2 }} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <ScrollView
         ref={scroller}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.seg}
+        contentContainerStyle={[styles.seg, tabs && { padding: 0, gap: 0 }]}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => reveal(value)}
       >
@@ -381,6 +391,12 @@ export function Slider({ value, onChange, label, testID, rainbow }: { value: num
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   const t = useTheme();
+  if (!t.preset.legacy)
+    return (
+      <View style={{ marginTop: t.sp(space.lg), marginBottom: space.xs }}>
+        <Text style={{ color: t.accent, fontSize: font.tiny + 1, letterSpacing: 1.4, textTransform: 'uppercase', ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' }) }}>{children}</Text>
+      </View>
+    );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: t.sp(space.lg), marginBottom: space.xs }}>
       <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: t.accent }} />
@@ -393,7 +409,7 @@ export function Empty({ icon, title, hint }: { icon: IconName; title: string; hi
   const t = useTheme();
   return (
     <View style={{ alignItems: 'center', padding: space.xxl, gap: space.sm }}>
-      <View style={{ width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(t.accent, 0.12) }}>
+      <View style={{ width: 68, height: 68, borderRadius: t.preset.legacy ? 34 : t.r.md, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(t.accent, 0.12) }}>
         <Ionicons name={icon} size={30} color={t.accent} />
       </View>
       <Text style={{ color: t.text, fontSize: font.body, fontWeight: '600', textAlign: 'center' }}>{title}</Text>

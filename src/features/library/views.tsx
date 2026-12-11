@@ -132,7 +132,7 @@ export function SongBoard({ songs, onOpen, onMenu, onStatus }: { songs: repo.Son
                 accessibilityLabel={`Move ${s.title || 'Untitled'} to ${nextStatus(s.status)}`}
                 testID={`board-status-${s.title || 'untitled'}`}
                 hitSlop={6}
-                style={{ alignSelf: 'flex-start', marginTop: space.xs, flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: t.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}
+                style={{ alignSelf: 'flex-start', marginTop: space.xs, flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: t.border, borderRadius: t.r.pill, paddingHorizontal: 8, paddingVertical: 2 }}
               >
                 <Text style={{ color: t.textDim, fontSize: font.tiny, textTransform: 'uppercase' }}>{s.status}</Text>
                 <Icon name="arrow-forward" size={12} color={t.textDim} />

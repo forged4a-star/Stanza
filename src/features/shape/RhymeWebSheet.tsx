@@ -56,7 +56,7 @@ export function RhymeWebSheet({ visible, onClose }: { visible: boolean; onClose:
                 <Text style={{ color: t.textDim, fontSize: font.tiny + 1, fontWeight: '700', letterSpacing: 0.8 }}>RHYME WITH NOTHING</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs }}>
                   {web.orphans.map((o) => (
-                    <View key={o.lineIndex} style={{ paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: t.border }}>
+                    <View key={o.lineIndex} style={{ paddingHorizontal: space.md, paddingVertical: 6, borderRadius: t.r.pill, borderWidth: 1, borderColor: t.border }}>
                       <Text style={{ color: t.text }}>
                         {o.text} <Text style={{ color: t.textFaint, fontSize: font.small }}>{names[o.sectionIndex]} · {o.row}</Text>
                       </Text>

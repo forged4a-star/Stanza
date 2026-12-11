@@ -211,7 +211,7 @@ export default function Library() {
     </>
   );
   const trashButton = () => (
-        <Pressable onPress={() => (setMore(false), setTrash(!trash))} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="button" testID="toggle-trash">
+        <Pressable onPress={() => (setMore(false), setTrash(!trash))} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.r.pill }]} accessibilityRole="button" testID="toggle-trash">
           <Icon name={trash ? 'musical-notes-outline' : 'trash-outline'} size={18} color={t.textDim} />
           <Text style={{ color: t.textDim }}>{trash ? 'Songs' : 'Trash'}</Text>
         </Pressable>
@@ -238,7 +238,7 @@ export default function Library() {
           }}
           testID="import"
 
-          style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]}
+          style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.r.pill }]}
           accessibilityRole="button"
         >
           <Icon name="download-outline" size={18} color={t.textDim} />
@@ -347,7 +347,7 @@ export default function Library() {
       <View style={styles.bottom} pointerEvents="box-none">
         {(lc.has('trash') || trash) && trashButton()}
         {lc.has('import') && importButton()}
-        <Pressable onPress={newSong} style={[styles.pill, { backgroundColor: t.accent, borderColor: t.accent }, ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object)]} accessibilityRole="button" testID="new-song">
+        <Pressable onPress={newSong} style={[styles.pill, { backgroundColor: t.accent, borderColor: t.accent, borderRadius: t.r.pill }, ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object)]} accessibilityRole="button" testID="new-song">
           <Icon name="add" size={20} color={t.accentText} />
           <Text style={{ color: t.accentText, fontWeight: '700' }}>New song</Text>
         </Pressable>

@@ -10,7 +10,8 @@ import { fromHsl, isHex, toHsl } from '../ui/color';
 import { FONT_FAMILIES, FONT_ORDER, type FontKey } from '../ui/fontFamilies';
 import { ACCENT_SWATCHES, LOOKS, lookById, type Look } from '../ui/looks';
 import { decodeLook, encodeLook } from '../ui/lookCode';
-import { LINE_SPACING, LYRIC_SIZE, resolveTheme } from '../ui/themeEngine';
+import { LINE_SPACING, LYRIC_SIZE, resolveAppTheme, resolveTheme } from '../ui/themeEngine';
+import { presetById } from '../ui/presets';
 import { useSettings } from '../store/settings';
 import { askText, toast } from '../ui/Dialogs';
 import { alpha } from '../ui/color';
@@ -26,7 +27,10 @@ export default function Appearance() {
   const insets = useSafeAreaInsets();
   const s = useSettings();
   const dark = useIsDark();
-  const base = lookById(s.look);
+  const p = presetById(s.preset);
+  const legacy = !!p.legacy;
+  // on a preset, its own fonts are what a tweak starts from
+  const base = legacy ? lookById(s.look) : { ...lookById(s.look), lyricFont: p.lyricFont, displayFont: p.displayFont };
   const c = s.custom;
   const hasTweaks = Object.keys(c).length > 0;
 
@@ -74,6 +78,15 @@ export default function Appearance() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 80 + insets.bottom }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="appearance-scroll">
         <LayoutSection />
+        {!legacy && (
+          <View style={{ paddingHorizontal: space.lg, gap: space.sm }} testID="appearance-preset">
+            <SectionTitle>Style</SectionTitle>
+            <Text style={{ color: t.textDim, fontSize: font.small }}>{`You're using ${p.name}. Its colours and shapes are set by the style; your accent colour and fonts go on top. The looks gallery and light or dark are part of Legacy.`}</Text>
+            <Button compact icon="albums-outline" title="Change interface style" onPress={() => router.push('/style')} testID="appearance-style" style={{ alignSelf: 'flex-start' }} />
+          </View>
+        )}
+        {legacy && (
+        <>
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Look</SectionTitle>
         </View>
@@ -93,8 +106,12 @@ export default function Appearance() {
         <Text style={{ color: t.textDim, fontSize: font.small, paddingHorizontal: space.lg, marginTop: space.xs }} testID="look-blurb">
           {base.blurb}
         </Text>
+        </>
+        )}
 
         <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+          {legacy && (
+            <>
           <SectionTitle>Light or dark</SectionTitle>
           <Segmented
             value={s.theme}
@@ -106,10 +123,12 @@ export default function Appearance() {
             ]}
             testID="appearance-mode"
           />
+            </>
+          )}
 
           <SectionTitle>Accent colour</SectionTitle>
           <Row style={{ flexWrap: 'wrap', gap: 10 }}>
-            <Swatch color={resolveTheme(s.look, dark, { ...c, accent: undefined }).accent} label="Look's own colour" selected={!c.accent} onPress={() => s.setCustom({ accent: undefined })} testID="accent-look" own />
+            <Swatch color={resolveAppTheme(s.preset, s.look, dark, { ...c, accent: undefined }).accent} label={legacy ? "Look's own colour" : "Style's own colour"} selected={!c.accent} onPress={() => s.setCustom({ accent: undefined })} testID="accent-look" own />
             {ACCENT_SWATCHES.map((a) => (
               <Swatch key={a} color={a} label={`Accent ${a}`} selected={c.accent === a} onPress={() => s.setCustom({ accent: a })} testID={`accent-${a.slice(1)}`} />
             ))}
@@ -127,6 +146,8 @@ export default function Appearance() {
             testID="accent-hex"
           />
 
+          {legacy && (
+            <>
           <SectionTitle>Shape and space</SectionTitle>
           <LabelRow label="Roundness" value={radius < 0.2 ? 'Sharp' : radius < 0.55 ? 'Soft' : radius < 0.8 ? 'Round' : 'Very round'} />
           <Slider value={radius} onChange={(v) => s.setCustom({ radius: Math.round(v * 20) / 20 })} label="Corner roundness" testID="radius-slider" />
@@ -140,6 +161,8 @@ export default function Appearance() {
             ]}
             testID="density"
           />
+            </>
+          )}
 
           <SectionTitle>Lyric typeface</SectionTitle>
           <FontPicker value={c.lyricFont ?? base.lyricFont} onPick={(k) => s.setCustom({ lyricFont: k })} testPrefix="font-lyric" sample="I walked along the river" />
@@ -151,6 +174,8 @@ export default function Appearance() {
           <SectionTitle>Heading typeface</SectionTitle>
           <FontPicker value={c.displayFont ?? base.displayFont} onPick={(k) => s.setCustom({ displayFont: k })} testPrefix="font-display" sample="Your songs" bold />
 
+          {legacy && (
+            <>
           <SectionTitle>Background</SectionTitle>
           <Segmented
             value={t.bgStyle}
@@ -182,6 +207,8 @@ export default function Appearance() {
             ]}
             testID="surface-style"
           />
+            </>
+          )}
 
           <SectionTitle>Rhyme highlight colours</SectionTitle>
           <Segmented

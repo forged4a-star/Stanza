@@ -73,7 +73,7 @@ export function DialogHost() {
     <>
       {tst && (
         <Animated.View pointerEvents="box-none" style={[styles.toastWrap, { opacity: fade }]}>
-          <View style={[styles.toast, { backgroundColor: t.dark ? '#f1efe9' : '#222' }]} accessibilityLiveRegion="polite">
+          <View style={[styles.toast, { backgroundColor: t.dark ? '#f1efe9' : '#222', borderRadius: t.r.pill }]} accessibilityLiveRegion="polite">
             <Text style={{ color: t.dark ? '#111' : '#fff', fontSize: font.small + 1, flexShrink: 1 }}>{tst.text}</Text>
             {tst.action && (
               <Pressable

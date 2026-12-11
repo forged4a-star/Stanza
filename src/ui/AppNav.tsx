@@ -32,7 +32,7 @@ export function AppNav({ active }: { active: NavTab }) {
   const { shown } = useSlot('app.nav');
   const items = ITEMS.filter((it) => shown.includes(it.id) || it.id === active).sort((a, b) => rank(shown, a.id) - rank(shown, b.id));
   return (
-    <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: alpha(t.border, 0.8), backgroundColor: t.surface, paddingBottom: Math.max(insets.bottom, 4), paddingTop: 4 }} accessibilityRole="tablist">
+    <View style={{ flexDirection: 'row', borderTopWidth: t.preset.line, borderTopColor: t.preset.legacy ? alpha(t.border, 0.8) : t.border, backgroundColor: t.preset.legacy ? t.surface : t.bg, paddingBottom: Math.max(insets.bottom, 4), paddingTop: 4 }} accessibilityRole="tablist">
       {items.map((it) => {
         const on = it.id === active;
         const capture = it.id === 'capture';
@@ -48,16 +48,16 @@ export function AppNav({ active }: { active: NavTab }) {
             aria-selected={on}
             accessibilityLabel={capture ? 'Record an idea' : it.label}
             testID={`nav-${it.id}`}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 2 }}
+            style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 2 }, !t.preset.legacy && !capture && { borderTopWidth: 2, borderTopColor: on ? t.accent : 'transparent', marginTop: -4 - t.preset.line }]}
           >
             {capture ? (
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.record, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="mic" size={22} color="#fff" />
+              <View style={{ width: 44, height: 44, borderRadius: t.preset.legacy ? 22 : t.r.md, backgroundColor: t.preset.legacy ? t.record : t.accent, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="mic" size={22} color={t.preset.legacy ? '#fff' : t.accentText} />
               </View>
             ) : (
               <>
                 <Icon name={on ? it.on : it.icon} size={22} color={on ? t.accent : t.textDim} />
-                {labels && <Text style={{ fontSize: font.small - 2, color: on ? t.accent : t.textDim, fontWeight: on ? '700' : '500' }}>{it.label}</Text>}
+                {labels && <Text style={{ fontSize: font.small - 2, color: on ? t.accent : t.textDim, fontWeight: on ? '700' : '500', ...(!t.preset.legacy && t.preset.labelFont ? { fontFamily: t.preset.labelFont, fontWeight: 'normal', letterSpacing: 0.4 } : null) }}>{it.label}</Text>}
               </>
             )}
           </Pressable>
