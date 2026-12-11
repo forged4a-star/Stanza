@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { presetById } from '../ui/presets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { transcriptionAvailable } from '../audio/transcribe';
 import { dumpLibrary } from '../db/repo';
@@ -33,9 +34,17 @@ export default function SettingsScreen() {
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Appearance</SectionTitle>
         </View>
-        <ListItem icon="color-palette-outline" title="Look & feel" subtitle="Looks, colours, fonts, shapes. Make it yours." onPress={() => router.push('/appearance')} testID="open-appearance" />
+        <ListItem icon="albums-outline" title="Interface style" subtitle={`${presetById(s.preset).name}. Every style we designed, and Legacy.`} onPress={() => router.push('/style')} testID="open-style" />
+        <ListItem
+          icon="color-palette-outline"
+          title="Look & feel"
+          subtitle={presetById(s.preset).legacy ? 'Looks, colours, fonts, shapes. Make it yours.' : 'Accent colour and fonts on top of your style.'}
+          onPress={() => router.push('/appearance')}
+          testID="open-appearance"
+        />
         <ListItem icon="options-outline" title="Interface" subtitle="What each screen shows, and in what order. The rest waits under More." onPress={() => router.push('/interface')} testID="open-interface" />
         <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
+          {presetById(s.preset).legacy && (
           <Segmented
             value={s.theme}
             onChange={(v) => s.set({ theme: v })}
@@ -46,6 +55,7 @@ export default function SettingsScreen() {
             ]}
             testID="theme-picker"
           />
+          )}
           <SectionTitle>Lyric page</SectionTitle>
         </View>
         <ToggleRow label="Syllable counts" value={s.showSyllables} onChange={(v) => s.set({ showSyllables: v })} />

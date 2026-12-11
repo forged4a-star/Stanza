@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { presetById } from '../../ui/presets';
 import { ScrollView, Text, View } from 'react-native';
 import { openSong } from '../nav/openSong';
 import { router } from 'expo-router';
@@ -246,6 +247,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
             <ToggleRow label="Sound highlighting" value={settings.highlight} onChange={(v) => settings.set({ highlight: v })} testID="toggle-highlight" />
             <ToggleRow label="Cliché and repetition flags" hint="Dotted underline on well-worn phrases, tired rhymes and over-used words" value={settings.clicheFlags} onChange={(v) => settings.set({ clicheFlags: v })} testID="toggle-cliches" />
             <ListItem icon="color-palette-outline" title="Highlight settings" subtitle="Rhyme types, sensitivity, colours" onPress={() => onOpen('sound')} />
+            {presetById(settings.preset).legacy && (
             <View style={{ padding: space.lg }}>
               <SectionTitle>Theme</SectionTitle>
               <Segmented
@@ -258,6 +260,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
                 ]}
               />
             </View>
+            )}
           </>
         )}
         {tab === 'export' && (

@@ -14,18 +14,20 @@ import { normalizeLibraryPrefs } from '../../core/library/view';
 import { normalizeModules } from '../../core/ui/modules';
 import { sanitizeCustom } from '../../ui/lookCode';
 import { lookById } from '../../ui/looks';
+import { presetById } from '../../ui/presets';
 import { collectSync, describeMerge, mergeSync, packSync, unpackSync } from '../../sync/syncFile';
 
 const blobs = { read: readAudio, write: writeAudioNamed, has: hasAudio };
 
 /** the look and the screen layout: what "use this device's look" copies */
-const LOOK_KEYS = ['theme', 'look', 'custom', 'palette', 'modules', 'home', 'library', 'navLabels', 'startScreen'] as const satisfies readonly (keyof Settings)[];
+const LOOK_KEYS = ['preset', 'theme', 'look', 'custom', 'palette', 'modules', 'home', 'library', 'navLabels', 'startScreen'] as const satisfies readonly (keyof Settings)[];
 
 /** the other device's look, with the same checks a normal start-up applies */
 export function cleanLook(p: Record<string, unknown>): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') out.theme = p.theme;
   if (typeof p.look === 'string') out.look = lookById(p.look).id;
+  if (typeof p.preset === 'string') out.preset = presetById(p.preset).id;
   if ('custom' in p) out.custom = sanitizeCustom(p.custom);
   if (p.palette === 'calm' || p.palette === 'vivid' || p.palette === 'colorblind') out.palette = p.palette;
   if ('modules' in p) out.modules = normalizeModules(p.modules);

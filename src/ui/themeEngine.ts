@@ -4,12 +4,29 @@
  */
 import { alpha, ensureContrast, isHex, mix, readableOn, shiftHue, toHex, parseHex } from './color';
 import { FONT_FAMILIES } from './fontFamilies';
-import { lookById, type BgStyle, type Density, type LookCustom, type SurfaceStyle } from './looks';
+import { lookById, type BgStyle, type Density, type Look, type LookCustom, type SurfaceStyle } from './looks';
+import { presetById, type Halftone, type PresetLayout, type ShadowKind, type SpaceAccents } from './presets';
 
 export type PaletteName = 'calm' | 'vivid' | 'colorblind';
 
+/** What the interface preset sets beyond colours: layouts, rules, texture. Legacy keeps today's shapes. */
+export interface PresetInfo {
+  id: string;
+  legacy: boolean;
+  layout: PresetLayout;
+  /** rule and border weight in px */
+  line: number;
+  shadow: ShadowKind;
+  halftone: Halftone;
+  /** the typeface for small labels (undefined = system font) */
+  labelFont?: string;
+  labelFontBold?: string;
+  spaces: SpaceAccents;
+}
+
 export interface Theme {
   dark: boolean;
+  preset: PresetInfo;
   bg: string;
   surface: string;
   surface2: string;
@@ -82,8 +99,64 @@ export const LINE_SPACING = { min: 1.25, max: 1.95, default: 1.55 };
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const normHex = (h: string) => toHex(parseHex(h));
 
+/** The old interface: a look, light or dark, and every tweak. */
 export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom = {}, palette: PaletteName = 'calm'): Theme {
-  const look = lookById(lookId);
+  const t = themeFromLook(lookById(lookId), dark, custom, palette);
+  t.preset = {
+    id: 'legacy',
+    legacy: true,
+    layout: { worlds: 'cards', worldHome: 'tiles', lists: 'cards', bar: 'full' },
+    line: 1,
+    shadow: 'soft',
+    halftone: 'off',
+    spaces: { songs: t.accent, story: t.accent, comics: t.accent },
+  };
+  return t;
+}
+
+/** The theme for an interface preset. Legacy goes through the looks; other presets fix their own structure and take only accent and type tweaks. */
+export function resolveAppTheme(presetId: string, lookId: string, dark: boolean, custom: LookCustom = {}, palette: PaletteName = 'calm'): Theme {
+  const p = presetById(presetId);
+  if (p.legacy) return resolveTheme(lookId, dark, custom, palette);
+  const look: Look = {
+    id: p.id,
+    name: p.name,
+    blurb: p.blurb,
+    dark: p.colors,
+    light: p.colors,
+    radius: p.radius,
+    density: 'comfortable',
+    lyricFont: p.lyricFont,
+    displayFont: p.displayFont,
+    bgStyle: 'solid',
+    surfaceStyle: 'outline',
+  };
+  const kept: LookCustom = { accent: custom.accent, lyricFont: custom.lyricFont, displayFont: custom.displayFont, lyricSize: custom.lyricSize, lineSpacing: custom.lineSpacing };
+  for (const k of Object.keys(kept) as (keyof LookCustom)[]) if (kept[k] === undefined) delete kept[k];
+  const t = themeFromLook(look, p.dark, kept, palette);
+  const sq = p.radius <= 0.05;
+  if (sq) t.r = { sm: 2, md: 2, lg: 3, xl: 4, pill: 3 };
+  t.shadow = {
+    card: p.shadow === 'none' ? undefined : p.shadow === 'offset' ? `4px 4px 0 ${p.colors.text}` : `0 6px 20px ${alpha('#000000', 0.28)}`,
+    glow: 'none',
+  };
+  const lf = FONT_FAMILIES[p.labelFont];
+  const songs = kept.accent ? t.accent : p.spaces.songs;
+  t.preset = {
+    id: p.id,
+    legacy: false,
+    layout: p.layout,
+    line: p.line,
+    shadow: p.shadow,
+    halftone: p.halftone,
+    labelFont: lf.regular,
+    labelFontBold: lf.bold,
+    spaces: { songs: ensureContrast(songs, t.bg, 4.5), story: ensureContrast(p.spaces.story, t.bg, 4.5), comics: ensureContrast(p.spaces.comics, t.bg, 4.5) },
+  };
+  return t;
+}
+
+function themeFromLook(look: Look, dark: boolean, custom: LookCustom, palette: PaletteName): Theme {
   const c = dark ? look.dark : look.light;
   const customAccent = custom.accent && isHex(custom.accent) ? normHex(custom.accent.startsWith('#') ? custom.accent : '#' + custom.accent) : null;
   const accent = customAccent ?? c.accent;
@@ -107,6 +180,8 @@ export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom =
 
   return {
     dark,
+    // filled in by resolveTheme / resolveAppTheme
+    preset: undefined as unknown as PresetInfo,
     bg: c.bg,
     surface: c.surface,
     surface2: c.surface2,

@@ -1,15 +1,19 @@
 import { useMemo } from 'react';
 import { useColorScheme, type TextStyle } from 'react-native';
 import { useSettings } from '../store/settings';
-import { resolveTheme, type Theme } from './themeEngine';
+import { presetById } from './presets';
+import { resolveAppTheme, type Theme } from './themeEngine';
 
 export type { Theme, PaletteName } from './themeEngine';
-export { resolveTheme } from './themeEngine';
+export { resolveTheme, resolveAppTheme } from './themeEngine';
 
-/** Light or dark, from the person's choice and the phone's setting. */
+/** Light or dark: fixed by the interface preset, or (on Legacy) from the person's choice and the phone's setting. */
 export function useIsDark(): boolean {
   const pref = useSettings((s) => s.theme);
+  const preset = useSettings((s) => s.preset);
   const system = useColorScheme();
+  const p = presetById(preset);
+  if (!p.legacy) return p.dark;
   return pref === 'dark' || (pref === 'system' && system === 'dark');
 }
 
@@ -18,8 +22,9 @@ export function useTheme(): Theme {
   const look = useSettings((s) => s.look);
   const custom = useSettings((s) => s.custom);
   const palette = useSettings((s) => s.palette);
+  const preset = useSettings((s) => s.preset);
   const dark = useIsDark();
-  return useMemo(() => resolveTheme(look, dark, custom, palette), [look, dark, custom, palette]);
+  return useMemo(() => resolveAppTheme(preset, look, dark, custom, palette), [preset, look, dark, custom, palette]);
 }
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
