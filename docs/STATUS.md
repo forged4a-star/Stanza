@@ -949,3 +949,30 @@ What is there:
    - The tension line is drawn, not dragged: tension is set with − and + on the beat.
    - Appears-in matches the name as a whole word, so "Soap's" counts but a nickname like "Soapy" does not.
    - Not tried on a phone: the PDF export and long prose on a small keyboard.
+
+## Learning mode: the Study shelf (Dec 11)
+
+Paste the lyrics of someone else's song and Stanza shows how it works. As you chose, these songs live on their own **Study shelf**, kept out of your songs, goals, stats and Home. Open it from the school-cap button on the world chooser, or Settings → Study shelf.
+
+Everything is worked out on the phone by plain rules (no AI, no internet). It explains the song; it never writes or rewrites lines.
+
+1. **Paste a song**: a title (taken from the first line if left empty), the artist, and the lyrics. There is a Paste button for the clipboard. Labels like [Chorus] help; without them, sections are found from blank lines and repeats, the same way as Paste lyrics in Songs.
+2. **Overview**:
+   - plain-language notes: the hook and how often it comes back, sections that repeat word for word, where pressure builds, peaks and lets go, the strongest theme, how wide the vocabulary is
+   - **themes**, named from the words actually used, with the words that point to each (Home and belonging: home ×8, porch ×3, door …). There are 15 themes; one is named only when at least two of its words appear.
+   - the most used words
+   - your own notes, kept with the song
+3. **Pressure**: a line-by-line curve and a bar for each section.
+   - A line's pressure rises with shorter lines, repeated lines, words that echo the line before, strong or urgent words (never, burn, now …), direct commands or pleas, and the section's role (choruses push, intros and outros ease).
+   - **Rises and releases** name each build, the peak and each let-go, with the reasons ("shorter lines · stronger, more urgent words · it moves into the pre-chorus").
+4. **Form**: the form (V P C V C O), the hook, and each section with its end-rhyme scheme (ABAB …), lines, syllables per line, and which earlier section it repeats.
+5. **Lyrics**: the song shaded by pressure, or plain.
+6. **Across the shelf** (two or more songs): themes the songs share, which section they usually peak in, typical section length and line length, and how many lean on a hook.
+7. Studies travel in the sync file. They are only ever the text you pasted; nothing is fetched from anywhere.
+8. **Verified**:
+   - Unit tests: `src/core/study/analyze.test.ts` (6: structure, rhyme scheme, themes, pressure, empty paste, shelf comparison) and `src/db/studies.test.ts` (2). The test lyrics are invented.
+   - Browser test `e2e/study.e2e.cjs`, 9 checks: open the shelf, paste, overview, pressure, form and rhyme, lyrics shading, notes kept, two-song comparison, kept out of your library, remove with undo, the Settings link.
+9. **Known limits**:
+   - The theme lists are short and English-only; a song about home that never says "home", "door", "room" … won't be named as about home.
+   - The pressure reading comes from the words alone. It can't hear the melody, the production or the singing, so a quiet line sung at full voice reads as quiet.
+   - Rhyme schemes count perfect rhymes only; slant rhymes show as different letters.

@@ -34,6 +34,7 @@ export default function SettingsScreen() {
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Appearance</SectionTitle>
         </View>
+        <ListItem icon="school-outline" title="Study shelf" subtitle="Paste other people's songs and see how they work: structure, rhyme, themes, pressure and release." onPress={() => router.push('/study')} testID="open-study" />
         <ListItem icon="albums-outline" title="Interface style" subtitle={`${presetById(s.preset).name}. Every style we designed, and Legacy.`} onPress={() => router.push('/style')} testID="open-style" />
         <ListItem
           icon="color-palette-outline"

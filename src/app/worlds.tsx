@@ -41,6 +41,7 @@ export default function Worlds() {
             </Text>
             <Text style={{ color: t.textDim, fontSize: font.small }}>Each world keeps its songs, story, comics and characters together.</Text>
           </View>
+          <IconButton icon="school-outline" label="Study shelf: learn from other people's songs" onPress={() => router.push('/study')} testID="worlds-study" />
           <IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings')} testID="worlds-settings" />
         </Row>
 

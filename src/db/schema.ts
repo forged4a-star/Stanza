@@ -367,6 +367,20 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX world_links_a ON world_links(a_type, a_id);
   CREATE INDEX world_links_b ON world_links(b_type, b_id);
   `,
+  // 10: the Study shelf: songs by other people, pasted in to learn from; kept apart from the writer's own songs
+  `
+  CREATE TABLE studies (
+    id TEXT PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    artist TEXT NOT NULL DEFAULT '',
+    text TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX studies_updated ON studies(updated_at);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

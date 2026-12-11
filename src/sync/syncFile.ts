@@ -71,7 +71,7 @@ export interface MergeReport {
 /** combined: rows are added if missing, never overwritten */
 const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals', 'story_versions'];
 /** the newer row wins (by updated_at), keyed by its primary key */
-const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
+const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
 
 const MANIFEST = 'stanza-sync.json';
 

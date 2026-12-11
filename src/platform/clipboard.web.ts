@@ -20,3 +20,12 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     }
   }
 }
+
+/** Read text from the clipboard (browser). Null where reading is blocked. */
+export async function readClipboard(): Promise<string | null> {
+  try {
+    return await navigator.clipboard.readText();
+  } catch {
+    return null;
+  }
+}
