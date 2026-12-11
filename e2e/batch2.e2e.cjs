@@ -1,6 +1,6 @@
 /** 1.1 batch 2: idea of the day, constraint cards, ghost of the take (word swap preview is in phase 2). */
 const { chromium } = require('playwright');
-const { navId, closeTop } = require('./nav.cjs');
+const { showModules, navId, closeTop } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 
@@ -29,8 +29,10 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
     await id('lyric-page').waitFor({ timeout: 30000 });
 
     await check('idea of the day: a prompt on the song list that can be put away', async () => {
-      await id('open-library').click();
-      await id('idea-card').waitFor();
+      // the idea card is off in the calm Songs list: turn it on first
+      await showModules(page, BASE, [['library.controls', 'idea']]);
+      await page.goto(BASE + '/library');
+      await id('idea-card').waitFor({ timeout: 30000 });
       assert.ok((await id('idea-text').innerText()).length > 20);
       await id('idea-hide').click();
       await page.waitForTimeout(300);

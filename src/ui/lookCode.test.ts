@@ -15,7 +15,7 @@ describe('sanitizeCustom', () => {
 });
 
 describe('look codes', () => {
-  const custom = { accent: '#ff4d8d', radius: 0.8, density: 'roomy' as const, lyricFont: 'serif' as const, displayFont: 'hand' as const, lyricSize: 22, lineSpacing: 1.7, bgStyle: 'solid' as const, surfaceStyle: 'outline' as const };
+  const custom = { accent: '#ff4d8d', radius: 0.8, density: 'roomy' as const, lyricFont: 'serif' as const, displayFont: 'hand' as const, lyricSize: 22, lineSpacing: 1.7, bgStyle: 'solid' as const, surfaceStyle: 'outline' as const, fill: 'gradient' as const };
   it('round-trips a look with every tweak', () => {
     const r = decodeLook(encodeLook('neon', 'dark', custom));
     expect(r).toEqual({ ok: true, look: 'neon', mode: 'dark', custom });

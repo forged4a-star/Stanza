@@ -1,0 +1,252 @@
+/**
+ * The sync file: everything on this device in one .stanza-sync file (songs,
+ * takes and their audio, ideas, the scrapyard, versions, setlists, videos,
+ * cards, kits, band and coach data, writing history), to carry to another
+ * phone, tablet or PC by Quick Share, Drive, USB or email, and merge there.
+ *
+ * Merging never throws work away:
+ *  - songs: the newer copy wins; if that replaces yours, yours is kept first as
+ *    a version ("Before sync file from <device>") in Versions
+ *  - setlists, videos, cards, kits, band settings: the newer copy wins
+ *  - ideas, scraps, versions, history, coach runs, goals, folders, card styles:
+ *    combined (nothing is overwritten, nothing is doubled)
+ *  - takes: combined, audio copied when this device doesn't have it
+ * Device settings (like a sync server key) are never in the file. The look
+ * and screen layout ride along, and are only applied if the person says so.
+ */
+import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
+import type { Recording, SongDoc } from '../core/model';
+import type { Db, SqlDriver, SqlParam } from '../db/driver';
+import * as repo from '../db/repo';
+import { extForMime } from '../core/export/projectZip';
+
+export interface SyncBlobs {
+  read(name: string): Promise<Uint8Array | null>;
+  write(name: string, bytes: Uint8Array): Promise<void>;
+  has(name: string): Promise<boolean>;
+}
+
+type Row = Record<string, unknown>;
+
+export interface SyncSong {
+  id: string;
+  updatedAt: number;
+  deletedAt: number | null;
+  doc: SongDoc;
+}
+
+export interface SyncBundle {
+  format: 'stanza-sync';
+  version: 1;
+  exportedAt: number;
+  device: string;
+  songs: SyncSong[];
+  recordings: Recording[];
+  tables: Record<string, Row[]>;
+  /** look and screen layout (applied only when asked) */
+  prefs: Record<string, unknown> | null;
+  /** recording file name → path inside the zip */
+  audio: Record<string, string>;
+}
+
+export interface MergeReport {
+  songsAdded: number;
+  songsUpdated: number;
+  songsKept: number;
+  snapshots: number;
+  takesAdded: number;
+  audioCopied: number;
+  rowsAdded: number;
+  rowsUpdated: number;
+  /** rows that point at something missing on both devices (skipped, nothing else is affected) */
+  rowsSkipped: number;
+  prefs: Record<string, unknown> | null;
+  device: string;
+}
+
+/** combined: rows are added if missing, never overwritten */
+const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals'];
+/** the newer row wins (by updated_at), keyed by its primary key */
+const NEWER: Record<string, string> = { setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
+
+const MANIFEST = 'stanza-sync.json';
+
+export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { device: string; prefs: Record<string, unknown> | null }): Promise<{ bundle: SyncBundle; audio: Map<string, Uint8Array> }> {
+  const songs: SyncSong[] = [];
+  for (const c of await repo.songsChangedSince(db, -1)) {
+    const doc = await repo.loadSong(db, c.id);
+    if (doc) songs.push({ id: c.id, updatedAt: c.updatedAt, deletedAt: c.deletedAt, doc });
+  }
+  const recordings = await repo.listAllRecordings(db);
+  const tables: Record<string, Row[]> = {};
+  for (const t of ['folders', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
+  const audio = new Map<string, Uint8Array>();
+  const paths: Record<string, string> = {};
+  if (blobs) {
+    let i = 0;
+    for (const r of recordings) {
+      if (paths[r.file]) continue;
+      const bytes = await blobs.read(r.file);
+      if (!bytes) continue;
+      const p = `audio/${++i}.${extForMime(r.mime)}`;
+      paths[r.file] = p;
+      audio.set(p, bytes);
+    }
+  }
+  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, audio: paths };
+  return { bundle, audio };
+}
+
+export function packSync(bundle: SyncBundle, audio: Map<string, Uint8Array>): Uint8Array {
+  const files: Zippable = { [MANIFEST]: strToU8(JSON.stringify(bundle)) };
+  // audio is already compressed: store it as is
+  for (const [p, bytes] of audio) files[p] = [bytes, { level: 0 }];
+  return zipSync(files, { level: 6 });
+}
+
+export function unpackSync(zip: Uint8Array): { bundle: SyncBundle; audio: Map<string, Uint8Array> } {
+  let files: Record<string, Uint8Array>;
+  try {
+    files = unzipSync(zip);
+  } catch {
+    throw new Error('This is not a Stanza sync file.');
+  }
+  const m = files[MANIFEST];
+  if (!m) throw new Error(files['song.json'] ? 'This is a single-song project. Use Songs → More → Import instead.' : 'This is not a Stanza sync file.');
+  let bundle: SyncBundle;
+  try {
+    bundle = JSON.parse(strFromU8(m)) as SyncBundle;
+  } catch {
+    throw new Error('This sync file is damaged.');
+  }
+  if (bundle?.format !== 'stanza-sync') throw new Error('This is not a Stanza sync file.');
+  if (bundle.version > 1) throw new Error('This sync file is from a newer version of Stanza. Update the app on this device first.');
+  const audio = new Map<string, Uint8Array>();
+  for (const p of Object.values(bundle.audio ?? {})) if (files[p]) audio.set(p, files[p]);
+  return { bundle, audio };
+}
+
+async function columnsOf(d: SqlDriver, table: string): Promise<Set<string>> {
+  return new Set((await d.all<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name));
+}
+
+/** insert a row from the file using only the table's real columns */
+async function insertRow(d: SqlDriver, table: string, cols: Set<string>, row: Row, mode: 'NEW' | 'REPLACE', skip: string[] = []): Promise<boolean> {
+  const keys = Object.keys(row).filter((k) => cols.has(k) && !skip.includes(k));
+  if (!keys.length) return false;
+  try {
+    await d.run(`${mode === 'NEW' ? 'INSERT' : 'INSERT OR REPLACE'} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`, keys.map((k) => row[k] as SqlParam));
+    return true;
+  } catch {
+    // e.g. a row about a song that was purged on the other device: skip just this row
+    return false;
+  }
+}
+
+const n = (x: unknown) => (typeof x === 'number' ? x : Number(x ?? 0)) || 0;
+
+export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<string, Uint8Array>; blobs: SyncBlobs | null }): Promise<MergeReport> {
+  const r: MergeReport = { songsAdded: 0, songsUpdated: 0, songsKept: 0, snapshots: 0, takesAdded: 0, audioCopied: 0, rowsAdded: 0, rowsUpdated: 0, rowsSkipped: 0, prefs: bundle.prefs ?? null, device: bundle.device || 'another device' };
+
+  const tables = bundle.tables ?? {};
+  // ---- folders first: songs may sit in them
+  await db.tx(async (d) => {
+    const cols = await columnsOf(d, 'folders');
+    for (const row of tables.folders ?? []) {
+      if (!row || typeof row !== 'object' || row.id == null) continue;
+      if (await d.first(`SELECT 1 AS x FROM folders WHERE id = ?`, [row.id as SqlParam])) continue;
+      if (await insertRow(d, 'folders', cols, row, 'NEW')) r.rowsAdded++;
+      else r.rowsSkipped++;
+    }
+  });
+
+  // ---- songs: the newer copy wins; yours is kept as a version first
+  for (const w of bundle.songs ?? []) {
+    const local = await repo.loadSong(db, w.id);
+    if (!local) {
+      await repo.replaceSongDoc(db, w.doc, w.updatedAt, w.deletedAt);
+      r.songsAdded++;
+      continue;
+    }
+    const row = await db.first<Row>(`SELECT updated_at, deleted_at FROM songs WHERE id = ?`, [w.id]);
+    const localAt = Math.max(n(row?.updated_at), n(row?.deleted_at));
+    const differs = !repo.sameContent(local, w.doc);
+    const trashChange = (local.song.deletedAt !== null) !== (w.deletedAt !== null);
+    if (!differs && !trashChange) continue;
+    if (w.updatedAt > localAt) {
+      if (differs && (await repo.createSnapshot(db, w.id, `Before sync file from ${r.device}`))) r.snapshots++;
+      await repo.replaceSongDoc(db, w.doc, w.updatedAt, w.deletedAt);
+      r.songsUpdated++;
+    } else r.songsKept++;
+  }
+
+  // ---- takes and their audio
+  for (const rec of bundle.recordings ?? []) {
+    if (await repo.upsertRecording(db, rec)) r.takesAdded++;
+    const p = bundle.audio?.[rec.file];
+    const bytes = p ? opts.audio.get(p) : undefined;
+    if (bytes && opts.blobs && !(await opts.blobs.has(rec.file))) {
+      await opts.blobs.write(rec.file, bytes);
+      r.audioCopied++;
+    }
+  }
+
+  // ---- everything else
+  await db.tx(async (d) => {
+    // writing history has local numbers for ids: match entries by what they say instead
+    const logCols = await columnsOf(d, 'edit_log');
+    for (const row of tables.edit_log ?? []) {
+      if (!row || typeof row !== 'object') continue;
+      if (await d.first(`SELECT 1 AS x FROM edit_log WHERE song_id = ? AND at = ? AND kind = ?`, [row.song_id as SqlParam, row.at as SqlParam, row.kind as SqlParam])) continue;
+      if (await insertRow(d, 'edit_log', logCols, row, 'NEW', ['id'])) r.rowsAdded++;
+      else r.rowsSkipped++;
+    }
+    for (const t of UNION) {
+      const rows = tables[t];
+      if (!Array.isArray(rows) || !rows.length) continue;
+      const cols = await columnsOf(d, t);
+      const pk = t === 'song_goals' ? 'song_id' : 'id';
+      for (const row of rows) {
+        if (!row || typeof row !== 'object' || row[pk] == null) continue;
+        if (await d.first(`SELECT 1 AS x FROM ${t} WHERE ${pk} = ?`, [row[pk] as SqlParam])) continue;
+        if (await insertRow(d, t, cols, row, 'NEW')) r.rowsAdded++;
+        else r.rowsSkipped++;
+      }
+    }
+    const itemCols = await columnsOf(d, 'setlist_items');
+    for (const [t, pk] of Object.entries(NEWER)) {
+      const rows = tables[t];
+      if (!Array.isArray(rows) || !rows.length) continue;
+      const cols = await columnsOf(d, t);
+      for (const row of rows) {
+        if (!row || typeof row !== 'object' || row[pk] == null) continue;
+        const local = await d.first<Row>(`SELECT updated_at FROM ${t} WHERE ${pk} = ?`, [row[pk] as SqlParam]);
+        if (local && n(local.updated_at) >= n(row.updated_at)) continue;
+        if (!(await insertRow(d, t, cols, row, 'REPLACE'))) {
+          r.rowsSkipped++;
+          continue;
+        }
+        if (local) r.rowsUpdated++;
+        else r.rowsAdded++;
+        if (t === 'setlists') {
+          // a setlist that wins brings its songs, in its order
+          await d.run(`DELETE FROM setlist_items WHERE setlist_id = ?`, [row.id as SqlParam]);
+          for (const it of tables.setlist_items ?? []) if (it && it.setlist_id === row.id) await insertRow(d, 'setlist_items', itemCols, it, 'REPLACE');
+        }
+      }
+    }
+  });
+  return r;
+}
+
+/** one line for the person, e.g. "2 new songs, 1 updated (your copy kept in Versions), 3 takes" */
+export function describeMerge(r: MergeReport): string {
+  const parts: string[] = [];
+  if (r.songsAdded) parts.push(`${r.songsAdded} new ${r.songsAdded === 1 ? 'song' : 'songs'}`);
+  if (r.songsUpdated) parts.push(`${r.songsUpdated} updated${r.snapshots ? ' (your copy is in Versions)' : ''}`);
+  if (r.songsKept) parts.push(`${r.songsKept} kept as yours (newer here)`);
+  if (r.takesAdded) parts.push(`${r.takesAdded} ${r.takesAdded === 1 ? 'take' : 'takes'}`);
+  const other = r.rowsAdded + r.rowsUpdated;
+  if (other) parts.push(`${other} other ${other === 1 ? 'item' : 'items'} (ideas, setlists, history…)`);
+  return parts.length ? parts.join(', ') : 'Already up to date: nothing new in this file.';
+}

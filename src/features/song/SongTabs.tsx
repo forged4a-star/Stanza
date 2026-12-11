@@ -14,11 +14,12 @@ import { ProgressRing } from '../../ui/ProgressRing';
 import { GoalCard } from '../shape/GoalSheet';
 import { font, space, TAP, useTheme } from '../../ui/theme';
 import { useCardBreaks } from '../cards/CardSheet';
+import { useSlot } from '../../ui/modules';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 export type SongTab = 'write' | 'music' | 'takes' | 'shape' | 'song';
 
-const TABS: { id: SongTab; label: string; icon: IconName; on: IconName; testID: string; hint: string }[] = [
+export const SONG_TABS: { id: SongTab; label: string; icon: IconName; on: IconName; testID: string; hint: string }[] = [
   { id: 'write', label: 'Write', icon: 'create-outline', on: 'create', testID: 'tab-write', hint: 'Lyrics, chords over words, writing tools' },
   { id: 'music', label: 'Music', icon: 'musical-notes-outline', on: 'musical-notes', testID: 'open-chords', hint: 'Play the chords, circle of fifths, ideas, shapes' },
   { id: 'takes', label: 'Takes', icon: 'mic-outline', on: 'mic', testID: 'open-takes', hint: 'Recordings, the full-song take, the Inbox' },
@@ -28,13 +29,16 @@ const TABS: { id: SongTab; label: string; icon: IconName; on: IconName; testID: 
 
 export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; onTab: (t: SongTab) => void; takes: number; bottomInset: number }) {
   const t = useTheme();
+  const { shown } = useSlot('song.tabs');
+  // the chosen tabs in the chosen order; a hidden tab opened from More shows while it is open
+  const tabs = SONG_TABS.filter((x) => shown.includes(x.id) || x.id === tab).sort((a, b) => order(shown, a.id) - order(shown, b.id));
   return (
     <View
       style={[styles.bar, { backgroundColor: alpha(t.surface, 0.98), borderTopColor: t.border, paddingBottom: bottomInset }, { boxShadow: '0 -6px 24px rgba(0,0,0,0.18)' } as object]}
       accessibilityRole="tablist"
       testID="song-tabs"
     >
-      {TABS.map((x) => {
+      {tabs.map((x) => {
         const on = tab === x.id;
         return (
           <Pressable
@@ -63,6 +67,8 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
     </View>
   );
 }
+
+const order = (l: string[], id: string) => (l.includes(id) ? l.indexOf(id) : l.length);
 
 /** One writing tool on the Write tab: icon and a word, so nothing hides behind a symbol. */
 export function ToolPill({ icon, label, onPress, active, testID, hint }: { icon: IconName; label: string; onPress: () => void; active?: boolean; testID?: string; hint?: string }) {

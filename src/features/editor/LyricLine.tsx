@@ -108,11 +108,11 @@ function LyricLineImpl({ line, meta, display, placeholder, testID }: Props) {
 
   let body;
   if (display.showStress || line.chords.length > 0 || (display.showChords && line.text.trim())) {
-    body = <SyllableGrid line={line} meta={meta} display={display} t={t} />;
+    body = <SyllableGrid line={line} meta={meta} display={display} t={t} onTap={startEdit} />;
   } else {
     body = (
       <Text style={lyricStyle} testID={testID ? testID + '-text' : undefined}>
-        {line.text ? <HighlightedText line={line} meta={meta} display={display} t={t} /> : <Text style={{ color: t.textFaint }}>{placeholder ?? ' '}</Text>}
+        {line.text ? <HighlightedText line={line} meta={meta} display={display} t={t} onTap={startEdit} /> : <Text style={{ color: t.textFaint }}>{placeholder ?? ' '}</Text>}
       </Text>
     );
   }
@@ -149,9 +149,14 @@ function findLineNow(id: string): Line | null {
 }
 
 /** Inline text with per-syllable highlight spans (fast path). */
-function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme }) {
+/*
+ * Every word span that answers a long-press must also answer a tap: on Android
+ * a Text with only onLongPress takes the touch, so a short tap on the word
+ * would do nothing instead of opening the line for editing.
+ */
+function HighlightedText({ line, meta, display, t, onTap }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme; onTap: () => void }) {
   if (!meta || (!meta.marks.some((m) => m.length) && !meta.flags.length)) {
-    return <WordTapText text={line.text} lineId={line.id} display={display} />;
+    return <WordTapText text={line.text} lineId={line.id} display={display} onTap={onTap} />;
   }
   const out: React.ReactNode[] = [];
   let pos = 0;
@@ -163,6 +168,7 @@ function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMet
     out.push(
       <Text
         key={'s' + i}
+        onPress={onTap}
         onLongPress={display.onWord ? () => display.onWord!(word.text, line.id) : undefined}
         style={[
           bg ? { backgroundColor: bg, borderRadius: 3 } : null,
@@ -180,14 +186,14 @@ function HighlightedText({ line, meta, display, t }: { line: Line; meta: LineMet
   return <>{out}</>;
 }
 
-function WordTapText({ text, lineId, display }: { text: string; lineId: string; display: LineDisplay }) {
+function WordTapText({ text, lineId, display, onTap }: { text: string; lineId: string; display: LineDisplay; onTap: () => void }) {
   if (!display.onWord) return <>{text}</>;
   const parts = text.split(/(\s+)/);
   return (
     <>
       {parts.map((p, i) =>
         /\S/.test(p) ? (
-          <Text key={i} onLongPress={() => display.onWord!(p.replace(/^[^\w']+|[^\w']+$/g, ''), lineId)}>
+          <Text key={i} onPress={onTap} onLongPress={() => display.onWord!(p.replace(/^[^\w']+|[^\w']+$/g, ''), lineId)}>
             {p}
           </Text>
         ) : (
@@ -202,7 +208,7 @@ function WordTapText({ text, lineId, display }: { text: string; lineId: string; 
  * Word-by-word layout with a row above for chords and a row below for stress
  * dots, aligned to each syllable.
  */
-function SyllableGrid({ line, meta, display, t }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme }) {
+function SyllableGrid({ line, meta, display, t, onTap }: { line: Line; meta: LineMeta | undefined; display: LineDisplay; t: Theme; onTap: () => void }) {
   if (!meta || !line.text) return <Text style={[styles.lyric, lyricText(t), { color: t.textFaint }]}> </Text>;
   const { info } = meta;
   const chordAt = new Map(line.chords.map((c) => [c.syl, c.chord]));
@@ -221,7 +227,7 @@ function SyllableGrid({ line, meta, display, t }: { line: Line; meta: LineMeta |
       sylViews.push(
         <View key={si} style={styles.sylCol}>
           {(display.showChords || line.chords.length > 0) && (
-            <Pressable onPress={display.onChordTap ? () => display.onChordTap!(line.id, si) : undefined} hitSlop={6} style={styles.chordCell} accessibilityRole="button" accessibilityLabel={chord ? `Chord ${chord}` : 'Add chord here'}>
+            <Pressable onPress={display.onChordTap ? () => display.onChordTap!(line.id, si) : onTap} hitSlop={6} style={styles.chordCell} accessibilityRole="button" accessibilityLabel={chord ? `Chord ${chord}` : 'Add chord here'}>
               <Text style={[styles.chord, { color: t.chord }]} numberOfLines={1}>
                 {chord ? (display.chordLabel ? display.chordLabel(chord) : chord) : ' '}
               </Text>

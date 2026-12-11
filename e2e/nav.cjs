@@ -19,14 +19,26 @@ const WHERE = {
   'open-versions': 'open-song-sheet',
   'open-replay': 'open-song-sheet',
   'open-stage': 'open-song-sheet',
+  'open-mic': 'open-song-sheet',
   'edit-tags': 'open-song-sheet',
   'share-song': 'open-song-sheet',
   'song-sheet-tabs': 'open-song-sheet',
   'make-video': 'open-song-sheet',
 };
 
+/** Controls a calm screen layout may keep under its "More" panel. */
+const MORE = new Set([
+  // song: writing tools and tabs
+  'toggle-draft', 'open-words', 'open-sound', 'toggle-sheet', 'open-cards', 'open-import',
+  'open-chords', 'open-takes', 'open-shape', 'open-song-sheet',
+  // songs list
+  'toggle-trash', 'import', 'open-inbox-screen', 'open-scrapyard', 'open-setlists', 'library-views', 'library-folders', 'library-status',
+  // main bar
+  'nav-inbox', 'nav-sets', 'nav-songs', 'nav-capture',
+]);
+
 /** Song page controls that sit on its Details sub-tab. */
-const DETAILS = new Set(['open-versions', 'open-replay', 'open-stage', 'edit-tags', 'share-song']);
+const DETAILS = new Set(['open-versions', 'open-replay', 'open-stage', 'open-mic', 'edit-tags', 'share-song']);
 
 const ACTIONS = new Set(['click', 'dblclick', 'tap', 'hover', 'focus', 'fill', 'press', 'pressSequentially', 'type', 'check', 'uncheck', 'waitFor', 'boundingBox', 'dispatchEvent', 'scrollIntoViewIfNeeded', 'selectText', 'setInputFiles']);
 
@@ -34,15 +46,53 @@ async function sheetOpen(page) {
   return (await page.getByRole('button', { name: 'Close sheet' }).filter({ visible: true }).count()) > 0;
 }
 
-/** Make the control with this test id reachable (switch tab if it is on another one). */
+/**
+ * Open a screen's "More" panel if the control is one of the tools that screen
+ * is not showing (the calm default tucks extras away there).
+ */
+async function viaMore(page, testId) {
+  const loc = page.getByTestId(testId).first();
+  if (await loc.isVisible().catch(() => false)) return true;
+  if (await sheetOpen(page)) return false;
+  const more = page.locator('[data-testid^="more-"]:not([data-testid="more-sheet"])').filter({ visible: true }).first();
+  // the screen may still be appearing: give it a moment to show either the control or its More button
+  for (let k = 0; k < 25 && !(await more.count()); k++) {
+    if (await loc.isVisible().catch(() => false)) return true;
+    await page.waitForTimeout(200);
+  }
+  if (await loc.isVisible().catch(() => false)) return true;
+  if (!(await more.count())) return false;
+  await more.click();
+  await page.waitForTimeout(450);
+  if (await loc.isVisible().catch(() => false)) return true;
+  await closeTop(page);
+  return false;
+}
+
+/** Make the control with this test id reachable (switch tab, or look under More, if needed). */
 async function reach(page, testId) {
   const loc = page.getByTestId(testId).first();
   if (await loc.isVisible().catch(() => false)) return;
   let tab = WHERE[testId];
   // present in the page but hidden: it is on the Write tab, which stays mounted
   if (!tab && (await page.getByTestId(testId).count()) > 0) tab = 'tab-write';
-  if (!tab || (await sheetOpen(page))) return;
+  // a tool the calm layout keeps under More: on the song screen that panel is on the Write tab
+  if (!tab && MORE.has(testId) && (await page.getByTestId('song-tabs').count()) > 0) tab = 'tab-write';
+  if (!tab) {
+    if (MORE.has(testId)) await viaMore(page, testId);
+    return;
+  }
+  if (await sheetOpen(page)) return;
   const btn = page.getByTestId(tab);
+  if (!(await btn.isVisible().catch(() => false)) && MORE.has(tab)) {
+    // the song screen's More sits on the Write tab
+    const w = page.getByTestId('tab-write');
+    if ((await w.getAttribute('aria-selected').catch(() => null)) === 'false' && (await w.isVisible().catch(() => false))) {
+      await w.click();
+      await page.waitForTimeout(250);
+    }
+    await viaMore(page, tab);
+  }
   const selected = (await btn.getAttribute('aria-selected').catch(() => null)) === 'true';
   if (!selected && (await btn.isVisible().catch(() => false))) {
     await btn.click();
@@ -51,6 +101,14 @@ async function reach(page, testId) {
   if (DETAILS.has(testId) && !(await loc.isVisible().catch(() => false))) {
     await page.getByTestId('song-sheet').getByRole('tab', { name: 'Details', exact: true }).click().catch(() => {});
     await page.waitForTimeout(200);
+  }
+  if (MORE.has(testId) && !(await loc.isVisible().catch(() => false))) {
+    const w = page.getByTestId('tab-write');
+    if ((await w.getAttribute('aria-selected').catch(() => null)) === 'false' && (await w.isVisible().catch(() => false))) {
+      await w.click();
+      await page.waitForTimeout(250);
+    }
+    await viaMore(page, testId);
   }
 }
 
@@ -106,4 +164,26 @@ async function openEditor(page, line, input) {
   throw new Error(`could not open the editor for ${line}`);
 }
 
-module.exports = { navId, closeTop, reach, openEditor, WHERE };
+/** Click a tab by name; a Music tab the calm layout keeps under its "More" tab is picked from there. */
+async function clickTab(page, name) {
+  const t = page.getByRole('tab', { name, exact: true }).filter({ visible: true });
+  if ((await t.count()) > 0) return t.first().click();
+  const more = page.getByTestId('chords-tabs').getByRole('tab', { name: 'More', exact: true });
+  if ((await more.count()) === 0) return page.getByRole('tab', { name, exact: true }).click();
+  await more.click();
+  await page.getByTestId('dialog').getByRole('button', { name, exact: true }).click();
+  await page.waitForTimeout(250);
+}
+
+/** Turn on screen modules (e.g. 'library.controls', 'views') from Settings → Interface. */
+async function showModules(page, base, pairs) {
+  await page.goto(base + '/interface');
+  await page.getByTestId('interface-page').waitFor({ timeout: 30000 });
+  for (const [slot, mod] of pairs) {
+    const t = page.getByTestId(`mod-${slot}-${mod}`);
+    if ((await t.getAttribute('aria-checked')) !== 'true') await t.click();
+  }
+  await page.waitForTimeout(500);
+}
+
+module.exports = { showModules, clickTab, navId, closeTop, reach, viaMore, openEditor, WHERE };

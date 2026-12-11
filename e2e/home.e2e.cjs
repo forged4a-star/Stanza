@@ -1,6 +1,6 @@
 /** The redesign: Home built from blocks, the bottom bar, Library 2.0 views, and the start-screen setting. */
 const { chromium } = require('playwright');
-const { navId, openEditor } = require('./nav.cjs');
+const { showModules, navId, openEditor } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -37,12 +37,13 @@ const shots = process.argv[2] || null;
   };
 
   try {
-    await check('the app opens on Home with the Writer blocks', async () => {
+    await check('the app opens on Home with the calm blocks', async () => {
       await page.goto(BASE);
       await id('home').waitFor({ timeout: 30000 });
       const order = await blockOrder();
       assert.deepEqual(order.slice(0, 3), ['block-continue', 'block-quick', 'block-recent']);
       assert.ok(await shown('nav-home'));
+      assert.ok(!(await shown('block-idea')), 'calm Home has no idea of the day');
       await shot('home-empty');
     });
 
@@ -64,6 +65,8 @@ const shots = process.argv[2] || null;
 
     await check('edit Home: hide a block, move one up; it stays that way after a reload', async () => {
       await id('home-edit').click();
+      await id('home-preset-writer').click();
+      await page.waitForTimeout(300);
       await id('block-hide-idea').click();
       await id('block-up-stats').click();
       await id('home-done').click();
@@ -88,6 +91,10 @@ const shots = process.argv[2] || null;
     });
 
     await check('the bottom bar goes to Songs; sort by title is A to Z', async () => {
+      // view and sort are off in the calm Songs list: turn them on first
+      await showModules(page, BASE, [['library.controls', 'views']]);
+      await page.goto(BASE + '/home');
+      await id('home').waitFor({ timeout: 30000 });
       await id('nav-songs').click();
       await id('library-search').waitFor();
       await id('lib-sort-title').click();

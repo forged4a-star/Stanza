@@ -71,6 +71,9 @@ const shots = process.argv[2] || null;
       await page.waitForTimeout(450);
       await id('feeling-input-0').fill('restless');
       await id('feeling-input-1').fill('breaking open');
+      // bring the slider out from under the bottom bar before tapping it
+      await page.getByTestId('intensity-1').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(200);
       const box = await id('intensity-1').boundingBox();
       await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
       const arc = await id('feeling-arc').innerText();

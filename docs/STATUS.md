@@ -744,3 +744,68 @@ Music → Play → **Backing band (drums and bass)**.
 2. Coach: a real voice in a real room (noise, a quiet voice). The coach uses the same pitch tracker as the tuner.
 3. Band: playback smoothness on a slower phone, and how long "Save as a take" takes for a long song.
 4. Home and the bottom bar under a gesture-navigation phone's home indicator.
+
+## Fixes from phone testing (Dec 11)
+
+1. **Microphone never asked for, with nothing to turn on in Settings.**
+   - **Cause**: the lyric-video clip picker (`expo-image-picker`) was set up with `microphonePermission: false`. Its config plugin then *removes* `RECORD_AUDIO` from the whole app's Android manifest. This came in with commit 453a24c.
+   - **Fix**: give it the same microphone text as the rest of the app. The generated manifest was checked: before the fix it had `RECORD_AUDIO … tools:node="remove"`, after it has `RECORD_AUDIO`.
+   - **Also**: if the microphone is refused, every recording path (takes, ideas, tuner, hum, coach) now says why it's needed and offers **Open Settings** (`src/audio/micPermission.ts`).
+2. **Tapping a section sometimes didn't open it for editing.**
+   - **Cause**: each word is a `<Text onLongPress>` (long-press a word for rhymes). On Android, a Text with a long-press handler takes over the touch, and with no tap handler a short tap did nothing.
+   - With sound highlighting on, nearly every syllable is such a span, so sections with lots of rhymes were almost all "dead". Only the gaps between words worked.
+   - Chord cells with nothing to do swallowed taps the same way.
+   - **Fix**: those spans and cells now pass the tap on to "edit this line".
+   - **Not checked yet**: the browser doesn't reproduce Android's touch handling, so this still needs a check on the phone.
+3. **Draft mode** (new): Home → **Draft** starts a blank song as a clean black page, or use **Draft mode** in any song's tool strip.
+   - It shows just the title and your words: no section labels, chords or tab bar.
+   - Every feature (Words, highlighting, prompts, paste, record, Takes, Music, Shape, Song) is in one **Tools** menu.
+   - Music, Takes, Shape and Song open with a "Back to the draft" bar.
+   - **Show sections** goes back to the full view. The words are the song's own lines, so nothing is lost either way.
+   - **Verified**: browser test `e2e/draft.e2e.cjs` (4 checks).
+4. **Back from the Backing band sometimes left the Music sheet open.** Whether it did depended on timing. The same happened when coming back from a full take. Now, whenever the song page is left for another screen (band, take, coach, kit, stage), it goes back to the words, so Back always lands there.
+
+## Redesign 2.0: calm, modular, flat colour (Dec 11)
+
+What you asked for: fewer buttons on every screen, every part of the interface customisable, more colour presets, and no loud gradients.
+
+1. **Calm by default.**
+   - Every screen shows only its essentials. Everything else waits under one **More** button on that screen, so nothing is gone.
+   - **Song**: Words and Highlight above your words. The bar has Write, Music, Takes and Song. Draft mode, Chord sheet, Cards, Import and Shape are under More.
+   - **Music**: Play, Ideas and Shapes. Practice, Circle and Listen are under More.
+   - **Songs list**: search, status filter and New song. Folders, view and sort, idea of the day, Inbox/Scrapyard/Setlists, Trash and Import are under More (the "…" in the search box).
+   - **Main bar**: Home, Songs, Capture, Inbox. Sets is under the Songs list's More.
+   - **Home** (new installs): Continue, Quick and Recent. Home layouts you already set up are kept.
+2. **Completely modular.**
+   - Each More panel has **Customise this screen**: turn any tool, tab or panel on or off, and move it up or down.
+   - **Settings → Interface** shows every screen in one place, with **Calm everywhere** and **Show everything**.
+   - What's on (and its order) is saved. A tool opened from More shows in the bar only while it's open.
+   - Model: `src/core/ui/modules.ts` (+7 unit tests). UI: `src/ui/modules.tsx`. Page: `src/app/interface.tsx`.
+3. **Flat colour.**
+   - Buttons, toggles and rings are one flat colour with no glow. **Look & feel → Gradient buttons** brings the two-colour gradient back.
+   - Every look now has a plain background. **Soft glow** is still there if you want it.
+4. **16 new quiet looks**: Fog, Sand, Sage, Clay, Ink, Dusk, Olive, Stone, Plum, Harbor, Chalk, Moss, Charcoal, Linen, Denim, Oat.
+   - Look & feel now has two rows, **Quiet** and **Bold**.
+   - Each quiet look is mixed from a page colour and one muted accent.
+   - The colours are checked to pass the same contrast tests as the original looks: text 7:1, dim text and buttons 4.5:1, in light and dark.
+5. **Verified**:
+   - Browser test `e2e/calm.e2e.cjs`, 7 checks: the calm defaults, More, customise and reload, the Music More tab, the calm Songs list, the Interface page, and flat vs gradient buttons.
+   - The older suites reach tucked-away tools through More automatically (`e2e/nav.cjs`).
+
+## Sync file (Dec 11)
+
+**Settings → Make a sync file** puts everything on this device into one `.stanza-sync` file. Send it to the other device by Quick Share, Drive, USB or email, then use **Settings → Open a sync file** there.
+
+1. **What's in the file**: every song (trashed ones too, so deletions carry over), takes with their audio, ideas, the scrapyard, versions, setlists, videos, cards, release kits, band settings, coach runs, goals and writing history.
+   - Your look and screen layout ride along. They're only used if you say yes when opening the file.
+   - Device settings, such as a sync-server key, are never in the file.
+2. **How merging works**:
+   - For a song, the newer copy wins. If your copy is replaced, it's first saved in that song's **Versions** as "Before sync file from <phone/tablet/computer>".
+   - For setlists, videos, cards, kits and band settings, the newer copy also wins. A setlist that wins brings its own songs and order.
+   - Ideas, scraps, versions, history and coach runs are combined, never doubled.
+   - Opening the same file twice changes nothing.
+3. **Verified**:
+   - 10 unit tests in `src/sync/syncFile.test.ts`.
+   - Browser test `e2e/syncfile.e2e.cjs`: two separate browser profiles act as phone and tablet, covering first copy, "already up to date", a newer edit replacing the old copy with the old one kept in Versions, and a wrong file refused.
+   - **Not checked on real devices yet**: the Android share sheet and file picker with a large file of takes.
+4. **Next**: same-Wi-Fi sync with the phone as the hub, so this happens without carrying a file.

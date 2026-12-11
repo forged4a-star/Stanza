@@ -5,7 +5,7 @@
  */
 const { chromium } = require('playwright');
 const fs = require('node:fs');
-const { navId, closeTop } = require('./nav.cjs');
+const { clickTab, navId, closeTop } = require('./nav.cjs');
 const { humWav } = require('./fixtures.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
@@ -42,7 +42,7 @@ const shots = process.argv[2] || null;
     }
     throw new Error(`could not open the editor for ${line}`);
   };
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
+  const tab = (name) => clickTab(page, name);
   const addBar = async (chord) => {
     await id('add-bar-0').click();
     await id('chord-picker').waitFor();

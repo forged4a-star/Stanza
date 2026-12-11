@@ -77,11 +77,19 @@ export default function Appearance() {
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Look</SectionTitle>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md, paddingVertical: 4 }} testID="look-gallery">
-          {LOOKS.map((l) => (
-            <LookTile key={l.id} look={l} dark={dark} selected={l.id === s.look} onPress={() => s.chooseLook(l.id)} />
-          ))}
-        </ScrollView>
+        {[
+          { name: 'Quiet', looks: LOOKS.filter((l) => l.muted), id: 'look-gallery-quiet' },
+          { name: 'Bold', looks: LOOKS.filter((l) => !l.muted), id: 'look-gallery' },
+        ].map((g) => (
+          <View key={g.id}>
+            <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '600', paddingHorizontal: space.lg, marginTop: space.sm, marginBottom: 4 }}>{g.name}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md, paddingVertical: 4 }} testID={g.id}>
+              {g.looks.map((l) => (
+                <LookTile key={l.id} look={l} dark={dark} selected={l.id === s.look} onPress={() => s.chooseLook(l.id)} />
+              ))}
+            </ScrollView>
+          </View>
+        ))}
         <Text style={{ color: t.textDim, fontSize: font.small, paddingHorizontal: space.lg, marginTop: space.xs }} testID="look-blurb">
           {base.blurb}
         </Text>
@@ -152,6 +160,16 @@ export default function Appearance() {
               { value: 'solid', label: 'Plain' },
             ]}
             testID="bg-style"
+          />
+          <View style={{ height: space.sm }} />
+          <Segmented
+            value={t.flat ? 'flat' : 'gradient'}
+            onChange={(v) => s.setCustom({ fill: v })}
+            options={[
+              { value: 'flat', label: 'Flat buttons' },
+              { value: 'gradient', label: 'Gradient buttons' },
+            ]}
+            testID="fill-style"
           />
           <View style={{ height: space.sm }} />
           <Segmented

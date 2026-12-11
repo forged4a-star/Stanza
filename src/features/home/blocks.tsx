@@ -3,6 +3,7 @@
  * draws itself; adding a block is one component here plus one entry in
  * core/home/blocks.ts.
  */
+import { useSettings } from '../../store/settings';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -29,8 +30,12 @@ const songColor = (id: string) => {
 
 export const openSongFromHome = (id: string) => router.push(`/song/${id}`);
 
-export async function newSongFromHome() {
+export async function newSongFromHome(opts: { draft?: boolean } = {}) {
   const doc = await repo.createSong(await getDb());
+  if (opts.draft) {
+    const st = useSettings.getState();
+    st.set({ drafts: [...st.drafts, doc.song.id] });
+  }
   router.push(`/song/${doc.song.id}`);
 }
 
@@ -127,6 +132,7 @@ function QuickBlock() {
   const t = useTheme();
   const items: { icon: IconName; label: string; onPress: () => void; id: string; hot?: boolean }[] = [
     { icon: 'create-outline', label: 'New song', onPress: () => void newSongFromHome(), id: 'quick-new', hot: true },
+    { icon: 'document-outline', label: 'Draft', onPress: () => void newSongFromHome({ draft: true }), id: 'quick-draft' },
     { icon: 'mic-outline', label: 'Record', onPress: () => startCapture({ songId: null, label: 'Idea' }), id: 'quick-record' },
     { icon: 'download-outline', label: 'Import', onPress: () => router.push({ pathname: '/library', params: { import: '1' } }), id: 'quick-import' },
     { icon: 'search', label: 'Search', onPress: () => router.push({ pathname: '/library', params: { search: '1' } }), id: 'quick-search' },

@@ -8,6 +8,7 @@ import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
 import { WritingStats } from '../features/stats/WritingStats';
 import { toast } from '../ui/Dialogs';
+import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
 import { VolumeSlider } from '../features/chords/VolumeSlider';
 import { engineStats, previewChord } from '../audio/engine';
 import { useEffect, useState } from 'react';
@@ -33,6 +34,7 @@ export default function SettingsScreen() {
           <SectionTitle>Appearance</SectionTitle>
         </View>
         <ListItem icon="color-palette-outline" title="Look & feel" subtitle="Looks, colours, fonts, shapes. Make it yours." onPress={() => router.push('/appearance')} testID="open-appearance" />
+        <ListItem icon="options-outline" title="Interface" subtitle="What each screen shows, and in what order. The rest waits under More." onPress={() => router.push('/interface')} testID="open-interface" />
         <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
           <Segmented
             value={s.theme}
@@ -100,6 +102,33 @@ export default function SettingsScreen() {
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Your data</SectionTitle>
         </View>
+        <ListItem
+          icon="phone-portrait-outline"
+          title="Make a sync file"
+          subtitle="Every song, take, idea, setlist and your progress in one file. Send it to your tablet or PC (Quick Share, Drive, USB) and open it there."
+          onPress={async () => {
+            try {
+              toast(`Sync file made: ${await makeSyncFile()}`);
+            } catch (e) {
+              toast(String((e as Error).message ?? e));
+            }
+          }}
+          testID="make-sync-file"
+        />
+        <ListItem
+          icon="git-merge-outline"
+          title="Open a sync file"
+          subtitle="Merge one made on another device. Newer copies win; yours are kept in Versions."
+          onPress={async () => {
+            try {
+              const done = await openSyncFile();
+              if (done) toast(done);
+            } catch (e) {
+              toast(String((e as Error).message ?? e));
+            }
+          }}
+          testID="open-sync-file"
+        />
         <ListItem
           icon="cloud-download-outline"
           title="Back up all songs (JSON)"

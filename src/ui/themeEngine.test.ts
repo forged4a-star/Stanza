@@ -48,10 +48,11 @@ describe('custom accent', () => {
     }
   });
   it('makes a companion colour for the gradient, and accepts hex without #', () => {
-    const t = resolveTheme('midnight', true, { accent: '4d8dff' });
+    const t = resolveTheme('midnight', true, { accent: '4d8dff', fill: 'gradient' });
     expect(t.accent).toBe('#4d8dff');
     expect(t.accent2).not.toBe(t.accent);
     expect(t.gradient).toContain('#4d8dff');
+    expect(t.gradient).toContain(t.accent2);
   });
   it('ignores a bad accent', () => {
     expect(resolveTheme('midnight', true, { accent: 'banana' }).accent).toBe(LOOKS[0].dark.accent);
@@ -93,8 +94,9 @@ describe('shape, space and type', () => {
       expect(m.lineHeight).toBeGreaterThan(m.fontSize);
     }
   });
-  it('glow backgrounds get a gradient, solid ones do not', () => {
-    expect(resolveTheme('midnight', true).pageGradient).toMatch(/^linear-gradient/);
+  it('glow backgrounds get a gradient, solid ones do not; every look is solid until asked', () => {
+    for (const look of LOOKS) expect(resolveTheme(look.id, true).pageGradient, look.id).toBeUndefined();
+    expect(resolveTheme('midnight', true, { bgStyle: 'glow' }).pageGradient).toMatch(/^linear-gradient/);
     expect(resolveTheme('mono', true).pageGradient).toBeUndefined();
     expect(resolveTheme('mono', true, { bgStyle: 'glow' }).pageGradient).toMatch(/^linear-gradient/);
     expect(resolveTheme('midnight', true, { bgStyle: 'solid' }).pageGradient).toBeUndefined();
@@ -109,6 +111,25 @@ describe('shadows', () => {
   it('light looks get a soft panel shadow, dark ones rely on borders; the glow follows the accent', () => {
     expect(resolveTheme('midnight', false).shadow.card).toMatch(/^0 4px 16px #/);
     expect(resolveTheme('midnight', true).shadow.card).toBeUndefined();
-    expect(resolveTheme('midnight', true, { accent: '#4d8dff' }).shadow.glow).toContain('#4d8dff');
+    expect(resolveTheme('midnight', true, { accent: '#4d8dff', fill: 'gradient' }).shadow.glow).toContain('#4d8dff');
+  });
+});
+
+describe('calm, flat colour', () => {
+  it('buttons are one flat colour with no glow unless gradient is chosen', () => {
+    for (const look of LOOKS) {
+      const t = resolveTheme(look.id, false);
+      expect(t.gradient, look.id).toBe(`linear-gradient(${t.accent}, ${t.accent})`);
+      expect(t.shadow.glow, look.id).toBe('none');
+    }
+    const g = resolveTheme('midnight', false, { fill: 'gradient' });
+    expect(g.gradient).toContain(g.accent2);
+    expect(g.shadow.glow).not.toBe('none');
+  });
+  it('there are many looks, with unique ids and names, at least ten of them muted and flat', () => {
+    expect(LOOKS.length).toBeGreaterThanOrEqual(26);
+    expect(new Set(LOOKS.map((l) => l.id)).size).toBe(LOOKS.length);
+    expect(new Set(LOOKS.map((l) => l.name)).size).toBe(LOOKS.length);
+    expect(LOOKS.filter((l) => l.muted).length).toBeGreaterThanOrEqual(10);
   });
 });

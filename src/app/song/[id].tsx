@@ -37,9 +37,11 @@ import { WordSheet, type WordTarget } from '../../features/words/WordSheet';
 import { analyzeLine, wordAtOffset } from '../../core/phonetics/line';
 import { InboxSheet } from '../../features/inbox/InboxSheet';
 import { SongSheet, type SongSheetAction } from '../../features/song/SongSheet';
-import { ShapeHeader, SongTabBar, TakesHeader, ToolPill, ToolStrip, useCardLabel, type SongTab } from '../../features/song/SongTabs';
+import { ShapeHeader, SONG_TABS, SongTabBar, TakesHeader, ToolPill, ToolStrip, useCardLabel, type SongTab } from '../../features/song/SongTabs';
+import { MoreButton, MoreSheet, useSlot } from '../../ui/modules';
 import { SheetInline } from '../../ui/BottomSheet';
 import { TakesSheet } from '../../features/takes/TakesSheet';
+import { BackToDraft, DRAFT, DraftView, type DraftTool } from '../../features/draft/DraftView';
 import { VersionsSheet } from '../../features/versions/VersionsSheet';
 import { useSettings } from '../../store/settings';
 import { findLine, flushSaves, useSong } from '../../store/song';
@@ -48,7 +50,7 @@ import { Icon, IconButton, pageStyle } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
 import { alpha } from '../../ui/color';
 
-type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import';
+type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import' | 'more';
 
 export default function SongPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -82,6 +84,9 @@ export default function SongPage() {
         .getState()
         .open(id)
         .catch(() => router.replace('/library'));
+      // leaving for another screen (band, take, kit…) from a sheet: come back to the words,
+      // every time, instead of whatever a race between params and focus left open
+      return () => setTab('write');
     }, [id])
   );
 
@@ -224,14 +229,71 @@ export default function SongPage() {
     setCompare([b === 0 ? 1 : 0, b]);
   };
 
+  const draft = !!id && settings.drafts.includes(id);
+  const setDraft = (on: boolean) => {
+    Keyboard.dismiss();
+    useSong.setState({ focus: null });
+    const rest = settings.drafts.filter((x) => x !== id);
+    settings.set({ drafts: on ? [...rest, id!] : rest });
+    setTab('write');
+  };
+  const onDraftTool = (x: DraftTool) => {
+    Keyboard.dismiss();
+    if (x === 'record') recordHere();
+    else if (x === 'words') openWords();
+    else if (x === 'sound' || x === 'cards' || x === 'import') setSheet(x);
+    else if (x === 'sections') setDraft(false);
+    else goTab(x);
+  };
+
+  const writeTools = useSlot('song.tools');
+  const songTabs = useSlot('song.tabs');
+  /** a writing tool by its module id; `then` runs first (closes the More panel) */
+  const tool = (x: string, then?: () => void) => {
+    const run = (f: () => void) => () => (then?.(), f());
+    switch (x) {
+      case 'draft':
+        return <ToolPill key={x} icon="document-outline" label="Draft mode" hint="A clean black page: just your words, every tool in one menu" onPress={run(() => setDraft(true))} testID="toggle-draft" />;
+      case 'words':
+        return <ToolPill key={x} icon="book-outline" label="Words" hint="Rhymes, thesaurus and dictionary for the word you're on" onPress={run(openWords)} testID="open-words" />;
+      case 'highlight':
+        return <ToolPill key={x} icon="color-palette-outline" label="Highlight" hint="Sound highlighting, rhyme types and counts" active={settings.highlight} onPress={run(() => setSheet('sound'))} testID="open-sound" />;
+      case 'sheet':
+        return (
+          <ToolPill
+            key={x}
+            icon="musical-notes-outline"
+            label="Chord sheet"
+            hint={settings.chordSheet ? 'Back to the lyric editor' : 'Read-only chord sheet view'}
+            active={settings.chordSheet}
+            onPress={run(() => {
+              Keyboard.dismiss();
+              // a stale "focus this line" request would reopen the editor with the keyboard
+              useSong.setState({ focus: null });
+              settings.set({ chordSheet: !settings.chordSheet });
+            })}
+            testID="toggle-sheet"
+          />
+        );
+      case 'cards':
+        return <ToolPill key={x} icon="albums-outline" label={cardLabel} hint="Write inside a rule, like only one-syllable words" onPress={run(() => setSheet('cards'))} testID="open-cards" />;
+      case 'import':
+        return <ToolPill key={x} icon="clipboard-outline" label="Import" hint="Paste lyrics; sections are labelled for you to confirm" onPress={run(() => setSheet('import'))} testID="open-import" />;
+      default:
+        return null;
+    }
+  };
+
   if (!doc || doc.song.id !== id) {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]}>
+    <View style={[pageStyle(t), { paddingTop: draft ? 0 : insets.top }, draft && { backgroundColor: DRAFT.bg }]}>
+      {draft && tab === 'write' && <DraftView doc={doc} onTool={onDraftTool} />}
+      {draft && tab !== 'write' && <BackToDraft onBack={backToWrite} />}
       {/* top bar: library, title, save state, song menu */}
-      <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
+      {!draft && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
         <IconButton
           icon="home-outline"
           label="Home"
@@ -263,9 +325,9 @@ export default function SongPage() {
         <View style={styles.saveDot} accessibilityLabel={saveState === 'saved' ? 'All changes saved' : saveState === 'saving' ? 'Saving' : 'Save failed, retrying'} testID={`save-${saveState}`}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: saveState === 'saved' ? t.ok : saveState === 'saving' ? t.textFaint : t.danger, opacity: saveState === 'saved' ? 0.6 : 1 }} />
         </View>
-      </View>
+      </View>}
 
-      {collabStatus !== 'off' && (
+      {collabStatus !== 'off' && !draft && (
         <Pressable onPress={() => setSheet('comments')} style={[styles.live, { backgroundColor: t.surface2 }]} accessibilityRole="button" accessibilityLabel="Co-writers and comments" testID="live-bar">
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: collabStatus === 'live' ? t.ok : t.warn }} />
           <Text style={{ color: t.textDim, fontSize: font.small, flex: 1 }} numberOfLines={1}>
@@ -276,25 +338,11 @@ export default function SongPage() {
         </Pressable>
       )}
       {/* Write: the lyrics. Kept mounted (only hidden) so scroll position and edits survive tab switches. */}
-      <View style={{ flex: 1, display: tab === 'write' ? 'flex' : 'none' }}>
+      <View style={{ flex: 1, display: tab === 'write' && !draft ? 'flex' : 'none' }}>
         <ToolStrip>
-          <ToolPill icon="book-outline" label="Words" hint="Rhymes, thesaurus and dictionary for the word you're on" onPress={openWords} testID="open-words" />
-          <ToolPill icon="color-palette-outline" label="Highlight" hint="Sound highlighting, rhyme types and counts" active={settings.highlight} onPress={() => setSheet('sound')} testID="open-sound" />
-          <ToolPill
-            icon="musical-notes-outline"
-            label="Chord sheet"
-            hint={settings.chordSheet ? 'Back to the lyric editor' : 'Read-only chord sheet view'}
-            active={settings.chordSheet}
-            onPress={() => {
-              Keyboard.dismiss();
-              // a stale "focus this line" request would reopen the editor with the keyboard
-              useSong.setState({ focus: null });
-              settings.set({ chordSheet: !settings.chordSheet });
-            }}
-            testID="toggle-sheet"
-          />
-          <ToolPill icon="albums-outline" label={cardLabel} hint="Write inside a rule, like only one-syllable words" onPress={() => setSheet('cards')} testID="open-cards" />
-          <ToolPill icon="clipboard-outline" label="Import" hint="Paste lyrics; sections are labelled for you to confirm" onPress={() => setSheet('import')} testID="open-import" />
+          {/* a mode that's on keeps its switch in view, so it's easy to turn off */}
+          {[...writeTools.shown, ...(settings.chordSheet && !writeTools.shown.includes('sheet') ? ['sheet'] : [])].map((x) => tool(x))}
+          <MoreButton slot="song" onPress={() => setSheet('more')} />
         </ToolStrip>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
@@ -357,8 +405,16 @@ export default function SongPage() {
         <SongSheet visible={tab === 'song'} onClose={backToWrite} onOpen={openFromSongSheet} />
       </SheetInline.Provider>
 
-      {!keyboardUp && capturePhase === 'idle' && <SongTabBar tab={tab} onTab={goTab} takes={recordingsCount} bottomInset={insets.bottom} />}
+      {!keyboardUp && capturePhase === 'idle' && !draft && <SongTabBar tab={tab} onTab={goTab} takes={recordingsCount} bottomInset={insets.bottom} />}
 
+      <MoreSheet visible={sheet === 'more'} onClose={() => setSheet(null)} slots={['song.tools', 'song.tabs']} empty={!writeTools.hidden.length && !songTabs.hidden.length}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {writeTools.hidden.filter((x) => !(x === 'sheet' && settings.chordSheet)).map((x) => tool(x, () => setSheet(null)))}
+          {SONG_TABS.filter((x) => songTabs.hidden.includes(x.id)).map((x) => (
+            <ToolPill key={x.id} icon={x.icon} label={x.label} hint={x.hint} onPress={() => (setSheet(null), goTab(x.id))} testID={x.testID} />
+          ))}
+        </View>
+      </MoreSheet>
       <VersionsSheet visible={sheet === 'versions'} onClose={() => setSheet(null)} />
       <ArrangeSheet visible={sheet === 'arrange'} onClose={() => setSheet(null)} />
       <InboxSheet visible={sheet === 'inbox'} onClose={() => setSheet(null)} />

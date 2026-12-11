@@ -22,7 +22,8 @@ import { useSettings } from '../../store/settings';
 import { findLine, flushSaves, useSong } from '../../store/song';
 import { router } from 'expo-router';
 import { BottomSheet } from '../../ui/BottomSheet';
-import { askText, toast } from '../../ui/Dialogs';
+import { askText, choose, toast } from '../../ui/Dialogs';
+import { useSlot } from '../../ui/modules';
 import { Button, Chip, Icon, IconButton, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
 import { displayText, font, radius, space, useTheme } from '../../ui/theme';
 import { GuitarDiagram, PianoKeys } from './ChordDiagram';
@@ -34,6 +35,8 @@ import { CircleOfFifths } from './CircleOfFifths';
 import { playScope, stopPlayer, togglePlay, usePlayer } from './player';
 
 type Tab = 'play' | 'practice' | 'circle' | 'ideas' | 'shapes' | 'detect';
+const MORE = '__more';
+const TAB_LABEL: Record<Tab, string> = { play: 'Play', practice: 'Practice', circle: 'Circle', ideas: 'Ideas', shapes: 'Shapes', detect: 'Listen' };
 
 /** The section new chords go to: the one being edited, else the first. */
 function targetSection() {
@@ -52,19 +55,24 @@ function appendBars(chords: string[]) {
 
 export function ChordsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('play');
+  const musicTabs = useSlot('music.tabs');
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Music" height={0.8} light testID="chords-sheet">
       <View style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
         <Segmented
           value={tab}
-          onChange={setTab}
+          onChange={(v) => {
+            if (v !== MORE) return setTab(v as Tab);
+            const hidden = musicTabs.hidden as Tab[];
+            void choose('More music tools', [...hidden.map((x) => ({ label: TAB_LABEL[x], value: x as string })), { label: 'Customise these tabs…', value: 'customise' }]).then((x) => {
+              if (x === 'customise') router.push('/interface');
+              else if (x) setTab(x as Tab);
+            });
+          }}
           options={[
-            { value: 'play', label: 'Play' },
-            { value: 'practice', label: 'Practice' },
-            { value: 'circle', label: 'Circle' },
-            { value: 'ideas', label: 'Ideas' },
-            { value: 'shapes', label: 'Shapes' },
-            { value: 'detect', label: 'Listen' },
+            ...(musicTabs.shown as Tab[]).map((x) => ({ value: x as Tab | typeof MORE, label: TAB_LABEL[x] })),
+            ...(musicTabs.shown.includes(tab) ? [] : [{ value: tab as Tab | typeof MORE, label: TAB_LABEL[tab] }]),
+            { value: MORE, label: 'More' },
           ]}
           testID="chords-tabs"
         />

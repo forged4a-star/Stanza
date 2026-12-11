@@ -1,6 +1,6 @@
 /** Phase 4 in the browser: piano roll, scale lock, syllable links, checks, range, hum-to-MIDI. */
 const { chromium } = require('playwright');
-const { navId, closeTop } = require('./nav.cjs');
+const { clickTab, navId, closeTop } = require('./nav.cjs');
 const { humWav, chordWav } = require('./fixtures.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
@@ -35,7 +35,7 @@ const ROW = 18;
     await id(sheet).waitFor();
     await page.waitForTimeout(450);
   };
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
+  const tab = (name) => clickTab(page, name);
   // the roll shows 25 rows; find the row of a MIDI note from the C labels
   const rowOf = async (midi) => {
     const labels = await id('melody-0').evaluate((el) => [...el.querySelectorAll('div')].map((d) => d.textContent).filter((x) => /^[A-G]#?\d$/.test(x)));
@@ -179,7 +179,7 @@ const ROW = 18;
       await p2.getByTestId('open-chords').click();
       await p2.getByTestId('chords-sheet').waitFor();
       await p2.waitForTimeout(450);
-      await p2.getByRole('tab', { name: 'Listen', exact: true }).click();
+      await clickTab(p2, 'Listen');
       await p2.getByTestId('detect-toggle').click();
       await p2.waitForTimeout(2500);
       const heard = await p2.getByTestId('detected-chord').innerText();

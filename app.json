@@ -102,7 +102,7 @@
         {
           "photosPermission": "Stanza uses your photos and videos as backgrounds for lyric videos.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Stanza records your song ideas and takes."
         }
       ],
       [

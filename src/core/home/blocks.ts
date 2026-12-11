@@ -38,6 +38,7 @@ function layout(shown: (BlockKind | [BlockKind, BlockSize])[]): HomeLayout {
 }
 
 export const HOME_PRESETS: { id: string; name: string; blurb: string; layout: HomeLayout }[] = [
+  { id: 'calm', name: 'Calm', blurb: 'The song you are on, a few quick actions, recent songs', layout: layout([['continue', 'large'], 'quick', 'recent']) },
   { id: 'writer', name: 'Writer', blurb: 'Get back to the words fast', layout: layout([['continue', 'large'], 'quick', 'recent', 'idea', 'stats', 'status']) },
   { id: 'performer', name: 'Performer', blurb: 'Sets and the songs you play', layout: layout(['continue', 'sets', ['pinned', 'large'], 'recent', 'quick']) },
   { id: 'producer', name: 'Producer', blurb: 'Takes, videos and cards', layout: layout(['continue', 'made', ['inbox', 'large'], 'recent', 'status', 'quick']) },
@@ -45,6 +46,7 @@ export const HOME_PRESETS: { id: string; name: string; blurb: string; layout: Ho
 ];
 
 export const DEFAULT_HOME: HomeLayout = HOME_PRESETS[0].layout;
+
 
 export function presetLayout(id: string): HomeLayout {
   return (HOME_PRESETS.find((p) => p.id === id) ?? HOME_PRESETS[0]).layout;

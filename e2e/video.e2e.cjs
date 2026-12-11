@@ -210,7 +210,8 @@ const shots = process.argv[2] || null;
       const sound = Number((await page.evaluate(() => 0)) || 0);
       assert.ok(info.duration > 5 && info.duration < 9.5, `duration ${info.duration}`);
       const [r, g, b] = info.pixel;
-      assert.ok((r > 150 && b < 90) || (b > 150 && r < 90), `a clip is behind the lyrics: ${info.pixel}`);
+      // red or blue clearly dominates (a beat's light wash may lift the whole frame a little)
+      assert.ok((r > 150 && r - b > 80) || (b > 150 && b - r > 80), `a clip is behind the lyrics: ${info.pixel}`);
       void sound;
     });
 

@@ -10,6 +10,7 @@ export type ThemePref = 'system' | 'light' | 'dark';
 export type { PaletteName } from '../ui/themeEngine';
 import type { PaletteName } from '../ui/themeEngine';
 import { DEFAULT_HOME, normalizeHome, type HomeLayout } from '../core/home/blocks';
+import { defaultModules, normalizeModules, type ModulesLayout } from '../core/ui/modules';
 import { DEFAULT_LIBRARY, normalizeLibraryPrefs, type LibraryPrefs } from '../core/library/view';
 
 export interface Settings {
@@ -89,6 +90,10 @@ export interface Settings {
   library: LibraryPrefs;
   /** words under the icons in the bottom bar */
   navLabels: boolean;
+  /** songs shown as a clean-slate draft (no sections, one Tools menu) */
+  drafts: string[];
+  /** which buttons, tools and tabs each screen shows, in order (the rest are under More) */
+  modules: ModulesLayout;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -135,6 +140,8 @@ export const DEFAULT_SETTINGS: Settings = {
   home: DEFAULT_HOME,
   library: DEFAULT_LIBRARY,
   navLabels: true,
+  drafts: [],
+  modules: defaultModules(),
 };
 
 interface SettingsStore extends Settings {
@@ -165,7 +172,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     const db = await getDb();
     const saved = await repo.getSetting<Partial<Settings>>(db, 'prefs', {});
     // saved looks and tweaks may be from another version or hand-edited: keep only what is valid
-    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], loaded: true });
+    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [], modules: normalizeModules(saved.modules), loaded: true });
   },
   set: (patch) => {
     set(patch);

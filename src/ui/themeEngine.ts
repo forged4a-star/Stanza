@@ -32,8 +32,9 @@ export interface Theme {
   // ---- the look
   lookId: string;
   accent2: string;
-  /** a two-colour fill for primary buttons and highlights */
+  /** the fill for primary buttons and highlights (one flat colour unless gradient is chosen) */
   gradient: string;
+  flat: boolean;
   /** soft background gradient for whole screens (undefined for a flat background) */
   pageGradient: string | undefined;
   bgStyle: BgStyle;
@@ -88,6 +89,7 @@ export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom =
   const accent = customAccent ?? c.accent;
   const accent2 = customAccent ? shiftHue(customAccent, 28) : c.accent2;
   const bgStyle = custom.bgStyle ?? look.bgStyle;
+  const flat = custom.fill !== 'gradient';
   const surfaceStyle = custom.surfaceStyle ?? look.surfaceStyle;
   const density = custom.density ?? look.density;
   const k = DENSITY[density];
@@ -125,15 +127,17 @@ export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom =
     chord: ensureContrast(customAccent ?? c.chord, c.bg, 4.5),
     lookId: look.id,
     accent2,
-    gradient: `linear-gradient(135deg, ${accent} 0%, ${accent2} 100%)`,
+    // calm by default: one flat colour; the two-colour gradient is opt-in
+    gradient: flat ? `linear-gradient(${accent}, ${accent})` : `linear-gradient(135deg, ${accent} 0%, ${accent2} 100%)`,
     pageGradient: bgStyle === 'glow' ? `linear-gradient(180deg, ${mix(c.bg, accent, dark ? 0.15 : 0.1)} 0%, ${c.bg} 44%)` : undefined,
+    flat,
     bgStyle,
     surfaceStyle,
     density,
     r,
     shadow: {
       card: dark ? undefined : `0 4px 16px ${alpha('#2a2418', 0.07)}`,
-      glow: `0 6px 20px ${alpha(accent, dark ? 0.32 : 0.26)}`,
+      glow: flat ? 'none' : `0 6px 20px ${alpha(accent, dark ? 0.32 : 0.26)}`,
     },
     sp: (n: number) => Math.round(n * k),
     fonts: { display: df.regular, displayBold: df.bold, lyric: lf.regular, lyricBold: lf.bold },

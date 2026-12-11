@@ -6,13 +6,14 @@
  */
 import { isHex, toHex, parseHex } from './color';
 import { FONT_FAMILIES, type FontKey } from './fontFamilies';
-import { LOOKS, type BgStyle, type Density, type LookCustom, type SurfaceStyle } from './looks';
+import { LOOKS, type BgStyle, type Density, type Fill, type LookCustom, type SurfaceStyle } from './looks';
 import { LINE_SPACING, LYRIC_SIZE } from './themeEngine';
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const DENSITIES: Density[] = ['compact', 'comfortable', 'roomy'];
 const BGS: BgStyle[] = ['solid', 'glow'];
 const SURFACES: SurfaceStyle[] = ['soft', 'flat', 'outline'];
+const FILLS: Fill[] = ['flat', 'gradient'];
 
 /** Keep only valid tweaks, each within its limits. Unknown or broken values are dropped. */
 export function sanitizeCustom(input: unknown): LookCustom {
@@ -27,6 +28,7 @@ export function sanitizeCustom(input: unknown): LookCustom {
   if (typeof c.lineSpacing === 'number' && Number.isFinite(c.lineSpacing)) out.lineSpacing = Math.round(clamp(c.lineSpacing, LINE_SPACING.min, LINE_SPACING.max) * 100) / 100;
   if (BGS.includes(c.bgStyle as BgStyle)) out.bgStyle = c.bgStyle as BgStyle;
   if (SURFACES.includes(c.surfaceStyle as SurfaceStyle)) out.surfaceStyle = c.surfaceStyle as SurfaceStyle;
+  if (FILLS.includes(c.fill as Fill)) out.fill = c.fill as Fill;
   return out;
 }
 
@@ -51,6 +53,7 @@ export function encodeLook(look: string, mode: ModePref, custom: LookCustom): st
   if (c.lineSpacing !== undefined) parts.push('sp:' + c.lineSpacing);
   if (c.bgStyle) parts.push('bg:' + c.bgStyle[0]);
   if (c.surfaceStyle) parts.push('sf:' + c.surfaceStyle[0]);
+  if (c.fill) parts.push('fi:' + c.fill[0]);
   const body = `${PREFIX}${look}/${mode}/${parts.join(',') || '-'}`;
   return `${body}~${checksum(body)}`;
 }
@@ -83,6 +86,7 @@ export function decodeLook(text: string): DecodedLook {
       else if (k === 'sp') raw.lineSpacing = Number(v);
       else if (k === 'bg') raw.bgStyle = BGS.find((b) => b[0] === v);
       else if (k === 'sf') raw.surfaceStyle = SURFACES.find((s) => s[0] === v);
+      else if (k === 'fi') raw.fill = FILLS.find((f) => f[0] === v);
     }
   }
   return { ok: true, look, mode: mode as ModePref, custom: sanitizeCustom(raw) };

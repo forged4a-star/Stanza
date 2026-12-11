@@ -1,6 +1,6 @@
 /** Phase 3 in the browser: chords, player, circle of fifths, suggestions, picker, shapes, detector. */
 const { chromium } = require('playwright');
-const { navId, closeTop } = require('./nav.cjs');
+const { clickTab, navId, closeTop } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -31,7 +31,7 @@ const shots = process.argv[2] || null;
     await id(sheet).waitFor();
     await page.waitForTimeout(450);
   };
-  const tab = (name) => page.getByRole('tab', { name, exact: true }).click();
+  const tab = (name) => clickTab(page, name);
   const barTexts = async (section) => id(`chord-grid-${section}`).evaluate((el) => [...el.querySelectorAll('[data-testid^="bar-"]')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
 
   try {

@@ -170,7 +170,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       assert.match(await id('stat-streak').innerText(), /day|streak/);
       await page.goto(BASE + '/library');
       await id('new-song').waitFor({ timeout: 30000 });
-      assert.ok((await page.getByLabel(/of 5 parts done/).count()) >= 1);
+      // the list loads a moment after the screen appears
+      await page.getByLabel(/of 5 parts done/).first().waitFor({ timeout: 10000 });
     });
 
     assert.deepEqual(errors.filter((e) => !/favicon|DevTools|Download the React/i.test(e)), []);

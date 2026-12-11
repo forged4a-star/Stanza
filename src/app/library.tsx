@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { openSong } from '../features/nav/openSong';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -21,6 +21,7 @@ import { newId } from '../core/util/id';
 import { SongBoard, SongGrid, Shelves, ViewBar } from '../features/library/views';
 import { useSettings } from '../store/settings';
 import { AppNav } from '../ui/AppNav';
+import { MoreButton, MoreSheet, useSlot } from '../ui/modules';
 
 /** each song gets its own colour, so the list is easy to scan */
 const songColor = (id: string) => {
@@ -156,6 +157,94 @@ export default function Library() {
     void load();
   };
 
+  const lc = useSlot('library.controls');
+  const [more, setMore] = useState(false);
+  const headerControl = (x: string) => {
+    if (x === 'status')
+      return (
+        <ScrollView testID="library-status" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
+          {SONG_STATUSES.map((s) => (
+            <Chip key={s} label={s[0].toUpperCase() + s.slice(1)} selected={status === s} onPress={() => setStatus(status === s ? null : s)} />
+          ))}
+          {tags.map((x) => (
+            <Chip key={x.tag} label={`#${x.tag}`} selected={tag === x.tag} onPress={() => setTag(tag === x.tag ? null : x.tag)} />
+          ))}
+        </ScrollView>
+      );
+    if (x === 'folders')
+      return (
+        <ScrollView testID="library-folders" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
+          <Chip label="All songs" selected={folder === 'all'} onPress={() => setFolder('all')} />
+          {folders.map((f) => (
+            <Chip key={f.id} label={f.name} selected={folder === f.id} onPress={() => setFolder(f.id)} onLongPress={() => folderMenu(f)} />
+          ))}
+          <Chip
+            label="+ Folder"
+            onPress={async () => {
+              const n = await askText('New folder');
+              if (n?.trim()) {
+                const f = await repo.createFolder(await getDb(), n);
+                setFolder(f.id);
+              }
+            }}
+          />
+        </ScrollView>
+      );
+    if (x === 'views' && !trash)
+      return (
+        <View testID="library-views">
+          <ViewBar view={lib.view} sort={lib.sort} group={lib.group} saved={lib.saved} onView={(v) => setLib({ view: v })} onSort={(x) => setLib({ sort: x })} onGroup={(g) => setLib({ group: g })} onApply={applyView} onSave={() => void saveView()} onDelete={(v) => void deleteView(v)} />
+        </View>
+      );
+    return null;
+  };
+  const shortcutRows = () => (
+    <>
+              <Row style={{ marginBottom: space.sm }}>
+                <Shortcut icon="file-tray-outline" label="Inbox" count={counts.inbox} onPress={() => (setMore(false), router.push('/inbox'))} testID="open-inbox-screen" />
+                <Shortcut icon="trash-bin-outline" label="Scrapyard" count={counts.scraps} onPress={() => (setMore(false), router.push('/scrapyard'))} testID="open-scrapyard" />
+              </Row>
+              <Row style={{ marginBottom: space.sm }}>
+                <Shortcut icon="list-outline" label="Setlists" count={counts.sets} onPress={() => (setMore(false), router.push('/setlists'))} testID="open-setlists" />
+              </Row>
+    </>
+  );
+  const trashButton = () => (
+        <Pressable onPress={() => (setMore(false), setTrash(!trash))} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="button" testID="toggle-trash">
+          <Icon name={trash ? 'musical-notes-outline' : 'trash-outline'} size={18} color={t.textDim} />
+          <Text style={{ color: t.textDim }}>{trash ? 'Songs' : 'Trash'}</Text>
+        </Pressable>
+  );
+  const importButton = () => (
+        <Pressable
+          onPress={async () => {
+            setMore(false);
+            const v = await choose('Import', [
+              { label: 'Paste lyrics', value: 'text' },
+              { label: 'Project ZIP (.stanza.zip)', value: 'zip' },
+            ]);
+            if (v === 'text') setImporting(true);
+            if (v !== 'zip') return;
+            try {
+              const id = await importProject();
+              if (id) {
+                toast('Project imported');
+                openSong(id);
+              }
+            } catch (e) {
+              toast(String((e as Error).message ?? e));
+            }
+          }}
+          testID="import"
+
+          style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]}
+          accessibilityRole="button"
+        >
+          <Icon name="download-outline" size={18} color={t.textDim} />
+          <Text style={{ color: t.textDim }}>Import</Text>
+        </Pressable>
+  );
+
   return (
     <View style={[pageStyle(t), { paddingTop: insets.top }]}>
       <View style={styles.top}>
@@ -186,32 +275,11 @@ export default function Library() {
             autoCorrect={false}
           />
           {!!query && <IconButton icon="close" label="Clear search" size={18} onPress={() => setQuery('')} />}
+          <MoreButton slot="library" label="" onPress={() => setMore(true)} />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
-          {SONG_STATUSES.map((s) => (
-            <Chip key={s} label={s[0].toUpperCase() + s.slice(1)} selected={status === s} onPress={() => setStatus(status === s ? null : s)} />
-          ))}
-          {tags.map((x) => (
-            <Chip key={x.tag} label={`#${x.tag}`} selected={tag === x.tag} onPress={() => setTag(tag === x.tag ? null : x.tag)} />
-          ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
-          <Chip label="All songs" selected={folder === 'all'} onPress={() => setFolder('all')} />
-          {folders.map((f) => (
-            <Chip key={f.id} label={f.name} selected={folder === f.id} onPress={() => setFolder(f.id)} onLongPress={() => folderMenu(f)} />
-          ))}
-          <Chip
-            label="+ Folder"
-            onPress={async () => {
-              const n = await askText('New folder');
-              if (n?.trim()) {
-                const f = await repo.createFolder(await getDb(), n);
-                setFolder(f.id);
-              }
-            }}
-          />
-        </ScrollView>
-        {!trash && <ViewBar view={lib.view} sort={lib.sort} group={lib.group} saved={lib.saved} onView={(v) => setLib({ view: v })} onSort={(x) => setLib({ sort: x })} onGroup={(g) => setLib({ group: g })} onApply={applyView} onSave={() => void saveView()} onDelete={(v) => void deleteView(v)} />}
+        {lc.shown.map((x) => (
+          <Fragment key={x}>{headerControl(x)}</Fragment>
+        ))}
       </View>
       {!trash && lib.view !== 'list' ? (
         <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
@@ -231,16 +299,9 @@ export default function Library() {
         keyExtractor={(s) => s.id}
         contentContainerStyle={{ padding: space.lg, paddingBottom: space.xl, gap: space.sm }}
         ListHeaderComponent={
-          !trash && !query ? (
+          !trash && !query && (lc.has('idea') || lc.has('shortcuts')) ? (
             <View>
-              <IdeaCard onStart={() => void newSong()} />
-              <Row style={{ marginBottom: space.sm }}>
-                <Shortcut icon="file-tray-outline" label="Inbox" count={counts.inbox} onPress={() => router.push('/inbox')} testID="open-inbox-screen" />
-                <Shortcut icon="trash-bin-outline" label="Scrapyard" count={counts.scraps} onPress={() => router.push('/scrapyard')} testID="open-scrapyard" />
-              </Row>
-              <Row style={{ marginBottom: space.sm }}>
-                <Shortcut icon="list-outline" label="Setlists" count={counts.sets} onPress={() => router.push('/setlists')} testID="open-setlists" />
-              </Row>
+              {lc.shown.map((x) => (x === 'idea' ? <IdeaCard key={x} onStart={() => void newSong()} /> : x === 'shortcuts' ? <Fragment key={x}>{shortcutRows()}</Fragment> : null))}
             </View>
           ) : undefined
         }
@@ -283,41 +344,28 @@ export default function Library() {
       )}
       <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" />
       <View style={styles.bottom} pointerEvents="box-none">
-        <Pressable onPress={() => setTrash(!trash)} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="button" testID="toggle-trash">
-          <Icon name={trash ? 'musical-notes-outline' : 'trash-outline'} size={18} color={t.textDim} />
-          <Text style={{ color: t.textDim }}>{trash ? 'Songs' : 'Trash'}</Text>
-        </Pressable>
-        <Pressable
-          onPress={async () => {
-            const v = await choose('Import', [
-              { label: 'Paste lyrics', value: 'text' },
-              { label: 'Project ZIP (.stanza.zip)', value: 'zip' },
-            ]);
-            if (v === 'text') setImporting(true);
-            if (v !== 'zip') return;
-            try {
-              const id = await importProject();
-              if (id) {
-                toast('Project imported');
-                openSong(id);
-              }
-            } catch (e) {
-              toast(String((e as Error).message ?? e));
-            }
-          }}
-          testID="import"
-
-          style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border }]}
-          accessibilityRole="button"
-        >
-          <Icon name="download-outline" size={18} color={t.textDim} />
-          <Text style={{ color: t.textDim }}>Import</Text>
-        </Pressable>
+        {(lc.has('trash') || trash) && trashButton()}
+        {lc.has('import') && importButton()}
         <Pressable onPress={newSong} style={[styles.pill, { backgroundColor: t.accent, borderColor: t.accent }, ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object)]} accessibilityRole="button" testID="new-song">
           <Icon name="add" size={20} color={t.accentText} />
           <Text style={{ color: t.accentText, fontWeight: '700' }}>New song</Text>
         </Pressable>
       </View>
+      <MoreSheet visible={more} onClose={() => setMore(false)} slots={['library.controls', 'app.nav']} empty={!lc.hidden.length}>
+        {lc.hidden.map((x) =>
+          x === 'idea' ? (
+            <IdeaCard key={x} onStart={() => (setMore(false), void newSong())} />
+          ) : x === 'shortcuts' ? (
+            <Fragment key={x}>{shortcutRows()}</Fragment>
+          ) : x === 'trash' ? (
+            <View key={x} style={{ flexDirection: 'row' }}>{trashButton()}</View>
+          ) : x === 'import' ? (
+            <View key={x} style={{ flexDirection: 'row' }}>{importButton()}</View>
+          ) : (
+            <Fragment key={x}>{headerControl(x)}</Fragment>
+          )
+        )}
+      </MoreSheet>
       <AppNav active="songs" />
     </View>
   );

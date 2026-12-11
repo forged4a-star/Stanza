@@ -4,13 +4,13 @@
  *
  * Targets: a line, a section, a song, or nothing (→ the Inbox).
  */
+import { ensureMic } from '../../audio/micPermission';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import {
   RecordingPresets,
-  requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
   useAudioRecorderState,
@@ -100,9 +100,7 @@ export function CaptureHost() {
   async function begin() {
     useCapture.setState({ phase: 'starting' });
     try {
-      const perm = await requestRecordingPermissionsAsync();
-      if (!perm.granted) {
-        toast('Microphone access is off. Turn it on in Settings to record.');
+      if (!(await ensureMic())) {
         useCapture.setState({ phase: 'idle', target: null });
         return;
       }
