@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as repo from '../db/repo';
 import { openTestDb } from '../test/nodeDb';
+import * as worlds from '../db/worlds';
 import { collectSync, mergeSync, packSync, unpackSync, type SyncBlobs } from './syncFile';
 
 /** an in-memory audio store, like the phone's files */
@@ -157,6 +158,51 @@ describe('sync file', () => {
     const r = await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
     expect(r.rowsSkipped).toBe(2);
     expect(r.songsAdded).toBe(1);
+  });
+
+  it('carries worlds and characters', async () => {
+    const a = await deviceWithSong();
+    const soap = await worlds.createWorld(a.db, { name: 'This is Soap', color: '#3fa7c4' });
+    await worlds.saveEntity(a.db, { worldId: soap.id, kind: 'character', name: 'Soap', role: 'lead' });
+    await worlds.moveToWorld(a.db, 'song', a.doc.song.id, soap.id);
+    await repo.addIdea(a.db, 'text', 'bubbles', null, soap.id);
+    const k = await worlds.createCollection(a.db, worlds.OPEN_WORLD, 'Maybe');
+    const loose = await repo.addIdea(a.db, 'text', 'loose');
+    await worlds.addToCollection(a.db, k, 'idea', loose.id);
+    const file = await roundTrip(a.db, a.blobs);
+    const b = await openTestDb();
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    expect((await worlds.listWorlds(b)).map((w) => w.name)).toEqual(['Open World', 'This is Soap']);
+    expect((await worlds.listEntities(b, soap.id)).map((e) => [e.name, e.role])).toEqual([['Soap', 'lead']]);
+    expect((await repo.listSongs(b, { world: soap.id })).map((s) => s.id)).toEqual([a.doc.song.id]);
+    expect((await repo.listIdeas(b, false, soap.id)).map((i) => i.text)).toEqual(['bubbles']);
+    expect(await worlds.collectionItems(b, k)).toEqual([{ type: 'idea', id: loose.id }]);
+    // a second import adds nothing
+    const again = await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    expect(again).toMatchObject({ rowsAdded: 0, rowsUpdated: 0, songsUpdated: 0 });
+  });
+
+  it('a song moved to a world on the other device moves here too', async () => {
+    const a = await deviceWithSong();
+    const b = await openTestDb();
+    let file = await roundTrip(a.db, a.blobs);
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    const w = await worlds.createWorld(a.db, { name: 'Later' });
+    await worlds.moveToWorld(a.db, 'song', a.doc.song.id, w.id);
+    file = await roundTrip(a.db, a.blobs);
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    expect((await repo.listSongs(b, { world: w.id })).length).toBe(1);
+  });
+
+  it('unknown world ids fall back to Open World', async () => {
+    const a = await deviceWithSong();
+    const file = await roundTrip(a.db, a.blobs);
+    file.bundle.songs[0].worldId = 'gone';
+    (file.bundle.tables.ideas ??= []).push({ id: 'i9', kind: 'text', text: 'orphan', recording_id: null, created_at: 5, used_in_song_id: null, world_id: 'gone' });
+    const b = await openTestDb();
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: memBlobs() });
+    expect((await repo.listSongs(b, { world: worlds.OPEN_WORLD })).length).toBe(1);
+    expect((await repo.listIdeas(b, false, worlds.OPEN_WORLD)).map((i) => i.text)).toEqual(['orphan']);
   });
 
   it('rejects a file that is not a Stanza sync file', () => {

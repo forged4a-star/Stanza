@@ -186,7 +186,8 @@ export async function moveToWorld(db: Db, type: ItemType, id: string, worldId: s
   if (!(await getWorld(db, worldId))) return false;
   await db.tx(async (d) => {
     await d.run(`UPDATE ${TABLE[type]} SET world_id = ? WHERE id = ?`, [worldId, id]);
-    if (type === 'setlist') await d.run(`UPDATE setlists SET updated_at = ? WHERE id = ?`, [Date.now(), id]);
+    // a move counts as a change, so a sync file carries it to your other devices
+    if (type !== 'idea') await d.run(`UPDATE ${TABLE[type]} SET updated_at = ? WHERE id = ?`, [Date.now(), id]);
     for (const eid of opts.entityIds ?? []) {
       const r = await d.first<Row>(`SELECT * FROM world_entities WHERE id = ?`, [eid]);
       if (!r || r.world_id === worldId) continue;

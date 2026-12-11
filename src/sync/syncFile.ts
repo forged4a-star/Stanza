@@ -18,6 +18,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import type { Recording, SongDoc } from '../core/model';
 import type { Db, SqlDriver, SqlParam } from '../db/driver';
 import * as repo from '../db/repo';
+import { OPEN_WORLD } from '../db/worlds';
 import { extForMime } from '../core/export/projectZip';
 
 export interface SyncBlobs {
@@ -33,6 +34,8 @@ export interface SyncSong {
   updatedAt: number;
   deletedAt: number | null;
   doc: SongDoc;
+  /** the world it belongs to (files from before worlds have none) */
+  worldId?: string;
 }
 
 export interface SyncBundle {
@@ -67,7 +70,7 @@ export interface MergeReport {
 /** combined: rows are added if missing, never overwritten */
 const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals'];
 /** the newer row wins (by updated_at), keyed by its primary key */
-const NEWER: Record<string, string> = { setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
+const NEWER: Record<string, string> = { world_entities: 'id', collections: 'id', setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
 
 const MANIFEST = 'stanza-sync.json';
 
@@ -75,11 +78,12 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
   const songs: SyncSong[] = [];
   for (const c of await repo.songsChangedSince(db, -1)) {
     const doc = await repo.loadSong(db, c.id);
-    if (doc) songs.push({ id: c.id, updatedAt: c.updatedAt, deletedAt: c.deletedAt, doc });
+    const w = await db.first<Row>(`SELECT world_id FROM songs WHERE id = ?`, [c.id]);
+    if (doc) songs.push({ id: c.id, updatedAt: c.updatedAt, deletedAt: c.deletedAt, doc, worldId: (w?.world_id as string) ?? OPEN_WORLD });
   }
   const recordings = await repo.listAllRecordings(db);
   const tables: Record<string, Row[]> = {};
-  for (const t of ['folders', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
+  for (const t of ['folders', 'worlds', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items', 'collection_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
   const audio = new Map<string, Uint8Array>();
   const paths: Record<string, string> = {};
   if (blobs) {
@@ -158,13 +162,27 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
       if (await insertRow(d, 'folders', cols, row, 'NEW')) r.rowsAdded++;
       else r.rowsSkipped++;
     }
+    // worlds too: songs, ideas and characters belong to them. The newer copy wins.
+    const wCols = await columnsOf(d, 'worlds');
+    for (const row of tables.worlds ?? []) {
+      if (!row || typeof row !== 'object' || row.id == null) continue;
+      const local = await d.first<Row>(`SELECT updated_at FROM worlds WHERE id = ?`, [row.id as SqlParam]);
+      if (local && n(local.updated_at) >= n(row.updated_at)) continue;
+      // Open World stays Open World, whatever the file says
+      const fixed = row.id === OPEN_WORLD ? { ...row, kind: 'open', name: 'Open World' } : row;
+      if (await insertRow(d, 'worlds', wCols, fixed, 'REPLACE')) local ? r.rowsUpdated++ : r.rowsAdded++;
+      else r.rowsSkipped++;
+    }
   });
+  const worldOfSong = async (id: string) => String((await db.first<Row>(`SELECT world_id FROM songs WHERE id = ?`, [id]))?.world_id ?? OPEN_WORLD);
+  const setSongWorld = (id: string, world: string | undefined) => (world ? db.run(`UPDATE songs SET world_id = ? WHERE id = ?`, [world, id]) : Promise.resolve());
 
   // ---- songs: the newer copy wins; yours is kept as a version first
   for (const w of bundle.songs ?? []) {
     const local = await repo.loadSong(db, w.id);
     if (!local) {
       await repo.replaceSongDoc(db, w.doc, w.updatedAt, w.deletedAt);
+      await setSongWorld(w.id, w.worldId);
       r.songsAdded++;
       continue;
     }
@@ -172,10 +190,12 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
     const localAt = Math.max(n(row?.updated_at), n(row?.deleted_at));
     const differs = !repo.sameContent(local, w.doc);
     const trashChange = (local.song.deletedAt !== null) !== (w.deletedAt !== null);
-    if (!differs && !trashChange) continue;
+    const worldChange = !!w.worldId && w.worldId !== (await worldOfSong(w.id));
+    if (!differs && !trashChange && !worldChange) continue;
     if (w.updatedAt > localAt) {
       if (differs && (await repo.createSnapshot(db, w.id, `Before sync file from ${r.device}`))) r.snapshots++;
       await repo.replaceSongDoc(db, w.doc, w.updatedAt, w.deletedAt);
+      await setSongWorld(w.id, w.worldId);
       r.songsUpdated++;
     } else r.songsKept++;
   }
@@ -235,6 +255,17 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
         }
       }
     }
+    // what is in each collection: added from either side, never removed by a file
+    const ciCols = await columnsOf(d, 'collection_items');
+    for (const row of tables.collection_items ?? []) {
+      if (!row || typeof row !== 'object') continue;
+      const key = [row.collection_id, row.item_type, row.item_id] as SqlParam[];
+      if (await d.first(`SELECT 1 AS x FROM collection_items WHERE collection_id = ? AND item_type = ? AND item_id = ?`, key)) continue;
+      if (await insertRow(d, 'collection_items', ciCols, row, 'NEW')) r.rowsAdded++;
+      else r.rowsSkipped++;
+    }
+    // anything in a world this device doesn't have goes to Open World, so it can't vanish
+    for (const t of ['songs', 'ideas', 'setlists', 'collections']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id NOT IN (SELECT id FROM worlds)`, [OPEN_WORLD]);
   });
   return r;
 }
