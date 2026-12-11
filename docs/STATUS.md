@@ -808,7 +808,7 @@ What you asked for: fewer buttons on every screen, every part of the interface c
    - 10 unit tests in `src/sync/syncFile.test.ts`.
    - Browser test `e2e/syncfile.e2e.cjs`: two separate browser profiles act as phone and tablet, covering first copy, "already up to date", a newer edit replacing the old copy with the old one kept in Versions, and a wrong file refused.
    - **Not checked on real devices yet**: the Android share sheet and file picker with a large file of takes.
-4. **Next**: same-Wi-Fi sync with the phone as the hub, so this happens without carrying a file.
+4. **Dropped (Dec 11)**: same-Wi-Fi sync with the phone as the hub. Syncing stays file-based.
 
 ## Worlds, stage 1 (Dec 11)
 
