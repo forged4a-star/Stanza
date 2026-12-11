@@ -73,7 +73,7 @@ const shots = process.argv[2] || null;
       await id('world-tabs').waitFor({ timeout: 10000 });
       assert.equal(await id('launcher-name').innerText(), 'This is Soap');
       assert.match(await id('space-story').getAttribute('aria-label'), /coming in the next update/);
-      await id('space-comics').click();
+      await id('space-story').click();
       await page.getByText(/arrives in the next update/).waitFor({ timeout: 5000 });
       await id('wtab-cast').click();
       await id('world-cast').click();

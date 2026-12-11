@@ -26,7 +26,7 @@ interface SpaceCard {
 const SPACES: SpaceCard[] = [
   { id: 'songs', title: 'Songs', icon: 'musical-notes', blurb: 'Lyrics, chords, melody, takes and setlists.', ready: true },
   { id: 'story', title: 'Story', icon: 'book', blurb: 'Folders, chapters and scenes, outlines and a plot map.', ready: false },
-  { id: 'comics', title: 'Comics / Manga', icon: 'grid', blurb: 'Pages and numbered panels: what is drawn, dialogue, captions.', ready: false },
+  { id: 'comics', title: 'Comics / Manga', icon: 'grid', blurb: 'Pages and numbered panels: what is drawn, dialogue, captions, and your own art.', ready: true },
 ];
 
 export default function Launcher() {
@@ -59,7 +59,8 @@ export default function Launcher() {
     }
     const st = useSettings.getState();
     st.set({ lastSpace: s.id, world: id });
-    router.push(st.startScreen === 'write' ? '/write' : '/home');
+    if (s.id === 'comics') router.push(`/world/${id}/comics`);
+    else router.push(st.startScreen === 'write' ? '/write' : '/home');
   };
 
   const toChooser = () => (router.canGoBack() ? router.back() : router.replace('/worlds'));
@@ -124,6 +125,8 @@ export default function Launcher() {
                   <Text style={{ color: t.textDim, fontSize: font.body }}>{s.blurb}</Text>
                   {s.id === 'songs' ? (
                     <Text style={{ color: t.textFaint, fontSize: font.small }}>{`${world.songs} song${world.songs === 1 ? '' : 's'} · ${world.ideas} idea${world.ideas === 1 ? '' : 's'}`}</Text>
+                  ) : s.ready ? (
+                    <Text style={{ color: t.textFaint, fontSize: font.small }}>{`${world.comics} comic${world.comics === 1 ? '' : 's'}`}</Text>
                   ) : (
                     <Text style={{ color: t.textFaint, fontSize: font.small, fontWeight: '700' }}>Coming in the next update</Text>
                   )}

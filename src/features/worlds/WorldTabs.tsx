@@ -11,6 +11,8 @@ import type { Space } from '../../core/worlds/resolve';
 import { getDb } from '../../db/client';
 import { listIdeas, listSongs, type SongListItem } from '../../db/repo';
 import { listEntities, type WorldEntity, type WorldSummary } from '../../db/worlds';
+import { createComic, listComics, type ComicSummary } from '../../db/comics';
+import { askText } from '../../ui/Dialogs';
 import { Button, Icon, ListItem, type IconName } from '../../ui/kit';
 import { displayText, font, space, useTheme, type Theme } from '../../ui/theme';
 import { Poster } from './Poster';
@@ -20,13 +22,12 @@ type Tab = Space | 'cast';
 const TABS: { id: Tab; title: string; testID: string; ready: boolean }[] = [
   { id: 'songs', title: 'Songs', testID: 'wtab-songs', ready: true },
   { id: 'story', title: 'Story', testID: 'space-story', ready: false },
-  { id: 'comics', title: 'Comics', testID: 'space-comics', ready: false },
+  { id: 'comics', title: 'Comics', testID: 'space-comics', ready: true },
   { id: 'cast', title: 'Cast', testID: 'wtab-cast', ready: true },
 ];
 
-const SOON: Record<'story' | 'comics', { title: string; icon: IconName; blurb: string }> = {
+const SOON: Record<'story', { title: string; icon: IconName; blurb: string }> = {
   story: { title: 'Story', icon: 'book-outline', blurb: 'Folders, chapters and scenes, outlines and a plot map.' },
-  comics: { title: 'Comics / Manga', icon: 'grid-outline', blurb: 'Pages and numbered panels: what is drawn, dialogue, captions, and your own art on each panel.' },
 };
 
 export const labelStyle = (t: Theme) => ({ color: t.textDim, fontSize: font.tiny + 1, letterSpacing: 1.2, textTransform: 'uppercase' as const, ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' as const }) });
@@ -37,11 +38,13 @@ export function WorldTabs({ world, onOpenSongs }: { world: WorldSummary; onOpenS
   const [songs, setSongs] = useState<SongListItem[]>([]);
   const [ideas, setIdeas] = useState<{ id: string; text: string }[]>([]);
   const [cast, setCast] = useState<WorldEntity[]>([]);
+  const [comics, setComics] = useState<ComicSummary[]>([]);
   const load = useCallback(async () => {
     const db = await getDb();
     setSongs((await listSongs(db, { world: world.id, sort: 'updated' })).slice(0, 30));
     setIdeas((await listIdeas(db, false, world.id)).slice(0, 8));
     setCast(await listEntities(db, world.id));
+    setComics(await listComics(db, world.id));
   }, [world.id]);
   useFocusEffect(
     useCallback(() => {
@@ -108,7 +111,34 @@ export function WorldTabs({ world, onOpenSongs }: { world: WorldSummary; onOpenS
         </View>
       )}
 
-      {(tab === 'story' || tab === 'comics') && (
+      {tab === 'comics' && (
+        <View>
+          <View style={{ padding: space.lg, gap: space.sm }}>
+            <Button
+              kind="primary"
+              icon="add"
+              title="New comic"
+              onPress={async () => {
+                const title = await askText('New comic', '', { placeholder: 'e.g. This is Soap #1', ok: 'Create' });
+                if (title === null) return;
+                const c = await createComic(await getDb(), { world: world.id, title });
+                router.push(`/comic/${c.id}`);
+              }}
+              testID="new-comic"
+              style={{ alignSelf: 'stretch' }}
+            />
+            <Text style={{ color: t.textDim, fontSize: font.small }}>Pages of numbered panels: what is drawn, dialogue, captions, SFX. Attach your own art to any panel or page.</Text>
+          </View>
+          <Text style={[label, { paddingHorizontal: space.lg, marginBottom: space.xs }]}>{`Comics · ${comics.length}`}</Text>
+          {comics.map((c) => (
+            <ListItem key={c.id} icon={c.manga ? 'book-outline' : 'grid-outline'} title={c.title} subtitle={`${c.pages} page${c.pages === 1 ? '' : 's'} · ${c.panels} panel${c.panels === 1 ? '' : 's'}${c.manga ? ' · Manga' : ''}`} onPress={() => router.push(`/comic/${c.id}`)} testID={`comic-${c.title}`} right={<Icon name="chevron-forward" size={18} color={t.textFaint} />} />
+          ))}
+          <View style={{ height: space.md }} />
+          <ListItem icon="albums-outline" title="All comics" subtitle="Rename, reading order, delete" onPress={() => router.push(`/world/${world.id}/comics`)} testID="world-comics" />
+        </View>
+      )}
+
+      {tab === 'story' && (
         <View style={{ padding: space.lg, gap: space.sm }}>
           <Icon name={SOON[tab].icon} size={28} color={t.preset.spaces[tab]} />
           <Text style={[{ color: t.text }, displayText(t, 22)]}>{SOON[tab].title}</Text>
