@@ -9,6 +9,7 @@ import { createWorld, listWorlds, type WorldSummary } from '../db/worlds';
 import { WorldEditor } from '../features/worlds/WorldEditor';
 import { Poster } from '../features/worlds/Poster';
 import { PresetNote } from '../features/worlds/PresetNote';
+import { WorldsList } from '../features/worlds/WorldLists';
 import { useSettings } from '../store/settings';
 import { Button, Icon, IconButton, Row, ToggleRow, cardStyle, pageStyle } from '../ui/kit';
 import { displayText, font, space, useTheme, type Theme } from '../ui/theme';
@@ -47,6 +48,8 @@ export default function Worlds() {
 
         {t.preset.layout.worlds === 'posters' ? (
           <PosterGrid t={t} worlds={worlds ?? []} current={current} wide={width >= 700} onOpen={open} />
+        ) : t.preset.layout.worlds === 'editorial' || t.preset.layout.worlds === 'console' ? (
+          <WorldsList variant={t.preset.layout.worlds} worlds={worlds ?? []} current={current} onOpen={open} />
         ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
           {(worlds ?? []).map((w) => (
@@ -114,7 +117,7 @@ function PosterGrid({ t, worlds, current, wide, onOpen }: { t: Theme; worlds: Wo
       style={({ pressed }) => [{ width: big ? '100%' : wide ? '32%' : '48.4%', borderWidth: t.preset.line, borderColor: t.border, borderRadius: t.r.lg, overflow: 'hidden' }, pressed && { opacity: 0.85 }]}
     >
       <Poster t={t} color={w.kind === 'open' ? null : w.color || t.accent} style={{ height: big ? 190 : 132, padding: space.md, justifyContent: 'flex-end' }}>
-        {big && <Text style={[label, { color: t.accent, marginBottom: 4 }]}>{w.id === current ? 'Continue' : 'Start here'}</Text>}
+        {big && <Text style={[label, { color: t.preset.ink, marginBottom: 4 }]}>{w.id === current ? 'Continue' : 'Start here'}</Text>}
         <Text style={[{ color: t.text }, displayText(t, big ? 30 : 19)]} numberOfLines={2}>
           {w.name}
         </Text>

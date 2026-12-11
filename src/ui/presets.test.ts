@@ -14,6 +14,7 @@ describe('presets', () => {
       expect(contrast(t.textDim, t.surface), 'dim on panel').toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.accentText, t.accent), 'label on accent').toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.chord, t.bg), 'chords').toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.preset.ink, t.bg), 'accent as text').toBeGreaterThanOrEqual(4.5);
       for (const c of Object.values(t.preset.spaces)) expect(contrast(c, t.bg), `space accent ${c}`).toBeGreaterThanOrEqual(4.5);
     });
   }
@@ -32,6 +33,11 @@ describe('presets', () => {
     expect(DEFAULT_PRESET).toBe('poster-tabs');
     expect(presetById(DEFAULT_PRESET).layout).toEqual({ worlds: 'posters', worldHome: 'tabs', lists: 'edge', bar: 'full' });
     expect(presetById(LEGACY_PRESET).legacy).toBe(true);
+  });
+
+  it('has every style from the mockups, with Legacy last', () => {
+    expect(PRESETS.length).toBe(16);
+    expect(PRESETS[PRESETS.length - 1].id).toBe(LEGACY_PRESET);
   });
 
   it('an unknown preset falls back to the default', () => {

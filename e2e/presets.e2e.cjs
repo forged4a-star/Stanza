@@ -116,6 +116,31 @@ const shots = process.argv[2] || null;
       assert.ok(await has('accent-look'));
     });
 
+    await check('every style draws the chooser and a world home with all their controls', async () => {
+      await style();
+      const ids = await page.$$eval('[data-testid^="preset-"]', (els) => els.map((e) => e.getAttribute('data-testid').slice(7)));
+      assert.equal(ids.length, 16, `found ${ids.join(', ')}`);
+      for (const p of ids) {
+        await style();
+        await id(`preset-${p}`).click();
+        await page.waitForFunction((x) => document.querySelector(`[data-testid="preset-${x}"]`)?.getAttribute('aria-selected') === 'true', p, { timeout: 5000 });
+        await page.goto(BASE);
+        await id('worlds-page').waitFor({ timeout: 30000 });
+        for (const tid of ['world-card-open-world', `world-card-${soapId}`, 'new-world', 'skip-chooser', 'worlds-settings']) assert.ok(await has(tid), `${p}: ${tid} on the chooser`);
+        if (shots) await page.screenshot({ path: `${shots}/style-${p}-worlds.png` });
+        await id(`world-card-${soapId}`).click();
+        await id('launcher-page').waitFor({ timeout: 10000 });
+        await id('launcher-name').waitFor({ timeout: 10000 });
+        for (const tid of ['space-songs', 'space-story', 'space-comics', 'world-edit', 'switch-world']) assert.ok(await has(tid), `${p}: ${tid} on the world home`);
+        if (await has('wtab-cast')) await id('wtab-cast').click();
+        assert.ok(await has('world-cast'), `${p}: characters & places`);
+        if (shots) await page.screenshot({ path: `${shots}/style-${p}-world.png` });
+        await page.goto(BASE + '/home');
+        await id('home').waitFor({ timeout: 30000 });
+        for (const tid of ['nav-home', 'nav-songs', 'nav-capture']) assert.ok(await has(tid), `${p}: ${tid} in the bar`);
+      }
+    });
+
     await check('Legacy brings the old interface back', async () => {
       await style();
       await id('preset-legacy').click();

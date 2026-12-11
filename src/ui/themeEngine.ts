@@ -22,6 +22,8 @@ export interface PresetInfo {
   labelFont?: string;
   labelFontBold?: string;
   spaces: SpaceAccents;
+  /** the accent as text or a thin line: readable on the page even when the accent itself is pale */
+  ink: string;
 }
 
 export interface Theme {
@@ -110,6 +112,7 @@ export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom =
     shadow: 'soft',
     halftone: 'off',
     spaces: { songs: t.accent, story: t.accent, comics: t.accent },
+    ink: t.accent,
   };
   return t;
 }
@@ -151,6 +154,7 @@ export function resolveAppTheme(presetId: string, lookId: string, dark: boolean,
     halftone: p.halftone,
     labelFont: lf.regular,
     labelFontBold: lf.bold,
+    ink: ensureContrast(t.accent, t.bg, 4.5),
     spaces: { songs: ensureContrast(songs, t.bg, 4.5), story: ensureContrast(p.spaces.story, t.bg, 4.5), comics: ensureContrast(p.spaces.comics, t.bg, 4.5) },
   };
   return t;

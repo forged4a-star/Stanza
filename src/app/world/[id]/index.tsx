@@ -9,6 +9,7 @@ import { getDb } from '../../../db/client';
 import { deleteWorld, listWorlds, OPEN_WORLD, touchWorld, updateWorld, type WorldSummary } from '../../../db/worlds';
 import { WorldEditor } from '../../../features/worlds/WorldEditor';
 import { WorldTabs } from '../../../features/worlds/WorldTabs';
+import { WorldHomeList } from '../../../features/worlds/WorldLists';
 import { useSettings } from '../../../store/settings';
 import { confirm, toast } from '../../../ui/Dialogs';
 import { Empty, Icon, IconButton, Row, cardStyle, pageStyle, type IconName } from '../../../ui/kit';
@@ -84,7 +85,12 @@ export default function Launcher() {
         <IconButton icon="create-outline" label="Edit world" onPress={() => setEditing(true)} testID="world-edit" />
       </Row>
       {world && t.preset.layout.worldHome === 'tabs' && <WorldTabs world={world} onOpenSongs={() => launch(SPACES[0])} />}
-      {world && t.preset.layout.worldHome !== 'tabs' && (
+      {world && (t.preset.layout.worldHome === 'editorial' || t.preset.layout.worldHome === 'console') && (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+          <WorldHomeList variant={t.preset.layout.worldHome} world={world} onLaunch={(sid) => launch(SPACES.find((x) => x.id === sid)!)} />
+        </ScrollView>
+      )}
+      {world && t.preset.layout.worldHome === 'tiles' && (
         <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
           <View style={{ gap: 2, marginBottom: space.sm }}>
             <Row style={{ alignItems: 'center' }}>

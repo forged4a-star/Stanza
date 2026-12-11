@@ -65,7 +65,7 @@ function Thumb({ p, on, width, onPress }: { p: Preset; on: boolean; width: strin
         <Mini t={pt} />
       </View>
       <Row style={{ alignItems: 'center', gap: 6 }}>
-        {on && <Icon name="checkmark-circle" size={16} color={t.accent} />}
+        {on && <Icon name="checkmark-circle" size={16} color={t.preset.ink} />}
         <Text style={{ flex: 1, color: t.text, fontSize: font.small + 1, fontWeight: '700' }} numberOfLines={1}>
           {p.name}
         </Text>
@@ -87,6 +87,20 @@ function Mini({ t }: { t: Theme }) {
         <Poster t={t} color={t.accent} style={{ height: 56, padding: 6, justifyContent: 'flex-end' }}>
           {line('55%', t.text)}
         </Poster>
+      ) : t.preset.layout.worlds === 'editorial' ? (
+        <View style={{ margin: 6, height: 44, borderBottomWidth: 1, borderBottomColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={[displayText(t, 18), { color: t.textFaint }]}>01</Text>
+          {line('55%', t.text)}
+        </View>
+      ) : t.preset.layout.worlds === 'console' ? (
+        <View style={{ margin: 6, height: 44, borderWidth: 1, borderColor: t.preset.ink, padding: 6, gap: 6, justifyContent: 'center' }}>
+          {line('50%', t.text)}
+          <View style={{ flexDirection: 'row', gap: 2 }}>
+            {[1, 1, 1, 1, 1, 0, 0, 0].map((on, i) => (
+              <View key={i} style={{ width: 6, height: 4, backgroundColor: on ? t.preset.ink : t.surface2 }} />
+            ))}
+          </View>
+        </View>
       ) : (
         <View style={{ margin: 6, height: 44, borderRadius: t.r.lg, backgroundColor: t.surface, borderWidth: t.preset.line, borderColor: t.border, padding: 6, gap: 4, justifyContent: 'center' }}>
           <View style={{ width: 14, height: 14, borderRadius: t.r.sm, backgroundColor: t.accent }} />
@@ -108,6 +122,7 @@ function Mini({ t }: { t: Theme }) {
           </View>
         ))}
       </View>
+      {t.preset.layout.bar === 'floating' && <View style={{ position: 'absolute', left: 8, right: 34, bottom: 8, height: 14, borderRadius: t.r.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }} />}
       <View style={{ position: 'absolute', right: 8, bottom: 8, width: 20, height: 20, borderRadius: t.preset.legacy ? 10 : t.r.sm, backgroundColor: t.accent }} />
     </View>
   );

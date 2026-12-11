@@ -394,7 +394,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   if (!t.preset.legacy)
     return (
       <View style={{ marginTop: t.sp(space.lg), marginBottom: space.xs }}>
-        <Text style={{ color: t.accent, fontSize: font.tiny + 1, letterSpacing: 1.4, textTransform: 'uppercase', ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' }) }}>{children}</Text>
+        <Text style={{ color: t.preset.ink, fontSize: font.tiny + 1, letterSpacing: 1.4, textTransform: 'uppercase', ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' }) }}>{children}</Text>
       </View>
     );
   return (
