@@ -53,6 +53,7 @@ They asked for a full working tool, "as if someone had been working on it for mo
   - A world can hold several comics.
   - A comic is **pages**, each page holds numbered **panels**.
   - A panel has a **description** (what's drawn), ordered **lines** (dialogue tied to a character, caption, SFX or thought), and optional shot and size notes.
+  - **Attach art** (requested 2026-12-11): each panel, and each whole page, can hold an image picked from the phone (e.g. PNGs exported from ibisPaint). The art shows next to that panel's or page's script, can be replaced or removed, opens full-screen, and travels in the sync file and exports. Stanza stores a copy; it never edits the image.
   - Reorder, duplicate and split pages and panels.
   - Page counts and panel-density warnings.
   - **Manga** option: right-to-left reading order in exports.
@@ -66,7 +67,7 @@ They asked for a full working tool, "as if someone had been working on it for mo
 
 ## Non-goals (for now)
 
-- Drawing or laying out art. Comics are scripts, not artwork.
+- Drawing or laying out art inside Stanza. Comics are scripts; finished art made elsewhere can be attached to panels and pages.
 - Live co-writing for stories and comics. Collab stays songs-only.
 - AI writing of prose, dialogue or plot. The app never writes the creative content. It can count, check and organise.
 
