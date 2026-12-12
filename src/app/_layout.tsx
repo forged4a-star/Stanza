@@ -5,7 +5,6 @@ import * as QuickActions from 'expo-quick-actions';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { processPendingRecordings } from '../audio/analysisJob';
 import { setAudioLatency, setVolume } from '../audio/engine';
 import { startEditLog } from '../store/editLog';
 import { startAutoSync } from '../sync/runner';
@@ -51,8 +50,6 @@ export default function RootLayout() {
         });
         startEditLog();
         void startAutoSync();
-        // finish analysing any takes left over from last time
-        void processPendingRecordings();
       } catch (e) {
         console.error(e);
         setError(String(e));

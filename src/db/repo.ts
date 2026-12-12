@@ -765,10 +765,10 @@ export async function addRecording(db: Db, r: NewRecording): Promise<Recording> 
       takeNo: Number(prev?.n ?? 0) + 1,
       starred: false,
       createdAt: Date.now(),
-      analysis: 'pending',
+      analysis: 'done',
     };
     await d.run(
-      `INSERT INTO recordings (id, song_id, section_id, line_id, title, file, mime, duration_ms, take_no, created_at, analysis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+      `INSERT INTO recordings (id, song_id, section_id, line_id, title, file, mime, duration_ms, take_no, created_at, analysis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'done')`,
       [rec.id, rec.songId, rec.sectionId, rec.lineId, rec.title, rec.file, rec.mime, rec.durationMs, rec.takeNo, rec.createdAt]
     );
     if (rec.songId) await touchSong(d, rec.songId);
@@ -820,9 +820,6 @@ export async function listAllRecordings(d: SqlDriver): Promise<Recording[]> {
   return (await d.all<Row>(`SELECT * FROM recordings ORDER BY created_at DESC`)).map(recordingFromRow);
 }
 
-export async function pendingRecordings(d: SqlDriver): Promise<Recording[]> {
-  return (await d.all<Row>(`SELECT * FROM recordings WHERE analysis = 'pending' ORDER BY created_at`)).map(recordingFromRow);
-}
 
 /** Delete a recording row; returns its file so the caller can remove the audio. */
 export async function deleteRecording(d: SqlDriver, id: string): Promise<string | null> {

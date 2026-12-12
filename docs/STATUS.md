@@ -41,9 +41,9 @@ that only exists natively is marked *not run on a device*.
 - **Version snapshots** with line + word-level visual diff and restore.
 - **Capture**: one-tap record from the lyric page (attaches to the section
   you're in), per-section mic, per-line takes from the line sheet, long-press
-  for a loose idea → Inbox. Multiple numbered takes per target. Takes are
-  decoded and analysed for **BPM and key** and **auto-titled** ("Verse take 1 ·
-  120 bpm · G major"); play/rename/star/transcript/share/delete. Verified in
+  for a loose idea → Inbox. Multiple numbered takes per target, titled
+  "Verse take 1" and so on; play/rename/star/transcript (typed by hand)/share/delete.
+  Takes are no longer analysed after recording (removed Dec 12, see below). Verified in
   Chromium with a fake microphone.
 - **Inbox**: lines, chord loops and hums; drag an idea from the Inbox sheet onto
   a section (or tap Add), or send it to a new/existing song.
@@ -67,10 +67,6 @@ that only exists natively is marked *not run on a device*.
   open `stanza://record`, which is implemented and tested on web. The native
   projects generate correctly with `expo prebuild`; the Swift and the widget
   have not been compiled. Set `ios.appleTeamId` in app.json before building.
-- **Transcription**: on-device speech recognition (`expo-speech-recognition`,
-  `requiresOnDeviceRecognition`), fed a 16 kHz WAV decoded from the take. iOS
-  and Android 13+ only. Browsers only offer cloud recognition, so it is off on
-  web.
 - **Audio decoding on device** uses react-native-audio-api (needs a development
   build, not Expo Go).
 
@@ -976,3 +972,29 @@ Everything is worked out on the phone by plain rules (no AI, no internet). It ex
    - The theme lists are short and English-only; a song about home that never says "home", "door", "room" … won't be named as about home.
    - The pressure reading comes from the words alone. It can't hear the melody, the production or the singing, so a quiet line sung at full voice reads as quiet.
    - Rhyme schemes count perfect rhymes only; slant rhymes show as different letters.
+
+## Takes: automatic analysis removed (Dec 12)
+
+**Problem reported:** the app froze completely after finishing a take, and after
+every relaunch it froze again a few seconds after opening the song.
+
+**Cause:** after each take was saved, the app decoded the whole recording and ran
+tempo/key detection (and on-device transcription) on the JavaScript thread, so
+the screen stopped responding until it finished. A take that never finished
+stayed marked "pending", and the app picked it up again on every launch, so the
+freeze came back each time.
+
+**What changed:**
+- The background analysis job is gone: no tempo/key detection, no auto-titles
+  with bpm and key, no automatic transcription. New takes are saved as finished
+  straight away.
+- Database migration 11 releases any take left "pending" from before, so the
+  next launch does not pick it up again.
+- The "Transcribe takes on this device" setting is removed. You can still type a
+  transcript by hand from a take's menu.
+- Takes that already have "· 94 bpm · A minor" in their title keep it; rename
+  them if you like.
+- Still there and only run when you tap them: "Show the melody" and "Chords
+  from this take". They also read the whole take on the JavaScript thread, so a
+  long take can make them slow.
+

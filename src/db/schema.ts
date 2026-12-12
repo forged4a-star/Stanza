@@ -381,6 +381,10 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX studies_updated ON studies(updated_at);
   `,
+  // 11: takes are no longer analysed after recording; release any take left waiting in the old queue
+  `
+  UPDATE recordings SET analysis = 'done' WHERE analysis = 'pending';
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

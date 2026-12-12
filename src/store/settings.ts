@@ -33,8 +33,6 @@ export interface Settings {
   sensitivity: number;
   scope: 'end' | 'all';
   palette: PaletteName;
-  /** transcribe takes on-device after recording */
-  transcribe: boolean;
   /** AI may write or complete lyrics. Off by default; nothing generates lyrics unless this is on. */
   aiWritesLyrics: boolean;
   /** cliché and repetition flags */
@@ -120,7 +118,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sensitivity: DEFAULT_SOUND_SETTINGS.sensitivity,
   scope: DEFAULT_SOUND_SETTINGS.scope,
   palette: 'calm',
-  transcribe: true,
   aiWritesLyrics: false,
   clicheFlags: false,
   vocalLow: 52,
