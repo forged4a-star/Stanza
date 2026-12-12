@@ -89,9 +89,11 @@ export default function StoryHome() {
     const pick = await choose(story.title, [
       { label: 'Rename', value: 'rename' },
       { label: story.goalWords ? `Word goal (${story.goalWords})` : 'Set a word goal', value: 'goal' },
+      { label: 'Import text…', value: 'import' },
       { label: 'Export…', value: 'export' },
     ]);
-    if (pick === 'rename') {
+    if (pick === 'import') router.push(`/story/${id}/import`);
+    else if (pick === 'rename') {
       const title = await askText('Rename story', story.title, { ok: 'Rename' });
       if (title?.trim()) await act((db) => S.updateStory(db, id, { title }));
     } else if (pick === 'goal') {

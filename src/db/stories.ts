@@ -10,7 +10,8 @@
 import { newId } from '../core/util/id';
 import { wordCount } from '../core/comics/script';
 import { KIND_TENSION, templateById, BEAT_KINDS, type BeatKind } from '../core/stories/templates';
-import type { SqlDriver, SqlParam } from './driver';
+import type { ImportPlan } from '../core/stories/importText';
+import type { Db, SqlDriver, SqlParam } from './driver';
 
 type Row = Record<string, any>;
 
@@ -329,6 +330,31 @@ export async function restoreVersion(d: SqlDriver, versionId: string): Promise<v
 }
 
 // ---- plot map
+
+/**
+ * Apply a planned import (see core/stories/importText) in one transaction: each
+ * changed section first keeps its old text as a "Before import" version, then
+ * takes the pasted prose; titles the story did not have become new sections at
+ * the end of the manuscript.
+ */
+export async function applyImport(db: Db, storyId: string, plan: ImportPlan): Promise<{ updated: number; added: number }> {
+  return db.tx(async (d) => {
+    let updated = 0;
+    let added = 0;
+    for (const r of plan.rows) {
+      if (r.kind === 'update') {
+        await saveVersion(d, r.nodeId, 'Before import');
+        await updateNode(d, r.nodeId, { prose: r.text, mode: 'prose' });
+        updated++;
+      } else if (r.kind === 'new') {
+        const n = await addNode(d, storyId, { kind: 'section', title: r.title });
+        await updateNode(d, n.id, { prose: r.text });
+        added++;
+      }
+    }
+    return { updated, added };
+  });
+}
 
 export async function loadPlot(d: SqlDriver, storyId: string): Promise<Act[]> {
   const acts = await d.all<Row>(`SELECT * FROM plot_acts WHERE story_id = ? AND deleted_at IS NULL ORDER BY sort, created_at, rowid`, [storyId]);

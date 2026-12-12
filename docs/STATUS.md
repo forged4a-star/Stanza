@@ -998,3 +998,28 @@ freeze came back each time.
   from this take". They also read the whole take on the JavaScript thread, so a
   long take can make them slow.
 
+
+## Story: import text (Dec 12)
+
+**Asked for:** bring a rewritten manuscript in from a notes app without retyping it.
+
+- Story menu (⋯) → **Import text…** opens a paste screen with a **Paste** button.
+- The pasted text is split at lines that are a section's title on their own.
+  `Kitchen`, `# Kitchen`, `Kitchen:` and `**Kitchen**` all match, and case does not
+  matter. The text under each title replaces that section's prose.
+- Before anything is saved, a preview lists each section as "Will update"
+  (with word counts before → after), "No change", or "New section". A line
+  starting with `#` that matches no section becomes a new section at the end.
+  Sections missing from the paste are listed and left alone. Text before the first
+  title, the story's own title and folder names are not imported.
+- A title with nothing under it never empties the section.
+- Every section that changes first saves a **"Before import"** version, so the
+  old text can be put back from the section's version history.
+- Updated sections switch to the Prose view, since that is where the text goes.
+- The plain-text and Markdown exports use the same layout, so an exported
+  manuscript can be edited elsewhere and imported back.
+- Tests: `src/core/stories/importText.test.ts` (7), `src/db/storyImport.test.ts`
+  (1), browser suite `e2e/storyimport.e2e.cjs` (6 checks, including the
+  clipboard Paste button and restoring the "Before import" version).
+- Known limits: plain text only. Bold or italic from the notes app comes in as
+  plain text. Repeated titles are matched in order.
