@@ -2,7 +2,6 @@ import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { presetById } from '../ui/presets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { transcriptionAvailable } from '../audio/transcribe';
 import { dumpLibrary } from '../db/repo';
 import { getDb } from '../db/client';
 import { shareFile } from '../platform/share';
@@ -88,18 +87,9 @@ export default function SettingsScreen() {
         </View>
         <WritingStats />
         <View style={{ paddingHorizontal: space.lg }}>
-          <SectionTitle>Capture</SectionTitle>
-        </View>
-        <ToggleRow
-          label="Transcribe takes on this device"
-          hint={transcriptionAvailable() ? 'Uses on-device speech recognition; nothing leaves your phone.' : 'Not available on this device.'}
-          value={s.transcribe}
-          onChange={(v) => s.set({ transcribe: v })}
-        />
-        <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Help from the app</SectionTitle>
           <Text style={{ color: t.textDim, fontSize: font.small, lineHeight: 19 }}>
-            By default the app only looks things up (rhymes, words, chords), transcribes your takes and asks questions to help you say what you mean. It never writes or finishes lyrics for you.
+            By default the app only looks things up (rhymes, words, chords) and asks questions to help you say what you mean. It never writes or finishes lyrics for you.
           </Text>
         </View>
         <ToggleRow

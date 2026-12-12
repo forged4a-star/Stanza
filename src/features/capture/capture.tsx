@@ -16,7 +16,6 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { create } from 'zustand';
-import { processPendingRecordings } from '../../audio/analysisJob';
 import { adoptRecording } from '../../audio/storage';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
@@ -151,9 +150,6 @@ export function CaptureHost() {
       if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
       toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
       if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
-      void processPendingRecordings().then(() => {
-        if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
-      });
     } catch (e) {
       console.warn(e);
       toast('Could not save the recording.');

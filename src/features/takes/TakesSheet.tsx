@@ -124,7 +124,7 @@ export function TakeRow({ rec, player, onChanged, context, onCompare, compareWit
           {rec.title}
         </Text>
         <Text style={{ color: t.textDim, fontSize: font.small }} numberOfLines={1}>
-          {[fmt(rec.durationMs), context, rec.analysis === 'pending' ? 'analysing…' : null].filter(Boolean).join(' · ')}
+          {[fmt(rec.durationMs), context].filter(Boolean).join(' · ')}
         </Text>
         {!!rec.transcript && (
           <Text style={{ color: t.textFaint, fontSize: font.small, fontStyle: 'italic' }} numberOfLines={2}>

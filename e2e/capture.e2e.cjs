@@ -40,25 +40,12 @@ const shots = process.argv[2] || null;
       await page.getByText(/Saved: Verse take 1/).waitFor({ timeout: 15000 });
     });
 
-    await step('the take is analysed and auto-titled with tempo/key', async () => {
+    await step('the take is listed right away, with no analysis afterwards', async () => {
       await id('open-takes').click();
       await id('takes-sheet').waitFor();
-      // analysis runs in the background; the title gains " · <bpm> bpm · <key>" when found
-      const deadline = Date.now() + 30000;
-      let text = '';
-      while (Date.now() < deadline) {
-        text = await id('takes-sheet').innerText();
-        if (!/analysing/.test(text) && /Verse take 1/.test(text)) break;
-        await page.waitForTimeout(1000);
-        // reopen to refresh
-        await closeTop(page);
-        await page.waitForTimeout(300);
-        await id('open-takes').click();
-        await id('takes-sheet').waitFor();
-      }
-      console.log('\n    takes sheet says: ' + text.replace(/\s+/g, ' ').slice(0, 160));
+      const text = await id('takes-sheet').innerText();
       assert.match(text, /Verse take 1/);
-      assert.doesNotMatch(text, /analysing/);
+      assert.doesNotMatch(text, /analysing|bpm/);
       if (shots) await page.screenshot({ path: `${shots}/capture-takes.png` });
     });
 
