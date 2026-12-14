@@ -343,7 +343,7 @@ export default function Library() {
         }
       />
       )}
-      <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" />
+      <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" onImported={() => void load()} />
       <View style={styles.bottom} pointerEvents="box-none">
         {(lc.has('trash') || trash) && trashButton()}
         {lc.has('import') && importButton()}

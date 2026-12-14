@@ -1023,3 +1023,38 @@ freeze came back each time.
   clipboard Paste button and restoring the "Before import" version).
 - Known limits: plain text only. Bold or italic from the notes app comes in as
   plain text. Repeated titles are matched in order.
+
+## Songs: paste a whole album (Dec 14)
+
+**Asked for:** paste one block of lyrics (an album draft from a Claude chat) and
+have Stanza split it into songs and sections, offline, without retyping.
+
+- **Where:** Songs → Import → Paste lyrics (or Home → Import). When the paste holds
+  several songs, the button reads **Split into songs** instead of "Sort into
+  sections". A single song works as before.
+- **Splitting songs:** a song starts at a line like `Track 1`, `Track 2: Title`,
+  `**Track 3**` or `### Track 4 – Title`, or after a line of `---`. The title is on
+  the Track line or the line after it. Without a Track line, a first line followed
+  by a blank line is the title. An album heading before the first track is ignored.
+- **Sections:** each song's lyrics go through the same section finder as a single
+  paste (headings like `[Chorus]`, blank lines, repeats become choruses, chord lines).
+- **Stage notes:** a line written as `*whispered*` is never a lyric. It becomes
+  the section's note (the feeling line next to the section label). A note
+  on its own between two parts goes with the part above it.
+- **Placeholders:** `[Not yet written]` (or any bracketed note that is not a
+  section name or chord) keeps an empty section with that text as its note.
+  `[Bridge – not yet written]` makes an empty Bridge.
+- **Preview:** each track shows "New song", "Will update…" or "no change", its
+  sections and how many parts are not written yet. Nothing is saved before
+  **Import N songs**.
+- **Updating:** a track whose title matches a song already in the current world
+  (any capitals) replaces that song's lyrics. The old lyrics are first saved as
+  a **"Before import"** snapshot in Versions. Chords and melody on the old lines
+  are in that snapshot. Recordings are untouched. Songs in other worlds are
+  never matched.
+- Tests: `src/core/lyrics/album.test.ts` (8), `src/db/albumImport.test.ts` (2),
+  browser suite `e2e/albumimport.e2e.cjs` (6 checks, including re-pasting a
+  newer draft to update a song).
+- Known limits: tested on an invented draft in the layout the other chat described,
+  not yet on the real album text. Track numbers are shown in the preview but not
+  stored on the song.

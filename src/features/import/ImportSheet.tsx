@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { importLyrics, type ImportedSection } from '../../core/lyrics/importText';
+import { looksLikeAlbum, splitAlbum } from '../../core/lyrics/album';
+import { applyAlbum, planAlbum, type AlbumPlanRow } from '../../db/albumImport';
 import { SECTION_KIND_NAMES, SECTION_KINDS, sectionDisplayNames, type SectionKind, type SongDoc } from '../../core/model';
 import { newId } from '../../core/util/id';
 import { getDb } from '../../db/client';
@@ -25,21 +27,53 @@ const WHY: Record<ImportedSection['why'], string> = {
   default: 'a guess',
 };
 
-export function ImportSheet({ visible, onClose, mode }: { visible: boolean; onClose: () => void; mode: 'new' | 'append' }) {
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const ACTION: Record<AlbumPlanRow['action'], string> = {
+  new: 'New song',
+  update: 'Will update the song with this title (old lyrics kept in Versions)',
+  same: 'Already the same, no change',
+};
+
+export function ImportSheet({ visible, onClose, mode, onImported }: { visible: boolean; onClose: () => void; mode: 'new' | 'append'; /** called after songs were saved */ onImported?: () => void }) {
   const t = useTheme();
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
   const [sections, setSections] = useState<ImportedSection[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
+  const [album, setAlbum] = useState<AlbumPlanRow[] | null>(null);
+  const isAlbum = mode === 'new' && looksLikeAlbum(text);
 
   useEffect(() => {
     if (visible) {
       setText('');
       setTitle('');
       setSections(null);
+      setAlbum(null);
     }
   }, [visible]);
+
+  const splitIntoSongs = async () => {
+    const tracks = splitAlbum(text);
+    if (!tracks.length) return toast('No songs found. Start each one with a line like “Track 1: Title”, or put a line of --- between songs.');
+    setAlbum(await planAlbum(await getDb(), tracks, currentWorldId()));
+  };
+
+  const importAlbum = async () => {
+    if (!album) return;
+    setBusy(true);
+    try {
+      const r = await applyAlbum(await getDb(), album, currentWorldId());
+      const bits = [r.added ? `added ${plural(r.added, 'song')}` : '', r.updated ? `updated ${r.updated}` : ''].filter(Boolean).join(', ');
+      toast(bits ? bits[0].toUpperCase() + bits.slice(1) : 'Nothing changed');
+      onImported?.();
+      onClose();
+    } catch (e) {
+      toast(`Could not import: ${String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const analyse = () => {
     const r = importLyrics(text);
@@ -105,10 +139,46 @@ export function ImportSheet({ visible, onClose, mode }: { visible: boolean; onCl
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={sections ? 'Check the sections' : 'Import lyrics'} height={0.92} testID="import-sheet">
-      {!sections ? (
+    <BottomSheet visible={visible} onClose={onClose} title={album ? 'Check the songs' : sections ? 'Check the sections' : 'Import lyrics'} height={0.92} testID="import-sheet">
+      {album ? (
+        <View style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
+            <Text style={{ color: t.textDim, fontSize: font.small }}>
+              {plural(album.length, 'song')} found. Stage notes in *asterisks* and parts marked “not yet written” are kept as the section’s note, never as lyrics.
+            </Text>
+            {album.map((r, i) => {
+              const tr = r.track;
+              const kept = tr.sections.filter((x) => x.lines.length).length;
+              return (
+                <View key={i} style={[styles.card, { borderColor: t.border, opacity: r.action === 'same' ? 0.6 : 1 }]} testID={`album-track-${i}`}>
+                  <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>{[tr.number !== null && tr.title !== `Track ${tr.number}` ? `Track ${tr.number}` : null, tr.title].filter(Boolean).join(' · ')}</Text>
+                  <Text style={{ color: r.action === 'same' ? t.textFaint : t.accent, fontSize: font.small }}>{ACTION[r.action]}</Text>
+                  <Text style={{ color: t.textDim, fontSize: font.small }}>
+                    {[sectionDisplayNames(tr.sections).join(' · ') || 'No sections', tr.placeholders ? `${tr.placeholders} not written yet` : null, kept ? null : 'no lyrics yet'].filter(Boolean).join('  —  ')}
+                  </Text>
+                </View>
+              );
+            })}
+          </ScrollView>
+          <Row style={{ padding: space.lg, paddingTop: space.sm }}>
+            <Button title="Back" onPress={() => setAlbum(null)} />
+            <Button
+              title={(() => {
+                const n = album.filter((r) => r.action !== 'same').length;
+                return n ? `Import ${plural(n, 'song')}` : 'Nothing to change';
+              })()}
+              kind="primary"
+              busy={busy}
+              onPress={() => void importAlbum()}
+              style={{ flex: 1 }}
+              disabled={!album.some((r) => r.action !== 'same')}
+              testID="album-confirm"
+            />
+          </Row>
+        </View>
+      ) : !sections ? (
         <View style={{ flex: 1, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }}>
-          <Text style={{ color: t.textDim, fontSize: font.small }}>Paste lyrics from anywhere. Sections are worked out from headings, blank lines and repeats; chord lines are kept above their words. You confirm before anything is saved.</Text>
+          <Text style={{ color: t.textDim, fontSize: font.small }}>Paste lyrics from anywhere. Sections are worked out from headings, blank lines and repeats; chord lines are kept above their words. You confirm before anything is saved.{mode === 'new' ? ' Several songs at once: start each with “Track 1: Title” or put a line of --- between them.' : ''}</Text>
           {ocrAvailable() && (
             <Button
               title={reading ? 'Reading the image…' : 'From a screenshot or photo'}
@@ -137,7 +207,11 @@ export function ImportSheet({ visible, onClose, mode }: { visible: boolean; onCl
             testID="import-text"
             accessibilityLabel="Lyrics to import"
           />
-          <Button title="Sort into sections" kind="primary" icon="sparkles-outline" onPress={analyse} disabled={!text.trim()} testID="import-analyse" />
+          {isAlbum ? (
+            <Button title="Split into songs" kind="primary" icon="albums-outline" onPress={() => void splitIntoSongs()} testID="import-album" />
+          ) : (
+            <Button title="Sort into sections" kind="primary" icon="sparkles-outline" onPress={analyse} disabled={!text.trim()} testID="import-analyse" />
+          )}
         </View>
       ) : (
         <View style={{ flex: 1 }}>
