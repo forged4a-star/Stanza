@@ -1047,14 +1047,18 @@ have Stanza split it into songs and sections, offline, without retyping.
 - **Preview:** each track shows "New song", "Will update…" or "no change", its
   sections and how many parts are not written yet. Nothing is saved before
   **Import N songs**.
-- **Updating:** a track whose title matches a song already in the current world
-  (any capitals) replaces that song's lyrics. The old lyrics are first saved as
-  a **"Before import"** snapshot in Versions. Chords and melody on the old lines
-  are in that snapshot. Recordings are untouched. Songs in other worlds are
-  never matched.
-- Tests: `src/core/lyrics/album.test.ts` (8), `src/db/albumImport.test.ts` (2),
-  browser suite `e2e/albumimport.e2e.cjs` (6 checks, including re-pasting a
-  newer draft to update a song).
+- **Updating:** a track whose title matches a song you already have replaces that
+  song's lyrics. Titles match loosely: capitals, punctuation, quotes, a leading
+  "The", a track number ("03.") and tags like "(draft)" are ignored. Songs in
+  this world are checked first, then other worlds (the preview names the world).
+  **Change** on any track picks the song it updates by hand, makes it a new song
+  instead, or skips it (Dec 17, after imports made new songs instead of updating).
+  The replaced lyrics are first saved as a **"Before import"** snapshot in
+  Versions. Chords and melody on the old lines are in that snapshot. Recordings
+  are untouched. A song updated in another world stays in that world.
+- Tests: `src/core/lyrics/album.test.ts` (8), `src/db/albumImport.test.ts` (6),
+  browser suite `e2e/albumimport.e2e.cjs` (8 checks, including re-pasting a
+  newer draft, a loosely matching title, and Change/skip).
 - Known limits: tested on an invented draft in the layout the other chat described,
   not yet on the real album text. Track numbers are shown in the preview but not
   stored on the song.

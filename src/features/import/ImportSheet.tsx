@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { importLyrics, type ImportedSection } from '../../core/lyrics/importText';
 import { looksLikeAlbum, splitAlbum } from '../../core/lyrics/album';
-import { applyAlbum, planAlbum, type AlbumPlanRow } from '../../db/albumImport';
+import { applyAlbum, chooseFor, planAlbum, updateChoices, type AlbumPlanRow } from '../../db/albumImport';
 import { SECTION_KIND_NAMES, SECTION_KINDS, sectionDisplayNames, type SectionKind, type SongDoc } from '../../core/model';
 import { newId } from '../../core/util/id';
 import { getDb } from '../../db/client';
@@ -28,11 +28,20 @@ const WHY: Record<ImportedSection['why'], string> = {
 };
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const ACTION: Record<AlbumPlanRow['action'], string> = {
-  new: 'New song',
-  update: 'Will update the song with this title (old lyrics kept in Versions)',
-  same: 'Already the same, no change',
-};
+function actionText(r: AlbumPlanRow): string {
+  const where = r.otherWorld && r.worldName ? ` in ${r.worldName}` : '';
+  switch (r.action) {
+    case 'update':
+      return `Updates “${r.songTitle}”${where} · old lyrics kept in Versions`;
+    case 'same':
+      return `Same as “${r.songTitle}”${where}, no change`;
+    case 'skip':
+      return 'Skipped';
+    default:
+      return 'New song';
+  }
+}
+const changes = (rows: AlbumPlanRow[]) => rows.filter((r) => r.action === 'new' || r.action === 'update').length;
 
 export function ImportSheet({ visible, onClose, mode, onImported }: { visible: boolean; onClose: () => void; mode: 'new' | 'append'; /** called after songs were saved */ onImported?: () => void }) {
   const t = useTheme();
@@ -59,12 +68,35 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
     setAlbum(await planAlbum(await getDb(), tracks, currentWorldId()));
   };
 
+  const changeTrack = async (i: number) => {
+    if (!album) return;
+    const row = album[i];
+    const db = await getDb();
+    const world = currentWorldId();
+    const songs = (await updateChoices(db, row.track.title, world)).filter((x) => x.id !== row.songId).slice(0, 40);
+    const pick = await choose(`“${row.track.title}” should…`, [
+      ...(row.action !== 'new' ? [{ label: 'Become a new song', value: 'new' }] : []),
+      ...(row.action !== 'skip' ? [{ label: 'Be skipped', value: 'skip' }] : []),
+      ...songs.map((x) => ({ label: `Update “${x.title || 'Untitled'}”${x.here ? '' : ` (${x.worldName})`}`, value: x.id })),
+    ]);
+    if (!pick) return;
+    const next = await chooseFor(db, row, pick === 'new' || pick === 'skip' ? pick : { songId: pick }, world);
+    setAlbum((cur) =>
+      cur!.map((r, k) => {
+        if (k === i) return next;
+        // one song is updated by one track: a track that had it goes back to a new song
+        if (next.songId && r.songId === next.songId) return { ...r, action: 'new', songId: null, songTitle: undefined, otherWorld: undefined, worldName: undefined };
+        return r;
+      })
+    );
+  };
+
   const importAlbum = async () => {
     if (!album) return;
     setBusy(true);
     try {
       const r = await applyAlbum(await getDb(), album, currentWorldId());
-      const bits = [r.added ? `added ${plural(r.added, 'song')}` : '', r.updated ? `updated ${r.updated}` : ''].filter(Boolean).join(', ');
+      const bits = [r.added ? `added ${plural(r.added, 'song')}` : '', r.updated ? `updated ${plural(r.updated, 'song')}` : ''].filter(Boolean).join(', ');
       toast(bits ? bits[0].toUpperCase() + bits.slice(1) : 'Nothing changed');
       onImported?.();
       onClose();
@@ -144,15 +176,20 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
         <View style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
             <Text style={{ color: t.textDim, fontSize: font.small }}>
-              {plural(album.length, 'song')} found. Stage notes in *asterisks* and parts marked “not yet written” are kept as the section’s note, never as lyrics.
+              {plural(album.length, 'song')} found. Tracks with the same title as a song you have update it; tap Change to pick the song yourself. Stage notes in *asterisks* and parts marked “not yet written” are kept as the section’s note, never as lyrics.
             </Text>
             {album.map((r, i) => {
               const tr = r.track;
               const kept = tr.sections.filter((x) => x.lines.length).length;
               return (
-                <View key={i} style={[styles.card, { borderColor: t.border, opacity: r.action === 'same' ? 0.6 : 1 }]} testID={`album-track-${i}`}>
+                <View key={i} style={[styles.card, { borderColor: t.border, opacity: r.action === 'same' || r.action === 'skip' ? 0.6 : 1 }]} testID={`album-track-${i}`}>
                   <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>{[tr.number !== null && tr.title !== `Track ${tr.number}` ? `Track ${tr.number}` : null, tr.title].filter(Boolean).join(' · ')}</Text>
-                  <Text style={{ color: r.action === 'same' ? t.textFaint : t.accent, fontSize: font.small }}>{ACTION[r.action]}</Text>
+                  <Row style={{ alignItems: 'center' }}>
+                    <Text style={{ flex: 1, color: r.action === 'same' || r.action === 'skip' ? t.textFaint : t.accent, fontSize: font.small }} testID={`album-action-${i}`}>
+                      {actionText(r)}
+                    </Text>
+                    <Button compact title="Change" onPress={() => void changeTrack(i)} testID={`album-change-${i}`} />
+                  </Row>
                   <Text style={{ color: t.textDim, fontSize: font.small }}>
                     {[sectionDisplayNames(tr.sections).join(' · ') || 'No sections', tr.placeholders ? `${tr.placeholders} not written yet` : null, kept ? null : 'no lyrics yet'].filter(Boolean).join('  —  ')}
                   </Text>
@@ -164,14 +201,14 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
             <Button title="Back" onPress={() => setAlbum(null)} />
             <Button
               title={(() => {
-                const n = album.filter((r) => r.action !== 'same').length;
+                const n = changes(album);
                 return n ? `Import ${plural(n, 'song')}` : 'Nothing to change';
               })()}
               kind="primary"
               busy={busy}
               onPress={() => void importAlbum()}
               style={{ flex: 1 }}
-              disabled={!album.some((r) => r.action !== 'same')}
+              disabled={!changes(album)}
               testID="album-confirm"
             />
           </Row>

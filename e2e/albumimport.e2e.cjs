@@ -123,13 +123,48 @@ quiet now`;
       await id('import-text').fill(DRAFT.replace('[Not yet written]', 'and the door swings open'));
       await id('import-album').click();
       await id('album-track-0').waitFor({ timeout: 5000 });
-      assert.match(await id('album-track-0').innerText(), /Will update/);
-      assert.match(await id('album-track-1').innerText(), /no change/);
+      assert.match(await id('album-track-0').innerText(), /Updates “Kitchen Light”/);
+      assert.match(await id('album-track-1').innerText(), /no change/i);
       assert.match(await id('album-confirm').innerText(), /Import 1 song$/);
       await id('album-confirm').click();
-      await page.getByText('Updated 1').waitFor({ timeout: 5000 });
+      await page.getByText('Updated 1 song').waitFor({ timeout: 5000 });
       await id('song-Kitchen Light').click();
       await page.getByText('and the door swings open').first().waitFor({ timeout: 10000 });
+    });
+
+    await check('a loosely matching title still updates the song', async () => {
+      await openImport();
+      await id('import-text').fill('Track 1: "kitchen light!" (draft)\n[Verse]\nloose title words\n---\nTrack 2: The Bathing Room\nsteam on the mirror\nwriting your name\n\nhold it, hold it\ntill the water runs cold');
+      await id('import-album').click();
+      await id('album-track-1').waitFor({ timeout: 5000 });
+      assert.match(await id('album-action-0').innerText(), /Updates “Kitchen Light”/);
+      assert.match(await id('album-action-1').innerText(), /“Bathing Room”/);
+    });
+
+    await check('Change points a track at any song, or skips it', async () => {
+      await id('import-text').waitFor({ state: 'detached' }).catch(() => {});
+      await openImport();
+      await id('import-text').fill('Track 1: A Completely New Name\n[Verse]\nchosen by hand\n---\nTrack 2: Leave Me Out\nla la');
+      await id('import-album').click();
+      await id('album-track-1').waitFor({ timeout: 5000 });
+      assert.match(await id('album-action-0').innerText(), /New song/);
+      await id('album-change-0').click();
+      await id('dialog').getByText('Update “The Death”').click();
+      await page.waitForTimeout(300);
+      assert.match(await id('album-action-0').innerText(), /Updates “The Death”/);
+      await id('album-change-1').click();
+      await id('dialog').getByText('Be skipped').click();
+      await page.waitForTimeout(300);
+      assert.match(await id('album-action-1').innerText(), /Skipped/);
+      assert.match(await id('album-confirm').innerText(), /Import 1 song$/);
+      await shot('album-change');
+      await id('album-confirm').click();
+      await page.getByText('Updated 1 song').waitFor({ timeout: 5000 });
+      await id('song-The Death').waitFor({ timeout: 5000 });
+      assert.equal(await id('song-Leave Me Out').count(), 0);
+      assert.equal(await id('song-A Completely New Name').count(), 0);
+      await id('song-The Death').click();
+      await page.getByText('chosen by hand').first().waitFor({ timeout: 10000 });
     });
 
     assert.deepEqual(errors, []);
