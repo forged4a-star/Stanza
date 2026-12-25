@@ -29,7 +29,8 @@ of both, and what each overlap became, is in
 - **One of each**: song (with repeats and feel), chord picker, progression list,
   rhythm list, sound list, share code (`STZ1.`), search, progress page and
   streak, daily card, Appearance page. Codes from both older apps still open.
-- Sync files and the sync server carry macros, lesson progress and backgrounds.
+- Sync files and the sync server carry macros and lesson progress; sync files also
+  carry world backgrounds.
 
 ### Removed on purpose
 Interface styles, the looks gallery and the layout screen (now: backgrounds,

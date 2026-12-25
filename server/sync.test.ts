@@ -20,6 +20,23 @@ const memBlobs = (): BlobStore & { files: Map<string, Uint8Array> } => {
 };
 
 describe('backup and sync', () => {
+  it('carries lesson progress and macros both ways, and nothing goes backwards', async () => {
+    const srv = startServer({ token: 'tok', port: 0 });
+    const url = `http://127.0.0.1:${await srv.ready}`;
+    try {
+      const a = await openTestDb();
+      const b = await openTestDb();
+      const start = { url, token: 'tok', cursor: 0, lastSyncAt: 0 };
+      await repo.setSetting(a, 'studio', { done: { staff: 1 }, gone: { m1: 1 } });
+      await repo.setSetting(b, 'studio', { done: { keys: 1 }, macros: { m1: { name: 'x', n: [60], o: 0, t: 1 } } });
+      expect((await syncOnce(a, start, null)).studio).toMatchObject({ done: { staff: 1 } });
+      expect((await syncOnce(b, start, null)).studio).toMatchObject({ done: { staff: 1, keys: 1 }, macros: {} });
+      expect((await syncOnce(a, start, null)).studio).toMatchObject({ done: { staff: 1, keys: 1 } });
+    } finally {
+      await srv.close();
+    }
+  });
+
   it('syncs songs and takes between two devices, and never loses a conflicting edit', async () => {
     const a = await openTestDb();
     const b = await openTestDb();
