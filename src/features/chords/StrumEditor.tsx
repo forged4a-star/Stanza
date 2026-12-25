@@ -18,11 +18,11 @@ import { useSettings } from '../../store/settings';
 import { useSong } from '../../store/song';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, confirm, toast } from '../../ui/Dialogs';
-import { encodeStrum } from '../../core/audio/strumCode';
+import { encodeShare } from '../../core/share/code';
 import { RhythmInput } from './RhythmInput';
 import { Button, Chip, Field, Icon, Row, SectionTitle, Segmented } from '../../ui/kit';
 import { font, radius, space, useTheme } from '../../ui/theme';
-import { playScope, stopPlayer, usePlayer } from './player';
+import { choosePattern, playScope, stopPlayer, usePlayer } from './player';
 
 const LABELS: Record<StrumStep, { glyph: string; name: string }> = {
   '-': { glyph: '·', name: 'rest' },
@@ -97,7 +97,8 @@ export function StrumEditor({ initial, existing, onClose }: { initial: CustomStr
     if (!hits) return toast('Tap some steps first. A pattern needs at least one stroke.');
     const saved = { ...draft, name };
     const list = existing ? settings.customStrums.map((c) => (c.id === saved.id ? saved : c)) : [...settings.customStrums, saved];
-    settings.set({ customStrums: list, pattern: customPatternId(saved) });
+    settings.set({ customStrums: list });
+    choosePattern(customPatternId(saved));
     if (usePlayer.getState().scope === 'strum-preview') stopPlayer();
     toast(`Saved "${name}" and selected it`);
     onClose();
@@ -105,7 +106,7 @@ export function StrumEditor({ initial, existing, onClose }: { initial: CustomStr
 
   /** send the code as a message (phone), or copy it (browser) */
   const shareCode = async () => {
-    const code = encodeStrum({ ...draft, name: draft.name.trim() || 'My strum' });
+    const code = encodeShare({ strums: [{ ...draft, name: draft.name.trim() || 'My strum' }] });
     try {
       if (Platform.OS === 'web') {
         await navigator.clipboard.writeText(code);

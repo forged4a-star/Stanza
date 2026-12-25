@@ -40,7 +40,7 @@ const shots = process.argv[2] || null;
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
       await id('world-card-open-world').waitFor();
-      assert.match(await id('world-card-open-world').innerText(), /Open World[\s\S]*1 song/);
+      assert.match(await id('world-card-open-world-text').innerText(), /Open World[\s\S]*1 song/);
       await shot('chooser');
     });
 
@@ -52,16 +52,11 @@ const shots = process.argv[2] || null;
       assert.equal(await id('launcher-name').innerText(), 'This is Soap');
       soapId = page.url().split('/world/')[1].split(/[/?#]/)[0];
       assert.ok(soapId && soapId !== 'open-world');
-      assert.equal(await id('space-story').getAttribute('aria-label'), 'Story');
-      assert.equal(await id('space-comics').getAttribute('aria-label'), 'Comics / Manga');
-      assert.equal(await id('space-songs').getAttribute('aria-label'), 'Songs');
+      for (const part of ['home', 'stories-page', 'comics-page', 'world-cast', 'world-organise', 'world-scrapyard']) await id(part).waitFor();
       await shot('launcher');
     });
 
-    await check('Songs in a world: Home names the world, and its library holds only its songs', async () => {
-      await id('space-songs').click();
-      await id('home').waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => /This is Soap/.test(document.querySelector('[data-testid="home-world"]')?.textContent ?? ''), null, { timeout: 10000 });
+    await check('the library of a world holds only its songs', async () => {
       await library();
       assert.ok(!(await has('song-Loose One')), 'Open World song must not show in This is Soap');
       await id('new-song').click();
@@ -102,7 +97,7 @@ const shots = process.argv[2] || null;
       assert.ok(!(await has('song-Soap Song')), 'moved song left This is Soap');
       await page.goto(BASE);
       await id('world-card-open-world').waitFor({ timeout: 30000 });
-      assert.match(await id('world-card-open-world').innerText(), /2 songs/);
+      assert.match(await id('world-card-open-world-text').innerText(), /2 songs/);
     });
 
     await check('Open World tools: capture to the inbox, collect it, filter, promote it to a world', async () => {
@@ -144,21 +139,20 @@ const shots = process.argv[2] || null;
       assert.ok(!(await has('org-item-a bar of soap on the windowsill')));
       await page.goto(BASE);
       await id(`world-card-${soapId}`).waitFor({ timeout: 30000 });
-      assert.match(await id(`world-card-${soapId}`).innerText(), /1 idea/);
+      assert.match(await id(`world-card-${soapId}-text`).innerText(), /1 idea/);
     });
 
     await check('"Open straight into the last world" skips the chooser', async () => {
       await id(`world-card-${soapId}`).click();
       await id('launcher-page').waitFor();
-      await id('switch-world').click();
-      await id('worlds-page').waitFor();
-      await id('skip-chooser').click();
+      await page.goto(BASE + '/appearance');
+      await id('open-on').getByRole('tab', { name: /last world/i }).click();
       await page.waitForTimeout(600);
       await page.goto(BASE);
-      await id('home').waitFor({ timeout: 30000 });
-      await page.waitForFunction(() => /This is Soap/.test(document.querySelector('[data-testid="home-world"]')?.textContent ?? ''), null, { timeout: 10000 });
-      await id('home-world').click();
-      await id('launcher-page').waitFor({ timeout: 10000 });
+      await id('launcher-page').waitFor({ timeout: 30000 });
+      assert.equal(await id('launcher-name').innerText(), 'This is Soap');
+      await id('switch-world').click();
+      await id('worlds-page').waitFor();
     });
 
     assert.deepEqual(errors.filter((e) => !/favicon|DevTools|Download the React/i.test(e)), []);

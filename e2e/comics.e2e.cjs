@@ -53,7 +53,6 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR
       await id('entity-save').click();
       await page.waitForTimeout(400);
       await page.goto(`${BASE}/world/${worldId}`);
-      await id('space-comics').click();
       await id('comics-page').waitFor({ timeout: 10000 });
     });
 
@@ -162,7 +161,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR
       assert.match(await id('comic-This is Soap #1').innerText(), /2 pages · 3 panels · Manga/);
       await page.goto(BASE);
       await id(`world-card-${worldId}`).waitFor({ timeout: 30000 });
-      assert.match(await id(`world-card-${worldId}`).innerText(), /1 comic/);
+      assert.match(await id(`world-card-${worldId}-text`).innerText(), /1 comic/);
     });
 
     assert.deepEqual(errors, []);

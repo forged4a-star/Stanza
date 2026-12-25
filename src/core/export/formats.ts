@@ -3,7 +3,8 @@
  * HTML (lyric sheet and chord chart, turned into PDF by the platform), and
  * Standard MIDI (chords + melody).
  */
-import { sectionDisplayNames, type SectionWithLines, type SongDoc } from '../model';
+import { headings, sectionSteps, textHeadings, unroll } from '../song/repeats';
+import { type SectionWithLines, type SongDoc } from '../model';
 import { analyzeLine } from '../phonetics/line';
 import { chordVoicing, parseChord, parseKey, romanNumeral, transposeChord } from '../music/theory';
 
@@ -25,10 +26,10 @@ export function safeFileName(s: string): string {
 // ------------------------------------------------------------------ text
 
 export function toPlainText(doc: SongDoc): string {
-  const names = sectionDisplayNames(doc.sections);
+  const names = textHeadings(doc.sections);
   const out = [titleOf(doc), ''];
   doc.sections.forEach((s, i) => {
-    out.push(`[${names[i]}]`);
+    out.push(`${names[i]}`);
     for (const l of s.lines) out.push(l.text);
     // drop trailing blank lines inside a section
     while (out.length && out[out.length - 1] === '') out.pop();
@@ -82,7 +83,7 @@ export function toChordPro(doc: SongDoc, opts: ExportOptions = {}): string {
   if (song.key) out.push(`{key: ${t ? transposeChord(song.key, t) : song.key}}`);
   out.push(`{tempo: ${Math.round(song.bpm)}}`, `{time: ${song.timeSig.join('/')}}`);
   if (song.capo) out.push(`{capo: ${song.capo}}`);
-  const names = sectionDisplayNames(doc.sections);
+  const names = headings(doc.sections, ' x');
   doc.sections.forEach((s, i) => {
     out.push('');
     const env = CP_ENV[s.kind];
@@ -133,7 +134,7 @@ function metaLine(doc: SongDoc, t: number): string {
 }
 
 export function lyricSheetHtml(doc: SongDoc): string {
-  const names = sectionDisplayNames(doc.sections);
+  const names = headings(doc.sections);
   const body = doc.sections
     .map((s, i) => {
       const lines = s.lines.map((l) => `<div class="line">${esc(l.text) || '&nbsp;'}</div>`).join('');
@@ -149,7 +150,7 @@ export function chordChartHtml(doc: SongDoc, opts: ExportOptions = {}): string {
   const t = opts.transpose ?? 0;
   const key = parseKey(doc.song.key);
   const roman = opts.roman && key ? (c: string) => romanNumeral(c, key) : null;
-  const names = sectionDisplayNames(doc.sections);
+  const names = headings(doc.sections);
   const body = doc.sections
     .map((s, i) => {
       const grid = barsText(s, t, roman);
@@ -209,17 +210,9 @@ function trackChunk(events: MidiEvent[], name: string): number[] {
   return [0x4d, 0x54, 0x72, 0x6b, (bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255, (bytes.length >>> 8) & 255, bytes.length & 255, ...bytes];
 }
 
-/** Length of a section in sixteenth steps: chord bars or melody, whichever is longer, whole bars. */
-export function sectionSteps(s: SectionWithLines, timeSig: [number, number]): number {
-  const barSteps = (timeSig[0] * 16) / timeSig[1];
-  const fromBars = s.bars.length * barSteps;
-  const fromMelody = s.melody.reduce((m, n) => Math.max(m, n.start + n.length), 0);
-  const steps = Math.max(fromBars, fromMelody);
-  return Math.ceil(steps / barSteps) * barSteps;
-}
-
 /** Standard MIDI File (format 1): tempo map, chords (piano) and melody tracks. */
-export function toMidi(doc: SongDoc, opts: ExportOptions = {}): Uint8Array {
+export function toMidi(song0: SongDoc, opts: ExportOptions = {}): Uint8Array {
+  const doc = unroll(song0);
   const t = opts.transpose ?? 0;
   const { song } = doc;
   const [beats, unit] = song.timeSig;

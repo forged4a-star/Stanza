@@ -2,7 +2,9 @@
  * Import lyrics: paste text, the app labels the sections, you confirm or fix
  * the labels, then it becomes a new song (or is added to the open one).
  */
-import { useEffect, useState } from 'react';
+import { decodeShare } from '../../core/share/code';
+import { openCode } from '../share/openCode';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { importLyrics, type ImportedSection } from '../../core/lyrics/importText';
 import { looksLikeAlbum, splitAlbum } from '../../core/lyrics/album';
@@ -52,6 +54,16 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
   const [reading, setReading] = useState(false);
   const [album, setAlbum] = useState<AlbumPlanRow[] | null>(null);
   const isAlbum = mode === 'new' && looksLikeAlbum(text);
+
+  const hasCode = useMemo(() => decodeShare(text) !== null, [text]);
+  const openIt = async () => {
+    setBusy(true);
+    const got = await openCode(text);
+    setBusy(false);
+    if (!got) return;
+    onImported?.();
+    onClose();
+  };
 
   useEffect(() => {
     if (visible) {
@@ -132,7 +144,7 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
         const st = useSong.getState();
         for (const s of sections) {
           const id = st.addSection(s.kind, undefined, s.lines.length ? s.lines.map((l) => l.text) : ['']);
-          if (s.label) st.updateSection(id, { label: s.label });
+          if (s.label || s.repeats) st.updateSection(id, { label: s.label, repeats: s.repeats ?? 1 });
           if (s.bars.length) st.setBars(id, s.bars.map((c) => ({ chords: [c] })));
           const made = useSong.getState().doc!.sections.find((x) => x.id === id)!;
           s.lines.forEach((l, i) => l.chords.length && st.setLineChords(made.lines[i].id, l.chords));
@@ -155,6 +167,7 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
               collapsed: false,
               feeling: '',
               intensity: null,
+              repeats: s.repeats,
               bars: s.bars.map((c) => ({ chords: [c] })),
               melody: [],
               lines: lines.map((l, k) => ({ id: newId(), sectionId: sid, sort: k, text: l.text, locked: false, alts: [], chords: l.chords })),
@@ -215,7 +228,7 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
         </View>
       ) : !sections ? (
         <View style={{ flex: 1, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }}>
-          <Text style={{ color: t.textDim, fontSize: font.small }}>Paste lyrics from anywhere. Sections are worked out from headings, blank lines and repeats; chord lines are kept above their words. You confirm before anything is saved.{mode === 'new' ? ' Several songs at once: start each with “Track 1: Title” or put a line of --- between them.' : ''}</Text>
+          <Text style={{ color: t.textDim, fontSize: font.small }}>Paste lyrics from anywhere, or a code from Stanza or the piano chord app. Sections are worked out from headings, blank lines and repeats; chord lines are kept above their words. You confirm before anything is saved.{mode === 'new' ? ' Several songs at once: start each with “Track 1: Title” or put a line of --- between them.' : ''}</Text>
           {ocrAvailable() && (
             <Button
               title={reading ? 'Reading the image…' : 'From a screenshot or photo'}
@@ -244,7 +257,9 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
             testID="import-text"
             accessibilityLabel="Lyrics to import"
           />
-          {isAlbum ? (
+          {hasCode ? (
+            <Button title="Open the code" kind="primary" icon="gift-outline" busy={busy} onPress={() => void openIt()} testID="import-code" />
+          ) : isAlbum ? (
             <Button title="Split into songs" kind="primary" icon="albums-outline" onPress={() => void splitIntoSongs()} testID="import-album" />
           ) : (
             <Button title="Sort into sections" kind="primary" icon="sparkles-outline" onPress={analyse} disabled={!text.trim()} testID="import-analyse" />

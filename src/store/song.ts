@@ -39,6 +39,7 @@ const sectionPayload = (s: SectionWithLines): SectionPayload => ({
   label: s.label,
   feeling: s.feeling,
   intensity: s.intensity,
+  repeats: s.repeats,
   bars: s.bars,
   melody: s.melody,
   lines: s.lines.map(linePayload),
@@ -234,7 +235,7 @@ export const useSong = create<SongStore>((set, get) => {
       const id = doc.song.id;
       push((d) => repo.updateSong(d, id, patch));
       const shared: Record<string, unknown> = {};
-      for (const k of ['title', 'key', 'bpm', 'timeSig', 'capo'] as const) if (patch[k] !== undefined) shared[k] = patch[k];
+      for (const k of ['title', 'key', 'bpm', 'timeSig', 'capo', 'feel'] as const) if (patch[k] !== undefined) shared[k] = patch[k];
       if (Object.keys(shared).length) emit({ t: 'songMeta', patch: shared });
     },
 
@@ -508,6 +509,7 @@ export const useSong = create<SongStore>((set, get) => {
             label: copy.label,
             feeling: copy.feeling,
             intensity: copy.intensity,
+            repeats: copy.repeats,
             bars: copy.bars,
             melody: copy.melody,
             lines: copy.lines.map((l) => ({ id: l.id, text: l.text, alts: l.alts, chords: l.chords })),
@@ -588,7 +590,7 @@ export const useSong = create<SongStore>((set, get) => {
           const s = next.sections[i];
           push((d) =>
             repo
-              .insertSection(d, songId, i, { id: s.id, kind: s.kind, label: s.label, feeling: s.feeling, intensity: s.intensity, bars: s.bars, melody: s.melody, lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })) })
+              .insertSection(d, songId, i, { id: s.id, kind: s.kind, label: s.label, feeling: s.feeling, intensity: s.intensity, repeats: s.repeats, bars: s.bars, melody: s.melody, lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })) })
               .then(() => undefined)
           );
           break;

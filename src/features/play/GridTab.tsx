@@ -93,7 +93,7 @@ export function GridTab() {
       {[...g[part][row]].map((c, i) => {
         const on = c === 'x';
         return (
-          <Pressable key={i} onPress={() => toggle(part, row, i)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${label} step ${i + 1}`} testID={`cell-${part}${row}-${i}`} style={styles.cell}>
+          <Pressable key={i} onPress={() => toggle(part, row, i)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${label} step ${i + 1}`} testID={`cell-${part}${row}-${i}`} style={styles.cell}>
             <View style={{ flex: 1, borderRadius: 6, backgroundColor: on ? (part === 'd' ? t.accent2 : t.accent) : i % 4 < 2 ? t.surface2 : t.surface, borderWidth: now === i ? 2 : 0, borderColor: t.text }} />
           </Pressable>
         );

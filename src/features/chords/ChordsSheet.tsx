@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions
 import { previewChord } from '../../audio/engine';
 import { startMic } from '../../audio/mic';
 import { PATTERNS } from '../../core/audio/patterns';
-import { decodeStrum } from '../../core/audio/strumCode';
+import { openCode } from '../share/openCode';
 import { customPatternId, emptyStrum, type CustomStrum } from '../../core/audio/strums';
 import { StrumEditor } from './StrumEditor';
 import { INSTRUMENTS, tapTempo } from '../../core/audio/synth';
@@ -35,7 +35,7 @@ import { appendBars, targetName, targetSection } from './addChords';
 import { SoundPicker } from './SoundPicker';
 import { openPiano } from '../piano/store';
 import { CircleOfFifths } from './CircleOfFifths';
-import { playScope, stopPlayer, togglePlay, usePlayer } from './player';
+import { choosePattern, playScope, stopPlayer, togglePlay, usePattern, usePlayer } from './player';
 
 type Tab = 'play' | 'practice' | 'circle' | 'ideas' | 'shapes' | 'detect';
 const MORE = '__more';
@@ -147,12 +147,13 @@ function PlayTab() {
   const t = useTheme();
   const doc = useSong((s) => s.doc)!;
   const settings = useSettings();
+  const pattern = usePattern();
   const player = usePlayer();
   const names = sectionDisplayNames(doc.sections);
   const playable = doc.sections.map((s, i) => ({ s, i })).filter(({ s }) => s.bars.length || s.melody.length);
   const [scope, setScope] = useState<string>(player.scope && player.scope !== 'strum-preview' ? player.scope : 'song');
   const [strumEditor, setStrumEditor] = useState<{ strum: CustomStrum; existing: boolean } | null>(null);
-  const selectedCustom = settings.customStrums.find((c) => customPatternId(c) === settings.pattern) ?? null;
+  const selectedCustom = settings.customStrums.find((c) => customPatternId(c) === pattern) ?? null;
   const restart = () => {
     if (usePlayer.getState().playing) playScope(usePlayer.getState().scope ?? scope);
   };
@@ -205,14 +206,14 @@ function PlayTab() {
       <SectionTitle>Pattern</SectionTitle>
       <Row style={{ flexWrap: 'wrap' }}>
         {PATTERNS.map((p) => (
-          <Chip key={p.id} label={p.label} selected={settings.pattern === p.id} onPress={() => (settings.set({ pattern: p.id }), setTimeout(restart, 0))} />
+          <Chip key={p.id} label={p.label} selected={pattern === p.id} onPress={() => (choosePattern(p.id), setTimeout(restart, 0))} />
         ))}
         {settings.customStrums.map((c) => (
           <Chip
             key={c.id}
             label={`★ ${c.name}`}
-            selected={settings.pattern === customPatternId(c)}
-            onPress={() => (settings.set({ pattern: customPatternId(c) }), setTimeout(restart, 0))}
+            selected={pattern === customPatternId(c)}
+            onPress={() => (choosePattern(customPatternId(c)), setTimeout(restart, 0))}
             onLongPress={() => setStrumEditor({ strum: c, existing: true })}
             testID={`custom-${c.name}`}
           />
@@ -222,14 +223,12 @@ function PlayTab() {
         <Button
           compact
           icon="download-outline"
-          title="Import code"
+          title="Paste a code"
           onPress={async () => {
-            const text = await askText('Paste a strum code', '', { placeholder: 'stanza-strum/1/…', ok: 'Add' });
+            const text = await askText('Paste a code', '', { placeholder: 'STZ1.…', ok: 'Add' });
             if (text === null) return;
-            const r = decodeStrum(text);
-            if (!r.ok) return toast(r.error);
-            settings.set({ customStrums: [...settings.customStrums, r.strum], pattern: customPatternId(r.strum) });
-            toast(`Added "${r.strum.name}" and selected it`);
+            const got = await openCode(text);
+            if (got?.strums[0]) choosePattern(customPatternId(got.strums[0]));
             setTimeout(restart, 0);
           }}
           testID="import-strum"

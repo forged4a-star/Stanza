@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { presetById } from '../core/cards/presets';
-import { DEFAULT_SPEC, decodeStyle, parseSpec, type CardContent, type CardLine, type CardSpec } from '../core/cards/spec';
+import { DEFAULT_SPEC, parseSpec, type CardContent, type CardLine, type CardSpec } from '../core/cards/spec';
 import { sectionDisplayNames, type SongDoc } from '../core/model';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
@@ -49,7 +49,6 @@ interface CardStudioStore {
   save(): Promise<void>;
   saveStyle(name: string): Promise<void>;
   deleteStyle(id: string): Promise<void>;
-  importStyle(code: string): string | null;
   close(): void;
 }
 
@@ -236,13 +235,6 @@ export const useCardStudio = create<CardStudioStore>((set, get) => {
       const db = await getDb();
       await repo.deleteCardStyle(db, id);
       set({ styles: await repo.listCardStyles(db) });
-    },
-
-    importStyle(code) {
-      const r = decodeStyle(code);
-      if (!r.ok) return r.error;
-      get().applySpec(r.spec);
-      return null;
     },
 
     close() {

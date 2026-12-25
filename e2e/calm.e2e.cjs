@@ -58,7 +58,7 @@ const shots = process.argv[2] || null;
       assert.equal(await id('mod-song.tools-import').getAttribute('aria-checked'), 'false');
       await id('mod-song.tools-import').click();
       assert.equal(await id('mod-song.tools-import').getAttribute('aria-checked'), 'true');
-      for (let k = 0; k < 5; k++) await page.getByRole('button', { name: 'Move Import earlier' }).click();
+      for (let k = 0; k < 6; k++) await page.getByRole('button', { name: 'Move Import earlier' }).click();
       // a fixed module can't be turned off
       assert.equal(await id('mod-song.tabs-write').getAttribute('aria-disabled'), 'true');
       await shot('customise');
@@ -101,39 +101,19 @@ const shots = process.argv[2] || null;
       await page.waitForURL(/setlists/);
     });
 
-    await check('Settings → Interface: show everything, then calm again', async () => {
+    await check('Appearance: show everything, then calm again', async () => {
       await page.goto(BASE + '/settings');
-      await id('open-interface').click();
-      await id('interface-page').waitFor();
+      await id('open-appearance').click();
+      await id('appearance-scroll').waitFor();
       await id('all-all').click();
       await page.goto(BASE + '/library');
       await id('new-song').waitFor({ timeout: 30000 });
-      for (const x of ['library-folders', 'library-views', 'toggle-trash', 'nav-sets']) assert.ok(await shown(x), `${x} shown`);
-      await page.goto(BASE + '/interface');
+      for (const x of ['library-folders', 'library-views', 'toggle-trash', 'open-setlists']) assert.ok(await shown(x), `${x} shown`);
+      await page.goto(BASE + '/appearance');
       await id('calm-all').click();
       await page.goto(BASE + '/library');
       await id('new-song').waitFor({ timeout: 30000 });
       assert.ok(!(await shown('library-folders')));
-    });
-
-    await check('flat buttons by default, gradient on request; quiet looks to choose from', async () => {
-      await page.goto(BASE + '/library');
-      await id('new-song').waitFor({ timeout: 30000 });
-      const img = () => id('new-song').evaluate((el) => getComputedStyle(el).backgroundImage);
-      const flat = await img();
-      const cols = flat.match(/rgb\([^)]+\)/g) || [];
-      assert.ok(cols.length === 0 || new Set(cols).size === 1, `one colour: ${flat}`);
-      assert.equal(await id('new-song').evaluate((el) => getComputedStyle(el).boxShadow), 'none');
-      await page.goto(BASE + '/appearance');
-      await id('look-gallery-quiet').waitFor({ timeout: 30000 });
-      assert.ok((await id('look-gallery-quiet').getByRole('button').count()) >= 16);
-      await shot('looks');
-      await id('fill-style').getByRole('tab', { name: 'Gradient buttons' }).click();
-      await page.waitForTimeout(800); // look tweaks are saved a moment after the last change
-      await page.goto(BASE + '/library');
-      await id('new-song').waitFor({ timeout: 30000 });
-      const grad = await img();
-      assert.ok(new Set(grad.match(/rgb\([^)]+\)/g) || []).size >= 2, `two colours: ${grad}`);
     });
 
     assert.deepEqual(errors.filter((e) => !/favicon|DevTools|Download the React/i.test(e)), []);

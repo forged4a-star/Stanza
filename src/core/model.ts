@@ -29,6 +29,8 @@ export interface Song {
   /** beats per bar / beat unit, e.g. [4,4] */
   timeSig: [number, number];
   capo: number;
+  /** backing rhythm this song was written with; '' or missing = the one you last chose */
+  feel?: string;
   createdAt: number;
   updatedAt: number;
   openedAt: number;
@@ -82,6 +84,8 @@ export interface Section {
   feeling: string;
   /** 0..1 intensity for the feeling arc */
   intensity: number | null;
+  /** how many times it is played; missing = once */
+  repeats?: number;
   bars: ChordBar[];
   melody: Note[];
 }
@@ -182,11 +186,12 @@ export function parallelSectionIndex(sections: Pick<Section, 'kind'>[], index: n
 
 export function songPlainText(doc: SongDoc, withHeaders = true): string {
   const names = sectionDisplayNames(doc.sections);
+  const times = (s: Section) => ((s.repeats ?? 1) > 1 ? ` (x${s.repeats})` : '');
   const parts: string[] = [];
   doc.sections.forEach((s, i) => {
     const body = s.lines.map((l) => l.text).join('\n').replace(/\s+$/, '');
     if (!body && !withHeaders) return;
-    parts.push((withHeaders ? `[${names[i]}]\n` : '') + body);
+    parts.push((withHeaders ? `[${names[i]}]${times(s)}\n` : '') + body);
   });
   return parts.join('\n\n');
 }

@@ -83,7 +83,7 @@ const shots = process.argv[2] || null;
       await a.evaluate(() => document.activeElement && document.activeElement.blur());
       await a.waitForTimeout(800);
       const newer = await makeFile(a);
-      await openFile(b, newer, 'Yes: same look and screen layout');
+      await openFile(b, newer, 'Yes: same accent, type and tools');
       await b.getByText(/1 updated \(your copy is in Versions\)/).waitFor({ timeout: 10000 });
       await b.goto(BASE + '/library');
       await B('song-Travel Song').click();

@@ -4,6 +4,7 @@
  * high part, a fill leads into the next part), the bass follows the chord
  * roots, and the chords are strummed harder as the energy rises.
  */
+import { unroll } from '../song/repeats';
 import type { MixNote } from '../audio/mixdown';
 import { buildSchedule, type PatternId } from '../audio/patterns';
 import type { SongDoc } from '../model';
@@ -30,7 +31,8 @@ export interface Arrangement {
 const PATTERN: Record<Energy, PatternId> = { low: 'block', mid: 'strum-pop', high: 'strum-folk' };
 const DRUM_GAIN: Record<keyof (typeof GROOVES)['pop']['low'], number> = { kick: 1, snare: 0.85, hat: 0.4, open: 0.45 };
 
-export function arrange(doc: SongDoc, band: BandSettings, opts: { sectionIds?: string[] } = {}): Arrangement {
+export function arrange(song: SongDoc, band: BandSettings, opts: { sectionIds?: string[] } = {}): Arrangement {
+  const doc = unroll(song);
   const bpm = Math.max(30, Math.min(300, doc.song.bpm || 90));
   const [beats, unit] = doc.song.timeSig;
   const beat = (60 / bpm) * (4 / unit);

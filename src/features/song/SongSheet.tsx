@@ -1,3 +1,5 @@
+import { encodeShare } from '../../core/share/code';
+import { sharedSong } from '../../db/shared';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { openSong } from '../nav/openSong';
@@ -296,6 +298,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
             </WithCopy>
             <ToggleRow label="Quote my locked lines in it" hint="Locked lines are the ones to leave alone. Off: it only says how many." value={quoteLocked} onChange={setQuoteLocked} testID="handoff-quote" />
             <SectionTitle>Everything</SectionTitle>
+            <Button title="Copy as a code" icon="gift-outline" onPress={() => void copyWithToast(encodeShare({ songs: [sharedSong(useSong.getState().doc!)] }), 'Code copied')} testID="export-code" />
             <Button title="Project ZIP with all takes" icon="archive-outline" onPress={() => run('zip')} busy={busy === 'zip'} testID="export-zip" />
             <Text style={{ color: t.textFaint, fontSize: font.small }}>The hand-off note lists what is done and what is still open. Single takes can be shared from the Takes page. The Copy buttons put the text on the clipboard to paste into a message, a note or a document.</Text>
           </View>

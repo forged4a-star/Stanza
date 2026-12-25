@@ -46,7 +46,6 @@ const shots = process.argv[2] || null;
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });
-      await id('space-story').click();
       await id('stories-page').waitFor({ timeout: 10000 });
       await id('new-story').click();
       await ask('Key events');

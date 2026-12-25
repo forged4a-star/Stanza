@@ -1,0 +1,83 @@
+/** Learn: lessons, ear training, the daily review, and songs worth studying. */
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { LESSONS, UNITS } from '../../core/studio/content';
+import { DRILLS } from '../../core/studio/drills';
+import { streak } from '../../core/studio/progress';
+import { reviewDone, reviewPlan } from '../../core/studio/review';
+import { LearnPage } from '../../features/learn/parts';
+import { TipCard, todaysTip } from '../../features/learn/TipCard';
+import { useStudio } from '../../store/studio';
+import { Button, cardStyle, Chip, Icon, IconButton, ListItem } from '../../ui/kit';
+import { displayText, font, space, useTheme } from '../../ui/theme';
+
+export default function Learn() {
+  const t = useTheme();
+  const s = useStudio((x) => x.s);
+  const go = (to: string) => router.push(to as never);
+  const done = LESSONS.filter((l) => s.done[l.id]).length;
+  const next = LESSONS.find((l) => !s.done[l.id]) ?? LESSONS[0];
+  const plan = reviewPlan(s).keys.length;
+  const days = streak(s.days);
+  return (
+    <LearnPage title="Learn" testID="learn-page" right={<IconButton icon="search" label="Search lessons, terms and everything you've written" onPress={() => go('/search')} testID="learn-search" />}>
+      <Text style={[{ color: t.text }, displayText(t, 38)]}>{done === LESSONS.length ? 'Every lesson done' : next.t}</Text>
+      <Text style={{ color: t.textDim, fontSize: 18, lineHeight: 26 }}>{done === LESSONS.length ? 'Read any of them again, or keep your ear sharp.' : next.sum}</Text>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}>
+        <View style={{ height: 6, width: `${(100 * done) / LESSONS.length}%`, backgroundColor: t.accent }} />
+      </View>
+      <Text style={{ color: t.textDim, fontSize: font.body }}>
+        {done} of {LESSONS.length} lessons finished{days > 1 ? ` · ${days} days in a row` : ''}
+      </Text>
+      <Button kind="primary" icon="play" title={done === LESSONS.length ? 'Read again' : done ? 'Continue' : 'Start'} onPress={() => go(`/learn/lesson/${next.id}`)} testID="learn-continue" />
+
+      <Pressable onPress={() => go('/learn/review')} accessibilityRole="button" testID="learn-review" style={[cardStyle(t, { padded: true }), { flexDirection: 'row', alignItems: 'center', gap: space.md }]}>
+        <Icon name="refresh" size={24} color={t.accent} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Daily review</Text>
+          <Text style={{ color: t.textDim, fontSize: font.body }}>{reviewDone(s) ? 'Done for today' : plan ? `${plan} question${plan === 1 ? '' : 's'}, a few minutes` : 'Starts after your first lesson quiz or ear training round'}</Text>
+        </View>
+        <Icon name="chevron-forward" size={20} color={t.textDim} />
+      </Pressable>
+
+      <Text style={[{ color: t.text, marginTop: space.md }, displayText(t, 25)]} accessibilityRole="header">
+        Ear training
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+        {DRILLS.map((d) => (
+          <Chip key={d.id} label={d.name} onPress={() => go(`/learn/ear?drill=${d.id}`)} testID={`learn-ear-${d.id}`} />
+        ))}
+      </View>
+
+      <TipCard tip={todaysTip()} today />
+
+      {UNITS.map(([name, about], u) => (
+        <View key={name} style={{ marginTop: space.md }}>
+          <Text style={[{ color: t.text }, displayText(t, 25)]} accessibilityRole="header">
+            {name}
+          </Text>
+          <Text style={{ color: t.textDim, fontSize: font.body, marginBottom: space.xs }}>{about}</Text>
+          {LESSONS.filter((l) => l.u === u).map((l) => (
+            <ListItem
+              key={l.id}
+              icon={s.done[l.id] ? 'checkmark-circle' : 'ellipse-outline'}
+              title={l.t}
+              subtitle={`${l.mins} min · ${l.sum}`}
+              onPress={() => go(`/learn/lesson/${l.id}`)}
+              testID={`lesson-${l.id}`}
+            />
+          ))}
+        </View>
+      ))}
+
+      <Text style={[{ color: t.text, marginTop: space.md }, displayText(t, 25)]} accessibilityRole="header">
+        More
+      </Text>
+      <View>
+        <ListItem icon="school-outline" title="Study shelf" subtitle="Paste a song you admire and see how it is built" onPress={() => go('/study')} testID="learn-study" />
+        <ListItem icon="book-outline" title="Glossary" subtitle="Every term in plain words" onPress={() => go('/learn/glossary')} testID="learn-glossary" />
+        <ListItem icon="bulb-outline" title="Tips" subtitle="For practice, writing and listening" onPress={() => go('/learn/tips')} testID="learn-tips" />
+      </View>
+    </LearnPage>
+  );
+}

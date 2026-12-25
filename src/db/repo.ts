@@ -55,6 +55,7 @@ function songFromRow(r: Row, tags: string[] = []): Song {
     bpm: Number(r.bpm),
     timeSig: [a || 4, b || 4],
     capo: Number(r.capo) || 0,
+    feel: r.feel ?? '',
     createdAt: Number(r.created_at),
     updatedAt: Number(r.updated_at),
     openedAt: Number(r.opened_at),
@@ -72,6 +73,7 @@ function sectionFromRow(r: Row): Section {
     collapsed: !!r.collapsed,
     feeling: r.feeling,
     intensity: r.intensity == null ? null : Number(r.intensity),
+    repeats: Number(r.repeats) || 1,
     bars: parseJson<ChordBar[]>(r.bars, []),
     melody: parseJson<Note[]>(r.melody, []),
   };
@@ -174,7 +176,7 @@ export async function loadSong(d: SqlDriver, id: string): Promise<SongDoc | null
   };
 }
 
-export type SongPatch = Partial<Pick<Song, 'title' | 'folderId' | 'status' | 'pinned' | 'key' | 'bpm' | 'timeSig' | 'capo' | 'openedAt'>>;
+export type SongPatch = Partial<Pick<Song, 'title' | 'folderId' | 'status' | 'pinned' | 'key' | 'bpm' | 'timeSig' | 'capo' | 'feel' | 'openedAt'>>;
 
 export async function updateSong(d: SqlDriver, id: string, patch: SongPatch): Promise<void> {
   const sets: string[] = [];
@@ -191,6 +193,7 @@ export async function updateSong(d: SqlDriver, id: string, patch: SongPatch): Pr
   if (patch.bpm !== undefined) col('bpm', patch.bpm);
   if (patch.timeSig !== undefined) col('time_sig', patch.timeSig.join('/'));
   if (patch.capo !== undefined) col('capo', patch.capo);
+  if (patch.feel !== undefined) col('feel', patch.feel);
   if (patch.openedAt !== undefined) col('opened_at', patch.openedAt);
   if (!sets.length) return;
   // opening a song is not an edit
@@ -409,6 +412,7 @@ export interface NewSection {
   melody?: Note[];
   feeling?: string;
   intensity?: number | null;
+  repeats?: number;
   collapsed?: boolean;
 }
 
@@ -417,8 +421,8 @@ export async function insertSection(d: SqlDriver, songId: string, index: number,
   const id = s.id ?? newId();
   await d.run(`UPDATE sections SET sort = sort + 1 WHERE song_id = ? AND sort >= ?`, [songId, index]);
   await d.run(
-    `INSERT INTO sections (id, song_id, kind, label, sort, collapsed, feeling, intensity, bars, melody) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, songId, s.kind, s.label ?? '', index, s.collapsed ? 1 : 0, s.feeling ?? '', s.intensity ?? null, JSON.stringify(s.bars ?? []), JSON.stringify(s.melody ?? [])]
+    `INSERT INTO sections (id, song_id, kind, label, sort, collapsed, feeling, intensity, repeats, bars, melody) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, songId, s.kind, s.label ?? '', index, s.collapsed ? 1 : 0, s.feeling ?? '', s.intensity ?? null, s.repeats ?? 1, JSON.stringify(s.bars ?? []), JSON.stringify(s.melody ?? [])]
   );
   const lines: Line[] = [];
   const src = s.lines && s.lines.length ? s.lines : [{ text: '' }];
@@ -437,13 +441,14 @@ export async function insertSection(d: SqlDriver, songId: string, index: number,
     collapsed: !!s.collapsed,
     feeling: s.feeling ?? '',
     intensity: s.intensity ?? null,
+    repeats: s.repeats ?? 1,
     bars: s.bars ?? [],
     melody: s.melody ?? [],
     lines,
   };
 }
 
-export type SectionPatch = Partial<Pick<Section, 'kind' | 'label' | 'collapsed' | 'feeling' | 'intensity' | 'bars' | 'melody'>>;
+export type SectionPatch = Partial<Pick<Section, 'kind' | 'label' | 'collapsed' | 'feeling' | 'intensity' | 'repeats' | 'bars' | 'melody'>>;
 
 export async function updateSection(d: SqlDriver, id: string, patch: SectionPatch): Promise<void> {
   const sets: string[] = [];
@@ -453,6 +458,7 @@ export async function updateSection(d: SqlDriver, id: string, patch: SectionPatc
   if (patch.collapsed !== undefined) (sets.push('collapsed = ?'), params.push(patch.collapsed ? 1 : 0));
   if (patch.feeling !== undefined) (sets.push('feeling = ?'), params.push(patch.feeling));
   if (patch.intensity !== undefined) (sets.push('intensity = ?'), params.push(patch.intensity));
+  if (patch.repeats !== undefined) (sets.push('repeats = ?'), params.push(patch.repeats));
   if (patch.bars !== undefined) (sets.push('bars = ?'), params.push(JSON.stringify(patch.bars)));
   if (patch.melody !== undefined) (sets.push('melody = ?'), params.push(JSON.stringify(patch.melody)));
   if (!sets.length) return;
@@ -620,7 +626,8 @@ export function sameContent(a: SongDoc | null, b: SongDoc | null): boolean {
     JSON.stringify({
       t: doc.song.title,
       k: doc.song.key,
-      s: doc.sections.map((s) => [s.kind, s.label, s.bars, s.melody.map((n) => [n.pitch, n.start, n.length]), s.feeling, s.lines.map((l) => [l.text, l.alts, l.chords, l.locked])]),
+      f: doc.song.feel ?? '',
+      s: doc.sections.map((s) => [s.kind, s.label, s.bars, s.melody.map((n) => [n.pitch, n.start, n.length]), s.feeling, s.repeats ?? 1, s.lines.map((l) => [l.text, l.alts, l.chords, l.locked])]),
     });
   return strip(a) === strip(b);
 }
@@ -665,6 +672,7 @@ export async function restoreSnapshot(db: Db, snapshotId: string): Promise<SongD
         collapsed: s.collapsed,
         feeling: s.feeling,
         intensity: s.intensity,
+        repeats: s.repeats,
         bars: s.bars,
         melody: s.melody,
         lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
@@ -676,6 +684,7 @@ export async function restoreSnapshot(db: Db, snapshotId: string): Promise<SongD
       bpm: doc.song.bpm,
       timeSig: doc.song.timeSig,
       capo: doc.song.capo,
+      feel: doc.song.feel ?? '',
     });
     await refreshSearchText(d, snap.songId);
   });
@@ -691,7 +700,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
   const lineIdMap = new Map<string, string>();
   await db.tx(async (d) => {
     await d.run(
-      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, created_at, updated_at, opened_at, world_id) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, feel, created_at, updated_at, opened_at, world_id) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         songId,
         doc.song.title,
@@ -701,6 +710,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
         doc.song.bpm,
         doc.song.timeSig.join('/'),
         doc.song.capo,
+        doc.song.feel ?? '',
         opts.keepIds ? doc.song.createdAt : now,
         now,
         now,
@@ -722,6 +732,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
         collapsed: s.collapsed,
         feeling: s.feeling,
         intensity: s.intensity,
+        repeats: s.repeats,
         bars: s.bars,
         melody: s.melody.map((n) => ({ ...n, lineId: n.lineId ? (lineIdMap.get(n.lineId) ?? null) : null })),
         lines,
@@ -965,8 +976,8 @@ export async function replaceSongDoc(db: Db, doc: SongDoc, updatedAt: number, de
       ]);
     }
     await d.run(
-      `UPDATE songs SET title = ?, status = ?, pinned = ?, song_key = ?, bpm = ?, time_sig = ?, capo = ?, deleted_at = ? WHERE id = ?`,
-      [doc.song.title, doc.song.status, doc.song.pinned ? 1 : 0, doc.song.key, doc.song.bpm, doc.song.timeSig.join('/'), doc.song.capo, deletedAt, doc.song.id]
+      `UPDATE songs SET title = ?, status = ?, pinned = ?, song_key = ?, bpm = ?, time_sig = ?, capo = ?, feel = ?, deleted_at = ? WHERE id = ?`,
+      [doc.song.title, doc.song.status, doc.song.pinned ? 1 : 0, doc.song.key, doc.song.bpm, doc.song.timeSig.join('/'), doc.song.capo, doc.song.feel ?? '', deletedAt, doc.song.id]
     );
     await d.run(`DELETE FROM song_tags WHERE song_id = ?`, [doc.song.id]);
     for (const t of doc.song.tags) await d.run(`INSERT OR IGNORE INTO song_tags (song_id, tag) VALUES (?, ?)`, [doc.song.id, t]);
@@ -980,6 +991,7 @@ export async function replaceSongDoc(db: Db, doc: SongDoc, updatedAt: number, de
         collapsed: s.collapsed,
         feeling: s.feeling,
         intensity: s.intensity,
+        repeats: s.repeats,
         bars: s.bars,
         melody: s.melody,
         lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),

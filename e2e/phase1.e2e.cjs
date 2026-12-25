@@ -242,10 +242,13 @@ async function main() {
   });
 
   await check('dark theme', async () => {
-    await id('open-song-sheet').click();
-    await page.getByRole('tab', { name: 'View' }).click();
-    await page.getByRole('tab', { name: 'Dark' }).click();
-    await closeSheet();
+    const song = page.url();
+    await page.waitForTimeout(900);
+    await page.goto(new URL('/appearance', song).href);
+    await id('appearance-mode').getByRole('tab', { name: 'Dark' }).click();
+    await page.waitForTimeout(500);
+    await page.goto(song);
+    await id('lyric-page').waitFor();
     await id('toggle-stress').count();
     await shot('dark');
   });

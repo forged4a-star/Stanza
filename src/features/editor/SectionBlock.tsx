@@ -1,3 +1,4 @@
+import { repeatsOf } from '../../core/song/repeats';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import type { SectionWithLines } from '../../core/model';
@@ -40,11 +41,12 @@ function SectionBlockImpl({ section, name, analysis, display, onMenu, onRecord, 
   return (
     <View ref={ref} style={styles.block} testID={`section-${index}`}>
       <View style={styles.header}>
-        <Pressable onPress={toggle} style={styles.headerTitle} accessibilityRole="button" accessibilityLabel={`${name}, ${section.collapsed ? 'collapsed' : 'expanded'}`} accessibilityHint="Tap to collapse or expand">
+        <Pressable onPress={toggle} style={styles.headerTitle} accessibilityRole="button" accessibilityLabel={`${name}, ${repeatsOf(section) > 1 ? `played ${repeatsOf(section)} times, ` : ''}${section.collapsed ? 'collapsed' : 'expanded'}`} accessibilityHint="Tap to collapse or expand">
           <Icon name={section.collapsed ? 'chevron-forward' : 'chevron-down'} size={15} color={t.textFaint} />
           <View style={[styles.pill, { backgroundColor: alpha(t.accent, 0.14), borderRadius: t.r.pill }]}>
             <Text style={[styles.name, { color: t.chord }]} numberOfLines={1}>
               {name}
+              {repeatsOf(section) > 1 ? ` ×${repeatsOf(section)}` : ''}
             </Text>
           </View>
           {!!section.feeling && (

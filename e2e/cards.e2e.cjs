@@ -131,7 +131,7 @@ const shots = process.argv[2] || null;
       await id('style-code-0').click();
       await page.waitForTimeout(300);
       code = await page.evaluate(() => navigator.clipboard.readText());
-      assert.match(code, /^stanza-card\/1\//);
+      assert.match(code, /^STZ1\./);
     });
 
     let bg = '';
@@ -201,6 +201,8 @@ const shots = process.argv[2] || null;
       await id('import-style').click();
       await id('dialog-input').fill(code);
       await id('dialog-ok').click();
+      await page.waitForTimeout(300);
+      await id('dialog-ok').click(); // adds what the code holds
       await page.waitForTimeout(400);
       assert.equal(await firstFill(), bg);
       assert.match(await previewText(), /SECOND/);

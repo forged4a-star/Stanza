@@ -3,6 +3,7 @@
  * sitting over the syllable it belongs to. Plain monospace text that pastes
  * anywhere (and reads back through the lyrics importer).
  */
+import { textHeadings } from '../song/repeats';
 import { sectionDisplayNames, type SongDoc } from '../model';
 import { analyzeLine } from '../phonetics/line';
 import { romanNumeral, parseKey, transposeChord } from '../music/theory';
@@ -35,7 +36,7 @@ export function chordSheetText(doc: SongDoc, opts: ChordSheetOptions = {}): stri
     const moved = t ? transposeChord(c, t) : c;
     return opts.roman && key ? romanNumeral(moved, key) : moved;
   };
-  const names = sectionDisplayNames(doc.sections);
+  const names = textHeadings(doc.sections);
   const head: string[] = [doc.song.title.trim() || 'Untitled'];
   const bits: string[] = [];
   if (doc.song.key) bits.push(`Key: ${t ? transposeChord(doc.song.key, t) : doc.song.key}`);
@@ -44,7 +45,7 @@ export function chordSheetText(doc: SongDoc, opts: ChordSheetOptions = {}): stri
   head.push(bits.join('   '), '');
   const out: string[] = [...head];
   doc.sections.forEach((s, i) => {
-    out.push(`[${names[i]}]`);
+    out.push(names[i]);
     if (s.bars.length) {
       const cells = s.bars.map((b) => b.chords.map(label).join(' '));
       for (let k = 0; k < cells.length; k += 4) out.push('| ' + cells.slice(k, k + 4).join(' | ') + ' |');

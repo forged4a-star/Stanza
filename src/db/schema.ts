@@ -389,6 +389,11 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE worlds ADD COLUMN background TEXT NOT NULL DEFAULT '';
   `,
+  // 13: parts that repeat, and the rhythm a song was written with
+  `
+  ALTER TABLE sections ADD COLUMN repeats INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE songs ADD COLUMN feel TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

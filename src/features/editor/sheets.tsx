@@ -1,4 +1,5 @@
 /** Line options, section arrangement and the side-by-side compare view. */
+import { repeatsOf } from '../../core/song/repeats';
 import { router } from 'expo-router';
 import { copyWithToast } from '../export/exportActions';
 import { useMemo, useState } from 'react';
@@ -94,6 +95,8 @@ export function LineSheet({ lineId, onClose, onLookup }: { lineId: string | null
 
 // ------------------------------------------------------------------ section menu
 
+const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+
 export async function sectionMenu(sectionId: string, onCompare: (a: number, b: number) => void) {
   const st = useSong.getState();
   const doc = st.doc!;
@@ -105,6 +108,7 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     { label: sec.bars.length ? 'Add a bar of chords' : 'Add chords', value: 'chords' },
     { label: 'Melody (piano roll)', value: 'melody' },
     { label: sec.feeling ? `Feeling: ${sec.feeling}` : 'Name the feeling', value: 'feeling' },
+    { label: `Played ${times(repeatsOf(sec))}`, value: 'repeats' },
     { label: 'Change type', value: 'kind' },
     { label: 'Rename', value: 'rename' },
     { label: 'Copy the words', value: 'copy' },
@@ -135,6 +139,11 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     case 'feeling': {
       const f = await askText('What does this part feel like?', sec.feeling, { message: 'In your own words. It appears on the feeling map.', placeholder: 'e.g. restless, the morning after' });
       if (f !== null) st.updateSection(sectionId, { feeling: f.trim() });
+      break;
+    }
+    case 'repeats': {
+      const n = await choose('Play this part…', [1, 2, 3, 4].map((x) => ({ label: times(x)[0].toUpperCase() + times(x).slice(1), value: String(x) })));
+      if (n) st.updateSection(sectionId, { repeats: Number(n) });
       break;
     }
     case 'kind': {

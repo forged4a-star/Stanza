@@ -116,6 +116,7 @@ const toNew = (s: AlbumSection): repo.NewSection => ({
   kind: s.kind,
   label: s.label,
   feeling: s.feeling,
+  repeats: s.repeats,
   bars: s.bars.map((c) => ({ chords: [c] })),
   lines: s.lines.length ? s.lines.map((l) => ({ text: l.text, chords: l.chords })) : [{ text: '' }],
 });

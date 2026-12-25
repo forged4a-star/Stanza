@@ -4,6 +4,7 @@
  * (a block that comes back is a chorus), chord lines above lyrics, and text
  * that arrives double-spaced from notes apps.
  */
+import { repeatsIn } from '../song/repeats';
 import type { LineChord, SectionKind } from '../model';
 import { parseChord } from '../music/theory';
 import { analyzeLine, syllableAtOffset } from '../phonetics/line';
@@ -19,6 +20,8 @@ export interface ImportedSection {
   lines: ImportedLine[];
   /** chords found with no lyric under them */
   bars: string[];
+  /** "Chorus (x2)" */
+  repeats?: number;
   /** how the kind was decided, for the confirmation screen */
   why: 'header' | 'repeats' | 'position' | 'default';
 }
@@ -28,7 +31,7 @@ export interface ImportResult {
   sections: ImportedSection[];
 }
 
-const HEADER = /^\s*[\[(#*\s]*\s*(intro|verse|pre[-\s]?chorus|prechorus|pre|chorus|hook|refrain|post[-\s]?chorus|bridge|middle\s?8|outro|ending|interlude|instrumental|solo|break)\s*(\d+)?\s*[\])*]*\s*[:.\-–—]?\s*(?:\(?x\s?\d+\)?)?\s*$/i;
+const HEADER = /^\s*[\[(#*\s]*\s*(intro|verse|pre[-\s]?chorus|prechorus|pre|chorus|hook|refrain|post[-\s]?chorus|bridge|middle\s?8|outro|ending|interlude|instrumental|solo|break)\s*(\d+)?\s*[\])*]*\s*[:.\-–—]?\s*(?:\(?[x×]\s?\d+\)?)?\s*$/i;
 
 function headerKind(word: string): { kind: SectionKind; label: string } {
   const w = word.toLowerCase().replace(/[-\s]/g, '');
@@ -111,7 +114,7 @@ export function importLyrics(raw: string): ImportResult {
     if (h) {
       close();
       const k = headerKind(h[1]);
-      cur = { kind: k.kind, label: k.label, lines: [], bars: [], why: 'header' };
+      cur = { kind: k.kind, label: k.label, lines: [], bars: [], ...(repeatsIn(row) > 1 && { repeats: repeatsIn(row) }), why: 'header' };
       continue;
     }
     if (!cur) cur = { kind: 'verse', label: '', lines: [], bars: [], why: 'default' };

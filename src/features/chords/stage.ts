@@ -1,4 +1,5 @@
 /** Timing for the stage view's auto-scroll: how long the song takes, and how fast to scroll. */
+import { repeatsOf } from '../../core/song/repeats';
 import type { SongDoc } from '../../core/model';
 
 /** Seconds in one bar at the song's tempo and time signature. */
@@ -15,7 +16,7 @@ export function songSeconds(doc: SongDoc): number {
   let bars = 0;
   for (const s of doc.sections) {
     const lines = s.lines.filter((l) => l.text.trim()).length;
-    bars += Math.max(s.bars.length, lines * 2, lines || s.bars.length ? 1 : 0);
+    bars += Math.max(s.bars.length * repeatsOf(s), lines * 2, lines || s.bars.length ? 1 : 0);
   }
   return Math.max(10, bars * barSeconds(doc));
 }
@@ -35,7 +36,7 @@ export function sectionBounds(doc: SongDoc): { start: number; end: number }[] {
   let at = 0;
   for (const s of doc.sections) {
     const lines = s.lines.filter((l) => l.text.trim()).length;
-    const bars = Math.max(s.bars.length, lines * 2, lines || s.bars.length ? 1 : 0);
+    const bars = Math.max(s.bars.length * repeatsOf(s), lines * 2, lines || s.bars.length ? 1 : 0);
     out.push({ start: at, end: at + bars * bar });
     at += bars * bar;
   }

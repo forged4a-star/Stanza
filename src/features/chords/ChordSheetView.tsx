@@ -4,6 +4,7 @@
  * press a multi-syllable word to pick the syllable); tap a chord to change or
  * remove it. Lyrics aren't edited here, so nothing moves by accident.
  */
+import { repeatsOf } from '../../core/song/repeats';
 import { memo, useMemo } from 'react';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -120,7 +121,10 @@ export function ChordSheetView({ doc, names, label }: { doc: SongDoc; names: str
       {!hasChords && <Text style={{ color: t.textDim, fontSize: font.small, marginVertical: space.sm }}>Tap any word to put a chord on it. Long-press a longer word to choose the syllable.</Text>}
       {doc.sections.map((s: SectionWithLines, i) => (
         <View key={s.id} style={{ marginTop: space.lg }}>
-          <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', marginBottom: 4 }}>{names[i]}</Text>
+          <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', marginBottom: 4 }}>
+            {names[i]}
+            {repeatsOf(s) > 1 ? ` ×${repeatsOf(s)}` : ''}
+          </Text>
           {s.bars.length > 0 && <ChordGrid section={s} index={i} label={label} />}
           {s.lines.map((l) => (
             <LineView key={l.id} line={l} size={size} label={label} />

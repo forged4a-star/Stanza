@@ -72,7 +72,6 @@ quiet now`;
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });
-      await id('space-songs').first().click();
       await id('quick-import').waitFor({ timeout: 10000 });
       libraryUrl = `${BASE}/library`;
     });

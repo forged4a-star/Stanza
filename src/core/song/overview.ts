@@ -3,6 +3,7 @@
  * chords and melody are busy or quiet. Pure numbers and plain-language notes;
  * nothing here writes or suggests lyrics.
  */
+import { repeatsOf } from './repeats';
 import { sectionDisplayNames, type SectionKind, type SongDoc } from '../model';
 import { stepsPerBar } from '../music/melody';
 import { analyzeLine } from '../phonetics/line';
@@ -59,7 +60,7 @@ export function songOverview(doc: SongDoc): Overview {
     const melodyBars = s.melody.length ? Math.ceil(Math.max(...s.melody.map((n) => n.start + n.length)) / per) : 0;
     const measured = Math.max(s.bars.length, melodyBars);
     const guessed = lines.length * 2;
-    const bars = Math.max(measured, guessed, lines.length || measured ? 1 : 0);
+    const bars = Math.max(measured * repeatsOf(s), guessed, lines.length || measured ? 1 : 0);
     const syllables = lines.reduce((n, l) => n + analyzeLine(l.text).syllables.length, 0);
     const pitches = s.melody.map((n) => n.pitch);
     return {

@@ -21,6 +21,7 @@ export interface SectionPayload {
   label: string;
   feeling: string;
   intensity: number | null;
+  repeats?: number;
   bars: ChordBar[];
   melody: Note[];
   lines: LinePayload[];
@@ -34,8 +35,8 @@ export type Op =
   | { t: 'insertSection'; afterSectionId: string | null; section: SectionPayload }
   | { t: 'deleteSection'; sectionId: string }
   | { t: 'moveSection'; sectionId: string; toIndex: number }
-  | { t: 'sectionMeta'; sectionId: string; patch: Partial<Pick<SectionPayload, 'kind' | 'label' | 'feeling' | 'intensity' | 'bars' | 'melody'>> }
-  | { t: 'songMeta'; patch: Partial<{ title: string; key: string | null; bpm: number; timeSig: [number, number]; capo: number }> };
+  | { t: 'sectionMeta'; sectionId: string; patch: Partial<Pick<SectionPayload, 'kind' | 'label' | 'feeling' | 'intensity' | 'repeats' | 'bars' | 'melody'>> }
+  | { t: 'songMeta'; patch: Partial<{ title: string; key: string | null; bpm: number; timeSig: [number, number]; capo: number; feel: string }> };
 
 /** Apply an op to a song document, returning a new document (unknown ids are ignored). */
 export function applyOp(doc: SongDoc, op: Op): SongDoc {
@@ -102,7 +103,7 @@ export function hashDoc(doc: SongDoc): string {
     doc.song.title,
     doc.song.key,
     doc.song.bpm,
-    doc.sections.map((x) => [x.id, x.kind, x.label, x.feeling, x.bars, x.melody.map((n) => [n.pitch, n.start, n.length]), x.lines.map((l) => [l.id, l.text, l.chords, l.locked])]),
+    doc.sections.map((x) => [x.id, x.kind, x.label, x.feeling, x.bars, x.melody.map((n) => [n.pitch, n.start, n.length]), x.lines.map((l) => [l.id, l.text, l.chords, l.locked]), ...((x.repeats ?? 1) > 1 ? [x.repeats] : [])]),
   ]);
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {

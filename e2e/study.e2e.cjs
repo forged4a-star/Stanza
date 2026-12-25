@@ -64,7 +64,9 @@ fire in the dark, fire in the dark`;
     await check('the Study shelf opens from the world chooser, empty', async () => {
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
-      await id('worlds-study').click();
+      await id('dot-learn').click();
+      await id('learn-card').click();
+      await id('learn-study').click();
       await id('study-page').waitFor({ timeout: 10000 });
       await page.getByText('Nothing on the shelf yet').waitFor();
     });
@@ -141,7 +143,7 @@ fire in the dark, fire in the dark`;
       assert.equal(await page.getByText('Porch Light').count(), 0);
     });
 
-    await check('removing a study can be undone, and Settings links the shelf', async () => {
+    await check('removing a study can be undone, and Learn links the shelf', async () => {
       await page.goto(`${BASE}/study`);
       await id('study-menu-Porch Light').click();
       await id('dialog').getByText('Remove from shelf', { exact: true }).click();
@@ -149,8 +151,8 @@ fire in the dark, fire in the dark`;
       assert.equal(await id('study-Porch Light').count(), 0);
       await page.getByText('Undo', { exact: true }).click();
       await id('study-Porch Light').waitFor({ timeout: 5000 });
-      await page.goto(`${BASE}/settings`);
-      await id('open-study').click();
+      await page.goto(`${BASE}/learn`);
+      await id('learn-study').click();
       await id('study-page').waitFor({ timeout: 10000 });
     });
 

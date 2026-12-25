@@ -1,6 +1,6 @@
 /** Learning progress and macros, saved in the settings table. */
 import { create } from 'zustand';
-import { cleanStudio, dayKey, freshStudio, type Studio } from '../core/studio/progress';
+import { cleanStudio, freshStudio, type Studio } from '../core/studio/progress';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
 
@@ -32,9 +32,3 @@ export const useStudio = create<StudioStore>((set, get) => ({
 }));
 
 export const flushStudio = () => saving;
-
-/** one more question answered today (keeps the streak) */
-export const countToday = (s: Studio) => {
-  const k = dayKey();
-  s.days[k] = (s.days[k] ?? 0) + 1;
-};

@@ -53,13 +53,13 @@ function ChordGridImpl({ section, label, index }: Props) {
             key={bi}
             onLongPress={() => barMenu(bi)}
             delayLongPress={350}
-            style={[styles.bar, { borderColor: playingBar === bi ? t.accent : t.border, backgroundColor: playingBar === bi ? t.accent + '22' : 'transparent' }]}
+            style={[styles.bar, bar.chords.map(label).join('').length + bar.chords.length > 7 && styles.wide, { borderColor: playingBar === bi ? t.accent : t.border, backgroundColor: playingBar === bi ? t.accent + '22' : 'transparent' }]}
             accessibilityLabel={`Bar ${bi + 1}: ${bar.chords.join(', ')}. Long-press for options.`}
             testID={`bar-${index}-${bi}`}
           >
             {bar.chords.map((c, ci) => (
               <Pressable key={ci} onPress={() => openChordPicker({ kind: 'bar', sectionId: section.id, bar: bi, slot: ci })} hitSlop={4} style={styles.slot} accessibilityRole="button">
-                <Text style={{ color: t.chord, fontWeight: '700', fontSize: bar.chords.length > 2 ? font.small : font.body }} numberOfLines={1}>
+                <Text style={{ color: t.chord, fontWeight: '700', fontSize: bar.chords.length > 1 ? font.small : font.body }} numberOfLines={1}>
                   {label(c)}
                 </Text>
               </Pressable>
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   play: { width: 36, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   bars: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   bar: { width: '23.5%', minHeight: 40, borderWidth: 1, borderRadius: radius.sm, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
-  slot: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36 },
+  wide: { width: '48.5%' },
+  slot: { flexGrow: 1, flexShrink: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36 },
   add: { justifyContent: 'center', borderStyle: 'dashed' },
 });

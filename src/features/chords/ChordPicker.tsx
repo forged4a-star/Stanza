@@ -2,6 +2,9 @@
  * Pick a chord: in-key chords and next-chord ideas first, then any root +
  * quality (+ optional slash bass). Every tap plays the chord.
  */
+import { chordNotes } from '../../core/audio/patterns';
+import { plainSymbol, T } from '../../core/studio/theory';
+import { Staff } from '../studio/Staff';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { create } from 'zustand';
@@ -26,7 +29,8 @@ const usePicker = create<{ target: PickerTarget | null }>(() => ({ target: null 
 export const openChordPicker = (target: PickerTarget) => usePicker.setState({ target });
 const closePicker = () => usePicker.setState({ target: null });
 
-const QUALITIES = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'm6', '9', 'm9', 'maj9', '7sus4', 'dim', 'm7b5', 'dim7', 'aug', '5', '11', '13'];
+/** every type both apps knew, everyday ones first */
+export const QUALITIES = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'm6', '9', 'm9', 'maj9', '7sus4', 'dim', 'm7b5', 'dim7', 'aug', '5', 'mMaj7', '7#9', '7b9', '11', '13', 'm11', 'maj13', '6/9', 'madd9'];
 const qLabel = (q: string) => (q === '' ? 'maj' : q);
 
 export const FN_COLOURS: Record<string, string> = { tension: '#d9822b', release: '#3b8a3a', lift: '#2f7fc1', darken: '#7a52b3', colour: '#888888' };
@@ -106,6 +110,16 @@ export function ChordPicker() {
   const ideas = useMemo(() => (key ? suggestNext(prev, key).slice(0, 6) : []), [key?.tonic, key?.mode, prev]);
   const inKey = key ? diatonicChords(key) : ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'D', 'E', 'A'];
 
+  // how it looks written down, and what it feels like
+  const seen = useMemo(() => {
+    if (!name) return null;
+    const notes = chordNotes(name, 'piano');
+    const d = notes.length ? T.detect(notes) : null;
+    if (!d) return null;
+    return { staff: { clef: 'grand' as const, items: [{ n: d.notes, d: 'w' }], min: 110, title: `${name} on the staff` }, mood: T.CHORDS.find((c) => plainSymbol(c.sym) === quality)?.mood };
+  }, [name, quality]);
+  const tones = root === null ? [] : [...new Set(QUALITY_BY_SUFFIX[quality].intervals.map((i) => (root + i) % 12))];
+
   const choose = (chord: string) => {
     const c = parseChord(chord);
     if (!c) return;
@@ -172,6 +186,12 @@ export function ChordPicker() {
         {name && (
           <View style={{ alignItems: 'center', marginBottom: space.sm }}>
             <PianoKeys chord={name} width={280} />
+            {seen && <Staff opts={seen.staff} height={92} />}
+            {seen?.mood && (
+              <Text style={{ color: t.textDim, fontSize: font.body, textAlign: 'center' }} testID="picker-mood">
+                {seen.mood}
+              </Text>
+            )}
           </View>
         )}
         {ideas.length > 0 && (
@@ -236,6 +256,16 @@ export function ChordPicker() {
             );
           })}
         </View>
+        {tones.length > 1 && (
+          <>
+            <SectionTitle>Lowest note</SectionTitle>
+            <Row style={{ flexWrap: 'wrap' }}>
+              {tones.map((pc, i) => (
+                <Chip key={pc} label={i ? `${['1st', '2nd', '3rd', '4th', '5th', '6th'][i - 1]} inversion: ${noteName(pc, flats)}` : `Root: ${noteName(pc, flats)}`} selected={(bass ?? root) === pc} onPress={() => tweak(root, quality, i ? pc : null)} testID={`inversion-${i}`} />
+              ))}
+            </Row>
+          </>
+        )}
         <Row style={{ marginTop: space.sm }}>
           <Chip label={slashMode ? 'Done with bass' : bass !== null ? `Bass: ${noteName(bass, flats)}` : '/ Slash bass'} selected={slashMode} onPress={() => setSlashMode(!slashMode)} testID="slash-mode" />
           {bass !== null && <Chip label="No slash" onPress={() => tweak(root, quality, null)} />}

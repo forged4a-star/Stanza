@@ -1,3 +1,4 @@
+import { openCode } from '../features/share/openCode';
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +7,7 @@ import { getDb } from '../db/client';
 import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
 import { WritingStats } from '../features/stats/WritingStats';
-import { toast } from '../ui/Dialogs';
+import { askText, toast } from '../ui/Dialogs';
 import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
 import { VolumeSlider } from '../features/chords/VolumeSlider';
 import { engineStats, previewChord } from '../audio/engine';
@@ -96,6 +97,16 @@ export default function SettingsScreen() {
             }
           }}
           testID="open-sync-file"
+        />
+        <ListItem
+          icon="gift-outline"
+          title="Paste a code"
+          subtitle="Songs, macros, strums or card styles from a friend, another Stanza, or the piano chord app."
+          onPress={async () => {
+            const text = await askText('Paste a code', '', { ok: 'Open', placeholder: 'STZ1.…', multiline: true });
+            if (text) await openCode(text);
+          }}
+          testID="paste-code"
         />
         <ListItem
           icon="cloud-download-outline"

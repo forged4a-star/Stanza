@@ -81,10 +81,10 @@
    {
     "steps": [
      "Read a little, then press every play button. Theory you haven’t heard doesn’t stick.",
-     "When you see a keyboard, play it. Move the <b>Octave</b> slider under it to go lower or higher.",
+     "When you see a keyboard, play it. Use the arrows above the keys to go lower or higher.",
      "Answer the quick questions as you go. A wrong answer costs nothing, and the explanation is often the best part.",
      "Finish with “Check yourself”. Get every question right and the lesson is ticked off.",
-     "Go to the Ear section and do one short round on the same topic."
+     "Go to Ear training and do one short round on the same topic."
     ]
    },
    {
@@ -96,7 +96,7 @@
    {
     "slip": [
      "Trying to memorize everything at once.",
-     "You will meet every important word again and again. If one hasn’t sunk in yet, keep going. The glossary on the Lessons page has all of them."
+     "You will meet every important word again and again. If one hasn’t sunk in yet, keep going. The glossary at the end of Learn has all of them."
     ]
    },
    {
@@ -404,7 +404,7 @@
    },
    {
     "task": {
-     "ask": "Play three different Cs, or the same one three times. Use the slider to reach more of them.",
+     "ask": "Play three different Cs, or the same one three times. Use the arrows above the keys to reach more of them.",
      "seq": "C C C"
     }
    },
@@ -439,7 +439,7 @@
    {
     "h": "Which C do you mean?"
    },
-   "A piano has eight Cs. To say which, we add a number: C3, C4, C5. The number goes up by one at each C. The one near the middle of a piano is C4, better known as <b>middle C</b>. You will see these numbers beside every Octave slider in this app.",
+   "A piano has eight Cs. To say which, we add a number: C3, C4, C5. The number goes up by one at each C. The one near the middle of a piano is C4, better known as <b>middle C</b>. You will see these numbers on every C of the piano in this app.",
    {
     "task": {
      "ask": "Play these four notes in order: F, A, C, E.",
