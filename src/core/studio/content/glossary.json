@@ -1,0 +1,427 @@
+[
+ [
+  "Accidental",
+  "A sharp, flat or natural sign that changes a note.",
+  "halfsteps"
+ ],
+ [
+  "Altered dominant",
+  "A dominant 7th with a raised or lowered 5th or 9th.",
+  "altered"
+ ],
+ [
+  "Antecedent",
+  "The first phrase of a period, which ends open.",
+  "phrases"
+ ],
+ [
+  "Anticipation",
+  "A note that arrives just before the chord it belongs to.",
+  "embellish"
+ ],
+ [
+  "Appoggiatura",
+  "A dissonant note leapt to on a strong beat, then resolved by step.",
+  "melody"
+ ],
+ [
+  "Arpeggio",
+  "A chord played one note at a time.",
+  "triads"
+ ],
+ [
+  "Augmented",
+  "One semitone wider than major or perfect.",
+  "intervals"
+ ],
+ [
+  "Augmented sixth chord",
+  "A predominant whose outer notes push outward to the 5th degree.",
+  "aug6"
+ ],
+ [
+  "Avoid note",
+  "A scale note that clashes when held against the chord.",
+  "altered"
+ ],
+ [
+  "Backbeat",
+  "Accents on beats 2 and 4 of a 4/4 bar.",
+  "meter"
+ ],
+ [
+  "Bar",
+  "A group of beats between two barlines. Also called a measure.",
+  "meter"
+ ],
+ [
+  "Beat",
+  "The steady pulse underneath the music.",
+  "rhythm"
+ ],
+ [
+  "Blue note",
+  "A note bent or lowered for expression, usually ♭3, ♭5 or ♭7.",
+  "pentatonic"
+ ],
+ [
+  "Borrowed chord",
+  "A chord taken from the parallel major or minor key.",
+  "borrowed"
+ ],
+ [
+  "Cadence",
+  "The chords that end a phrase.",
+  "cadences"
+ ],
+ [
+  "Cadential ⁶₄",
+  "A chord of notes leaning on V just before a cadence.",
+  "predominant"
+ ],
+ [
+  "Cantus firmus",
+  "A given melody to write counterpoint against.",
+  "counterpoint"
+ ],
+ [
+  "Chord",
+  "Several notes heard as a single harmony.",
+  "triads"
+ ],
+ [
+  "Chord-scale",
+  "The scale that fits over a particular chord.",
+  "altered"
+ ],
+ [
+  "Chromatic",
+  "Using notes from outside the key, or moving by semitones.",
+  "halfsteps"
+ ],
+ [
+  "Chromatic mediant",
+  "A chord of the same quality with its root a 3rd away.",
+  "mediants"
+ ],
+ [
+  "Circle of fifths",
+  "All twelve keys arranged a perfect 5th apart.",
+  "keys"
+ ],
+ [
+  "Clef",
+  "The sign that fixes which line is which note.",
+  "staff"
+ ],
+ [
+  "Consonance",
+  "A combination that sounds stable.",
+  "intervals"
+ ],
+ [
+  "Counterpoint",
+  "Combining independent melodies.",
+  "counterpoint"
+ ],
+ [
+  "Degree",
+  "A note’s position in its scale, 1 to 7.",
+  "major-scale"
+ ],
+ [
+  "Diatonic",
+  "Using only the notes of the key.",
+  "diatonic"
+ ],
+ [
+  "Diminished",
+  "One semitone narrower than minor or perfect.",
+  "intervals"
+ ],
+ [
+  "Dissonance",
+  "A combination that sounds tense and wants to move.",
+  "intervals"
+ ],
+ [
+  "Dominant",
+  "The 5th degree of a scale, or the chord built on it.",
+  "cadences"
+ ],
+ [
+  "Dotted note",
+  "A note lengthened by half its value.",
+  "dots"
+ ],
+ [
+  "Enharmonic",
+  "Same sound, different spelling, such as C♯ and D♭.",
+  "halfsteps"
+ ],
+ [
+  "Escape tone",
+  "A non-chord note reached by step and left by a leap.",
+  "embellish"
+ ],
+ [
+  "Extension",
+  "A 9th, 11th or 13th added above a seventh chord.",
+  "symbols"
+ ],
+ [
+  "Figured bass",
+  "A bass line with numbers that show the chords above it.",
+  "figures"
+ ],
+ [
+  "Guide tones",
+  "The 3rd and 7th of a chord, which define its quality.",
+  "sevenths"
+ ],
+ [
+  "Harmonic rhythm",
+  "How often the chords change.",
+  "progressions"
+ ],
+ [
+  "Hemiola",
+  "Regrouping two threes as three twos, or the reverse.",
+  "odd-meter"
+ ],
+ [
+  "Interval",
+  "The distance between two notes.",
+  "intervals"
+ ],
+ [
+  "Inversion",
+  "A chord with a note other than its root in the bass.",
+  "inversions"
+ ],
+ [
+  "Key",
+  "The home note and scale a piece is built around.",
+  "keys"
+ ],
+ [
+  "Key signature",
+  "Sharps or flats at the start of each line.",
+  "keys"
+ ],
+ [
+  "Leading note",
+  "The 7th degree, a semitone below the tonic.",
+  "major-scale"
+ ],
+ [
+  "Ledger line",
+  "A short extra line above or below the staff.",
+  "staff"
+ ],
+ [
+  "Mode",
+  "A scale made by treating another note of a parent scale as home.",
+  "modes"
+ ],
+ [
+  "Modulation",
+  "Changing key within a piece.",
+  "modulation"
+ ],
+ [
+  "Motif",
+  "A short musical idea that is repeated and varied.",
+  "melody"
+ ],
+ [
+  "Neapolitan chord",
+  "A major triad on the lowered 2nd degree.",
+  "neapolitan"
+ ],
+ [
+  "Octatonic scale",
+  "Eight notes alternating half and whole steps. Also called diminished.",
+  "symmetry"
+ ],
+ [
+  "Octave",
+  "The distance to the next note of the same name. The frequency doubles.",
+  "sound"
+ ],
+ [
+  "Overtone",
+  "A quieter, higher pitch sounding inside a note.",
+  "sound"
+ ],
+ [
+  "Parallel keys",
+  "Keys sharing a tonic, such as C major and C minor.",
+  "minor-scales"
+ ],
+ [
+  "Passing tone",
+  "A non-chord note that fills a step between chord tones.",
+  "melody"
+ ],
+ [
+  "Pedal point",
+  "A held note under changing chords.",
+  "embellish"
+ ],
+ [
+  "Pentatonic",
+  "A five-note scale.",
+  "pentatonic"
+ ],
+ [
+  "Period",
+  "Two phrases that work as question and answer.",
+  "phrases"
+ ],
+ [
+  "Pivot chord",
+  "A chord shared by two keys, used to move between them.",
+  "modulation"
+ ],
+ [
+  "Polyrhythm",
+  "Two different divisions of the beat at the same time.",
+  "odd-meter"
+ ],
+ [
+  "Predominant",
+  "A chord that prepares V, such as IV or ii.",
+  "predominant"
+ ],
+ [
+  "Reharmonization",
+  "Putting new chords under an existing melody.",
+  "reharm"
+ ],
+ [
+  "Relative keys",
+  "A major and a minor key that share all their notes.",
+  "minor-scales"
+ ],
+ [
+  "Resolution",
+  "Tension moving to rest.",
+  "cadences"
+ ],
+ [
+  "Rest",
+  "A measured silence.",
+  "dots"
+ ],
+ [
+  "Root",
+  "The note a chord is named after and built on.",
+  "triads"
+ ],
+ [
+  "Secondary dominant",
+  "The V chord of a chord other than I.",
+  "secondary"
+ ],
+ [
+  "Semitone",
+  "The smallest step on a piano. Also called a half step.",
+  "halfsteps"
+ ],
+ [
+  "Sentence",
+  "A theme shaped as idea, repetition and continuation.",
+  "phrases"
+ ],
+ [
+  "Sequence",
+  "A motif repeated from a different starting note.",
+  "melody"
+ ],
+ [
+  "Suspension",
+  "A note held over from the previous chord, then resolved.",
+  "symbols"
+ ],
+ [
+  "Swing",
+  "Playing pairs of eighth notes long-short.",
+  "meter"
+ ],
+ [
+  "Syncopation",
+  "Stressing weak beats or the spaces between beats.",
+  "meter"
+ ],
+ [
+  "Tempo",
+  "The speed of the beat, in beats per minute.",
+  "rhythm"
+ ],
+ [
+  "Tie",
+  "A curved line joining two notes of the same pitch into one.",
+  "dots"
+ ],
+ [
+  "Timbre",
+  "The color of a sound.",
+  "sound"
+ ],
+ [
+  "Time signature",
+  "How many beats are in a bar, and which note gets a beat.",
+  "meter"
+ ],
+ [
+  "Tonic",
+  "The home note or home chord of a key.",
+  "major-scale"
+ ],
+ [
+  "Tonicization",
+  "Treating a chord as home for a moment, without changing key.",
+  "modulation"
+ ],
+ [
+  "Transpose",
+  "Move music to a different pitch, keeping its shape.",
+  "modulation"
+ ],
+ [
+  "Triad",
+  "A three-note chord made of stacked 3rds.",
+  "triads"
+ ],
+ [
+  "Tritone",
+  "An interval of six semitones, half an octave.",
+  "intervals"
+ ],
+ [
+  "Tritone substitution",
+  "Replacing a dominant with the one a tritone away.",
+  "tritone-sub"
+ ],
+ [
+  "Voice leading",
+  "How the individual notes move from chord to chord.",
+  "voice-leading"
+ ],
+ [
+  "Voicing",
+  "The particular order and spacing of a chord’s notes.",
+  "inversions"
+ ],
+ [
+  "Whole step",
+  "Two half steps. Also called a whole tone.",
+  "halfsteps"
+ ],
+ [
+  "Whole-tone scale",
+  "Six notes, all a whole step apart.",
+  "symmetry"
+ ]
+]
