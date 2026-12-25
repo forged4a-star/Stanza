@@ -39,6 +39,7 @@ export const SLOTS: Record<SlotId, SlotInfo> = {
     modules: [
       { id: 'words', name: 'Words', blurb: 'Rhymes, thesaurus and dictionary', calm: true },
       { id: 'highlight', name: 'Highlight', blurb: 'Sound highlighting and rhyme colours', calm: true },
+      { id: 'piano', name: 'Piano', blurb: 'Play it, name it, add it to the song', calm: true },
       { id: 'draft', name: 'Draft mode', blurb: 'A clean black page, every tool in one menu' },
       { id: 'sheet', name: 'Chord sheet', blurb: 'Read-only chord sheet view' },
       { id: 'cards', name: 'Rule cards', blurb: 'Write inside a rule' },

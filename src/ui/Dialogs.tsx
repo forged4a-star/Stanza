@@ -15,10 +15,12 @@ type Request =
 
 interface DialogStore {
   queue: Request[];
+  /** how much of the bottom the piano takes, so messages sit above it */
+  lift: number;
   toast: { text: string; action?: { label: string; run: () => void }; id: number } | null;
 }
 
-const useDialogs = create<DialogStore>(() => ({ queue: [], toast: null }));
+export const useDialogs = create<DialogStore>(() => ({ lift: 0, queue: [], toast: null }));
 
 const enqueue = (r: Request) => {
   // On web a closing modal returns focus to whatever opened it, which would
@@ -63,6 +65,7 @@ export function DialogHost() {
     Animated.timing(fade, { toValue: tst ? 1 : 0, duration: 160, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [tst, fade]);
 
+  const lift = useDialogs((s) => s.lift);
   const close = (v: unknown) => {
     if (!req) return;
     (req.resolve as (x: unknown) => void)(v);
@@ -72,7 +75,7 @@ export function DialogHost() {
   return (
     <>
       {tst && (
-        <Animated.View pointerEvents="box-none" style={[styles.toastWrap, { opacity: fade }]}>
+        <Animated.View pointerEvents="box-none" style={[styles.toastWrap, { opacity: fade }, lift > 0 && { bottom: lift + 72 }]}>
           <View style={[styles.toast, { backgroundColor: t.dark ? '#f1efe9' : '#222', borderRadius: t.r.pill }]} accessibilityLiveRegion="polite">
             <Text style={{ color: t.dark ? '#111' : '#fff', fontSize: font.small + 1, flexShrink: 1 }}>{tst.text}</Text>
             {tst.action && (
@@ -81,9 +84,11 @@ export function DialogHost() {
                   tst.action!.run();
                   useDialogs.setState({ toast: null });
                 }}
-                hitSlop={10}
+                hitSlop={14}
+                accessibilityRole="button"
+                testID="toast-action"
               >
-                <Text style={{ color: t.accent, fontWeight: '700', fontSize: font.small + 1 }}>{tst.action.label}</Text>
+                <Text style={{ color: t.dark ? '#111' : '#fff', textDecorationLine: 'underline', fontWeight: '700', fontSize: font.small + 1 }}>{tst.action.label}</Text>
               </Pressable>
             )}
           </View>

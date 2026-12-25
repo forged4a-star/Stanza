@@ -96,6 +96,8 @@ export function setAudioLatency(mode: AudioLatency) {
 }
 
 export const audioLatency = () => latency;
+/** the volume slider, 0..1 */
+export const getVolume = () => volume;
 
 /** 0..1, applied with a short ramp so it never clicks. */
 export function setVolume(v: number) {
@@ -345,6 +347,10 @@ export interface TransportOptions {
   metronome: boolean;
   loop: boolean;
   capo?: number;
+  /** move the hand as little as possible between piano chords */
+  smooth?: boolean;
+  /** drums and bass from these chords, mixed in */
+  band?: (sampleRate: number) => MixClick[];
   /** melody notes played with the chords: seconds from the start of the loop */
   extra?: { time: number; midi: number; dur: number }[];
   /** called (roughly on time, for display only) when each bar starts */
@@ -392,6 +398,7 @@ export function startTransport(bars: ChordBar[], opts: TransportOptions): Schedu
     ...extra.map((e) => ({ time: e.time, midi: e.midi, gain: 0.9 * chordGain(1), dur: e.dur, inst: 'piano' as Instrument })),
   ].sort((a, b) => a.time - b.time);
   const clicks: MixClick[] = opts.metronome ? schedule.clicks.map((k) => ({ time: k.time, accent: k.accent })) : [];
+  if (opts.band) clicks.push(...opts.band(sr));
   const ends = noteEnds(notes, opts.loop ? length : undefined);
   const chunks = planChunks(schedule.barTimes.length ? schedule.barTimes : [0], length, 4);
   const buffers: (AudioBuffer | null)[] = chunks.map(() => null);

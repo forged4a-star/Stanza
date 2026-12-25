@@ -1,4 +1,6 @@
 /** App-wide preferences, persisted in the settings table. */
+import { INSTRUMENTS, type Instrument } from '../core/audio/synth';
+import { cleanPiano, PIANO_DEFAULTS, type PianoPrefs } from '../core/studio/pianoPrefs';
 import { create } from 'zustand';
 import { DEFAULT_SOUND_SETTINGS, type SoundMode } from '../core/phonetics/sound';
 import { getDb } from '../db/client';
@@ -36,7 +38,9 @@ export interface Settings {
   vocalLow: number;
   vocalHigh: number;
   /** chord player instrument */
-  instrument: 'piano' | 'acoustic' | 'electric' | 'pad';
+  instrument: Instrument;
+  /** the piano: which scale it lights, what its keys say, and how it behaves */
+  piano: PianoPrefs;
   /** prefer flats when spelling chords without a key */
   preferFlats: boolean;
   /** show a chord slot over every syllable (lines with chords always show theirs) */
@@ -52,6 +56,8 @@ export interface Settings {
   /** strum patterns you made (the pattern id is `custom:<id>`) */
   customStrums: import('../core/audio/strums').CustomStrum[];
   metronome: boolean;
+  /** chords change with the least hand movement: near voicings on keys, easy shapes on guitar */
+  smooth: boolean;
   /** show the song as a chord sheet (chords over words) instead of the editor */
   chordSheet: boolean;
   /** show an idea of the day on the library screen */
@@ -105,6 +111,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vocalLow: 52,
   vocalHigh: 72,
   instrument: 'piano',
+  piano: PIANO_DEFAULTS,
   preferFlats: false,
   showChords: false,
   romanChords: false,
@@ -113,6 +120,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pattern: 'strum-folk',
   customStrums: [],
   metronome: false,
+  smooth: true,
   chordSheet: false,
   dailyIdea: true,
   ideaHiddenDay: null,
@@ -166,6 +174,8 @@ export const useSettings = create<SettingsStore>((set, get) => ({
       ...known,
       stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll',
       custom: cleanTweaks(saved.custom),
+      instrument: INSTRUMENTS.some((i) => i.id === saved.instrument) ? saved.instrument! : 'piano',
+      piano: cleanPiano(saved.piano),
       openOn: ['worlds', 'world', 'song'].includes(saved.openOn as string) ? saved.openOn! : old.skipChooser ? (old.startScreen === 'write' ? 'song' : 'world') : 'worlds',
       library: normalizeLibraryPrefs(saved.library),
       cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [],

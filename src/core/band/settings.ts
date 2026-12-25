@@ -1,7 +1,7 @@
 /** Each song's band: the feel, the energy of each part, and the mixer. */
 import type { Section, SongDoc } from '../model';
 import { ENERGIES, FEELS, type Energy, type Feel } from './grooves';
-import type { Instrument } from '../audio/synth';
+import { INSTRUMENTS, type Instrument } from '../audio/synth';
 
 export type BandPart = 'drums' | 'bass' | 'chords';
 export const BAND_PARTS: BandPart[] = ['drums', 'bass', 'chords'];
@@ -16,7 +16,7 @@ export interface BandSettings {
   chordSound: Instrument;
 }
 
-const SOUNDS: Instrument[] = ['piano', 'acoustic', 'electric', 'pad'];
+const SOUNDS: Instrument[] = INSTRUMENTS.map((i) => i.id);
 
 /** a part's energy from its intensity when set, else from its kind */
 export function defaultEnergy(s: Pick<Section, 'kind' | 'intensity'>): Energy {

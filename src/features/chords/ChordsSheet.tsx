@@ -31,27 +31,15 @@ import { VolumeSlider } from './VolumeSlider';
 import { PracticeTab } from './PracticeTab';
 import { TunerPanel } from './TunerPanel';
 import { FN_COLOURS } from './ChordPicker';
+import { appendBars, targetName, targetSection } from './addChords';
+import { SoundPicker } from './SoundPicker';
+import { openPiano } from '../piano/store';
 import { CircleOfFifths } from './CircleOfFifths';
 import { playScope, stopPlayer, togglePlay, usePlayer } from './player';
 
 type Tab = 'play' | 'practice' | 'circle' | 'ideas' | 'shapes' | 'detect';
 const MORE = '__more';
 const TAB_LABEL: Record<Tab, string> = { play: 'Play', practice: 'Practice', circle: 'Circle', ideas: 'Ideas', shapes: 'Shapes', detect: 'Listen' };
-
-/** The section new chords go to: the one being edited, else the first. */
-function targetSection() {
-  const st = useSong.getState();
-  const d = st.doc!;
-  const at = st.activeLineId ? findLine(d, st.activeLineId) : null;
-  return at ? at.section : d.sections[0];
-}
-
-function appendBars(chords: string[]) {
-  const sec = targetSection();
-  useSong.getState().setBars(sec.id, [...sec.bars, ...chords.map((c) => ({ chords: [c] }))]);
-  const names = sectionDisplayNames(useSong.getState().doc!.sections);
-  toast(`Added to ${names[useSong.getState().doc!.sections.findIndex((s) => s.id === sec.id)]}`);
-}
 
 export function ChordsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('play');
@@ -65,7 +53,7 @@ export function ChordsSheet({ visible, onClose }: { visible: boolean; onClose: (
             if (v !== MORE) return setTab(v as Tab);
             const hidden = musicTabs.hidden as Tab[];
             void choose('More music tools', [...hidden.map((x) => ({ label: TAB_LABEL[x], value: x as string })), { label: 'Customise these tabs…', value: 'customise' }]).then((x) => {
-              if (x === 'customise') router.push('/interface');
+              if (x === 'customise') router.push('/appearance');
               else if (x) setTab(x as Tab);
             });
           }}
@@ -181,6 +169,7 @@ function PlayTab() {
         style={{ alignSelf: 'flex-start', marginBottom: space.md }}
         testID="open-band"
       />
+      <Button icon="musical-notes-outline" title="Play the piano" onPress={openPiano} style={{ alignSelf: 'flex-start', marginBottom: space.md }} testID="open-piano" />
       {playable.length === 0 && <Text style={{ color: t.textDim, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip label="Whole song" selected={scope === 'song'} onPress={() => setScope('song')} />
@@ -204,6 +193,7 @@ function PlayTab() {
       </Row>
       <ToggleRow label="Loop" value={player.loop} onChange={(v) => usePlayer.setState({ loop: v })} />
       <ToggleRow label="Metronome" value={settings.metronome} onChange={(v) => (settings.set({ metronome: v }), setTimeout(restart, 0))} testID="metronome" />
+      <ToggleRow label="Smooth chord changes" value={settings.smooth} onChange={(v) => (settings.set({ smooth: v }), setTimeout(restart, 0))} testID="smooth" />
       <SectionTitle>Time signature</SectionTitle>
       <Row style={{ flexWrap: 'wrap' }}>
         {(['4/4', '3/4', '6/8', '2/4', '12/8'] as const).map((ts) => (
@@ -211,7 +201,7 @@ function PlayTab() {
         ))}
       </Row>
       <SectionTitle>Sound</SectionTitle>
-      <Segmented value={settings.instrument} onChange={(v) => (settings.set({ instrument: v }), setTimeout(restart, 0))} options={INSTRUMENTS.map((x) => ({ value: x.id, label: x.label }))} testID="instrument" />
+      <SoundPicker onPick={() => setTimeout(restart, 0)} />
       <SectionTitle>Pattern</SectionTitle>
       <Row style={{ flexWrap: 'wrap' }}>
         {PATTERNS.map((p) => (
@@ -269,7 +259,7 @@ function CircleTab() {
   return (
     <View style={{ alignItems: 'center' }}>
       <Text style={{ color: t.textDim, fontSize: font.small, alignSelf: 'flex-start', marginBottom: space.sm }}>
-        {key ? `Lit: the chords of ${keyName(key, true)}.` : 'Pick a key to light up its chords.'} Tap to hear, long-press to add to {sectionLabelForAdd()}.
+        {key ? `Lit: the chords of ${keyName(key, true)}.` : 'Pick a key to light up its chords.'} Tap to hear, long-press to add to {targetName()}.
       </Text>
       <CircleOfFifths
         keySig={key}
@@ -289,13 +279,6 @@ function CircleTab() {
       )}
     </View>
   );
-}
-
-function sectionLabelForAdd(): string {
-  const d = useSong.getState().doc;
-  if (!d) return 'the section';
-  const sec = targetSection();
-  return sectionDisplayNames(d.sections)[d.sections.indexOf(sec)];
 }
 
 // ------------------------------------------------------------------ ideas
@@ -325,7 +308,7 @@ function IdeasTab() {
   return (
     <View>
       <Text style={{ color: t.textDim, fontSize: font.small }}>
-        {prev ? `What could follow ${prev}` : 'Where to start'} in {sectionLabelForAdd()} ({keyName(key, true)}). Most common first.
+        {prev ? `What could follow ${prev}` : 'Where to start'} in {targetName()} ({keyName(key, true)}). Most common first.
       </Text>
       <Row style={{ flexWrap: 'wrap', marginVertical: space.sm }}>
         <Chip label="Borrowed" selected={settings.suggestBorrowed} onPress={() => settings.set({ suggestBorrowed: !settings.suggestBorrowed })} testID="toggle-borrowed" />

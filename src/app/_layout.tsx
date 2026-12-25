@@ -14,6 +14,7 @@ import { useSettings } from '../store/settings';
 import { DialogHost } from '../ui/Dialogs';
 import { useAppFonts } from '../ui/fonts';
 import { ThemeScope, useTheme } from '../ui/theme';
+import { PianoDock } from '../features/piano/PianoDock';
 import { Backdrop } from '../ui/Backdrop';
 import { LEARN_SCOPE } from '../core/worlds/background';
 import { useBackgrounds } from '../store/backgrounds';
@@ -92,6 +93,7 @@ function Root() {
         {ready && fontsReady ? (
           <ThemeProvider value={CLEAR}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }} />
+            <PianoDock />
           </ThemeProvider>
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>

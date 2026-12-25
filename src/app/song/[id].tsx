@@ -49,6 +49,7 @@ import { choose, toast } from '../../ui/Dialogs';
 import { Icon, IconButton, pageStyle } from '../../ui/kit';
 import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
 import { alpha } from '../../ui/color';
+import { openPiano } from '../../features/piano/store';
 import { currentWorldId, enterSongWorld } from '../../store/world';
 
 type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import' | 'more';
@@ -260,6 +261,8 @@ export default function SongPage() {
         return <ToolPill key={x} icon="book-outline" label="Words" hint="Rhymes, thesaurus and dictionary for the word you're on" onPress={run(openWords)} testID="open-words" />;
       case 'highlight':
         return <ToolPill key={x} icon="color-palette-outline" label="Highlight" hint="Sound highlighting, rhyme types and counts" active={settings.highlight} onPress={run(() => setSheet('sound'))} testID="open-sound" />;
+      case 'piano':
+        return <ToolPill key={x} icon="musical-note-outline" label="Piano" hint="Play it, name it, add it to the song" onPress={run(() => (Keyboard.dismiss(), openPiano()))} testID="tool-piano" />;
       case 'sheet':
         return (
           <ToolPill
@@ -301,7 +304,7 @@ export default function SongPage() {
           label="Home"
           onPress={async () => {
             await flushSaves();
-            router.dismissTo('/home');
+            router.dismissTo(`/world/${currentWorldId()}`);
           }}
           testID="open-home"
         />

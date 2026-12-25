@@ -85,6 +85,7 @@ export function playScope(
     metronome: opts.metronome ?? settings.metronome,
     loop: opts.loop ?? (opts.bars ? false : loop),
     capo: doc.song.capo,
+    smooth: settings.smooth,
     extra,
     onBar: (i) => usePlayer.setState({ bar: map[i]?.bar ?? (opts.highlight ? opts.highlight.offset + i : i), sectionId: map[i]?.sectionId ?? opts.highlight?.sectionId ?? null }),
     onEnd: () => (opts.onEnd ? opts.onEnd() : usePlayer.setState({ playing: false, scope: null, bar: null, sectionId: null })),

@@ -9,7 +9,7 @@ import { chordVoicing, parseChord } from '../music/theory';
 import { SPREAD_SECONDS, isCustomPattern, strokesFor, type CustomStrum } from './strums';
 import type { Instrument } from './synth';
 
-export type PatternId = 'block' | 'pulse' | 'strum-folk' | 'strum-pop' | 'arp-up' | 'arp-updown' | 'bass-chord';
+export type PatternId = 'block' | 'pulse' | 'strum-folk' | 'strum-pop' | 'arp-up' | 'arp-updown' | 'bass-chord' | 'ballad' | 'charleston' | 'offbeat';
 
 export const PATTERNS: { id: PatternId; label: string }[] = [
   { id: 'block', label: 'Whole bar' },
@@ -19,6 +19,9 @@ export const PATTERNS: { id: PatternId; label: string }[] = [
   { id: 'arp-up', label: 'Arpeggio up' },
   { id: 'arp-updown', label: 'Arpeggio up-down' },
   { id: 'bass-chord', label: 'Bass + chord' },
+  { id: 'ballad', label: 'Ballad' },
+  { id: 'charleston', label: 'Charleston (jazz)' },
+  { id: 'offbeat', label: 'Offbeat' },
 ];
 
 /** Per-note gain that keeps a chord's overall loudness about the same whatever its size. */
@@ -52,6 +55,36 @@ const STRUMS: Record<string, [number, boolean][]> = {
   'strum-pop': [[0, true], [2, true], [5, false], [6, true], [7, false]],
 };
 
+/** Piano rhythms: which eighths are played, and how much of the gap to the next one each fills. */
+const COMPS: Record<string, { at: number[]; hold: number }> = {
+  ballad: { at: [0, 4, 6], hold: 1 },
+  charleston: { at: [0, 3], hold: 0.9 },
+  offbeat: { at: [1, 3, 5, 7], hold: 0.5 },
+};
+
+/** The chord's upper notes, turned over to sit as near as possible to the ones before. The bass stays. */
+export function smoothTo(prev: number[] | null, notes: number[]): number[] {
+  const [bass, ...up] = notes;
+  if (up.length < 2) return notes;
+  const mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  const aim = prev && prev.length > 1 ? prev.slice(1) : null;
+  let best = up;
+  let score = Infinity;
+  for (let turn = -up.length; turn <= up.length; turn++) {
+    const v = [...up];
+    for (let i = 0; i < Math.abs(turn); i++) {
+      if (turn > 0) v.push(v.shift()! + 12);
+      else v.unshift(v.pop()! - 12);
+    }
+    if (v[0] < 50 || v[v.length - 1] > 79) continue;
+    // each note's distance to the nearest one before, and a slight pull to the middle so it never wanders off
+    const move = aim ? v.reduce((sum, m) => sum + Math.min(...aim.map((a) => Math.abs(a - m))), 0) + Math.abs(v[v.length - 1] - aim[aim.length - 1]) : 0;
+    const cost = move + Math.abs(mid(v) - 63) * (aim ? 0.2 : 1);
+    if (cost < score) [best, score] = [v, cost];
+  }
+  return [bass, ...best];
+}
+
 /** Notes for a chord on a given instrument (guitar shapes for strummed sounds). */
 export function chordNotes(name: string, inst: Instrument, capo = 0): number[] {
   const c = parseChord(name);
@@ -65,7 +98,7 @@ export function chordNotes(name: string, inst: Instrument, capo = 0): number[] {
 
 export function buildSchedule(
   bars: ChordBar[],
-  opts: { bpm: number; timeSig: [number, number]; pattern: PatternId | string; instrument: Instrument; metronome: boolean; capo?: number; customStrums?: CustomStrum[] }
+  opts: { bpm: number; timeSig: [number, number]; pattern: PatternId | string; instrument: Instrument; metronome: boolean; capo?: number; customStrums?: CustomStrum[]; smooth?: boolean }
 ): Schedule {
   const [beats, unit] = opts.timeSig;
   const beat = (60 / opts.bpm) * (4 / unit);
@@ -76,14 +109,17 @@ export function buildSchedule(
   const barTimes: number[] = [];
   const strumGap = opts.instrument === 'piano' ? 0.004 : 0.014;
 
+  let prev: number[] | null = null;
+
   bars.forEach((bar, bi) => {
     const t0 = bi * barLen;
     barTimes.push(t0);
     if (opts.metronome) for (let b = 0; b < beats; b++) clicks.push({ time: t0 + b * beat, accent: b === 0 });
     const n = Math.max(1, bar.chords.length);
     bar.chords.forEach((name, ci) => {
-      const notesOf = chordNotes(name, opts.instrument, opts.capo);
+      let notesOf = chordNotes(name, opts.instrument, opts.capo);
       if (!notesOf.length) return;
+      if (opts.smooth && opts.instrument !== 'acoustic' && opts.instrument !== 'electric') prev = notesOf = smoothTo(prev, notesOf);
       const start = t0 + (ci * barLen) / n;
       const span = barLen / n;
       // a six-note chord must not be six times louder than a single note
@@ -136,6 +172,18 @@ export function buildSchedule(
               strum(start + k * eighth, down, e === 0 ? 0.85 : 0.65, eighth * 2);
             }
           }
+          break;
+        }
+        case 'ballad':
+        case 'charleston':
+        case 'offbeat': {
+          const { at, hold } = COMPS[opts.pattern];
+          const eighths = Math.round(span / eighth);
+          for (let rep = 0; rep * 8 < eighths; rep++)
+            at.forEach((e, i) => {
+              const k = rep * 8 + e;
+              if (k < eighths) strum(start + k * eighth, true, e === 0 ? 0.85 : 0.65, ((at[i + 1] ?? 8) - e) * eighth * hold);
+            });
           break;
         }
         case 'arp-up':
