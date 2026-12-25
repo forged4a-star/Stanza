@@ -10,6 +10,7 @@
  *  - setlists, videos, cards, kits, band settings: the newer copy wins
  *  - ideas, scraps, versions, history, coach runs, goals, folders, card styles:
  *    combined (nothing is overwritten, nothing is doubled)
+ *  - learning progress and macros: combined, nothing goes backwards
  *  - takes: combined, audio copied when this device doesn't have it
  * Device settings (like a sync server key) are never in the file. The look
  * and screen layout ride along, and are only applied if the person says so.
@@ -20,6 +21,7 @@ import type { Recording, SongDoc } from '../core/model';
 import type { Db, SqlDriver, SqlParam } from '../db/driver';
 import * as repo from '../db/repo';
 import { OPEN_WORLD } from '../db/worlds';
+import { cleanStudio, mergeStudio } from '../core/studio/progress';
 import { extForMime } from '../core/export/projectZip';
 
 export interface SyncBlobs {
@@ -49,6 +51,8 @@ export interface SyncBundle {
   tables: Record<string, Row[]>;
   /** look and screen layout (applied only when asked) */
   prefs: Record<string, unknown> | null;
+  /** learning progress and macros (files from before Learn have none) */
+  studio?: unknown;
   /** recording file name → path inside the zip */
   audio: Record<string, string>;
 }
@@ -108,7 +112,7 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
       audio.set(p, bytes);
     }
   }
-  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, audio: paths };
+  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, studio: await repo.getSetting(db, 'studio', null), audio: paths };
   return { bundle, audio };
 }
 
@@ -289,6 +293,14 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
     // anything in a world this device doesn't have goes to Open World, so it can't vanish
     for (const t of ['songs', 'ideas', 'setlists', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id NOT IN (SELECT id FROM worlds)`, [OPEN_WORLD]);
   });
+  if (bundle.studio) {
+    const mine = cleanStudio(await repo.getSetting<unknown>(db, 'studio', null));
+    const both = mergeStudio(mine, cleanStudio(bundle.studio));
+    if (JSON.stringify(both) !== JSON.stringify(mine)) {
+      await repo.setSetting(db, 'studio', both);
+      r.rowsUpdated++;
+    }
+  }
   return r;
 }
 

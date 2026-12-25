@@ -15,6 +15,7 @@ import { normalizeModules } from '../../core/ui/modules';
 import { sanitizeCustom } from '../../ui/lookCode';
 import { lookById } from '../../ui/looks';
 import { presetById } from '../../ui/presets';
+import { flushStudio, useStudio } from '../../store/studio';
 import { collectSync, describeMerge, mergeSync, packSync, unpackSync } from '../../sync/syncFile';
 
 const blobs = { read: readAudio, write: writeAudioNamed, has: hasAudio };
@@ -46,6 +47,7 @@ export function deviceKind(): string {
 
 export async function makeSyncFile(): Promise<string> {
   await flushSaves();
+  await flushStudio();
   const s = useSettings.getState();
   const prefs = Object.fromEntries(LOOK_KEYS.map((k) => [k, s[k]]));
   const { bundle, audio } = await collectSync(await getDb(), blobs, { device: deviceKind(), prefs });
@@ -69,7 +71,9 @@ export async function openSyncFile(): Promise<string | null> {
   );
   if (!go) return null;
   await flushSaves();
+  await flushStudio();
   const report = await mergeSync(await getDb(), bundle, { audio, blobs });
+  await useStudio.getState().load();
   if (report.prefs) {
     const look = await choose(`Also use the look from your ${bundle.device}?`, [
       { label: 'Yes: same look and screen layout', value: 'yes' },
