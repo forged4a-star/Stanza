@@ -55,11 +55,9 @@ function context(): AudioContext {
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
-export const liveNow = () => context().currentTime;
 export const setLiveInstrument = (i: Instrument) => {
   instrument = i;
 };
-export const liveInstrument = () => instrument;
 
 const safe = (fn: () => void) => {
   try {

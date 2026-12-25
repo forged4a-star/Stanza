@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type FlatListInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Plan } from '../core/studio/plan';
+import { reviewReady } from '../core/studio/review';
 import { streak } from '../core/studio/progress';
 import { LEARN_SCOPE } from '../core/worlds/background';
 import { countsLabel, openedLabel } from '../core/worlds/format';
@@ -155,13 +155,13 @@ function WorldPanel({ height, world, last, onOpen, onPaint }: { height: number; 
 function LearnPanel({ height, onPaint }: { height: number; onPaint: () => void }) {
   const t = useTheme();
   const s = useStudio((x) => x.s);
-  const due = Object.values(s.rev).filter((r) => r.due <= Plan.day()).length;
+  const waiting = reviewReady(s);
   const days = streak(s.days);
   return (
     <Panel height={height} onPress={() => router.push('/learn' as never)} label="Learn" testID="learn-card" corner={<IconButton icon="color-fill-outline" label="Paint Learn" onPress={onPaint} testID="paint-learn" />}>
       <Big>Learn</Big>
       <Text style={{ color: t.textDim, fontSize: font.body }}>Music theory, ear training, and songs worth studying.</Text>
-      {(days > 0 || due > 0) && <Text style={{ color: t.textDim, fontSize: font.body }}>{[days > 0 && `${days} ${days === 1 ? 'day' : 'days'} in a row`, due > 0 && `${due} to review`].filter(Boolean).join(' · ')}</Text>}
+      {(days > 0 || waiting) && <Text style={{ color: t.textDim, fontSize: font.body }}>{[days > 0 && `${days} ${days === 1 ? 'day' : 'days'} in a row`, waiting && 'Today’s review is ready'].filter(Boolean).join(' · ')}</Text>}
     </Panel>
   );
 }

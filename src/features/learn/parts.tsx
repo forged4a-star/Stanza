@@ -1,9 +1,10 @@
 /** Pieces every Learn page is made of. */
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
-import { router } from 'expo-router';
+import { useCallback } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { playPhrase } from '../../audio/live';
+import { playPhrase, stopPhrase } from '../../audio/live';
 import { rich } from '../../core/studio/content';
 import type { Phrase } from '../../core/studio/phrase';
 import { Icon, IconButton, pageStyle, Row } from '../../ui/kit';
@@ -42,6 +43,8 @@ export function Rich({ html, style, testID }: { html: string; style?: TextStyle;
 export function LearnPage({ title, right, children, testID, scroll, home = '/learn' }: { title: string; home?: string; right?: ReactNode; children: ReactNode; testID: string; scroll?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  // nothing keeps sounding on the page after this one
+  useFocusEffect(useCallback(() => stopPhrase, []));
   return (
     <View style={[pageStyle(t), { paddingTop: insets.top }]} testID={testID}>
       <Row style={{ paddingHorizontal: space.xs, minHeight: 56 }}>

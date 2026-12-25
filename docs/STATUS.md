@@ -10,6 +10,36 @@ Playwright). iOS and Android native projects are generated with
 environment has no macOS/Xcode and cannot download the Android SDK. Anything
 that only exists natively is marked *not run on a device*.
 
+## Version 2 — one app (Dec 25)
+
+Stanza and the piano chord macro app merged into one. The list of every feature
+of both, and what each overlap became, is in
+`docs/superpowers/specs/2026-12-25-one-app-feature-map.md`.
+
+### Works (tested)
+- **Worlds**: edge-to-edge pages, each world with its own background (ready-made,
+  your colours, or a photo). A world's page holds its songs, stories, comics and
+  cast. Libraries from 1.1 upgrade in place (`src/db/upgrade.test.ts`).
+- **Piano** on every music screen: hold, slide, octave, chord names, staff,
+  macros, record what you play into a section's melody.
+- **Play**: pads for every chord of a key, a chord loop, scales, a loop grid.
+  Any of them can be kept as a song.
+- **Learn**: 44 lessons, 9 ear training exercises, a daily review spaced 1, 3, 7,
+  16 and 35 days, tips, glossary, and the Study shelf.
+- **One of each**: song (with repeats and feel), chord picker, progression list,
+  rhythm list, sound list, share code (`STZ1.`), search, progress page and
+  streak, daily card, Appearance page. Codes from both older apps still open.
+- Sync files and the sync server carry macros, lesson progress and backgrounds.
+
+### Removed on purpose
+Interface styles, the looks gallery and the layout screen (now: backgrounds,
+light/dark, accent, type, and which tools show, all in Appearance).
+
+### Limits
+- Not run on a phone here: the piano's touch delay and sound on a device.
+- Progress in the old chord app has no export that this app can read. A code
+  with a `p` field is accepted, but the old app would need an update to make one.
+
 ## Phase 1 — data model, lyric editor, capture, library, export
 
 ### Works (tested)
