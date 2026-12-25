@@ -6,7 +6,6 @@ import { DRILLS } from '../../core/studio/drills';
 import { streak } from '../../core/studio/progress';
 import { reviewDone, reviewPlan } from '../../core/studio/review';
 import { LearnPage } from '../../features/learn/parts';
-import { TipCard, todaysTip } from '../../features/learn/TipCard';
 import { useStudio } from '../../store/studio';
 import { Button, cardStyle, Chip, Icon, IconButton, ListItem } from '../../ui/kit';
 import { displayText, font, space, useTheme } from '../../ui/theme';
@@ -27,7 +26,7 @@ export default function Learn() {
         <View style={{ height: 6, width: `${(100 * done) / LESSONS.length}%`, backgroundColor: t.accent }} />
       </View>
       <Text style={{ color: t.textDim, fontSize: font.body }}>
-        {done} of {LESSONS.length} lessons finished{days > 1 ? ` · ${days} days in a row` : ''}
+        {done} of {LESSONS.length} lessons finished{days > 1 ? ` · ${days} days of practice in a row` : ''}
       </Text>
       <Button kind="primary" icon="play" title={done === LESSONS.length ? 'Read again' : done ? 'Continue' : 'Start'} onPress={() => go(`/learn/lesson/${next.id}`)} testID="learn-continue" />
 
@@ -48,8 +47,6 @@ export default function Learn() {
           <Chip key={d.id} label={d.name} onPress={() => go(`/learn/ear?drill=${d.id}`)} testID={`learn-ear-${d.id}`} />
         ))}
       </View>
-
-      <TipCard tip={todaysTip()} today />
 
       {UNITS.map(([name, about], u) => (
         <View key={name} style={{ marginTop: space.md }}>
@@ -77,6 +74,7 @@ export default function Learn() {
         <ListItem icon="school-outline" title="Study shelf" subtitle="Paste a song you admire and see how it is built" onPress={() => go('/study')} testID="learn-study" />
         <ListItem icon="book-outline" title="Glossary" subtitle="Every term in plain words" onPress={() => go('/learn/glossary')} testID="learn-glossary" />
         <ListItem icon="bulb-outline" title="Tips" subtitle="For practice, writing and listening" onPress={() => go('/learn/tips')} testID="learn-tips" />
+        <ListItem icon="stats-chart-outline" title="Your progress" subtitle="Practice, accuracy and writing in one place" onPress={() => go('/progress')} testID="learn-progress" />
       </View>
     </LearnPage>
   );

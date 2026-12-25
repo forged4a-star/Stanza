@@ -32,7 +32,10 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       // the idea card is off in the calm Songs list: turn it on first
       await showModules(page, BASE, [['library.controls', 'idea']]);
       await page.goto(BASE + '/library');
-      await id('idea-card').waitFor({ timeout: 30000 });
+      // the daily card is a tip every other day; the idea is one tap away
+      await page.getByTestId('idea-card').or(page.getByTestId('tip-today')).first().waitFor({ timeout: 30000 });
+      if (await page.getByTestId('daily-idea').count()) await id('daily-idea').click();
+      await id('idea-card').waitFor();
       assert.ok((await id('idea-text').innerText()).length > 20);
       await id('idea-hide').click();
       await page.waitForTimeout(300);
@@ -52,7 +55,10 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       await id('toggle-daily-idea').click(); // on again, clears "not today"
       await page.waitForTimeout(500);
       await page.goto(BASE + '/library');
-      await id('idea-card').waitFor({ timeout: 30000 });
+      // the daily card is a tip every other day; the idea is one tap away
+      await page.getByTestId('idea-card').or(page.getByTestId('tip-today')).first().waitFor({ timeout: 30000 });
+      if (await page.getByTestId('daily-idea').count()) await id('daily-idea').click();
+      await id('idea-card').waitFor();
       await id('idea-start').click();
       await id('lyric-page').waitFor({ timeout: 30000 });
     });

@@ -105,18 +105,20 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       await id('strum-share').click();
       await page.waitForTimeout(300);
       const code = await page.evaluate(() => navigator.clipboard.readText());
-      assert.match(code, /^stanza-strum\/1\/e\/n\/D-D-----\/Share_me~[0-9a-z]$/);
+      assert.match(code, /^STZ1\.[\w-]+\.[0-9a-z]+~$/);
       await id('strum-save').click();
       await page.waitForTimeout(500);
       await id('import-strum').scrollIntoViewIfNeeded();
       await id('import-strum').click();
       await id('dialog-input').fill(`try this ${code} !!`);
       await id('dialog-ok').click();
+      await page.waitForTimeout(300);
+      await id('dialog-ok').click(); // adds what the code holds
       await page.waitForTimeout(500);
       assert.equal(await page.locator('[data-testid="custom-Share me"]').count(), 2);
       // a damaged code is refused with a reason, not added
       await id('import-strum').click();
-      await id('dialog-input').fill(code.replace('D-D', 'U-U'));
+      await id('dialog-input').fill(code.slice(0, 40) + (code[40] === 'x' ? 'y' : 'x') + code.slice(41));
       await id('dialog-ok').click();
       await page.waitForTimeout(500);
       assert.equal(await page.locator('[data-testid="custom-Share me"]').count(), 2);
@@ -161,7 +163,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
 
     await check('writing stats and the ring on the song list', async () => {
       await page.waitForTimeout(4600); // stats are written to the device a few seconds after the last edit
-      await page.goto(BASE + '/settings');
+      await page.goto(BASE + '/progress');
       await id('writing-stats').waitFor({ timeout: 30000 });
       assert.match(await id('stat-lines').innerText(), /\d+ lines? written, \d+ sent to the scrapyard/);
       const written = Number((await id('stat-lines').innerText()).match(/(\d+) lines? written/)[1]);

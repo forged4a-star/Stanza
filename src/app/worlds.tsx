@@ -180,6 +180,7 @@ function MorePanel({ height, onNew }: { height: number; onNew: () => void }) {
       {row('search', 'Search everything', () => router.push('/search' as never), 'worlds-find')}
       {row('bulb-outline', 'Ideas', () => router.push('/inbox'), 'worlds-ideas')}
       {row('musical-notes-outline', 'Play the piano', () => router.push('/play' as never), 'worlds-play')}
+      {row('stats-chart-outline', 'Your progress', () => router.push('/progress' as never), 'worlds-progress')}
       {row('color-palette-outline', 'Appearance', () => router.push('/appearance'), 'worlds-appearance')}
       {row('settings-outline', 'Settings', () => router.push('/settings'), 'worlds-settings')}
     </Panel>

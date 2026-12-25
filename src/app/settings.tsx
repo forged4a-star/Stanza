@@ -6,7 +6,6 @@ import { dumpLibrary } from '../db/repo';
 import { getDb } from '../db/client';
 import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
-import { WritingStats } from '../features/stats/WritingStats';
 import { askText, toast } from '../ui/Dialogs';
 import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
 import { VolumeSlider } from '../features/chords/VolumeSlider';
@@ -31,7 +30,7 @@ export default function SettingsScreen() {
       </Row>
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
         <ListItem icon="color-palette-outline" title="Appearance" subtitle="Backgrounds, light or dark, accent, type, and which tools show" onPress={() => router.push('/appearance')} testID="open-appearance" />
-        <ToggleRow label="Idea of the day" hint="A writing prompt on the song list. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
+        <ToggleRow label="Daily card" hint="A writing prompt one day, a practice tip the next. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Lyric cards</SectionTitle>
           <Field label="Artist name on cards" value={s.artistName} onChangeText={(v) => s.setLive({ artistName: v })} placeholder="e.g. Sam Rivers" testID="settings-artist" />
@@ -53,7 +52,7 @@ export default function SettingsScreen() {
           </Text>
           <AudioInfo />
         </View>
-        <WritingStats />
+        <ListItem icon="stats-chart-outline" title="Your progress" subtitle="Writing, practice and your streak" onPress={() => router.push('/progress' as never)} testID="open-progress" />
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Help from the app</SectionTitle>
           <Text style={{ color: t.textDim, fontSize: font.small, lineHeight: 19 }}>

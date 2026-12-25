@@ -108,6 +108,13 @@ const plain = (h) => h.replace(/<\/?(b|em)>/g, '').replace(/&amp;/g, '&').replac
       await id('hit-term-Cadence').click();
       await id('lesson-title').waitFor();
     });
+    await check('one progress page holds writing and practice, with one streak', async () => {
+      await page.goto(BASE + '/progress');
+      await id('writing-stats').waitFor();
+      await page.waitForFunction(() => /1 day/.test(document.querySelector('[data-testid="stat-streak"]')?.textContent ?? ''));
+      assert.match(await id('stat-lessons').innerText(), /1 of 44/);
+      await shot('progress');
+    });
     assert.deepEqual(errors, []);
     console.log('learn: all passed');
   } catch (e) {

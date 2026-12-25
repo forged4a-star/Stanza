@@ -267,7 +267,7 @@ export function ChordPicker() {
           </>
         )}
         <Row style={{ marginTop: space.sm }}>
-          <Chip label={slashMode ? 'Done with bass' : bass !== null ? `Bass: ${noteName(bass, flats)}` : '/ Slash bass'} selected={slashMode} onPress={() => setSlashMode(!slashMode)} testID="slash-mode" />
+          <Chip label={slashMode ? 'Done with bass' : bass !== null ? `Bass: ${noteName(bass, flats)}` : 'Another bass note'} selected={slashMode} onPress={() => setSlashMode(!slashMode)} testID="slash-mode" />
           {bass !== null && <Chip label="No slash" onPress={() => tweak(root, quality, null)} />}
         </Row>
         <SectionTitle>Type</SectionTitle>

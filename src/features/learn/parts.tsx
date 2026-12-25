@@ -39,13 +39,13 @@ export function Rich({ html, style, testID }: { html: string; style?: TextStyle;
   );
 }
 
-export function LearnPage({ title, right, children, testID, scroll }: { title: string; right?: ReactNode; children: ReactNode; testID: string; scroll?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
+export function LearnPage({ title, right, children, testID, scroll, home = '/learn' }: { title: string; home?: string; right?: ReactNode; children: ReactNode; testID: string; scroll?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[pageStyle(t), { paddingTop: insets.top }]} testID={testID}>
       <Row style={{ paddingHorizontal: space.xs, minHeight: 56 }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn' as never))} testID="learn-back" />
+        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(home as never))} testID="learn-back" />
         <Text style={[{ color: t.text, flex: 1 }, displayText(t, 24)]} numberOfLines={1} accessibilityRole="header">
           {title}
         </Text>
