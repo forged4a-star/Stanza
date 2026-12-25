@@ -1,5 +1,5 @@
 /**
- * The song screen's layout: a tab bar along the bottom (Write, Music, Takes,
+ * The song screen's layout: a floating row of tabs (Write, Music, Takes,
  * Shape, Song), a row of writing tools on the Write tab, and the headers that
  * sit on top of the Takes and Shape pages.
  */
@@ -34,7 +34,7 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
   const tabs = SONG_TABS.filter((x) => shown.includes(x.id) || x.id === tab).sort((a, b) => order(shown, a.id) - order(shown, b.id));
   return (
     <View
-      style={[styles.bar, { backgroundColor: alpha(t.surface, 0.98), borderTopColor: t.border, paddingBottom: bottomInset }, { boxShadow: '0 -6px 24px rgba(0,0,0,0.18)' } as object]}
+      style={[styles.bar, { backgroundColor: t.surface2, marginBottom: bottomInset + space.sm }]}
       accessibilityRole="tablist"
       testID="song-tabs"
     >
@@ -198,7 +198,7 @@ export function useCardLabel() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  bar: { flexDirection: 'row', marginHorizontal: space.md, marginTop: space.xs, paddingHorizontal: space.sm, borderRadius: 34, maxWidth: 520, width: '94%', alignSelf: 'center' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: TAP + 8 },
   pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -2, right: 6, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },

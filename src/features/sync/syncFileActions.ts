@@ -9,33 +9,26 @@ import { pickFile, shareFile } from '../../platform/share';
 import { flushSaves } from '../../store/song';
 import { useSettings, type Settings } from '../../store/settings';
 import { choose, confirm } from '../../ui/Dialogs';
-import { normalizeHome } from '../../core/home/blocks';
 import { normalizeLibraryPrefs } from '../../core/library/view';
 import { normalizeModules } from '../../core/ui/modules';
-import { sanitizeCustom } from '../../ui/lookCode';
-import { lookById } from '../../ui/looks';
-import { presetById } from '../../ui/presets';
+import { cleanTweaks } from '../../ui/tweaks';
+import { useBackgrounds } from '../../store/backgrounds';
 import { flushStudio, useStudio } from '../../store/studio';
 import { collectSync, describeMerge, mergeSync, packSync, unpackSync } from '../../sync/syncFile';
 
 const blobs = { read: readAudio, write: writeAudioNamed, has: hasAudio };
 
 /** the look and the screen layout: what "use this device's look" copies */
-const LOOK_KEYS = ['preset', 'theme', 'look', 'custom', 'palette', 'modules', 'home', 'library', 'navLabels', 'startScreen'] as const satisfies readonly (keyof Settings)[];
+const LOOK_KEYS = ['theme', 'custom', 'palette', 'modules', 'library'] as const satisfies readonly (keyof Settings)[];
 
 /** the other device's look, with the same checks a normal start-up applies */
 export function cleanLook(p: Record<string, unknown>): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') out.theme = p.theme;
-  if (typeof p.look === 'string') out.look = lookById(p.look).id;
-  if (typeof p.preset === 'string') out.preset = presetById(p.preset).id;
-  if ('custom' in p) out.custom = sanitizeCustom(p.custom);
+  if ('custom' in p) out.custom = cleanTweaks(p.custom);
   if (p.palette === 'calm' || p.palette === 'vivid' || p.palette === 'colorblind') out.palette = p.palette;
   if ('modules' in p) out.modules = normalizeModules(p.modules);
-  if ('home' in p) out.home = normalizeHome(p.home);
   if ('library' in p) out.library = normalizeLibraryPrefs(p.library);
-  if (typeof p.navLabels === 'boolean') out.navLabels = p.navLabels;
-  if (p.startScreen === 'home' || p.startScreen === 'write') out.startScreen = p.startScreen;
   return out;
 }
 
@@ -74,9 +67,10 @@ export async function openSyncFile(): Promise<string | null> {
   await flushStudio();
   const report = await mergeSync(await getDb(), bundle, { audio, blobs });
   await useStudio.getState().load();
+  await useBackgrounds.getState().load();
   if (report.prefs) {
-    const look = await choose(`Also use the look from your ${bundle.device}?`, [
-      { label: 'Yes: same look and screen layout', value: 'yes' },
+    const look = await choose(`Also use the type and tools from your ${bundle.device}?`, [
+      { label: 'Yes: same accent, type and tools', value: 'yes' },
       { label: 'No, keep this device as it is', value: 'no' },
     ]);
     if (look === 'yes') {

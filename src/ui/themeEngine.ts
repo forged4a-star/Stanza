@@ -1,34 +1,43 @@
 /**
- * Turns a look plus a person's tweaks into the theme the app draws with.
- * No React in here, so it can be tested on its own.
+ * Turns a background (plus the person's accent and type) into the theme the
+ * whole app draws with. No React in here, so it can be tested on its own.
  */
-import { alpha, ensureContrast, isHex, mix, readableOn, shiftHue, toHex, parseHex } from './color';
+import { presetOf, type Background, type SceneId } from '../core/worlds/background';
+import { alpha, contrast, fromHsl, mix, shiftHue, toHsl } from './color';
 import { FONT_FAMILIES } from './fontFamilies';
-import { lookById, type BgStyle, type Density, type Look, type LookCustom, type SurfaceStyle } from './looks';
-import { presetById, type Halftone, type PresetLayout, type ShadowKind, type SpaceAccents } from './presets';
+import type { Tweaks } from './tweaks';
 
 export type PaletteName = 'calm' | 'vivid' | 'colorblind';
 
-/** What the interface preset sets beyond colours: layouts, rules, texture. Legacy keeps today's shapes. */
+/** Labels, lines and the colours of the three kinds of work. */
 export interface PresetInfo {
-  id: string;
-  legacy: boolean;
-  layout: PresetLayout;
-  /** rule and border weight in px */
+  /** border weight in px */
   line: number;
-  shadow: ShadowKind;
-  halftone: Halftone;
-  /** the typeface for small labels (undefined = system font) */
+  /** the typeface for small labels */
   labelFont?: string;
   labelFontBold?: string;
-  spaces: SpaceAccents;
-  /** the accent as text or a thin line: readable on the page even when the accent itself is pale */
+  spaces: { songs: string; story: string; comics: string };
+  /** the accent as text or a thin line */
   ink: string;
+}
+
+/** What the backdrop draws, and every colour text may sit on because of it. */
+export interface PageInfo {
+  from: string;
+  to: string;
+  scene: SceneId;
+  /** scene colours, back to front */
+  layers: string[];
+  photo: string | null;
+  /** laid over a photo so that text can be read on any picture */
+  scrim: { color: string; opacity: number } | null;
+  behind: string[];
 }
 
 export interface Theme {
   dark: boolean;
   preset: PresetInfo;
+  page: PageInfo;
   bg: string;
   surface: string;
   surface2: string;
@@ -48,22 +57,13 @@ export interface Theme {
   /** stronger variant of each palette colour, for text/underlines */
   paletteInk: string[];
   chord: string;
-  // ---- the look
-  lookId: string;
   accent2: string;
-  /** the fill for primary buttons and highlights (one flat colour unless gradient is chosen) */
+  /** the fill for primary buttons and highlights */
   gradient: string;
-  flat: boolean;
-  /** soft background gradient for whole screens (undefined for a flat background) */
-  pageGradient: string | undefined;
-  bgStyle: BgStyle;
-  surfaceStyle: SurfaceStyle;
-  density: Density;
-  /** corner radii, already scaled to the chosen roundness */
+  /** corner radii */
   r: { sm: number; md: number; lg: number; xl: number; pill: number };
-  /** scale a spacing value for the chosen density */
+  /** scale a spacing value */
   sp: (n: number) => number;
-  /** soft elevation for panels (none on dark looks, where borders do the work) and a coloured glow for primary actions */
   shadow: { card: string | undefined; glow: string };
   /** heading and lyric typefaces (undefined = system font) */
   fonts: { display?: string; displayBold?: string; lyric?: string; lyricBold?: string };
@@ -93,135 +93,113 @@ const INK: Record<PaletteName, string[]> = {
   colorblind: ['#b37a00', '#2e86b8', '#00785a', '#8a8200', '#005a8c', '#a84a00', '#a35a86', '#6e6e6e'],
 };
 
-const DENSITY: Record<Density, number> = { compact: 0.84, comfortable: 1, roomy: 1.16 };
-
 export const LYRIC_SIZE = { min: 15, max: 30, default: 19 };
 export const LINE_SPACING = { min: 1.25, max: 1.95, default: 1.55 };
+/** the least a photo is covered: white text stays readable on a white picture */
+const MIN_SCRIM = 0.62;
+const MIN = 4.6;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-const normHex = (h: string) => toHex(parseHex(h));
+const worst = (c: string, behind: string[]) => Math.min(...behind.map((b) => contrast(c, b)));
 
-/** The old interface: a look, light or dark, and every tweak. */
-export function resolveTheme(lookId: string, dark: boolean, custom: LookCustom = {}, palette: PaletteName = 'calm'): Theme {
-  const t = themeFromLook(lookById(lookId), dark, custom, palette);
-  t.preset = {
-    id: 'legacy',
-    legacy: true,
-    layout: { worlds: 'cards', worldHome: 'tiles', lists: 'cards', bar: 'full' },
-    line: 1,
-    shadow: 'soft',
-    halftone: 'off',
-    spaces: { songs: t.accent, story: t.accent, comics: t.accent },
-    ink: t.accent,
-  };
-  return t;
+/** Move a colour toward the text side until it reads on everything behind it. */
+function legible(fg: string, behind: string[], light: boolean): string {
+  if (worst(fg, behind) >= MIN) return fg;
+  const [h, s, l] = toHsl(fg);
+  for (let i = 1; i <= 40; i++) {
+    const next = fromHsl(h, s, clamp(l + (light ? 1 : -1) * i * 0.025, 0, 1));
+    if (worst(next, behind) >= MIN) return next;
+  }
+  return light ? '#ffffff' : '#000000';
 }
 
-/** The theme for an interface preset. Legacy goes through the looks; other presets fix their own structure and take only accent and type tweaks. */
-export function resolveAppTheme(presetId: string, lookId: string, dark: boolean, custom: LookCustom = {}, palette: PaletteName = 'calm'): Theme {
-  const p = presetById(presetId);
-  if (p.legacy) return resolveTheme(lookId, dark, custom, palette);
-  const look: Look = {
-    id: p.id,
-    name: p.name,
-    blurb: p.blurb,
-    dark: p.colors,
-    light: p.colors,
-    radius: p.radius,
-    density: 'comfortable',
-    lyricFont: p.lyricFont,
-    displayFont: p.displayFont,
-    bgStyle: 'solid',
-    surfaceStyle: 'outline',
-  };
-  const kept: LookCustom = { accent: custom.accent, lyricFont: custom.lyricFont, displayFont: custom.displayFont, lyricSize: custom.lyricSize, lineSpacing: custom.lineSpacing };
-  for (const k of Object.keys(kept) as (keyof LookCustom)[]) if (kept[k] === undefined) delete kept[k];
-  const t = themeFromLook(look, p.dark, kept, palette);
-  const sq = p.radius <= 0.05;
-  if (sq) t.r = { sm: 2, md: 2, lg: 3, xl: 4, pill: 3 };
-  t.shadow = {
-    card: p.shadow === 'none' ? undefined : p.shadow === 'offset' ? `4px 4px 0 ${p.colors.text}` : `0 6px 20px ${alpha('#000000', 0.28)}`,
-    glow: 'none',
-  };
-  const lf = FONT_FAMILIES[p.labelFont];
-  const songs = kept.accent ? t.accent : p.spaces.songs;
-  t.preset = {
-    id: p.id,
-    legacy: false,
-    layout: p.layout,
-    line: p.line,
-    shadow: p.shadow,
-    halftone: p.halftone,
-    labelFont: lf.regular,
-    labelFontBold: lf.bold,
-    ink: ensureContrast(t.accent, t.bg, 4.5),
-    spaces: { songs: ensureContrast(songs, t.bg, 4.5), story: ensureContrast(p.spaces.story, t.bg, 4.5), comics: ensureContrast(p.spaces.comics, t.bg, 4.5) },
-  };
-  return t;
-}
+export function themeFromBackground(bg: Background, wantDark: boolean, custom: Tweaks = {}, palette: PaletteName = 'calm'): Theme {
+  const p = bg.kind === 'preset' ? presetOf(bg.id) : null;
+  let from: string;
+  let to: string;
+  if (p) [from, to] = wantDark ? p.dark : p.light;
+  else if (bg.kind === 'color') [from, to] = [bg.color, bg.color2 ?? bg.color];
+  else {
+    const tone = bg.kind === 'photo' ? bg.color : undefined;
+    from = mix(wantDark ? '#0b0c10' : '#ffffff', tone ?? (wantDark ? '#0b0c10' : '#ffffff'), 0.08);
+    to = from;
+  }
+  // white text on dark colours, black on light ones; a colour in the middle needs pure black or white
+  const light = contrast('#ffffff', from) >= contrast('#000000', from);
+  const pure = light ? '#ffffff' : '#000000';
+  const away = light ? '#000000' : '#ffffff';
+  // the second colour may not fight the text either
+  for (let i = 0; i < 40 && contrast(pure, to) < 5.2 && contrast(pure, to) < contrast(pure, from); i++) to = mix(to, from, 0.12);
+  if (contrast(pure, to) < 4.6) to = from;
+  const room = Math.min(contrast(pure, from), contrast(pure, to));
+  /** a shade near `c`: toward the text when there is contrast to spare, away from it when there isn't */
+  const shade = (c: string, k: number) => (room > 9 ? mix(c, pure, k) : mix(c, away, k * 1.4));
 
-function themeFromLook(look: Look, dark: boolean, custom: LookCustom, palette: PaletteName): Theme {
-  const c = dark ? look.dark : look.light;
-  const customAccent = custom.accent && isHex(custom.accent) ? normHex(custom.accent.startsWith('#') ? custom.accent : '#' + custom.accent) : null;
-  const accent = customAccent ?? c.accent;
-  const accent2 = customAccent ? shiftHue(customAccent, 28) : c.accent2;
-  const bgStyle = custom.bgStyle ?? look.bgStyle;
-  const flat = custom.fill !== 'gradient';
-  const surfaceStyle = custom.surfaceStyle ?? look.surfaceStyle;
-  const density = custom.density ?? look.density;
-  const k = DENSITY[density];
+  const photo = bg.kind === 'photo' ? bg.photo : null;
+  const scrim = bg.kind === 'photo' ? { color: from, opacity: MIN_SCRIM + (0.94 - MIN_SCRIM) * bg.dim } : null;
+  const scene: SceneId = bg.kind === 'photo' ? 'none' : (bg.scene ?? p?.scene ?? 'none');
+  const own = p && (light ? p.accent : p.accentLight);
+  const tint = own ?? shiftHue(from, 24);
+  const layers = scene === 'none' ? [] : [0.05, 0.08, 0.11].map((k) => shade(mix(to, tint, room > 9 ? k : 0), k));
+  const behind = [from, to, ...layers, ...(scrim ? ['#ffffff', '#000000'].map((px) => mix(px, scrim.color, scrim.opacity)) : [])];
 
-  const rad = clamp(custom.radius ?? look.radius, 0, 1);
-  const r = { sm: Math.round(4 + 8 * rad), md: Math.round(6 + 14 * rad), lg: Math.round(10 + 20 * rad), xl: Math.round(14 + 28 * rad), pill: 999 };
+  // light panels are paler than the page; on white itself they are a touch darker
+  const pale = !light && contrast(from, '#ffffff') > 1.08;
+  const surface = pale ? mix(from, '#ffffff', 0.6) : shade(from, 0.07);
+  const surface2 = pale ? mix(from, '#ffffff', 0.32) : shade(from, 0.12);
+  const all = [...behind, surface, surface2];
+  const text = worst(light ? '#f7f5f2' : '#17151a', all) >= 7 ? (light ? '#f7f5f2' : '#17151a') : pure;
+  const ink = (c: string) => legible(c, all, light);
+  const textDim = ink(mix(text, from, 0.28));
+  const textFaint = ink(mix(text, from, 0.42));
 
-  const lyricKey = custom.lyricFont ?? look.lyricFont;
-  const displayKey = custom.displayFont ?? look.displayFont;
-  const lf = FONT_FAMILIES[lyricKey];
-  const df = FONT_FAMILIES[displayKey];
-  const baseSize = clamp(custom.lyricSize ?? LYRIC_SIZE.default, LYRIC_SIZE.min, LYRIC_SIZE.max);
-  const fontSize = Math.round(baseSize * lf.scale * 10) / 10;
+  const accent = ink(custom.accent ?? own ?? fromHsl(toHsl(from)[0] + 165, 0.85, light ? 0.68 : 0.36));
+  const accentText = contrast(accent, '#16151a') >= contrast(accent, '#ffffff') ? (contrast(accent, '#16151a') >= 4.5 ? '#16151a' : '#000000') : '#ffffff';
+  const hue = (h: number) => ink(fromHsl(h, 0.7, light ? 0.72 : 0.34));
+  const marks = (light ? PALETTES[palette].dark : PALETTES[palette].light).map((c) => (contrast(text, c) >= MIN ? c : legibleFill(c, text, light)));
+
+  const lf = FONT_FAMILIES[custom.lyricFont ?? 'sans'];
+  const df = FONT_FAMILIES[custom.displayFont ?? 'grotesk'];
+  const label = FONT_FAMILIES.grotesk;
+  const fontSize = Math.round(clamp(custom.lyricSize ?? LYRIC_SIZE.default, LYRIC_SIZE.min, LYRIC_SIZE.max) * lf.scale * 10) / 10;
   const lineHeight = Math.round(fontSize * clamp(custom.lineSpacing ?? LINE_SPACING.default, LINE_SPACING.min, LINE_SPACING.max));
 
   return {
-    dark,
-    // filled in by resolveTheme / resolveAppTheme
-    preset: undefined as unknown as PresetInfo,
-    bg: c.bg,
-    surface: c.surface,
-    surface2: c.surface2,
-    border: c.border,
-    text: c.text,
-    textDim: c.textDim,
-    textFaint: c.textFaint,
+    dark: light,
+    page: { from, to, scene, layers, photo, scrim, behind },
+    preset: { line: 1, labelFont: label.regular, labelFontBold: label.bold, ink: accent, spaces: { songs: accent, story: hue(38), comics: hue(330) } },
+    bg: from,
+    surface,
+    surface2,
+    border: mix(from, text, light ? 0.2 : 0.18),
+    text,
+    textDim,
+    textFaint,
     accent,
-    accentText: readableOn(accent),
-    danger: c.danger,
-    warn: c.warn,
-    ok: c.ok,
-    record: c.record,
-    backdrop: dark ? 'rgba(0,0,0,0.6)' : 'rgba(20,18,15,0.38)',
-    palette: dark ? PALETTES[palette].dark : PALETTES[palette].light,
-    paletteInk: dark ? PALETTES[palette].light : INK[palette],
-    // chords are text on the page background, so they must stay readable whatever accent was chosen
-    chord: ensureContrast(customAccent ?? c.chord, c.bg, 4.5),
-    lookId: look.id,
-    accent2,
-    // calm by default: one flat colour; the two-colour gradient is opt-in
-    gradient: flat ? `linear-gradient(${accent}, ${accent})` : `linear-gradient(135deg, ${accent} 0%, ${accent2} 100%)`,
-    pageGradient: bgStyle === 'glow' ? `linear-gradient(180deg, ${mix(c.bg, accent, dark ? 0.15 : 0.1)} 0%, ${c.bg} 44%)` : undefined,
-    flat,
-    bgStyle,
-    surfaceStyle,
-    density,
-    r,
-    shadow: {
-      card: dark ? undefined : `0 4px 16px ${alpha('#2a2418', 0.07)}`,
-      glow: flat ? 'none' : `0 6px 20px ${alpha(accent, dark ? 0.32 : 0.26)}`,
-    },
-    sp: (n: number) => Math.round(n * k),
+    accentText,
+    danger: hue(4),
+    warn: hue(42),
+    ok: hue(145),
+    record: '#e5484d',
+    backdrop: light ? 'rgba(0,0,0,0.6)' : 'rgba(20,18,15,0.38)',
+    palette: marks,
+    paletteInk: light ? PALETTES[palette].light : INK[palette],
+    chord: accent,
+    accent2: shiftHue(accent, 28),
+    gradient: `linear-gradient(${accent}, ${accent})`,
+    r: { sm: 8, md: 14, lg: 22, xl: 32, pill: 999 },
+    sp: (n: number) => n,
+    shadow: { card: undefined, glow: 'none' },
     fonts: { display: df.regular, displayBold: df.bold, lyric: lf.regular, lyricBold: lf.bold },
     lyric: { fontFamily: lf.regular, fontSize, lineHeight },
   };
+}
+
+/** a highlight fill behind text: darker under white text, lighter under black */
+function legibleFill(c: string, text: string, light: boolean): string {
+  let out = c;
+  for (let i = 0; i < 40 && contrast(text, out) < MIN; i++) out = mix(out, light ? '#000000' : '#ffffff', 0.08);
+  return out;
 }
 
 export { alpha };

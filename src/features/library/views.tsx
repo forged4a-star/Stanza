@@ -9,7 +9,7 @@ import type { Folder } from '../../core/model';
 import { songProgress } from '../../core/song/progress';
 import type * as repo from '../../db/repo';
 import { Chip, Icon, Row, cardStyle, type IconName } from '../../ui/kit';
-import { ACCENT_SWATCHES } from '../../ui/looks';
+import { ACCENT_SWATCHES } from '../../ui/tweaks';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { displayText, font, space, useTheme } from '../../ui/theme';
 

@@ -1,6 +1,7 @@
-/** Home: the writer's dashboard of blocks. */
-import { HomeScreen } from '../features/home/HomeScreen';
+/** The page of the world in use. */
+import { Redirect } from 'expo-router';
+import { useWorldId } from '../store/world';
 
 export default function Home() {
-  return <HomeScreen />;
+  return <Redirect href={`/world/${useWorldId()}`} />;
 }

@@ -14,13 +14,12 @@ import { songProgress } from '../core/song/progress';
 import { askText, choose, confirm, toast } from '../ui/Dialogs';
 import { ProgressRing } from '../ui/ProgressRing';
 import { Chip, Empty, Icon, IconButton, Row, pageStyle, cardStyle } from '../ui/kit';
-import { ACCENT_SWATCHES } from '../ui/looks';
+import { ACCENT_SWATCHES } from '../ui/tweaks';
 import { displayText, font, radius, space, TAP, useTheme } from '../ui/theme';
 import { groupSongs, nextStatus, sortSongs, type LibraryPrefs, type SavedView } from '../core/library/view';
 import { newId } from '../core/util/id';
 import { SongBoard, SongGrid, Shelves, ViewBar } from '../features/library/views';
 import { useSettings } from '../store/settings';
-import { AppNav } from '../ui/AppNav';
 import { MoreButton, MoreSheet, useSlot } from '../ui/modules';
 import { currentWorldId } from '../store/world';
 
@@ -352,7 +351,7 @@ export default function Library() {
           <Text style={{ color: t.accentText, fontWeight: '700' }}>New song</Text>
         </Pressable>
       </View>
-      <MoreSheet visible={more} onClose={() => setMore(false)} slots={['library.controls', 'app.nav']} empty={!lc.hidden.length}>
+      <MoreSheet visible={more} onClose={() => setMore(false)} slots={['library.controls']} empty={!lc.hidden.length}>
         {lc.hidden.map((x) =>
           x === 'idea' ? (
             <IdeaCard key={x} onStart={() => (setMore(false), void newSong())} />
@@ -367,7 +366,6 @@ export default function Library() {
           )
         )}
       </MoreSheet>
-      <AppNav active="songs" />
     </View>
   );
 }

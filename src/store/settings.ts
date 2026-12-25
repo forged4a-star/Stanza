@@ -3,24 +3,19 @@ import { create } from 'zustand';
 import { DEFAULT_SOUND_SETTINGS, type SoundMode } from '../core/phonetics/sound';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
-import { DEFAULT_LOOK, lookById, type LookCustom } from '../ui/looks';
-import { sanitizeCustom } from '../ui/lookCode';
-import { presetById, START_PRESET } from '../ui/presets';
+import { cleanTweaks, type Tweaks } from '../ui/tweaks';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export type { PaletteName } from '../ui/themeEngine';
 import type { PaletteName } from '../ui/themeEngine';
-import { DEFAULT_HOME, normalizeHome, type HomeLayout } from '../core/home/blocks';
 import { defaultModules, normalizeModules, type ModulesLayout } from '../core/ui/modules';
-import { normalizeSpace, OPEN_WORLD_ID, type Space } from '../core/worlds/resolve';
+import { OPEN_WORLD_ID } from '../core/worlds/resolve';
 import { DEFAULT_LIBRARY, normalizeLibraryPrefs, type LibraryPrefs } from '../core/library/view';
 
 export interface Settings {
   theme: ThemePref;
-  /** the visual style (see ui/looks.ts) */
-  look: string;
-  /** a person's tweaks on top of the look */
-  custom: LookCustom;
+  /** accent and type, on top of each world's background */
+  custom: Tweaks;
   /** margin: syllable counts per line */
   showSyllables: boolean;
   /** dots under strong/weak syllables */
@@ -82,33 +77,20 @@ export interface Settings {
   handle: string;
   /** favourite lyric card presets */
   cardFavs: string[];
-  /** what the app opens on */
-  startScreen: 'home' | 'write';
-  /** the blocks on Home, in order */
-  home: HomeLayout;
+  /** what the app opens on: the worlds, the last world, or the last song */
+  openOn: 'worlds' | 'world' | 'song';
   /** how the song library is shown, and saved views */
   library: LibraryPrefs;
-  /** words under the icons in the bottom bar */
-  navLabels: boolean;
   /** songs shown as a clean-slate draft (no sections, one Tools menu) */
   drafts: string[];
   /** which buttons, tools and tabs each screen shows, in order (the rest are under More) */
   modules: ModulesLayout;
   /** the world in use (see db/worlds.ts) */
   world: string;
-  /** the workspace last opened in a world */
-  lastSpace: Space;
-  /** open straight into the last world instead of the world chooser */
-  skipChooser: boolean;
-  /** the interface style (see ui/presets.ts); 'legacy' is the old interface with its looks */
-  preset: string;
-  /** the one-time "New look" note has been put away */
-  presetNoteSeen: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
-  look: DEFAULT_LOOK,
   custom: {},
   showSyllables: true,
   showStress: false,
@@ -145,17 +127,11 @@ export const DEFAULT_SETTINGS: Settings = {
   artistName: '',
   handle: '',
   cardFavs: [],
-  startScreen: 'home',
-  home: DEFAULT_HOME,
+  openOn: 'worlds',
   library: DEFAULT_LIBRARY,
-  navLabels: true,
   drafts: [],
   modules: defaultModules(),
   world: OPEN_WORLD_ID,
-  lastSpace: 'songs',
-  skipChooser: false,
-  preset: START_PRESET,
-  presetNoteSeen: false,
 };
 
 interface SettingsStore extends Settings {
@@ -164,10 +140,8 @@ interface SettingsStore extends Settings {
   set: (patch: Partial<Settings>) => void;
   /** like set, for things changed continuously (sliders): updates now, saves a moment after the last change */
   setLive: (patch: Partial<Settings>) => void;
-  /** adjust the tweaks on top of the current look */
-  setCustom: (patch: Partial<LookCustom>) => void;
-  /** switch look; tweaks start fresh so the look appears as designed */
-  chooseLook: (id: string) => void;
+  /** adjust accent and type */
+  setCustom: (patch: Partial<Tweaks>) => void;
   /** clear all tweaks */
   resetCustom: () => void;
 }
@@ -175,7 +149,7 @@ interface SettingsStore extends Settings {
 let liveTimer: ReturnType<typeof setTimeout> | null = null;
 
 function persist() {
-  const { loaded: _l, load: _a, set: _b, setLive: _c, setCustom: _d, chooseLook: _e, resetCustom: _f, ...prefs } = useSettings.getState();
+  const { loaded: _l, load: _a, set: _b, setLive: _c, setCustom: _d, resetCustom: _f, ...prefs } = useSettings.getState();
   getDb().then((db) => repo.setSetting(db, 'prefs', prefs));
 }
 
@@ -185,8 +159,21 @@ export const useSettings = create<SettingsStore>((set, get) => ({
   load: async () => {
     const db = await getDb();
     const saved = await repo.getSetting<Partial<Settings>>(db, 'prefs', {});
-    // saved looks and tweaks may be from another version or hand-edited: keep only what is valid
-    set({ ...DEFAULT_SETTINGS, ...saved, stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll', look: lookById(saved.look).id, custom: sanitizeCustom(saved.custom), startScreen: saved.startScreen === 'write' ? 'write' : 'home', home: normalizeHome(saved.home), library: normalizeLibraryPrefs(saved.library), navLabels: saved.navLabels !== false, cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [], drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [], modules: normalizeModules(saved.modules), world: typeof saved.world === 'string' && saved.world ? saved.world : OPEN_WORLD_ID, lastSpace: normalizeSpace(saved.lastSpace), skipChooser: saved.skipChooser === true, preset: typeof saved.preset === 'string' ? presetById(saved.preset).id : START_PRESET, presetNoteSeen: saved.presetNoteSeen === true, loaded: true });
+    const old = saved as { startScreen?: string; skipChooser?: boolean };
+    const known = Object.fromEntries(Object.entries(saved).filter(([k]) => k in DEFAULT_SETTINGS)) as Partial<Settings>;
+    set({
+      ...DEFAULT_SETTINGS,
+      ...known,
+      stageLayout: saved.stageLayout === 'pages' ? 'pages' : 'scroll',
+      custom: cleanTweaks(saved.custom),
+      openOn: ['worlds', 'world', 'song'].includes(saved.openOn as string) ? saved.openOn! : old.skipChooser ? (old.startScreen === 'write' ? 'song' : 'world') : 'worlds',
+      library: normalizeLibraryPrefs(saved.library),
+      cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [],
+      drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [],
+      modules: normalizeModules(saved.modules),
+      world: typeof saved.world === 'string' && saved.world ? saved.world : OPEN_WORLD_ID,
+      loaded: true,
+    });
   },
   set: (patch) => {
     set(patch);
@@ -200,8 +187,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
       persist();
     }, 300);
   },
-  setCustom: (patch) => get().setLive({ custom: sanitizeCustom({ ...get().custom, ...patch }) }),
-  chooseLook: (id) => get().set({ look: lookById(id).id, custom: {} }),
+  setCustom: (patch) => get().setLive({ custom: cleanTweaks({ ...get().custom, ...patch }) }),
   resetCustom: () => get().set({ custom: {} }),
 }));
 

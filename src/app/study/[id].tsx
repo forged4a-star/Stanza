@@ -70,7 +70,7 @@ export default function StudyView() {
         </View>
         <IconButton icon="ellipsis-horizontal" label="Study options" onPress={() => void menu()} testID="study-view-menu" />
       </Row>
-      <View style={{ paddingHorizontal: t.preset.legacy ? space.lg : 0 }}>
+      <View style={{ paddingHorizontal: space.lg }}>
         <Segmented<Tab>
           options={[
             { value: 'overview', label: 'Overview' },

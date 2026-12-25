@@ -19,6 +19,7 @@ import { shareFile, sharePdf } from '../../platform/share';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
 import { alpha } from '../../ui/color';
 import { Button, Chip, Empty, Icon, IconButton, Row, cardStyle, pageStyle } from '../../ui/kit';
+import { enterWorld } from '../../store/world';
 import { displayText, font, space, TAP, useTheme, type Theme } from '../../ui/theme';
 
 const SHOTS = ['Wide', 'Medium', 'Close-up', 'Extreme close-up', "Bird's eye", 'Low angle', 'Over the shoulder'];
@@ -39,6 +40,7 @@ export default function ComicEditor() {
     const db = await getDb();
     const full = await C.loadComic(db, id);
     setData(full);
+    enterWorld(full?.comic.worldId);
     if (full) setCast(await listEntities(db, full.comic.worldId, 'character'));
   }, [id]);
   useFocusEffect(

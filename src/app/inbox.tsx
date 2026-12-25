@@ -14,7 +14,6 @@ import { TakeRow, useTakePlayer } from '../features/takes/TakesSheet';
 import { choose, toast } from '../ui/Dialogs';
 import { Button, Empty, IconButton, Row, pageStyle } from '../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../ui/theme';
-import { AppNav } from '../ui/AppNav';
 import { currentWorldId } from '../store/world';
 
 type Item = Idea & { recording: Recording | null };
@@ -87,7 +86,6 @@ export default function InboxScreen() {
           </View>
         ))}
       </ScrollView>
-      <AppNav active="inbox" />
     </View>
   );
 }

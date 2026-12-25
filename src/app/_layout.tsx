@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { DefaultTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as QuickActions from 'expo-quick-actions';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -13,7 +13,11 @@ import { CaptureHost } from '../features/capture/capture';
 import { useSettings } from '../store/settings';
 import { DialogHost } from '../ui/Dialogs';
 import { useAppFonts } from '../ui/fonts';
-import { useTheme } from '../ui/theme';
+import { ThemeScope, useTheme } from '../ui/theme';
+import { Backdrop } from '../ui/Backdrop';
+import { LEARN_SCOPE } from '../core/worlds/background';
+import { useBackgrounds } from '../store/backgrounds';
+import { useStudio } from '../store/studio';
 
 /** App-icon long-press → "Record idea" (iOS and Android). */
 function setupQuickActions() {
@@ -27,7 +31,25 @@ function setupQuickActions() {
   QuickActions.addListener(go);
 }
 
+/** the navigator paints nothing itself, so the backdrop shows through every screen */
+const CLEAR = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent', card: 'transparent' } };
+
+/** Whose background a page draws on: the world in its address, Learn, or the world in use. */
+export function scopeOf(path: string): string | null {
+  if (/^\/(learn|study)(\/|$)/.test(path)) return LEARN_SCOPE;
+  return /^\/world\/([^/]+)/.exec(path)?.[1] ?? null;
+}
+
 export default function RootLayout() {
+  const path = usePathname();
+  return (
+    <ThemeScope.Provider value={scopeOf(path)}>
+      <Root />
+    </ThemeScope.Provider>
+  );
+}
+
+function Root() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useTheme();
@@ -39,6 +61,7 @@ export default function RootLayout() {
       try {
         await getDb();
         await useSettings.getState().load();
+        await Promise.all([useBackgrounds.getState().load(), useStudio.getState().load()]);
         setReady(true);
         setupQuickActions();
         // chord player volume: apply the saved level now and follow later changes
@@ -65,8 +88,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
+        <Backdrop t={t} testID="backdrop" />
         {ready && fontsReady ? (
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg }, animation: 'fade' }} />
+          <ThemeProvider value={CLEAR}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }} />
+          </ThemeProvider>
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
             {error ? <Text style={{ color: t.danger, textAlign: 'center' }}>Could not open your songs: {error}</Text> : <ActivityIndicator color={t.accent} />}

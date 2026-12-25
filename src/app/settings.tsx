@@ -1,6 +1,5 @@
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { presetById } from '../ui/presets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dumpLibrary } from '../db/repo';
 import { getDb } from '../db/client';
@@ -30,39 +29,7 @@ export default function SettingsScreen() {
         </Text>
       </Row>
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
-        <View style={{ paddingHorizontal: space.lg }}>
-          <SectionTitle>Appearance</SectionTitle>
-        </View>
-        <ListItem icon="school-outline" title="Study shelf" subtitle="Paste other people's songs and see how they work: structure, rhyme, themes, pressure and release." onPress={() => router.push('/study')} testID="open-study" />
-        <ListItem icon="albums-outline" title="Interface style" subtitle={`${presetById(s.preset).name}. Every style we designed, and Legacy.`} onPress={() => router.push('/style')} testID="open-style" />
-        <ListItem
-          icon="color-palette-outline"
-          title="Look & feel"
-          subtitle={presetById(s.preset).legacy ? 'Looks, colours, fonts, shapes. Make it yours.' : 'Accent colour and fonts on top of your style.'}
-          onPress={() => router.push('/appearance')}
-          testID="open-appearance"
-        />
-        <ListItem icon="options-outline" title="Interface" subtitle="What each screen shows, and in what order. The rest waits under More." onPress={() => router.push('/interface')} testID="open-interface" />
-        <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
-          {presetById(s.preset).legacy && (
-          <Segmented
-            value={s.theme}
-            onChange={(v) => s.set({ theme: v })}
-            options={[
-              { value: 'system', label: 'System' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-            ]}
-            testID="theme-picker"
-          />
-          )}
-          <SectionTitle>Lyric page</SectionTitle>
-        </View>
-        <ToggleRow label="Syllable counts" value={s.showSyllables} onChange={(v) => s.set({ showSyllables: v })} />
-        <ToggleRow label="Stress pattern" value={s.showStress} onChange={(v) => s.set({ showStress: v })} />
-        <ToggleRow label="Rhyme scheme letters" value={s.showScheme} onChange={(v) => s.set({ showScheme: v })} />
-        <ToggleRow label="Sound highlighting" value={s.highlight} onChange={(v) => s.set({ highlight: v })} />
-        <ToggleRow label="Cliché and repetition flags" hint="Off by default" value={s.clicheFlags} onChange={(v) => s.set({ clicheFlags: v })} />
+        <ListItem icon="color-palette-outline" title="Appearance" subtitle="Backgrounds, light or dark, accent, type, and which tools show" onPress={() => router.push('/appearance')} testID="open-appearance" />
         <ToggleRow label="Idea of the day" hint="A writing prompt on the song list. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
         <View style={{ paddingHorizontal: space.lg }}>
           <SectionTitle>Lyric cards</SectionTitle>

@@ -385,6 +385,10 @@ export const MIGRATIONS: string[] = [
   `
   UPDATE recordings SET analysis = 'done' WHERE analysis = 'pending';
   `,
+  // 12: each world has its own background (JSON, see core/worlds/background.ts; '' = its default)
+  `
+  ALTER TABLE worlds ADD COLUMN background TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

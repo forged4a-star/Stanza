@@ -119,6 +119,14 @@ export async function updateWorld(d: SqlDriver, id: string, patch: Partial<Pick<
   await d.run(`UPDATE worlds SET name = ?, color = ?, notes = ?, updated_at = ? WHERE id = ?`, [name, patch.color ?? cur.color, patch.notes ?? cur.notes, Date.now(), id]);
 }
 
+export async function worldBackgrounds(d: SqlDriver): Promise<{ id: string; background: string }[]> {
+  return (await d.all<Row>(`SELECT id, background FROM worlds`)).map((r) => ({ id: r.id, background: r.background ?? '' }));
+}
+
+export async function setWorldBackground(d: SqlDriver, id: string, background: string): Promise<void> {
+  await d.run(`UPDATE worlds SET background = ?, updated_at = ? WHERE id = ?`, [background, Date.now(), id]);
+}
+
 export async function touchWorld(d: SqlDriver, id: string, at = Date.now()): Promise<void> {
   await d.run(`UPDATE worlds SET opened_at = ? WHERE id = ?`, [at, id]);
 }

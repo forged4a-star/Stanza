@@ -1,27 +1,23 @@
-/**
- * The blocks Home is built from. Each takes the loaded data and its size and
- * draws itself; adding a block is one component here plus one entry in
- * core/home/blocks.ts.
- */
+/** The song parts of a world's page. Each takes the loaded data and draws itself. */
 import { useSettings } from '../../store/settings';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SONG_STATUSES } from '../../core/model';
-import type { BlockKind, BlockSize } from '../../core/home/blocks';
 import { describeDue } from '../../core/song/goals';
 import { songProgress } from '../../core/song/progress';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
 import { Button, Icon, Row, cardStyle, type IconName } from '../../ui/kit';
-import { ACCENT_SWATCHES } from '../../ui/looks';
+import { ACCENT_SWATCHES } from '../../ui/tweaks';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { displayText, font, space, useTheme } from '../../ui/theme';
 import { startCapture } from '../capture/capture';
 import { IdeaCard } from '../ideas/IdeaCard';
-import { WritingStats } from '../stats/WritingStats';
 import type { HomeData } from './useHomeData';
 import { currentWorldId } from '../../store/world';
+
+type BlockSize = 'small' | 'large';
 
 const songColor = (id: string) => {
   let h = 0;
@@ -41,7 +37,7 @@ export async function newSongFromHome(opts: { draft?: boolean } = {}) {
 }
 
 /** The frame every block sits in: a title row and its body. */
-export function BlockFrame({ kind, title, action, children }: { kind: BlockKind; title: string; action?: { label: string; onPress: () => void }; children: ReactNode }) {
+export function BlockFrame({ kind, title, action, children }: { kind: string; title: string; action?: { label: string; onPress: () => void }; children: ReactNode }) {
   const t = useTheme();
   return (
     <View testID={`block-${kind}`} style={{ marginBottom: space.lg }}>
@@ -94,7 +90,7 @@ function SongRow({ items, prefix, size }: { items: repo.SongListItem[]; prefix: 
   );
 }
 
-function ContinueBlock({ data, size }: { data: HomeData; size: BlockSize }) {
+export function ContinueBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   const t = useTheme();
   const s = data.songs.find((x) => x.id === data.lastId);
   if (!s)
@@ -129,17 +125,17 @@ function ContinueBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   );
 }
 
-function QuickBlock() {
+export function QuickBlock() {
   const t = useTheme();
   const items: { icon: IconName; label: string; onPress: () => void; id: string; hot?: boolean }[] = [
-    { icon: 'create-outline', label: 'New song', onPress: () => void newSongFromHome(), id: 'quick-new', hot: true },
+    { icon: 'create-outline', label: 'Song', onPress: () => void newSongFromHome(), id: 'quick-new', hot: true },
     { icon: 'document-outline', label: 'Draft', onPress: () => void newSongFromHome({ draft: true }), id: 'quick-draft' },
     { icon: 'mic-outline', label: 'Record', onPress: () => startCapture({ songId: null, label: 'Idea' }), id: 'quick-record' },
     { icon: 'download-outline', label: 'Import', onPress: () => router.push({ pathname: '/library', params: { import: '1' } }), id: 'quick-import' },
     { icon: 'search', label: 'Search', onPress: () => router.push({ pathname: '/library', params: { search: '1' } }), id: 'quick-search' },
   ];
   return (
-    <BlockFrame kind="quick" title="Quick">
+    <View testID="block-quick" style={{ marginBottom: space.lg }}>
       <Row style={{ gap: space.sm }}>
         {items.map((it) => (
           <Pressable key={it.id} onPress={it.onPress} accessibilityRole="button" accessibilityLabel={it.label} testID={it.id} style={[cardStyle(t, { padded: true }), { flex: 1, alignItems: 'center', paddingVertical: space.md, paddingHorizontal: 4, borderRadius: t.r.lg }, it.hot && { backgroundColor: t.accent, borderColor: t.accent }]}>
@@ -150,11 +146,11 @@ function QuickBlock() {
           </Pressable>
         ))}
       </Row>
-    </BlockFrame>
+    </View>
   );
 }
 
-function RecentBlock({ data, size }: { data: HomeData; size: BlockSize }) {
+export function RecentBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   const list = data.songs.slice(0, size === 'large' ? 8 : 4);
   return (
     <BlockFrame kind="recent" title="Recent" action={{ label: 'All songs', onPress: () => router.push('/library') }}>
@@ -163,7 +159,7 @@ function RecentBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   );
 }
 
-function PinnedBlock({ data, size }: { data: HomeData; size: BlockSize }) {
+export function PinnedBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   const list = data.songs.filter((s) => s.pinned);
   return (
     <BlockFrame kind="pinned" title="Pinned">
@@ -172,7 +168,7 @@ function PinnedBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   );
 }
 
-function StatusBlock({ data }: { data: HomeData }) {
+export function StatusBlock({ data }: { data: HomeData }) {
   const t = useTheme();
   const names = { idea: 'Ideas', draft: 'Drafts', finished: 'Finished' };
   return (
@@ -189,7 +185,7 @@ function StatusBlock({ data }: { data: HomeData }) {
   );
 }
 
-function IdeaBlock() {
+export function IdeaBlock() {
   return (
     <View testID="block-idea">
       <IdeaCard onStart={() => void newSongFromHome()} />
@@ -197,7 +193,7 @@ function IdeaBlock() {
   );
 }
 
-function InboxBlock({ data, size }: { data: HomeData; size: BlockSize }) {
+export function InboxBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   const t = useTheme();
   return (
     <BlockFrame kind="inbox" title={`Inbox${data.ideaCount ? ` · ${data.ideaCount}` : ''}`} action={{ label: 'Open', onPress: () => router.push('/inbox') }}>
@@ -216,7 +212,7 @@ function InboxBlock({ data, size }: { data: HomeData; size: BlockSize }) {
   );
 }
 
-function SetsBlock({ data }: { data: HomeData }) {
+export function SetsBlock({ data }: { data: HomeData }) {
   const t = useTheme();
   return (
     <BlockFrame kind="sets" title="Setlists" action={{ label: 'All sets', onPress: () => router.push('/setlists') }}>
@@ -237,15 +233,7 @@ function SetsBlock({ data }: { data: HomeData }) {
   );
 }
 
-function StatsBlock() {
-  return (
-    <BlockFrame kind="stats" title="Your writing">
-      <WritingStats />
-    </BlockFrame>
-  );
-}
-
-function GoalsBlock({ data }: { data: HomeData }) {
+export function GoalsBlock({ data }: { data: HomeData }) {
   const t = useTheme();
   return (
     <BlockFrame kind="goals" title="Goals">
@@ -270,7 +258,7 @@ function GoalsBlock({ data }: { data: HomeData }) {
   );
 }
 
-function MadeBlock({ data }: { data: HomeData }) {
+export function MadeBlock({ data }: { data: HomeData }) {
   const t = useTheme();
   return (
     <BlockFrame kind="made" title="Videos and cards">
@@ -295,29 +283,3 @@ function MadeBlock({ data }: { data: HomeData }) {
   );
 }
 
-export function HomeBlock({ kind, size, data }: { kind: BlockKind; size: BlockSize; data: HomeData }) {
-  switch (kind) {
-    case 'continue':
-      return <ContinueBlock data={data} size={size} />;
-    case 'quick':
-      return <QuickBlock />;
-    case 'recent':
-      return <RecentBlock data={data} size={size} />;
-    case 'pinned':
-      return <PinnedBlock data={data} size={size} />;
-    case 'status':
-      return <StatusBlock data={data} />;
-    case 'idea':
-      return <IdeaBlock />;
-    case 'inbox':
-      return <InboxBlock data={data} size={size} />;
-    case 'sets':
-      return <SetsBlock data={data} />;
-    case 'stats':
-      return <StatsBlock />;
-    case 'goals':
-      return <GoalsBlock data={data} />;
-    case 'made':
-      return <MadeBlock data={data} />;
-  }
-}

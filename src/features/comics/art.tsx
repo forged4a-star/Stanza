@@ -1,11 +1,12 @@
 /** Art attached to comic pages and panels: pick an image, show it, open it full screen. Stanza keeps a copy and never edits it. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { playableUri, writeAudio } from '../../audio/storage';
+import { writeAudio } from '../../audio/storage';
 import { pickFile } from '../../platform/share';
 import { toast } from '../../ui/Dialogs';
 import { Icon, IconButton } from '../../ui/kit';
+import { useArtUri } from '../../ui/useArtUri';
 import { font, space, useTheme } from '../../ui/theme';
 
 const EXT = /\.(png|jpe?g|webp|gif)$/i;
@@ -21,22 +22,6 @@ export async function pickArt(): Promise<string | null> {
   }
   const ext = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
   return writeAudio(f.bytes, ext);
-}
-
-export function useArtUri(name: string | null): string | null {
-  const [uri, setUri] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    setUri(null);
-    if (name)
-      playableUri(name)
-        .then((u) => live && setUri(u))
-        .catch(() => live && setUri(null));
-    return () => {
-      live = false;
-    };
-  }, [name]);
-  return uri;
 }
 
 /** A thumbnail of attached art; tap to open it full screen. */

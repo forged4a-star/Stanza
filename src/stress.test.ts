@@ -13,7 +13,6 @@ import { allPresets } from './core/cards/presets';
 import { buildScene } from './core/cards/scene';
 import { DEFAULT_SPEC, type CardContent } from './core/cards/spec';
 import { keyTargets, melodyTargets, scoreKeyRun, scoreRun, weakest, type Frame } from './core/coach/score';
-import { DEFAULT_HOME, normalizeHome } from './core/home/blocks';
 import { captionText, defaultKit, hookSection, kitItems, parseKit } from './core/kit/plan';
 import { boardColumns, groupSongs, normalizeLibraryPrefs, sortSongs } from './core/library/view';
 import type { SongDoc } from './core/model';
@@ -67,10 +66,8 @@ describe('a big library', () => {
     expect(made).toBeGreaterThan(0);
   }, 120000);
 
-  it('settings full of garbage still give a working Home and Library', () => {
+  it('settings full of garbage still give a working Library', () => {
     for (const junk of [null, 42, 'x', [], [{ kind: 'nope' }], { a: 1 }, [{ kind: 'recent', size: 'huge', hidden: 'no' }]]) {
-      const h = normalizeHome(junk);
-      expect(new Set(h.map((b) => b.kind)).size).toBe(DEFAULT_HOME.length);
       const l = normalizeLibraryPrefs(junk);
       expect(['list', 'grid', 'board', 'shelves']).toContain(l.view);
     }

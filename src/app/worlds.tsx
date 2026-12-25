@@ -1,93 +1,79 @@
-/** The world chooser: the first thing the app shows. Open World is always first. */
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+/** The opening: one full-screen panel per world on its own background, then Learn, then everything else. */
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type FlatListInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Plan } from '../core/studio/plan';
+import { streak } from '../core/studio/progress';
+import { LEARN_SCOPE } from '../core/worlds/background';
 import { countsLabel, openedLabel } from '../core/worlds/format';
 import { getDb } from '../db/client';
+import * as repo from '../db/repo';
 import { createWorld, listWorlds, type WorldSummary } from '../db/worlds';
+import { Painter } from '../features/worlds/Painter';
 import { WorldEditor } from '../features/worlds/WorldEditor';
-import { Poster } from '../features/worlds/Poster';
-import { PresetNote } from '../features/worlds/PresetNote';
-import { WorldsList } from '../features/worlds/WorldLists';
 import { useSettings } from '../store/settings';
-import { Button, Icon, IconButton, Row, ToggleRow, cardStyle, pageStyle } from '../ui/kit';
-import { displayText, font, space, useTheme, type Theme } from '../ui/theme';
+import { useStudio } from '../store/studio';
+import { Backdrop } from '../ui/Backdrop';
+import { alpha } from '../ui/color';
+import { Icon, IconButton, type IconName } from '../ui/kit';
+import { displayText, font, space, ThemeScope, useTheme } from '../ui/theme';
+
+type Item = { key: string; world?: WorldSummary; last?: { id: string; title: string } | null };
 
 export default function Worlds() {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const skip = useSettings((s) => s.skipChooser);
-  const current = useSettings((s) => s.world);
-  const [worlds, setWorlds] = useState<WorldSummary[] | null>(null);
+  const { height } = useWindowDimensions();
+  const [items, setItems] = useState<Item[]>([]);
   const [making, setMaking] = useState(false);
-  const load = useCallback(async () => setWorlds(await listWorlds(await getDb())), []);
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load])
-  );
-  const cols = width >= 700 ? 2 : 1;
-  const open = (id: string) => router.push(`/world/${id}`);
+  const [painting, setPainting] = useState<{ scope: string; name: string } | null>(null);
+  const [at, setAt] = useState(0);
+  const list = useRef<FlatListInstance>(null);
+
+  const load = useCallback(async () => {
+    const db = await getDb();
+    const rows: Item[] = [];
+    for (const world of await listWorlds(db)) {
+      const id = await repo.lastOpenedSongId(db, world.id);
+      const doc = id ? await repo.loadSong(db, id) : null;
+      rows.push({ key: world.id, world, last: doc && { id: doc.song.id, title: doc.song.title || 'Untitled' } });
+    }
+    setItems([...rows, { key: LEARN_SCOPE }, { key: 'more' }]);
+  }, []);
+  useFocusEffect(useCallback(() => void load(), [load]));
+
+  const open = (id: string) => {
+    useSettings.getState().set({ world: id });
+    router.push(`/world/${id}`);
+  };
+  const paint = (scope: string, name: string) => setPainting({ scope, name });
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]} testID="worlds-page">
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
-        <Row style={{ alignItems: 'center', marginBottom: space.xs }}>
-          <View style={{ flex: 1 }}>
-            <Text style={[{ color: t.text }, displayText(t, 28)]} accessibilityRole="header">
-              Choose a world
-            </Text>
-            <Text style={{ color: t.textDim, fontSize: font.small }}>Each world keeps its songs, story, comics and characters together.</Text>
-          </View>
-          <IconButton icon="school-outline" label="Study shelf: learn from other people's songs" onPress={() => router.push('/study')} testID="worlds-study" />
-          <IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings')} testID="worlds-settings" />
-        </Row>
-
-        <PresetNote />
-
-        {t.preset.layout.worlds === 'posters' ? (
-          <PosterGrid t={t} worlds={worlds ?? []} current={current} wide={width >= 700} onOpen={open} />
-        ) : t.preset.layout.worlds === 'editorial' || t.preset.layout.worlds === 'console' ? (
-          <WorldsList variant={t.preset.layout.worlds} worlds={worlds ?? []} current={current} onOpen={open} />
-        ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-          {(worlds ?? []).map((w) => (
-            <Pressable
-              key={w.id}
-              onPress={() => open(w.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${w.name}. ${countsLabel(w)}`}
-              testID={`world-card-${w.id}`}
-              style={({ pressed }) => [cardStyle(t, { padded: false }), { width: cols === 2 ? '48.8%' : '100%', overflow: 'hidden' }, pressed && { opacity: 0.85 }]}
-            >
-              <View style={{ height: 8, backgroundColor: w.kind === 'open' ? t.textFaint : w.color || t.accent }} />
-              <View style={{ padding: space.lg, gap: 4 }}>
-                <Row style={{ alignItems: 'center' }}>
-                  <Icon name={w.kind === 'open' ? 'planet-outline' : 'globe-outline'} size={22} color={w.kind === 'open' ? t.textDim : w.color || t.accent} />
-                  <Text style={[{ flex: 1, color: t.text }, displayText(t, 21)]} numberOfLines={1}>
-                    {w.name}
-                  </Text>
-                  {w.id === current && <Text style={{ color: t.accent, fontSize: font.small, fontWeight: '700' }}>Last used</Text>}
-                </Row>
-                <Text style={{ color: t.textDim, fontSize: font.small }} numberOfLines={2}>
-                  {w.kind === 'open' ? 'Loose drafts, ideas and stories that belong to no project.' : w.notes || countsLabel(w)}
-                </Text>
-                <Text style={{ color: t.textFaint, fontSize: font.small }}>
-                  {countsLabel(w)}
-                  {w.kind === 'open' ? '' : ` · ${openedLabel(w.openedAt)}`}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
+    <View style={{ flex: 1 }} testID="worlds-page">
+      <FlatList
+        ref={list}
+        data={items}
+        keyExtractor={(x) => x.key}
+        pagingEnabled
+        showsVerticalScrollIndicator={false}
+        getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
+        onScroll={(e) => setAt(Math.round(e.nativeEvent.contentOffset.y / height))}
+        scrollEventThrottle={64}
+        testID="worlds-scroll"
+        renderItem={({ item }) => (
+          <ThemeScope.Provider value={item.key === 'more' ? null : item.key}>
+            {item.world ? (
+              <WorldPanel height={height} world={item.world} last={item.last ?? null} onOpen={() => open(item.key)} onPaint={() => paint(item.key, item.world!.name)} />
+            ) : item.key === LEARN_SCOPE ? (
+              <LearnPanel height={height} onPaint={() => paint(LEARN_SCOPE, 'Learn')} />
+            ) : (
+              <MorePanel height={height} onNew={() => setMaking(true)} />
+            )}
+          </ThemeScope.Provider>
         )}
-
-        <Button icon="add" title="New world" onPress={() => setMaking(true)} testID="new-world" />
-        <ToggleRow label="Open straight into the last world" hint="Skip this screen when the app starts. You can switch worlds from Home." value={skip} onChange={(v) => useSettings.getState().set({ skipChooser: v })} testID="skip-chooser" />
-      </ScrollView>
-
+      />
+      <ThemeScope.Provider value={items[at]?.key === 'more' ? null : (items[at]?.key ?? null)}>
+        <Dots items={items} at={at} onGo={(i) => list.current?.scrollToIndex({ index: i, animated: true })} />
+      </ThemeScope.Provider>
       <WorldEditor
         visible={making}
         world={null}
@@ -95,48 +81,122 @@ export default function Worlds() {
         onSave={async (d) => {
           const w = await createWorld(await getDb(), d);
           setMaking(false);
-          void load();
           open(w.id);
         }}
       />
+      {painting && <Painter scope={painting.scope} name={painting.name} visible onClose={() => setPainting(null)} />}
     </View>
   );
 }
 
-/** Poster layout: the world you were in last as a big poster, the rest two to a row. */
-function PosterGrid({ t, worlds, current, wide, onOpen }: { t: Theme; worlds: WorldSummary[]; current: string; wide: boolean; onOpen: (id: string) => void }) {
-  const lead = worlds.find((w) => w.id === current) ?? worlds[0];
-  const rest = worlds.filter((w) => w !== lead);
-  const label = { color: t.textDim, fontSize: font.tiny + 1, letterSpacing: 1.2, textTransform: 'uppercase' as const, ...(t.preset.labelFont ? { fontFamily: t.preset.labelFont } : { fontWeight: '700' as const }) };
-  const tile = (w: WorldSummary, big: boolean) => (
-    <Pressable
-      key={w.id}
-      onPress={() => onOpen(w.id)}
-      accessibilityRole="button"
-      accessibilityLabel={`${w.name}. ${countsLabel(w)}`}
-      testID={`world-card-${w.id}`}
-      style={({ pressed }) => [{ width: big ? '100%' : wide ? '32%' : '48.4%', borderWidth: t.preset.line, borderColor: t.border, borderRadius: t.r.lg, overflow: 'hidden' }, pressed && { opacity: 0.85 }]}
-    >
-      <Poster t={t} color={w.kind === 'open' ? null : w.color || t.accent} style={{ height: big ? 190 : 132, padding: space.md, justifyContent: 'flex-end' }}>
-        {big && <Text style={[label, { color: t.preset.ink, marginBottom: 4 }]}>{w.id === current ? 'Continue' : 'Start here'}</Text>}
-        <Text style={[{ color: t.text }, displayText(t, big ? 30 : 19)]} numberOfLines={2}>
-          {w.name}
-        </Text>
-      </Poster>
-      <View style={{ paddingHorizontal: space.md, paddingVertical: space.sm, backgroundColor: t.surface, gap: 2 }}>
-        <Text style={label} numberOfLines={1}>
-          {countsLabel(w)}
-        </Text>
-        {big && <Text style={{ color: t.textFaint, fontSize: font.small }}>{w.kind === 'open' ? 'Loose drafts and ideas that belong to no project.' : openedLabel(w.openedAt)}</Text>}
+function Panel({ height, children, onPress, label, testID, corner }: { height: number; children: ReactNode; onPress?: () => void; label?: string; testID?: string; corner?: ReactNode }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ height, overflow: 'hidden' }}>
+      <Backdrop t={t} testID={testID && `${testID}-bg`} />
+      {/* the whole panel opens the world; its own buttons sit on top */}
+      {onPress && <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} style={StyleSheet.absoluteFill} />}
+      <View pointerEvents="box-none" testID={testID && `${testID}-text`} style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, paddingRight: 48, paddingBottom: insets.bottom + 56, gap: space.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+        {children}
       </View>
+      <View style={{ position: 'absolute', top: insets.top + space.sm, right: space.sm, flexDirection: 'row' }}>{corner}</View>
+    </View>
+  );
+}
+
+function Big({ children }: { children: string }) {
+  const t = useTheme();
+  const { width } = useWindowDimensions();
+  // long names step down so they stay on the panel
+  const size = Math.min(84, Math.max(38, (width * 1.5) / Math.max(5, Math.max(...children.split(' ').map((w) => w.length)) + 1)));
+  return (
+    <Text style={[{ color: t.text, letterSpacing: -1 }, displayText(t, size), { lineHeight: size * 1.06 }]} numberOfLines={4} accessibilityRole="header" pointerEvents="none">
+      {children}
+    </Text>
+  );
+}
+
+function Pill({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, paddingHorizontal: space.lg, borderRadius: 999, backgroundColor: t.accent, marginTop: space.sm }, pressed && { opacity: 0.8 }]}>
+      <Icon name={icon} size={18} color={t.accentText} />
+      <Text style={{ color: t.accentText, fontWeight: '700', fontSize: font.body, flexShrink: 1 }} numberOfLines={1}>
+        {label}
+      </Text>
     </Pressable>
   );
-  if (!lead) return null;
+}
+
+function WorldPanel({ height, world, last, onOpen, onPaint }: { height: number; world: WorldSummary; last: { id: string; title: string } | null; onOpen: () => void; onPaint: () => void }) {
+  const t = useTheme();
+  const sub = { color: t.textDim, fontSize: font.body, pointerEvents: 'none' as const };
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'space-between' }}>
-      {tile(lead, true)}
-      {rest.map((w) => tile(w, false))}
-      {!wide && rest.length % 2 === 1 && <View style={{ width: '48.4%' }} />}
+    <Panel height={height} onPress={onOpen} label={`${world.name}. ${countsLabel(world)}`} testID={`world-card-${world.id}`} corner={<IconButton icon="color-fill-outline" label={`Paint ${world.name}`} onPress={onPaint} testID={`paint-${world.id}`} />}>
+      <Big>{world.name}</Big>
+      <Text style={sub}>{world.kind === 'open' && countsLabel(world) === 'Empty so far' ? 'Loose drafts and ideas that belong to no project.' : countsLabel(world)}</Text>
+      {world.kind !== 'open' && <Text style={sub}>{openedLabel(world.openedAt)}</Text>}
+      {last && (
+        <Pill
+          icon="create-outline"
+          label={last.title}
+          onPress={() => {
+            useSettings.getState().set({ world: world.id });
+            router.push(`/song/${last.id}`);
+          }}
+          testID={`continue-${world.id}`}
+        />
+      )}
+    </Panel>
+  );
+}
+
+function LearnPanel({ height, onPaint }: { height: number; onPaint: () => void }) {
+  const t = useTheme();
+  const s = useStudio((x) => x.s);
+  const due = Object.values(s.rev).filter((r) => r.due <= Plan.day()).length;
+  const days = streak(s.days);
+  return (
+    <Panel height={height} onPress={() => router.push('/learn' as never)} label="Learn" testID="learn-card" corner={<IconButton icon="color-fill-outline" label="Paint Learn" onPress={onPaint} testID="paint-learn" />}>
+      <Big>Learn</Big>
+      <Text style={{ color: t.textDim, fontSize: font.body }}>Music theory, ear training, and songs worth studying.</Text>
+      {(days > 0 || due > 0) && <Text style={{ color: t.textDim, fontSize: font.body }}>{[days > 0 && `${days} ${days === 1 ? 'day' : 'days'} in a row`, due > 0 && `${due} to review`].filter(Boolean).join(' · ')}</Text>}
+    </Panel>
+  );
+}
+
+function MorePanel({ height, onNew }: { height: number; onNew: () => void }) {
+  const t = useTheme();
+  const row = (icon: IconName, title: string, onPress: () => void, testID: string) => (
+    <Pressable key={testID} onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60 }, pressed && { opacity: 0.6 }]}>
+      <Icon name={icon} size={24} color={t.accent} />
+      <Text style={[{ color: t.text, flex: 1 }, displayText(t, 26)]}>{title}</Text>
+    </Pressable>
+  );
+  return (
+    <Panel height={height}>
+      {row('add', 'New world', onNew, 'new-world')}
+      {row('search', 'Search everything', () => router.push('/search' as never), 'worlds-find')}
+      {row('bulb-outline', 'Ideas', () => router.push('/inbox'), 'worlds-ideas')}
+      {row('musical-notes-outline', 'Play the piano', () => router.push('/play' as never), 'worlds-play')}
+      {row('color-palette-outline', 'Appearance', () => router.push('/appearance'), 'worlds-appearance')}
+      {row('settings-outline', 'Settings', () => router.push('/settings'), 'worlds-settings')}
+    </Panel>
+  );
+}
+
+/** Where you are, and a quick way to any panel. */
+function Dots({ items, at, onGo }: { items: Item[]; at: number; onGo: (i: number) => void }) {
+  const t = useTheme();
+  if (items.length > 24) return null;
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
+      {items.map((x, i) => (
+        <Pressable key={x.key} onPress={() => onGo(i)} accessibilityRole="button" accessibilityLabel={`Go to ${x.world?.name ?? (x.key === LEARN_SCOPE ? 'Learn' : 'more')}`} testID={`dot-${x.key}`} style={{ width: 32, height: 22, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 6, height: i === at ? 18 : 6, borderRadius: 3, backgroundColor: i === at ? t.text : alpha(t.text, 0.4) }} />
+        </Pressable>
+      ))}
     </View>
   );
 }
