@@ -1,10 +1,11 @@
 /** The daily review: what was missed in lessons and by ear, ten questions a day. */
 import { LESSONS, lessonQuestions, type Lesson, type Quiz } from './content';
+import { SONGCRAFT, type CraftLesson } from './songcraft';
 import { drillLevels, makeQuestion, type Question } from './drills';
 import { Plan } from './plan';
 import { dayKey, tally, type Studio } from './progress';
 
-const QUESTIONS = new Map(LESSONS.flatMap((lesson) => lessonQuestions(lesson).map((q) => [Plan.key(lesson.id, q[0]), { lesson, q }] as const)));
+const QUESTIONS = new Map([...LESSONS, ...SONGCRAFT].flatMap((lesson) => lessonQuestions(lesson).map((q) => [Plan.key(lesson.id, q[0]), { lesson, q }] as const)));
 const parse = (k: string) => {
   const [, drill, ...id] = k.split(':');
   return { drill, id: id.join(':') };
@@ -76,14 +77,14 @@ export function answerReview(x: Review, s: Studio, ok: boolean, level?: number) 
   if (!currentKey(x)) s.revs[dayKey()] = 1;
 }
 
-export type Asked = { lesson: Lesson; quiz: Quiz } | { ear: Question };
+export type Asked = { lesson: Lesson | CraftLesson; quiz: Quiz } | { ear: Question };
 /** The question behind a key. Lesson options come in a new order, so places can't be memorised. */
 export function askKey(k: string, s: Studio): Asked | null {
   if (!isKnown(k)) return null;
   if (k[0] === 'q') {
     const { lesson, q } = QUESTIONS.get(k)!;
     const o = q[1].map((_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    return { lesson, quiz: [q[0], o.map((i) => q[1][i]), o.indexOf(q[2]), q[3], o.map((i) => q[4]?.[i] ?? ''), q[5]] };
+    return { lesson, quiz: [q[0], o.map((i) => q[1][i]), o.indexOf(q[2]), q[3], o.map((i) => q[4]?.[i] ?? ''), q[5], q[6]] };
   }
   const { drill, id } = parse(k);
   const can = drillLevels(drill, id);
@@ -92,7 +93,7 @@ export function askKey(k: string, s: Studio): Asked | null {
 }
 
 /** After every question of a lesson's check: saves the best score; returns the questions that were missed. */
-export function finishLesson(s: Studio, lesson: Lesson, answers: Map<number, boolean>): number[] {
+export function finishLesson(s: Studio, lesson: { id: string; quiz: Quiz[] }, answers: Map<number, boolean>): number[] {
   const miss = lesson.quiz.map((_, i) => i).filter((i) => !answers.get(i));
   s.quiz[lesson.id] = Math.max(s.quiz[lesson.id] ?? 0, lesson.quiz.length - miss.length);
   if (!miss.length) s.done[lesson.id] = 1;

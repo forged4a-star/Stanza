@@ -25,14 +25,14 @@ import { prepareFor } from '../../audio/engine';
 import { ChordPicker, openChordPicker } from '../../features/chords/ChordPicker';
 import { ChordsSheet } from '../../features/chords/ChordsSheet';
 import { stopPlayer } from '../../features/chords/player';
-import { ShapeSheet } from '../../features/shape/ShapeSheet';
+import { ShapeSheet, type ShapeTab } from '../../features/shape/ShapeSheet';
 import { RhymeWebSheet } from '../../features/shape/RhymeWebSheet';
 import { CardSheet } from '../../features/cards/CardSheet';
 import { ReplaySheet } from '../../features/replay/ReplaySheet';
 import { ImportSheet } from '../../features/import/ImportSheet';
 import { connectSong, disconnect, sendPresence, useCollab } from '../../collab/collab';
 import { CommentsSheet } from '../../collab/CommentsSheet';
-import { MelodyChip, MelodyRoll, useMelodyUI } from '../../features/melody/MelodyRoll';
+import { MelodyChip, MelodyRoll, openMelody, useMelodyUI } from '../../features/melody/MelodyRoll';
 import { parseKey, romanNumeral } from '../../core/music/theory';
 import { WordSheet, type WordTarget } from '../../features/words/WordSheet';
 import { analyzeLine, wordAtOffset } from '../../core/phonetics/line';
@@ -56,7 +56,7 @@ import { currentWorldId, enterSongWorld } from '../../store/world';
 type Sheet = null | 'versions' | 'arrange' | 'inbox' | 'sound' | 'web' | 'cards' | 'replay' | 'comments' | 'import' | 'more';
 
 export default function SongPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, open: opening } = useLocalSearchParams<{ id: string; open?: string }>();
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const doc = useSong((s) => s.doc);
@@ -93,6 +93,19 @@ export default function SongPage() {
       return () => setTab('write');
     }, [id])
   );
+
+  // a lesson's drill sent you here for one tool: "shape:energy", "versions", "music"…
+  const here = doc?.song.id === id;
+  const [shapeTab, setShapeTab] = useState<ShapeTab>('overview');
+  useEffect(() => {
+    if (!here || !opening) return;
+    const [what, part] = opening.split(':');
+    if (what === 'shape') setShapeTab((part as ShapeTab) || 'overview');
+    if (what === 'melody') openMelody(useSong.getState().doc!.sections[0]?.id ?? '');
+    else if (SONG_TABS.some((x) => x.id === what)) setTab(what as SongTab);
+    else if (what === 'versions' || what === 'arrange' || what === 'sound') setSheet(what);
+    router.setParams({ open: undefined });
+  }, [here, opening]);
 
   useEffect(() => {
     void getDb()
@@ -407,7 +420,7 @@ export default function SongPage() {
       <SheetInline.Provider value>
         <ChordsSheet visible={tab === 'music'} onClose={backToWrite} />
         <TakesSheet visible={tab === 'takes'} onClose={backToWrite} header={<TakesHeader inboxCount={inboxCount} onInbox={() => { setTab('write'); setSheet('inbox'); }} />} />
-        <ShapeSheet visible={tab === 'shape'} onClose={backToWrite} header={<ShapeHeader onOpen={openFromShape} />} />
+        <ShapeSheet key={shapeTab} initialTab={shapeTab} visible={tab === 'shape'} onClose={backToWrite} header={<ShapeHeader onOpen={openFromShape} />} />
         <SongSheet visible={tab === 'song'} onClose={backToWrite} onOpen={openFromSongSheet} />
       </SheetInline.Provider>
 

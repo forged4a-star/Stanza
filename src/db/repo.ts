@@ -3,6 +3,7 @@
  * inside a transaction. Nothing here knows about React.
  */
 import { compact, type EditEvent } from '../core/lyrics/replay';
+import { cleanSongNotes, type SongNotes } from '../core/studio/songNotes';
 import { parseGoal, type Goal } from '../core/song/goals';
 import { parseProject, type VideoProject } from '../core/video/types';
 import { parseSpec, type CardContent, type CardSpec } from '../core/cards/spec';
@@ -1273,12 +1274,12 @@ export async function listRecentMade(d: SqlDriver, limit = 8): Promise<MadeItem[
 
 // ------------------------------------------------------------------ release kit, coach, band (raw JSON; callers parse)
 
-async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string): Promise<unknown | null> {
+async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes', songId: string): Promise<unknown | null> {
   const r = await d.first<Row>(`SELECT data FROM ${table} WHERE song_id = ?`, [songId]);
   return r ? parseJson<unknown>(r.data, null) : null;
 }
 
-async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string, data: unknown): Promise<void> {
+async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes', songId: string, data: unknown): Promise<void> {
   await d.run(`INSERT INTO ${table} (song_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(song_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [songId, JSON.stringify(data), Date.now()]);
 }
 
@@ -1286,6 +1287,14 @@ export const getKit = (d: SqlDriver, songId: string) => getJson(d, 'song_kits', 
 export const saveKit = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_kits', songId, data);
 export const getBand = (d: SqlDriver, songId: string) => getJson(d, 'song_bands', songId);
 export const saveBand = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_bands', songId, data);
+
+export const getSongNotes = async (d: SqlDriver, songId: string): Promise<SongNotes> => cleanSongNotes(await getJson(d, 'song_notes', songId));
+/** Changes only what is given: the song page and the autopsy can both be open on the same song. */
+export const patchSongNotes = (db: Db, songId: string, patch: Partial<SongNotes>): Promise<void> =>
+  db.tx(async (d) => {
+    const old = await getSongNotes(d, songId);
+    await putJson(d, 'song_notes', songId, { ...old, ...patch, layers: { ...old.layers, ...patch.layers } });
+  });
 
 export interface CoachRun {
   id: string;

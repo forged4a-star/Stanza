@@ -10,6 +10,23 @@ Playwright). iOS and Android native projects are generated with
 environment has no macOS/Xcode and cannot download the Android SDK. Anything
 that only exists natively is marked *not run on a device*.
 
+## Version 2.2 — songwriting lessons (Dec 26)
+
+A second track in Learn: 59 songwriting lessons in 5 levels, from a first finished
+song to a two-song project. Content is `src/core/studio/content/songcraft.json`,
+the rules are `src/core/studio/songcraft.ts`.
+
+- Each lesson: the idea, every topic it covers in a line or two, real songs to go and
+  listen to (named, never quoted beyond a few words), a drill, and a quick check.
+- You can skip ahead by two. A level opens when every quiz before it is passed and its
+  last drill is ticked. Missed questions join the daily review.
+- Drill buttons open the tool they need in one of your songs (energy map, versions,
+  sound colors, section map, takes and so on).
+- New for the drills: a feeling and notes on every song (Song, Details), and the
+  **autopsy** page (15 layers, best and worst moment, three changes). Both are in the
+  new `song_notes` table and travel in sync files, not through the sync server.
+- Checked in Chromium by `e2e/songcraft.e2e.cjs`, which passes all 59 in order.
+
 ## Version 2.1 — calm motion (Dec 26)
 
 Every screen redrawn to match the opening. The rules are in

@@ -15,10 +15,10 @@ import { OverviewTab } from './OverviewTab';
 import { Chip, Row, SectionTitle, Segmented, Slider } from '../../ui/kit';
 import { font, radius, space, useTheme } from '../../ui/theme';
 
-type Tab = 'overview' | 'feeling' | 'energy' | 'contrast' | 'questions';
+export type ShapeTab = 'overview' | 'feeling' | 'energy' | 'contrast' | 'questions';
 
-export function ShapeSheet({ visible, onClose, initialTab = 'overview', header }: { visible: boolean; onClose: () => void; initialTab?: Tab; header?: ReactNode }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+export function ShapeSheet({ visible, onClose, initialTab = 'overview', header }: { visible: boolean; onClose: () => void; initialTab?: ShapeTab; header?: ReactNode }) {
+  const [tab, setTab] = useState<ShapeTab>(initialTab);
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Shape" height={0.82} light testID="shape-sheet">
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">

@@ -13,6 +13,7 @@ import { useSettings } from '../../store/settings';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
 import { linkViews } from '../stories/links';
+import { useSongNotes } from './useSongNotes';
 import { Button, Chip, Field, ListItem, Row, SectionTitle, Segmented, ToggleRow, Group, IconButton, type IconName } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { copyExport, copyWithToast, exportSong, type CopyKind, type ExportKind } from '../export/exportActions';
@@ -93,6 +94,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         {tab === 'song' && (
           <View style={{ paddingHorizontal: space.lg }}>
+            <SongFeeling key={s.id} songId={s.id} />
             <SectionTitle>Status</SectionTitle>
             <Row>
               {SONG_STATUSES.map((x) => (
@@ -185,6 +187,17 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
                 setMoving({ type: 'song', id: s.id, title: s.title, fromWorld: from });
               }}
               testID="move-world"
+            />
+            <ListItem
+              icon="layers-outline"
+              title="Take this song apart"
+              subtitle="The autopsy: a note for every layer, then three changes"
+              onPress={async () => {
+                await flushSaves();
+                onClose();
+                router.push(`/autopsy/${s.id}` as never);
+              }}
+              testID="open-autopsy"
             />
             <ListItem
               icon="flag-outline"
@@ -308,6 +321,18 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
 }
 
 /** One thing this song can leave as, with a copy button when it is text. */
+/** The one thing the song should make someone feel, and room for anything else about it. */
+function SongFeeling({ songId }: { songId: string }) {
+  const { n, set } = useSongNotes(songId);
+  if (!n) return null;
+  return (
+    <View style={{ gap: space.md, marginTop: space.md }}>
+      <Field label="The feeling, in one sentence" value={n.feeling} onChangeText={(feeling) => set({ feeling })} placeholder="What should someone feel when it ends?" testID="song-feeling" />
+      <Field label="Notes" value={n.notes} onChangeText={(notes) => set({ notes })} placeholder="The hook, the question it opens, who plays what" multiline style={{ minHeight: 88, textAlignVertical: 'top', paddingTop: space.sm }} testID="song-notes" />
+    </View>
+  );
+}
+
 function Out({ title, sub, icon, onPress, busy, testID, onCopy, copyID }: { title: string; sub?: string; icon: IconName; onPress: () => void; busy?: boolean; testID?: string; onCopy?: () => void; copyID?: string }) {
   const t = useTheme();
   return <ListItem title={title} subtitle={sub} icon={icon} onPress={busy ? undefined : onPress} testID={testID} right={busy ? <ActivityIndicator color={t.accent} /> : onCopy ? <IconButton icon="copy-outline" label="Copy" size={20} onPress={onCopy} testID={copyID} /> : undefined} />;

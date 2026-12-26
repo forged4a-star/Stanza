@@ -11,9 +11,22 @@ export interface Macro {
   /** when it was last changed */
   t: number;
 }
+export interface TwoSongs {
+  a: string;
+  b: string;
+  /** both landed for someone who hadn’t heard the other */
+  cold: boolean;
+  /** the sound or phrase they have in common */
+  shared: string;
+  t: number;
+}
 export interface Studio {
   /** finished lessons */
   done: Record<string, 1>;
+  /** songwriting drills you said you did */
+  drills: Record<string, 1>;
+  /** the two songs of the songwriting capstone */
+  two?: TwoSongs;
   /** best end-of-lesson score */
   quiz: Record<string, number>;
   /** exercise → item → [right, asked] */
@@ -29,7 +42,7 @@ export interface Studio {
   ear: { drill: string; level: Record<string, number>; dir: Direction };
 }
 
-export const freshStudio = (): Studio => ({ done: {}, quiz: {}, stats: {}, days: {}, rev: {}, revs: {}, macros: {}, gone: {}, ear: { drill: 'intervals', level: {}, dir: 'up' } });
+export const freshStudio = (): Studio => ({ done: {}, drills: {}, quiz: {}, stats: {}, days: {}, rev: {}, revs: {}, macros: {}, gone: {}, ear: { drill: 'intervals', level: {}, dir: 'up' } });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -43,6 +56,7 @@ function pick<T>(v: unknown, f: (x: unknown) => T | undefined): Record<string, T
   return out;
 }
 const num = (x: unknown) => (isNum(x) ? x : undefined);
+const text = (x: unknown) => (typeof x === 'string' ? x : '');
 const flag = (x: unknown) => (x === 1 || x === true ? (1 as const) : undefined);
 
 export const cleanNotes = (n: unknown): number[] =>
@@ -56,6 +70,8 @@ export function cleanStudio(raw: unknown): Studio {
   const ear = isObj(r.ear) ? r.ear : isObj(r.prefs) && isObj(r.prefs.ear) ? r.prefs.ear : {};
   return {
     done: pick(r.done, flag),
+    drills: pick(r.drills, flag),
+    ...(isObj(r.two) && { two: { a: text(r.two.a), b: text(r.two.b), cold: r.two.cold === true, shared: text(r.two.shared), t: num(r.two.t) ?? 0 } }),
     quiz: pick(r.quiz, num),
     stats: pick(r.stats, (d) => (isObj(d) ? pick(d, (p) => (Array.isArray(p) && isNum(p[0]) && isNum(p[1]) ? ([p[0], p[1]] as [number, number]) : undefined)) : undefined)),
     days: pick(r.days, num),
@@ -98,7 +114,8 @@ export function mergeStudio(a: Studio, b: Studio): Studio {
   const gone = { ...a.gone, ...b.gone };
   const macros = latest(a.macros, b.macros);
   for (const id in gone) delete macros[id];
-  return { done: { ...a.done, ...b.done }, quiz: highest(a.quiz, b.quiz), stats, days: highest(a.days, b.days), rev: latest(a.rev, b.rev), revs: highest(a.revs, b.revs), macros, gone, ear: a.ear };
+  const two = !a.two || (b.two && b.two.t > a.two.t) ? b.two : a.two;
+  return { done: { ...a.done, ...b.done }, drills: { ...a.drills, ...b.drills }, ...(two && { two }), quiz: highest(a.quiz, b.quiz), stats, days: highest(a.days, b.days), rev: latest(a.rev, b.rev), revs: highest(a.revs, b.revs), macros, gone, ear: a.ear };
 }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

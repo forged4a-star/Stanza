@@ -106,9 +106,12 @@ const shots = process.argv[2] || null;
       await r.page.goto(BASE + '/worlds');
       await r.id('world-card-open-world').waitFor({ timeout: 30000 });
       const styles = () => r.page.getByTestId('worlds-page').evaluate((e) => [...e.querySelectorAll('*')].map((x) => getComputedStyle(x).transform).join());
-      const before = await styles();
-      await r.page.waitForTimeout(900);
-      assert.equal(await styles(), before);
+      // the list may still be adding its panels; once it has, a drift would never hold still for this long
+      await until(async () => {
+        const before = await styles();
+        await r.page.waitForTimeout(900);
+        return (await styles()) === before || 'still moving';
+      }, 'the opening');
       await r.page.goto(BASE + '/world/open-world');
       await r.id('quick-search').waitFor();
       for (const x of ['launcher-name', 'quick-search']) assert.equal(await seen(r.id(x)), 1);

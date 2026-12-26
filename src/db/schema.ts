@@ -394,6 +394,14 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE sections ADD COLUMN repeats INTEGER NOT NULL DEFAULT 1;
   ALTER TABLE songs ADD COLUMN feel TEXT NOT NULL DEFAULT '';
   `,
+  // 14: what the writer says about a song: its feeling, notes and autopsy
+  `
+  CREATE TABLE song_notes (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { LESSONS, UNITS } from '../core/studio/content';
+import { craftDone, LEVELS, SONGCRAFT } from '../core/studio/songcraft';
 import { DRILLS } from '../core/studio/drills';
 import { dayKey, streak } from '../core/studio/progress';
 import { activeDays } from '../core/stats/active';
@@ -51,10 +52,19 @@ export default function Progress() {
         {line(`${answered} ${answered === 1 ? 'question' : 'questions'} answered`)}
       </View>
       <View style={{ gap: 6 }}>
-        <SectionTitle>Lessons</SectionTitle>
+        <SectionTitle>Music lessons</SectionTitle>
         {line(`${LESSONS.filter((l) => s.done[l.id]).length} of ${LESSONS.length} finished`, 'stat-lessons')}
         {UNITS.map(([name], u) => {
           const all = LESSONS.filter((l) => l.u === u);
+          const done = all.filter((l) => s.done[l.id]).length;
+          return <Bar key={name} label={name} share={done / all.length} text={`${done}/${all.length}`} />;
+        })}
+      </View>
+      <View style={{ gap: 6 }}>
+        <SectionTitle>Songwriting lessons</SectionTitle>
+        {line(`${craftDone(s)} of ${SONGCRAFT.length} finished`, 'stat-craft')}
+        {LEVELS.map(([name], u) => {
+          const all = SONGCRAFT.filter((l) => l.u === u);
           const done = all.filter((l) => s.done[l.id]).length;
           return <Bar key={name} label={name} share={done / all.length} text={`${done}/${all.length}`} />;
         })}

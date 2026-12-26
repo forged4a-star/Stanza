@@ -51,7 +51,7 @@ export interface StaffItem {
   len?: number;
   c?: string;
 }
-const BEATS: Record<string, number> = { w: 4, hd: 3, h: 2, qd: 1.5, q: 1, e: 0.5 };
+const BEATS: Record<string, number> = { w: 4, hd: 3, h: 2, qd: 1.5, q: 1, e: 0.5, t: 1 / 3 };
 
 /** "C4+E4:q=label | r:q ||" → staff items */
 export function parseLine(s: string): StaffItem[] {
@@ -78,8 +78,9 @@ const DRUMS: Record<string, [number, Partial<Record<DrumName, string>>, number?,
   sync: [0.25, { kick: 'x..x..x.x..x..x.', snare: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx' }],
 };
 
-/** A lesson's "Hear it": notes ("C4 E4+G4 r") or a drum groove ("drum:swing"). */
+/** A lesson's "Hear it": notes ("C4 E4+G4 r"), a drum groove ("drum:swing") or written lengths over a click ("beat:C4:q E4:h"). */
 export function hearPhrase(spec: string, step?: number): Phrase {
+  if (spec.startsWith('beat:')) return staffPhrase(spec.slice(5), step, true);
   if (!spec.startsWith('drum:')) return phraseOf(spec.split(' ').map((g) => (g === 'r' ? null : g.split('+'))), { step: step || 0.5 });
   const [len, rows, div = 1, sw = 0] = DRUMS[spec.slice(5)];
   const ev: Phrase = [];

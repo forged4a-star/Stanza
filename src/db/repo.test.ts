@@ -390,7 +390,13 @@ describe('kits, coach runs and bands (migration 6)', () => {
     await repo.saveBand(db, sid, { feel: 'rock' });
     expect(await repo.getBand(db, sid)).toEqual({ feel: 'rock' });
 
+    expect((await repo.getSongNotes(db, sid)).feeling).toBe('');
+    await repo.patchSongNotes(db, sid, { feeling: 'relief', layers: { rhythm: 'late' } });
+    await repo.patchSongNotes(db, sid, { notes: 'hook: riff', layers: { melody: 'arch' } });
+    expect(await repo.getSongNotes(db, sid)).toMatchObject({ feeling: 'relief', notes: 'hook: riff', layers: { rhythm: 'late', melody: 'arch' } });
+
     await db.run('DELETE FROM songs WHERE id = ?', [sid]);
+    expect(await db.first('SELECT * FROM song_notes')).toBeNull();
     expect((await db.first<{ n: number }>('SELECT (SELECT COUNT(*) FROM song_kits) + (SELECT COUNT(*) FROM coach_runs) + (SELECT COUNT(*) FROM song_bands) AS n'))?.n).toBe(0);
     expect((await db.first<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(MIGRATIONS.length);
   });

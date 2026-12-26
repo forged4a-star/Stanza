@@ -4,8 +4,8 @@ import lessons from './content/lessons.json';
 import tips from './content/tips.json';
 import units from './content/units.json';
 
-/** [question, options, right index, why it is right, why not (per option), heading to go back to] */
-export type Quiz = [string, string[], number, string, (string | null)[]?, string?];
+/** [question, options, right index, why it is right, why not (per option), heading to go back to, something to hear first] */
+export type Quiz = [string, string[], number, string, (string | null)[]?, (string | null)?, [string, string, number?][]?];
 export type Block =
   | string
   | { h: string }
@@ -65,7 +65,7 @@ export function rich(html: string): Rich[] {
 export const plain = (html: string) => rich(html).map((r) => r.text).join('');
 
 /** Every question a lesson can ask, for the daily review. */
-export const lessonQuestions = (l: Lesson): Quiz[] => [...l.quiz, ...l.body.flatMap((b) => (typeof b === 'object' && 'check' in b ? [b.check] : []))];
+export const lessonQuestions = (l: { quiz: Quiz[]; body?: Block[] }): Quiz[] => [...l.quiz, ...(l.body ?? []).flatMap((b) => (typeof b === 'object' && 'check' in b ? [b.check] : []))];
 
 /** Lesson links were written for the old app's tabs; this is where each one lives now. */
 export function linkTo(href: string): string {
