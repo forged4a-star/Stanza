@@ -8,13 +8,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Scrap } from '../core/model';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
+import { ScrapPage } from '../features/page/ScrapPage';
+import { useSettings } from '../store/settings';
 import { useSong } from '../store/song';
 import { choose, toast } from '../ui/Dialogs';
 import { Empty, Icon, IconButton, Row, pageStyle } from '../ui/kit';
 import { font, space, TAP, useTheme, displayText } from '../ui/theme';
 import { currentWorldId } from '../store/world';
 
-export default function Scrapyard() {
+export default function ScrapsRoute() {
+  const quiet = useSettings((s) => s.writingPage === 'new');
+  return quiet ? <ScrapPage /> : <Scrapyard />;
+}
+
+function Scrapyard() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');

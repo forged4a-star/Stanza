@@ -20,6 +20,7 @@ import { create } from 'zustand';
 import { adoptRecording } from '../../audio/storage';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
+import { packLevels, phrases } from '../../core/page/tape';
 import { useSong } from '../../store/song';
 import { toast } from '../../ui/Dialogs';
 import { Icon } from '../../ui/kit';
@@ -34,6 +35,8 @@ export interface CaptureTarget {
   label: string;
   /** the caller shows its own recording controls, so the floating bar stays hidden */
   hideBar?: boolean;
+  /** lay the take beside the words when it is done (the quiet page) */
+  lay?: boolean;
 }
 
 interface CaptureStore {
@@ -49,7 +52,7 @@ interface CaptureStore {
 const useCapture = create<CaptureStore>(() => ({ target: null, phase: 'idle', request: null, own: false, seconds: 0 }));
 
 /** how loud it is right now, 0..1 (read on every frame, so it is not state) */
-export const mic = { level: 0 };
+export const mic = { level: 0, /** every reading since the recording began */ all: [] as number[] };
 let reqN = 0;
 
 export function startCapture(target: CaptureTarget) {
@@ -103,6 +106,7 @@ export function CaptureHost() {
     const v = Math.max(0, Math.min(1, (m + 55) / 55));
     level.setValue(v);
     mic.level = v;
+    mic.all.push(v);
     const seconds = Math.floor(state.durationMillis / 1000);
     if (useCapture.getState().seconds !== seconds) useCapture.setState({ seconds });
     setLevels((l) => [...l.slice(-39), v]);
@@ -129,6 +133,7 @@ export function CaptureHost() {
       recorder.record();
       setLevels([]);
       mic.level = 0;
+      mic.all = [];
       if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       useCapture.setState({ phase: 'recording', seconds: 0 });
     } catch (e) {
@@ -168,8 +173,13 @@ export function CaptureHost() {
       });
       const title = tg.songId ? `${tg.label} take ${rec.takeNo}` : `Idea – ${shortTime(new Date(rec.createdAt))}`;
       await repo.updateRecording(db, rec.id, { title });
+      const levels = packLevels(mic.all, rec.durationMs);
+      if (levels.length > 4) await repo.saveLevels(db, rec.id, levels);
+      const song = useSong.getState();
+      const lay = tg.lay && song.doc?.song.id === tg.songId;
+      if (lay) song.layTake({ ...rec, title }, phrases(levels, rec.durationMs), tg.lineId ?? null);
       if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
-      toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
+      if (!lay) toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
       if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
     } catch (e) {
       console.warn(e);

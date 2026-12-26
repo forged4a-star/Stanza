@@ -402,6 +402,21 @@ export const MIGRATIONS: string[] = [
     updated_at INTEGER NOT NULL
   );
   `,
+  // 15: the tape beside the words: which stretch of which take a line shows, and how loud each take is.
+  // Only new tables; lines and takes are stored as before. An empty recording_id = taken off that line.
+  // line_id has no reference on purpose: a cut line that comes back finds its tape again.
+  `
+  CREATE TABLE tape (
+    line_id TEXT PRIMARY KEY NOT NULL,
+    song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    recording_id TEXT NOT NULL DEFAULT '',
+    from_ms INTEGER NOT NULL DEFAULT 0,
+    to_ms INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX tape_song ON tape(song_id);
+  CREATE TABLE take_levels (recording_id TEXT PRIMARY KEY NOT NULL, levels TEXT NOT NULL);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

@@ -28,6 +28,7 @@ import {
   sectionDisplayNames,
 } from '../core/model';
 import { newId } from '../core/util/id';
+import type { Clip, Clips } from '../core/page/tape';
 import type { Db, SqlDriver, SqlParam } from './driver';
 
 type Row = Record<string, any>;
@@ -833,11 +834,39 @@ export async function listAllRecordings(d: SqlDriver): Promise<Recording[]> {
 }
 
 
+// ------------------------------------------------------------------ the tape beside the words
+
+export async function loadTape(d: SqlDriver, songId: string): Promise<Clips> {
+  const rows = await d.all<Row>(`SELECT line_id, recording_id, from_ms, to_ms FROM tape WHERE song_id = ?`, [songId]);
+  return Object.fromEntries(rows.map((r) => [r.line_id as string, { recordingId: r.recording_id as string, from: Number(r.from_ms), to: Number(r.to_ms) }]));
+}
+
+export async function saveClip(d: SqlDriver, songId: string, lineId: string, c: Clip | null): Promise<void> {
+  if (!c) return d.run(`DELETE FROM tape WHERE line_id = ?`, [lineId]);
+  await d.run(`INSERT OR REPLACE INTO tape (line_id, song_id, recording_id, from_ms, to_ms, updated_at) VALUES (?, ?, ?, ?, ?, ?)`, [lineId, songId, c.recordingId, Math.round(c.from), Math.round(c.to), Date.now()]);
+}
+
+export async function loadLevels(d: SqlDriver, recordingId: string): Promise<number[] | null> {
+  const r = await d.first<Row>(`SELECT levels FROM take_levels WHERE recording_id = ?`, [recordingId]);
+  return r ? parseJson<number[]>(r.levels, []) : null;
+}
+
+export async function saveLevels(d: SqlDriver, recordingId: string, levels: number[]): Promise<void> {
+  await d.run(`INSERT OR REPLACE INTO take_levels (recording_id, levels) VALUES (?, ?)`, [recordingId, JSON.stringify(levels)]);
+}
+
+/** Take back words just put among the scraps (the line they were cut from is back). */
+export async function unscrap(d: SqlDriver, songId: string, texts: string[]): Promise<void> {
+  for (const x of texts) if (x.trim()) await d.run(`DELETE FROM scraps WHERE song_id = ? AND text = ?`, [songId, x.trim()]);
+}
+
 /** Delete a recording row; returns its file so the caller can remove the audio. */
 export async function deleteRecording(d: SqlDriver, id: string): Promise<string | null> {
   const r = await d.first<Row>(`SELECT file FROM recordings WHERE id = ?`, [id]);
   if (!r) return null;
   await d.run(`DELETE FROM ideas WHERE recording_id = ?`, [id]);
+  await d.run(`DELETE FROM tape WHERE recording_id = ?`, [id]);
+  await d.run(`DELETE FROM take_levels WHERE recording_id = ?`, [id]);
   await d.run(`DELETE FROM recordings WHERE id = ?`, [id]);
   return r.file as string;
 }

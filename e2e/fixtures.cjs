@@ -93,6 +93,8 @@ function png(name, [r, g, b], w = 320, h = 568) {
 }
 
 module.exports = {
+  hum,
+  write,
   png,
   // C4 E4 G4 E4 at ~120 bpm (quarter notes), then silence, repeating
   // one note (C4) sung and held without a break, so any stretch of it is that note

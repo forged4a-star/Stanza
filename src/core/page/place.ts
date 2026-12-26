@@ -59,4 +59,4 @@ export function dragList(count: number, held: number, fingerY: number, room: num
 export const slotAt = (y: number, top: number, row: number, count: number) => Math.max(0, Math.min(count - 1, Math.floor((y - top) / row)));
 
 /** Section names are quiet: lower case, unless the writer named it. */
-export const quietName = (name: string, label: string) => (label.trim() && label.trim() !== 'Refrain' ? name : name.toLowerCase());
+export const quietName = (name: string, label: string) => (label.trim() && !['Refrain', 'Just sung'].includes(label.trim()) ? name : name.toLowerCase());

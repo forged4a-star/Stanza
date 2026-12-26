@@ -47,7 +47,7 @@ export default function RootLayout() {
   const quiet = useSettings((s) => s.writingPage === 'new');
   return (
     <ThemeScope.Provider value={scopeOf(path)}>
-      <NightScope.Provider value={quiet && path.startsWith('/song/')}>
+      <NightScope.Provider value={quiet && (path.startsWith('/song/') || path === '/scrapyard')}>
         <Root />
       </NightScope.Provider>
     </ThemeScope.Provider>

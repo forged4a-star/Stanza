@@ -368,7 +368,7 @@ export default function SongPage() {
           kbCover={kbCover}
           takes={recordingsCount}
           chordLabel={chordLabel}
-          onRecord={recordHere}
+          onLookup={(word, lineId) => setWordTarget({ word, lineId })}
           onName={onSectionMenu}
           onLine={setLineMenu}
           onPick={onBehind}

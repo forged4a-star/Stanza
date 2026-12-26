@@ -15,6 +15,7 @@ import {
   type SongDoc,
   sectionDisplayNames,
 } from '../core/model';
+import { joinClips, splitClip, tapeOf, type Clip, type Clips, type Span } from '../core/page/tape';
 import { newId } from '../core/util/id';
 import { keyName, keyPrefersFlats, parseKey, transposeChord } from '../core/music/theory';
 import { applyOp, type LinePayload, type Op, type SectionPayload } from '../core/collab/ops';
@@ -84,6 +85,8 @@ export interface FocusRequest {
 interface SongStore {
   doc: SongDoc | null;
   recordings: Recording[];
+  /** the tape laid beside each line, as stored (see core/page/tape) */
+  clips: Clips;
   saveState: SaveState;
   focus: FocusRequest | null;
   /** id of the line being edited (for line-scoped tools) */
@@ -94,6 +97,18 @@ interface SongStore {
   close: () => Promise<void>;
   reload: () => Promise<void>;
   reloadRecordings: () => Promise<void>;
+
+  /** put a stretch of a take beside a line; null takes the tape off it */
+  setClip: (lineId: string, clip: Clip | null) => void;
+  /**
+   * Lay a new take down. Onto a line with words: all of it. Onto an empty line:
+   * one phrase per line, from there on. With no line: a new part, "just sung".
+   */
+  layTake: (rec: Recording, parts: Span[], lineId: string | null) => void;
+  /** a line ended here: the rest of its tape goes to the next line, or to a new one */
+  splitTape: (lineId: string, at: number) => string | null;
+  /** Cut a line: its words go to the scraps. Returns a way to undo it, or null if it is locked. */
+  cutLine: (lineId: string) => (() => void) | null;
 
   setTitle: (title: string) => void;
   setMeta: (patch: repo.SongPatch) => void;
@@ -149,7 +164,9 @@ export const useSong = create<SongStore>((set, get) => {
   const push = (op: (d: import('../db/driver').SqlDriver) => Promise<void>, key: string | null = null) => {
     const id = get().doc?.song.id ?? null;
     useWriting.getState().edit();
-    void ensureQueue().then((q) => q.push(op, key, id));
+    // straight into the queue, so a flush right after an edit always includes it
+    if (queue) queue.push(op, key, id);
+    else void ensureQueue().then((q) => q.push(op, key, id));
   };
   /** Immutable update of one section (and its lines). */
   const patchSection = (sectionId: string, fn: (s: SectionWithLines) => SectionWithLines) => {
@@ -165,6 +182,7 @@ export const useSong = create<SongStore>((set, get) => {
     patchSection(at.section.id, (s) => ({ ...s, lines: s.lines.map((l) => (l.id === lineId ? fn(l) : l)) }));
   };
   const reindex = (lines: Line[]) => lines.map((l, i) => (l.sort === i ? l : { ...l, sort: i }));
+  const tape = () => tapeOf(get().doc!, get().recordings, get().clips);
   const scrapLabel = (sectionId: string) => {
     const doc = get().doc!;
     const names = sectionDisplayNames(doc.sections);
@@ -174,6 +192,7 @@ export const useSong = create<SongStore>((set, get) => {
   return {
     doc: null,
     recordings: [],
+    clips: {},
     saveState: 'saved',
     focus: null,
     activeLineId: null,
@@ -192,7 +211,8 @@ export const useSong = create<SongStore>((set, get) => {
       }
       await repo.updateSong(db, id, { openedAt: Date.now() });
       await repo.setSetting(db, 'lastSong', id);
-      set({ doc, loading: false, focus: null, activeLineId: null });
+      const clips = await repo.loadTape(db, id);
+      set({ doc, clips, loading: false, focus: null, activeLineId: null });
       void get().reloadRecordings();
       // a checkpoint of the song as it was when opened (skipped if unchanged)
       void repo.createSnapshot(db, id, '', true);
@@ -200,7 +220,7 @@ export const useSong = create<SongStore>((set, get) => {
 
     close: async () => {
       await flushSaves();
-      set({ doc: null, recordings: [], focus: null, activeLineId: null });
+      set({ doc: null, recordings: [], clips: {}, focus: null, activeLineId: null });
     },
 
     reload: async () => {
@@ -208,7 +228,8 @@ export const useSong = create<SongStore>((set, get) => {
       if (!doc) return;
       await flushSaves();
       const fresh = await repo.loadSong(dbRef!, doc.song.id);
-      if (fresh) set({ doc: fresh });
+      const clips = await repo.loadTape(dbRef!, doc.song.id);
+      if (fresh) set({ doc: fresh, clips });
       await get().reloadRecordings();
     },
 
@@ -217,6 +238,109 @@ export const useSong = create<SongStore>((set, get) => {
       if (!doc) return;
       await ensureQueue();
       set({ recordings: await repo.listRecordings(dbRef!, doc.song.id) });
+    },
+
+    setClip: (lineId, clip) => {
+      const id = songId();
+      const c = clip ?? { recordingId: '', from: 0, to: 0 };
+      set({ clips: { ...get().clips, [lineId]: c } });
+      push((d) => repo.saveClip(d, id, lineId, c), 'tape:' + lineId);
+    },
+
+    layTake: (rec, parts, lineId) => {
+      const st = get();
+      const doc = st.doc;
+      if (!doc || !parts.length || rec.songId !== doc.song.id) return;
+      if (!st.recordings.some((r) => r.id === rec.id)) set({ recordings: [rec, ...st.recordings] });
+      const bit = (p: Span): Clip => ({ recordingId: rec.id, from: p.from, to: p.to });
+      const all = bit({ from: parts[0].from, to: parts[parts.length - 1].to });
+      const blank = doc.sections.length === 1 && doc.sections[0].lines.every((l) => !l.text.trim() && !tape()[l.id]);
+      let at = (lineId && findLine(doc, lineId)) || (blank ? findLine(doc, doc.sections[0].lines[0].id) : null);
+      if (at && (at.line.text.trim() || at.line.locked)) return get().setClip(at.line.id, all);
+      let ids: string[];
+      if (!at) {
+        const part = st.addSection('custom', undefined, parts.map(() => ''));
+        // it was sung, not typed: leave the keyboard alone
+        set({ focus: st.focus });
+        get().updateSection(part, { label: 'Just sung' });
+        ids = get().doc!.sections.find((s) => s.id === part)!.lines.map((l) => l.id);
+      } else {
+        ids = [at.line.id];
+        while (ids.length < parts.length) {
+          at = findLine(get().doc!, ids[ids.length - 1])!;
+          const next = at.section.lines[at.l + 1];
+          const free = next && !next.text.trim() && !next.locked && !tape()[next.id];
+          ids.push(free ? next.id : get().insertLineAfter(at.line.id, '', false)!);
+        }
+      }
+      ids.forEach((x, i) => get().setClip(x, bit(parts[i])));
+      // so the take is found under this part in Takes as well
+      const home = findLine(get().doc!, ids[0])!;
+      if (rec.sectionId !== home.section.id || rec.lineId !== ids[0]) {
+        const patch = { sectionId: home.section.id, lineId: ids[0] };
+        set({ recordings: get().recordings.map((r) => (r.id === rec.id ? { ...r, ...patch } : r)) });
+        push((d) => repo.updateRecording(d, rec.id, patch));
+      }
+    },
+
+    splitTape: (lineId, atMs) => {
+      const doc = get().doc;
+      const at = doc && findLine(doc, lineId);
+      const two = at && tape()[lineId] ? splitClip(tape()[lineId], atMs) : null;
+      if (!at || !two) return null;
+      const next = at.section.lines[at.l + 1];
+      const to = next && !tape()[next.id] ? next.id : get().insertLineAfter(lineId, '', false)!;
+      get().setClip(lineId, two[0]);
+      get().setClip(to, two[1]);
+      return to;
+    },
+
+    cutLine: (lineId) => {
+      const doc = get().doc;
+      const at = doc && findLine(doc, lineId);
+      if (!doc || !at || at.line.locked) return null;
+      const { line, section, l: pos } = at;
+      const clip = get().clips[lineId];
+      const id = doc.song.id;
+      const texts = [line.text, ...line.alts];
+      if (section.lines.length === 1) {
+        // a part keeps one line, so it is emptied instead
+        const label = scrapLabel(section.id);
+        const fill = (l: Pick<Line, 'text' | 'alts' | 'chords'>, scrap: boolean) => {
+          patchLine(lineId, (x) => ({ ...x, ...l }));
+          push(async (d) => {
+            await repo.updateLine(d, lineId, l);
+            if (scrap) for (const x of texts) await repo.addScrap(d, id, x, label);
+            else await repo.unscrap(d, id, texts);
+          });
+          emit({ t: 'lineText', lineId, text: l.text });
+          emit({ t: 'lineMeta', lineId, patch: { alts: l.alts, chords: l.chords } });
+        };
+        const had = !!tape()[lineId];
+        fill({ text: '', alts: [], chords: [] }, true);
+        if (had) get().setClip(lineId, null);
+        return () => {
+          if (get().doc?.song.id !== id || !findLine(get().doc!, lineId)) return;
+          fill({ text: line.text, alts: line.alts, chords: line.chords }, false);
+          const { [lineId]: _gone, ...rest } = get().clips;
+          set({ clips: clip ? { ...rest, [lineId]: clip } : rest });
+          push((d) => repo.saveClip(d, id, lineId, clip ?? null), 'tape:' + lineId);
+        };
+      }
+      get().removeLine(lineId, false);
+      return () => {
+        const now = get().doc;
+        const home = now?.song.id === id ? now.sections.find((s) => s.id === section.id) : null;
+        if (!home || findLine(now!, lineId)) return;
+        const i = Math.min(pos, home.lines.length);
+        const back: Line = { ...line, sort: i };
+        patchSection(home.id, (s) => ({ ...s, lines: reindex([...s.lines.slice(0, i), back, ...s.lines.slice(i)]) }));
+        push(async (d) => {
+          await repo.insertLine(d, back);
+          await repo.unscrap(d, id, texts);
+        });
+        emit({ t: 'insertLine', sectionId: home.id, afterLineId: home.lines[i - 1]?.id ?? null, line: linePayload(back) });
+      };
     },
 
     setTitle: (title) => {
@@ -318,12 +442,21 @@ export const useSong = create<SongStore>((set, get) => {
           emit({ t: 'deleteLine', lineId: o.id });
         });
       }
+      // a line that vanished without losing words gives its tape to the line above
+      const strips = oldMid.length > newMid.length ? tape() : {};
+      const heir = lines[lines.length - 1];
+      let joined_: Clip | null = heir ? (strips[heir.id] ?? null) : null;
+      for (const o of heir ? oldMid.slice(newMid.length) : []) {
+        const more = !o.text.trim() || joined.includes(o.text.trim()) || heir.text.includes(o.text.trim());
+        joined_ = (more && joinClips(joined_ ?? undefined, strips[o.id])) || joined_;
+      }
       lines.push(...old.slice(old.length - suf));
       if (!lines.length) return false;
       patchSection(sectionId, (x) => ({ ...x, lines: reindex(lines) }));
       // deletes first so row positions line up for the inserts that follow
       deletes.forEach((w) => w());
       writes.forEach((w) => w());
+      if (heir && joined_ && joined_.to !== strips[heir.id].to) get().setClip(heir.id, joined_);
       return true;
     },
 

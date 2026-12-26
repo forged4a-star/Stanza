@@ -18,5 +18,14 @@
 - **Existing songs:** chords over words, chord bars, melody, repeats, feelings, collapsed parts, locked lines and other wordings all show.
 - **Reusable:** `LyricPage` takes sections and callbacks and knows nothing about the store, so a second one can stand beside it.
 
+## Step 3
+- **Where a take goes:** onto the line you were last on (the hint says which). A line with words gets all of it. An empty line gets the first phrase, and each phrase after a breath becomes a line of its own, "no words yet". With no line, a new part called "just sung". If the sound never drops, it stays one stretch.
+- **The column:** bars run down beside a line, wider = louder. It is only there when there is tape. Takes from the older screen show beside their line, or the first line of their part.
+- **Tap a strip** and it repeats until tapped again. Tapping a line with no words starts its loop; Enter goes to the next sung line and the loop follows. `done` stops it.
+- **listen** plays the page in order; **new line** gives the rest of the tape to the next line, or makes one. Backspace on an empty line joins it again.
+- **Swipe** a line either way: its words go to scraps, with `undo` for six seconds. **Scraps:** tap one to bring it into the open song.
+- **Hold a line:** other wordings, its takes, rhymes, lock, cut.
+- **Stored:** two new tables (`tape`, `take_levels`); nothing existing changes. The tape goes into sync files.
+
 **Not in step 2:** the tape column, takes on lines, swipe to scraps, faint helpers on the page.
 **Never:** icon toolbars, cards in cards, popups while typing, goals or streaks, unasked suggestions.

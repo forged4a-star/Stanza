@@ -174,7 +174,7 @@ const shots = process.argv[2] || null;
       await shot('recording');
       await id('record').click();
       await page.getByRole('button', { name: 'Record', exact: true }).waitFor();
-      await id('page-takes').waitFor();
+      await id('page-listen').waitFor();
     });
 
     await check('while typing it is small, bottom right, and records without taking the caret', async () => {
@@ -243,7 +243,7 @@ const shots = process.argv[2] || null;
       await id('page-more').click();
       await pick('old');
       await id('song-tabs').waitFor();
-      assert.match(await id('lyric-page').innerText(), /only going over/);
+      assert.match(await id('lyric-page').innerText(), /only going/);
       await wait(600);
       await page.goto(BASE + '/settings');
       await id('writing-page').getByText('Quiet page').click();

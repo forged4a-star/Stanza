@@ -4,7 +4,7 @@
  * Android and does nothing on web).
  */
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { Animated, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { glide, Pressable, still, useValue } from './motion';
 import { FONT_FAMILIES, QUIET_ITALIC } from './fontFamilies';
 import { Button } from './kit';
@@ -132,7 +132,7 @@ export function DialogHost() {
                 />
               )}
               {req.kind === 'choose' ? (
-                <View style={{ marginTop: space.md }}>
+                <ScrollView style={styles.options} showsVerticalScrollIndicator={false}>
                   {req.options.map((o) => (
                     <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, quiet && styles.roomy, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
                       <Text style={quiet ? [displayText(t, 21), { fontFamily: FONT_FAMILIES.display.regular, color: o.danger ? t.danger : t.text }] : { color: o.danger ? t.danger : t.text, fontSize: font.body + 1, fontWeight: '600' }}>{o.label}</Text>
@@ -143,7 +143,7 @@ export function DialogHost() {
                       <Text style={{ color: t.textDim, fontSize: font.body }}>Cancel</Text>
                     </Pressable>
                   )}
-                </View>
+                </ScrollView>
               ) : (
                 <View style={styles.actions}>
                   <Button kind="ghost" title="Cancel" onPress={() => close(req.kind === 'confirm' ? false : null)} testID="dialog-cancel" />
@@ -163,8 +163,9 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
   low: { justifyContent: 'flex-end', paddingBottom: 72 },
   airy: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 20 },
+  options: { marginTop: space.md, flexGrow: 0, flexShrink: 1 },
   roomy: { minHeight: 62 },
-  box: { width: '100%', maxWidth: 420, borderRadius: radius.lg, padding: space.xl },
+  box: { width: '100%', maxHeight: '100%', maxWidth: 420, borderRadius: radius.lg, padding: space.xl },
   input: { marginTop: space.lg, minHeight: TAP, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: font.body, borderWidth: StyleSheet.hairlineWidth },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: space.xl, gap: space.sm },
   choice: { minHeight: TAP + 4, justifyContent: 'center', marginHorizontal: -space.md, paddingHorizontal: space.md },

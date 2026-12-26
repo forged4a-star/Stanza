@@ -12,7 +12,7 @@ import { repeatsOf } from '../../core/song/repeats';
 import { NO_SELECT } from '../../ui/DraggableList';
 import { QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Icon } from '../../ui/kit';
-import { Pressable } from '../../ui/motion';
+import { easeOut, Pressable, still, useValue } from '../../ui/motion';
 import { font, space, TAP, useTheme } from '../../ui/theme';
 import { piecesOf } from '../chords/ChordSheetView';
 import { scrollBus } from '../editor/scrollBus';
@@ -38,6 +38,13 @@ export interface LyricPageProps {
   /** the space a dragged list may use, in window coordinates */
   room?: () => { top: number; bottom: number };
   readOnly?: boolean;
+  /** room kept left of the words, and what stands in it beside a line that is `height` tall */
+  column?: number;
+  beside?: (lineId: string, height: number) => ReactNode;
+  /** this line was sung but has no words yet */
+  wordless?: (lineId: string) => boolean;
+  /** a line was swiped away; return false to keep it */
+  onCut?: (lineId: string) => boolean;
   /** return false to refuse the change (a locked line) */
   onText?: (sectionId: string, text: string) => boolean;
   onCaret?: (lineId: string, pos: number) => void;
@@ -52,6 +59,7 @@ export interface LyricPageProps {
 }
 
 export function LyricPage(p: LyricPageProps) {
+  const indent = p.column ? { paddingLeft: p.column } : null;
   const [editing, setEditing] = useState<string | null>(null);
   const told = useRef(p.onEditing);
   told.current = p.onEditing;
@@ -87,6 +95,7 @@ export function LyricPage(p: LyricPageProps) {
         {p.sections.map((s, i) => (
           <View key={s.id} style={styles.section} testID={`page-section-${i}`}>
             <SectionName
+              indent={p.column ?? 0}
               section={s}
               name={quietName(p.names[i], s.label)}
               index={i}
@@ -97,9 +106,11 @@ export function LyricPage(p: LyricPageProps) {
               onDrag={(y) => move.current(y)}
               onRelease={(keep) => release(i, keep)}
             />
-            {!s.collapsed && p.under?.(s, i)}
+            {!s.collapsed && p.under && <View style={indent}>{p.under(s, i)}</View>}
             {s.collapsed && editing !== s.id ? (
-              <Folded section={s} type={p.type} onPress={() => p.onExpand?.(s.id)} index={i} />
+              <View style={indent}>
+                <Folded section={s} type={p.type} onPress={() => p.onExpand?.(s.id)} index={i} />
+              </View>
             ) : editing === s.id ? (
               <SectionBox section={s} index={i} {...p} onDone={done} />
             ) : (
@@ -111,6 +122,10 @@ export function LyricPage(p: LyricPageProps) {
                   dim={editing !== null}
                   placeholder={i === 0 && k === 0 && s.lines.length === 1 ? p.placeholder : undefined}
                   chordLabel={p.chordLabel}
+                  column={p.column ?? 0}
+                  beside={p.beside}
+                  wordless={p.wordless?.(l.id) ?? false}
+                  onCut={p.readOnly ? undefined : p.onCut}
                   onWrite={p.readOnly ? undefined : p.onWrite}
                   onLine={p.onLine}
                   testID={`page-line-${i}-${k}`}
@@ -135,31 +150,52 @@ interface LineProps {
   chordLabel?: (c: string) => string;
   onWrite?: (lineId: string, caret: number) => void;
   onLine?: (lineId: string) => void;
+  column: number;
+  beside?: (lineId: string, height: number) => ReactNode;
+  wordless: boolean;
+  onCut?: (lineId: string) => boolean;
   testID: string;
 }
 
-const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, testID }: LineProps) {
+const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, column, beside, wordless, onCut, testID }: LineProps) {
+  const [tall, setTall] = useState(type.lineHeight);
+  const away = useSwipeAway(onCut && (line.text.trim() || wordless) ? () => onCut(line.id) : null);
   const t = useTheme();
   const text = useRef<HostInstance>(null);
   const rows = useRef<TextRow[]>([]);
   const pieces = useMemo(() => (line.chords.length ? piecesOf(line) : []), [line]);
   const color = dim ? t.textDim : t.text;
   const press = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
-    if (!onWrite) return;
+    if (!onWrite || Date.now() - away.last.current < 300) return; // the end of a drag is not a tap
     const { pageX, pageY } = e.nativeEvent;
     if (pieces.length || !line.text) return onWrite(line.id, -1);
     if (Platform.OS === 'web') return onWrite(line.id, webCaret(pageX, pageY));
     text.current?.measureInWindow((x, y) => onWrite(line.id, caretFromTap(rows.current, pageX - x, pageY - y, line.text.length)));
   };
   return (
+    <View {...away.handlers}>
+      {away.on &&
+        (['left', 'right'] as const).map((side) => (
+          // in the space the line leaves behind
+          <Animated.Text
+            key={side}
+            style={[styles.toScraps, { textAlign: side, color: t.textDim, lineHeight: type.lineHeight, opacity: away.x.interpolate({ inputRange: side === 'left' ? [70, 100] : [-100, -70], outputRange: side === 'left' ? [0, 1] : [1, 0], extrapolate: 'clamp' }) }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            to scraps
+          </Animated.Text>
+        ))}
+      <Animated.View style={[styles.row, { transform: [{ translateX: away.x }], opacity: away.fade }]} onLayout={(e) => setTall(e.nativeEvent.layout.height)}>
+        {column > 0 && <View style={{ width: column }}>{beside?.(line.id, tall)}</View>}
     <Pressable
       fixed
       onPress={press}
       onLongPress={onLine && (() => onLine(line.id))}
       delayLongPress={380}
-      style={styles.line}
+      style={[styles.line, { flex: 1 }]}
       accessibilityRole={onWrite ? 'button' : 'text'}
-      accessibilityLabel={line.text || placeholder || 'Empty line'}
+      accessibilityLabel={line.text || placeholder || (wordless ? 'Sung, no words yet' : 'Empty line')}
       accessibilityHint={onWrite ? 'Tap to write here. Hold for more.' : undefined}
       testID={testID}
     >
@@ -175,10 +211,10 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
       ) : (
         <Text
           ref={text}
-          style={[type, styles.words, { color: line.text ? color : t.textFaint }]}
+          style={[type, styles.words, { color: line.text ? color : t.textFaint }, !line.text && wordless && { fontFamily: QUIET_ITALIC }]}
           onTextLayout={(e) => (rows.current = e.nativeEvent.lines)}
         >
-          {line.text || placeholder || ' '}
+          {line.text || placeholder || (wordless ? NO_WORDS : ' ')}
         </Text>
       )}
       {(line.locked || line.alts.length > 0) && (
@@ -192,8 +228,48 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
         </View>
       )}
     </Pressable>
+      </Animated.View>
+    </View>
   );
 });
+
+const NO_WORDS = 'no words yet';
+
+/** Drag a line sideways and let go: it slides off. A small drag slides back. */
+function useSwipeAway(cut: (() => boolean) | null) {
+  const x = useValue(0);
+  const [on, setOn] = useState(false);
+  const [fade] = useState(() => x.interpolate({ inputRange: [-260, -60, 60, 260], outputRange: [0.15, 1, 1, 0.15], extrapolate: 'clamp' }));
+  const last = useRef(0);
+  const now = useRef(cut);
+  now.current = cut;
+  const [pan] = useState(() => {
+    const home = () => {
+      if (still()) x.setValue(0);
+      else Animated.timing(x, { toValue: 0, duration: 180, easing: easeOut, useNativeDriver: false }).start();
+      setOn(false);
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => !!now.current && Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => setOn(true),
+      onPanResponderMove: (_, g) => x.setValue(g.dx),
+      onPanResponderTerminate: home,
+      onPanResponderRelease: (_, g) => {
+        last.current = Date.now();
+        if (Math.abs(g.dx) < 90 && !(Math.abs(g.vx) > 0.7 && Math.abs(g.dx) > 40)) return home();
+        const gone = () => {
+          now.current?.();
+          x.setValue(0); // the line may stay (locked, or the only one in its part)
+          setOn(false);
+        };
+        if (still()) gone();
+        else Animated.timing(x, { toValue: Math.sign(g.dx) * 420, duration: 160, easing: easeOut, useNativeDriver: false }).start(gone);
+      },
+    });
+  });
+  return { x, fade, on, last, handlers: cut || on ? pan.panHandlers : null };
+}
 
 /** On the web the browser knows which letter was clicked. */
 function webCaret(x: number, y: number): number {
@@ -223,7 +299,7 @@ function Folded({ section, type, onPress, index }: { section: SectionWithLines; 
  * paste behave as anywhere else. A hidden copy of the lines measures where
  * each one sits, to keep the caret above the keyboard.
  */
-function SectionBox({ section, index, type, focus, placeholder, onText, onCaret, onDone }: LyricPageProps & { section: SectionWithLines; index: number; onDone: (id: string) => void }) {
+function SectionBox({ section, index, type, focus, placeholder, column = 0, beside, wordless, onText, onCaret, onDone }: LyricPageProps & { section: SectionWithLines; index: number; onDone: (id: string) => void }) {
   const t = useTheme();
   const ref = useRef<TextInputInstance>(null);
   const lines = section.lines;
@@ -231,6 +307,7 @@ function SectionBox({ section, index, type, focus, placeholder, onText, onCaret,
   const [heights, setHeights] = useState<Record<string, number>>({});
   const [, again] = useState(0);
   const sel = useRef(0);
+  const [on, setOn] = useState(0);
   const total = lines.reduce((sum, l) => sum + (heights[l.id] ?? type.lineHeight), 0);
 
   const reveal = () => {
@@ -264,9 +341,29 @@ function SectionBox({ section, index, type, focus, placeholder, onText, onCaret,
     return () => sub.remove();
   }, []);
 
+  let top = 0;
+  const tops = lines.map((l) => {
+    const y = top;
+    top += heights[l.id] ?? type.lineHeight;
+    return y;
+  });
+
   return (
-    <View>
-      <View style={styles.mirror} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={{ paddingLeft: column }}>
+      {column > 0 &&
+        lines.map((l, i) => (
+          <View key={l.id} style={{ position: 'absolute', left: 0, top: tops[i], width: column }}>
+            {beside?.(l.id, heights[l.id] ?? type.lineHeight)}
+          </View>
+        ))}
+      {lines.map((l, i) =>
+        l.text || i === on || !wordless?.(l.id) ? null : (
+          <Text key={l.id} pointerEvents="none" style={[type, styles.none, { left: column, top: tops[i], color: t.textFaint }]}>
+            {NO_WORDS}
+          </Text>
+        )
+      )}
+      <View style={[styles.mirror, { left: column }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {lines.map((l) => (
           <Text
             key={l.id}
@@ -290,6 +387,7 @@ function SectionBox({ section, index, type, focus, placeholder, onText, onCaret,
         onSelectionChange={(e) => {
           sel.current = e.nativeEvent.selection.start;
           const at = lineAt(lines, sel.current);
+          setOn(at.i);
           if (lines[at.i]) onCaret?.(lines[at.i].id, at.pos);
           revealNow.current();
         }}
@@ -319,6 +417,7 @@ function SectionBox({ section, index, type, focus, placeholder, onText, onCaret,
 const HOLD_MS = 260;
 
 interface NameProps {
+  indent: number;
   section: SectionWithLines;
   name: string;
   index: number;
@@ -377,7 +476,7 @@ function SectionName(p: NameProps) {
   return (
     <View
       {...pan.panHandlers}
-      style={[styles.name, p.fixed ? null : NO_SELECT]}
+      style={[styles.name, { marginLeft: p.indent }, p.fixed ? null : NO_SELECT]}
       accessible
       accessibilityRole={p.fixed ? 'header' : 'button'}
       accessibilityLabel={`${p.name}${times > 1 ? `, played ${times} times` : ''}`}
@@ -458,6 +557,9 @@ const styles = StyleSheet.create({
   section: { marginBottom: space.xl + 4 },
   name: { minHeight: TAP, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: space.xl, maxWidth: '100%' },
   nameText: { fontSize: 16, lineHeight: 22, fontFamily: QUIET_ITALIC },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  toScraps: { position: 'absolute', right: 0, left: 0, fontFamily: QUIET_ITALIC, fontSize: 16 },
+  none: { position: 'absolute', fontFamily: QUIET_ITALIC },
   line: { flexDirection: 'row', alignItems: 'flex-start' },
   words: { flex: 1 },
   pieces: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },

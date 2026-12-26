@@ -473,6 +473,46 @@ export function outputRate(): number {
   return context().sampleRate;
 }
 
+/** A recorded voice, at its own loudness (the chord volume does not touch it). */
+export function playVoice(data: Float32Array, opts: { loop?: boolean; onEnd?: () => void } = {}): { stop: () => void; at: () => number } {
+  const c = context();
+  const src = c.createBufferSource();
+  src.buffer = toBuffer(data);
+  src.loop = !!opts.loop;
+  const g = c.createGain();
+  src.connect(g);
+  g.connect(c.destination);
+  const start = c.currentTime + 0.05;
+  const len = data.length / c.sampleRate;
+  let over = false;
+  src.start(start);
+  const end = opts.loop
+    ? null
+    : setTimeout(
+        () => {
+          over = true;
+          opts.onEnd?.();
+        },
+        (len + 0.05) * 1000
+      );
+  return {
+    stop: () => {
+      if (end) clearTimeout(end);
+      if (over) return;
+      over = true;
+      const t = c.currentTime;
+      g.gain.setValueAtTime(1, t);
+      g.gain.linearRampToValueAtTime(0, t + STOP_FADE);
+      src.stop(t + STOP_FADE + 0.01);
+    },
+    /** seconds into the sound */
+    at: () => {
+      const s = Math.max(0, c.currentTime - start);
+      return opts.loop ? s % len : Math.min(s, len);
+    },
+  };
+}
+
 /**
  * Play already-rendered audio at an audio-clock time (default: right away),
  * through the master volume and limiter. Returns a stop that fades it out.

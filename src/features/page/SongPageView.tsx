@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SectionKind, SectionWithLines, SongDoc } from '../../core/model';
 import { getDb } from '../../db/client';
 import { getWorld } from '../../db/worlds';
-import { flushSaves, useSong } from '../../store/song';
+import { findLine, flushSaves, useSong } from '../../store/song';
 import { useSettings } from '../../store/settings';
 import { currentWorldId, useWorldId } from '../../store/world';
 import { useCollab } from '../../collab/collab';
@@ -18,11 +18,15 @@ import { toast } from '../../ui/Dialogs';
 import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Pressable } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
-import { cancelCapture, startCapture, stopCapture, useCapturePhase, useCaptureSeconds, useOwnCaptureControls } from '../capture/capture';
+import { cancelCapture, startCapture, stopCapture, useCapturePhase, useCaptureSeconds, useCaptureTarget, useOwnCaptureControls } from '../capture/capture';
 import { ChordSheetView } from '../chords/ChordSheetView';
 import { caret } from '../editor/LyricLine';
 import { scrollBus } from '../editor/scrollBus';
 import { MelodyRoll, openMelody, useMelodyUI } from '../melody/MelodyRoll';
+import { deckAt, loopLine, markDeck, playAll, stopDeck, useDeck, useTakeLevels } from './deck';
+import { lineMenu } from './lineMenu';
+import { LivePhrases, LiveStrip, TAPE_COLUMN, TapeStrip } from './TapeStrip';
+import { enterAt, runsOf, tapeOf, type Clips } from '../../core/page/tape';
 import { Behind, type BehindId } from './Behind';
 import { LyricPage, type PageType } from './LyricPage';
 import { RecordSun } from './RecordSun';
@@ -53,18 +57,32 @@ interface Props {
   kbCover: number;
   takes: number;
   chordLabel: (c: string) => string;
-  onRecord: () => void;
   onName: (sectionId: string) => void;
   onLine: (lineId: string) => void;
+  /** look a word up */
+  onLookup: (word: string, lineId: string) => void;
   onPick: (id: BehindId) => void;
   onOther: () => void;
 }
 
-export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chordLabel, onRecord, onName, onLine, onPick, onOther }: Props) {
+export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chordLabel, onName, onLine, onLookup, onPick, onOther }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width: winW, height: winH } = useWindowDimensions();
-  const type = usePageType();
+  const words = usePageType();
+  const recordings = useSong((s) => s.recordings);
+  const clips = useSong((s) => s.clips);
+  const target = useCaptureTarget();
+  const mode = useDeck((s) => s.mode);
+  // the same object until the tape really changes, so typing redraws only the part being written
+  const lastTape = useRef<Clips>({});
+  const tape = useMemo(() => {
+    const next = tapeOf(doc, recordings, clips);
+    if (JSON.stringify(next) !== JSON.stringify(lastTape.current)) lastTape.current = next;
+    return lastTape.current;
+  }, [doc, recordings, clips]);
+  const onTape = useMemo(() => recordings.filter((r) => Object.values(tape).some((c) => c.recordingId === r.id)), [recordings, tape]);
+  useTakeLevels(onTape);
   const focus = useSong((s) => s.focus);
   const failing = useSong((s) => s.saveState === 'error');
   const chordSheet = useSettings((s) => s.chordSheet);
@@ -84,6 +102,10 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   // on the web there is no keyboard to ask about: writing is typing
   const typing = Platform.OS === 'web' ? editing !== null : kbTop !== null;
   const recording = phase === 'recording';
+  // the tape column is there when there is tape, and folds away when there is none
+  const singingOnto = recording && target?.songId === doc.song.id ? target.lineId : null;
+  const column = onTape.length || recording ? TAPE_COLUMN : 0;
+  const type = useMemo(() => (column ? { ...words, lineHeight: Math.max(38, words.lineHeight) } : words), [words, column]);
   const barH = typing ? BAR_TYPING : BAR + insets.bottom;
 
   // ---- scrolling, and keeping the caret in view
@@ -116,17 +138,109 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   }, [behind, visible]);
 
   const blank = !doc.sections.some((s) => s.lines.some((l) => l.text.trim()));
+  const tapeNow = useRef(tape);
+  tapeNow.current = tape;
+  const loop = useCallback((lineId: string) => {
+    const c = tapeNow.current[lineId];
+    const rec = c && useSong.getState().recordings.find((r) => r.id === c.recordingId);
+    if (rec) loopLine(lineId, c, rec);
+  }, []);
+  const onStrip = useCallback(
+    (lineId: string) => {
+      const d = useDeck.getState();
+      if (d.mode === 'loop' && d.lineId === lineId) stopDeck();
+      else loop(lineId);
+    },
+    [loop]
+  );
+  const beside = useCallback(
+    (lineId: string, height: number) => {
+      if (lineId === singingOnto) return <LiveStrip height={height} />;
+      const c = tape[lineId];
+      const rec = c && onTape.find((r) => r.id === c.recordingId);
+      return rec ? <TapeStrip lineId={lineId} clip={c} durationMs={rec.durationMs} height={height} label="this line" onPress={onStrip} /> : null;
+    },
+    [tape, onTape, singingOnto, onStrip]
+  );
+  const wordless = useCallback((lineId: string) => !!tape[lineId], [tape]);
+  useEffect(() => stopDeck, [songId]);
+  useEffect(() => {
+    if (!visible || phase !== 'idle') stopDeck();
+  }, [visible, phase]);
+
+  // ---- a line swiped away can come back for a few seconds
+  const [undo, setUndo] = useState<{ run: () => void; words: boolean } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(id);
+  }, [undo]);
+  const cut = useCallback((lineId: string) => {
+    const line = findLine(useSong.getState().doc!, lineId)?.line;
+    const run = useSong.getState().cutLine(lineId);
+    if (!run) {
+      toast('That line is locked. Hold it to unlock it.');
+      return false;
+    }
+    if (useDeck.getState().lineId === lineId) stopDeck();
+    setUndo({ run, words: !!line?.text.trim() });
+    return true;
+  }, []);
+
+  const go = useRef({ wordings: onLine, lookup: onLookup, cut });
+  go.current = { wordings: onLine, lookup: onLookup, cut };
+  const onHold = useCallback((lineId: string) => void lineMenu(lineId, go.current), []);
+
+  /** onto the line you were last on; with none, a new part at the end */
+  const sing = () => {
+    stopDeck();
+    const st = useSong.getState();
+    const at = st.activeLineId ? findLine(doc, st.activeLineId) : blank && doc.sections.length === 1 ? findLine(doc, doc.sections[0].lines[0].id) : null;
+    startCapture(
+      at
+        ? { songId, sectionId: at.section.id, lineId: at.line.id, label: at.line.text.trim() ? `${names[at.s]}, line ${at.l + 1},` : names[at.s], lay: true }
+        : { songId, label: doc.song.title.trim() || 'Song', lay: true }
+    );
+  };
+  const listen = () => {
+    const order = doc.sections.flatMap((s) => s.lines.map((l) => l.id));
+    playAll(runsOf(order, tape), recordings);
+  };
+  const newLine = () => {
+    const at = deckAt();
+    const from = useDeck.getState().lineId;
+    const to = at !== null && from ? useSong.getState().splitTape(from, at) : null;
+    if (to) markDeck(at!, to);
+  };
+
   const onText = useCallback((sectionId: string, text: string) => {
+    // Enter on a sung line goes on to the next sung line that has no words yet
+    const lines = useSong.getState().doc?.sections.find((s) => s.id === sectionId)?.lines ?? [];
+    const i = enterAt(lines.map((l) => l.text), text, lines.findIndex((l) => l.id === caret.lineId));
+    const next = lines[i + 1];
+    if (i >= 0 && next && !next.text && tapeNow.current[lines[i].id] && tapeNow.current[next.id]) {
+      useSong.getState().requestFocus(next.id, 0);
+      loop(next.id);
+      return false;
+    }
     const ok = useSong.getState().setSectionText(sectionId, text);
     if (!ok) toast('That line is locked. Hold it to unlock it.');
     return ok;
-  }, []);
+  }, [loop]);
   const onCaret = useCallback((lineId: string, pos: number) => {
     caret.lineId = lineId;
     caret.pos = pos;
     if (useSong.getState().activeLineId !== lineId) useSong.getState().setActiveLine(lineId);
-  }, []);
-  const onWrite = useCallback((lineId: string, at: number) => useSong.getState().requestFocus(lineId, at), []);
+    // the loop follows the caret to the next stretch of tape
+    const d = useDeck.getState();
+    if (d.mode === 'loop' && d.lineId !== lineId && tapeNow.current[lineId]) loop(lineId);
+  }, [loop]);
+  const onWrite = useCallback((lineId: string, at: number) => {
+    useSong.getState().requestFocus(lineId, at);
+    // sung, but no words yet: hear it go round while you find them
+    const line = findLine(useSong.getState().doc!, lineId)?.line;
+    if (line && !line.text && tapeNow.current[lineId] && useDeck.getState().mode !== 'all') loop(lineId);
+  }, [loop]);
   const add = (kind: SectionKind, label = '') => {
     const id = useSong.getState().addSection(kind);
     if (label) useSong.getState().updateSection(id, { label });
@@ -156,6 +270,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   };
 
   const stopTyping = () => {
+    if (useDeck.getState().mode === 'loop') stopDeck();
     Keyboard.dismiss();
     if (Platform.OS === 'web') (document.activeElement as HTMLElement | null)?.blur();
     useSong.setState({ focus: null });
@@ -188,14 +303,22 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
 
   const left = recording
     ? { word: 'discard', press: cancelCapture, id: 'page-discard' }
+    : undo
+      ? { word: 'undo', press: () => (undo.run(), setUndo(null)), id: 'page-undo' }
     : typing
       ? { word: 'done', press: stopTyping, id: 'page-done' }
       : chordSheet
         ? { word: 'words', press: () => useSettings.getState().set({ chordSheet: false }), id: 'page-words' }
+        : mode
+          ? { word: 'stop', press: stopDeck, id: 'page-stop' }
+          : onTape.length
+            ? { word: 'listen', press: listen, id: 'page-listen' }
         : takes
           ? { word: 'takes', press: () => onPick('takes'), id: 'page-takes' }
           : null;
-  const hint = failing ? 'Not saved yet. Still trying.' : phase === 'saving' ? 'Keeping it…' : recording ? clock(seconds) : '';
+  const ontoText = singingOnto ? (findLine(doc, singingOnto)?.line.text.trim() ?? '') : '';
+  const onto = ontoText ? `Onto “${ontoText.length > 24 ? ontoText.slice(0, 22).trimEnd() + '…' : ontoText}”` : 'Sing. Words can wait.';
+  const hint = failing ? 'Not saved yet. Still trying.' : phase === 'saving' ? 'Keeping it…' : recording ? clock(seconds) + (typing ? '' : `   ${onto}`) : undo ? (undo.words ? 'Kept in scraps.' : 'Its take is still in Takes.') : mode === 'all' ? 'Tap “new line” whenever a line ends.' : mode === 'loop' ? 'This bit repeats.' : '';
 
   return (
     <View style={{ flex: 1, display: visible ? 'flex' : 'none' }} testID="quiet-page">
@@ -207,12 +330,12 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
             scrollEventThrottle={32}
             scrollEnabled={!dragging}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.page, { paddingTop: insets.top + space.lg }]}
+            contentContainerStyle={[styles.page, column > 0 && { paddingLeft: space.lg }, { paddingTop: insets.top + space.lg }]}
             keyboardShouldPersistTaps={Platform.OS === 'web' ? 'always' : 'handled'}
             keyboardDismissMode="interactive"
             testID="page-scroll"
           >
-            <View style={dragging ? { opacity: 0 } : null}>
+            <View style={[{ paddingLeft: column && !chordSheet ? column : 0 }, dragging && { opacity: 0 }]}>
               <Pressable
                 onPress={async () => {
                   await flushSaves();
@@ -250,17 +373,27 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
                   chordLabel={chordLabel}
                   placeholder={blank ? 'Write, or sing first' : undefined}
                   room={() => frame.current}
+                  column={column}
+                  beside={beside}
+                  wordless={wordless}
+                  onCut={cut}
                   onText={onText}
                   onCaret={onCaret}
                   onWrite={onWrite}
                   onEditing={setEditing}
                   onName={onName}
-                  onLine={onLine}
+                  onLine={onHold}
                   onExpand={(id) => useSong.getState().updateSection(id, { collapsed: false })}
                   onMove={(a, b) => useSong.getState().moveSection(a, b)}
                   onDragging={setDragging}
                 />
-                <View style={[styles.add, dragging && { opacity: 0 }]}>
+                {recording && target?.songId === songId && !singingOnto && (
+                  <View style={{ marginBottom: space.xl }}>
+                    <Text style={{ color: t.textDim, fontFamily: QUIET_ITALIC, fontSize: 16, lineHeight: 40, marginLeft: column }}>just sung</Text>
+                    <LivePhrases row={type.lineHeight} />
+                  </View>
+                )}
+                <View style={[styles.add, { paddingLeft: column }, dragging && { opacity: 0 }]}>
                   {(
                     [
                       ['verse', () => add('verse')],
@@ -292,7 +425,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
               {hint}
             </Text>
           ) : (
-            !recording && <Word word="more" press={openBehind} id="page-more" end />
+            !recording && (mode === 'all' ? <Word word="new line" press={newLine} id="page-new-line" end /> : <Word word="more" press={openBehind} id="page-more" end />)
           )}
           <RecordSun
             recording={recording}
@@ -300,7 +433,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
             small={typing}
             width={barW}
             height={typing ? BAR_TYPING : BAR}
-            onPress={() => (recording ? stopCapture() : onRecord())}
+            onPress={() => (recording ? stopCapture() : sing())}
             onLongPress={() => !recording && startCapture({ songId: null, label: 'Idea' })}
           />
         </View>
