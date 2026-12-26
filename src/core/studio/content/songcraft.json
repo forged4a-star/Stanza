@@ -2150,7 +2150,7 @@
   "no": "3.4",
   "u": 2,
   "t": "Repetition with one change",
-  "sum": "Repeat something until the listener knows it, then change one thing. The change gets all the attention because everything else stayed the same.",
+  "sum": "Repeat something until the listener knows it, then change one thing: the line itself, or the story around it. The part they can hold on to and the part that moves them become the same line.",
   "mins": 6,
   "pre": [
    "song-1-9",
@@ -2158,20 +2158,16 @@
   ],
   "covers": [
    [
-    "The rule of three",
-    "Say it, confirm it, then twist it."
-   ],
-   [
-    "One word in the last chorus",
-    "“You” becomes “we”, or “will” becomes “would”. Keep the rest exactly the same."
-   ],
-   [
-    "A new note",
-    "The last time round, send one note higher."
+    "Say it, confirm it, change it",
+    "Twice is enough to set a pattern. The third time, the listener expects it again, so that is where a change lands. A study of the shape “same, same, different” found it more often in music than the other repeats it was compared with. Its experiments used jokes, where the third-time change got the most laughs."
    ],
    [
     "Same words, new meaning",
-    "Change the story around the line, and the line changes by itself."
+    "Leave the chorus alone and let the verses change it. Verse 1 can take the line literally, verse 2 can turn it into a metaphor, and the bridge can turn it again. Teachers at Berklee call this <b>recoloring</b>: each time the line comes back, it weighs more."
+   ],
+   [
+    "Change one small thing",
+    "Keep everything the same except one detail. In “Sirens” by The Weepies, two words repeat over and over, and then the rhythm shifts by half a beat. Pat Pattison calls that the moment that brought him to his feet. You can do it with a word too: “will” becomes “would”."
    ]
   ],
   "listen": [
@@ -2179,6 +2175,11 @@
     "Harry Chapin",
     "Cat’s in the Cradle",
     "The last verse and chorus. The same lines come back, but now the son is the one who’s too busy, and the meaning flips."
+   ],
+   [
+    "The Weepies",
+    "Sirens",
+    "The repeated words at the end of the chorus. Tap along: the very last one arrives late."
    ]
   ],
   "drill": "Pick your chorus and change one word or one note in its last repeat. Record both and compare.",
@@ -2195,7 +2196,13 @@
      "I waited for you"
     ],
     2,
-    "One tense change tells us it’s over."
+    "One change of tense tells us it’s over.",
+    [
+     "An “oh” adds feeling, but the promise is the same.",
+     "More words, same promise.",
+     null
+    ],
+    "Change one small thing"
    ],
    [
     "Why keep everything else the same?",
@@ -2205,8 +2212,69 @@
      "So the change stands out"
     ],
     2,
-    "The ear skips what it knows and jumps to what’s new."
+    "The listener already knows the rest, so the one new thing gets their attention.",
+    [
+     "It does save time, but that isn’t what the listener feels.",
+     "Repeats can help a dance song, but that isn’t why the change works.",
+     null
+    ],
+    "Say it, confirm it, change it"
+   ],
+   [
+    "Your chorus has to stay exactly as it is. How can its last time still mean something new?",
+    [
+     "Sing it louder",
+     "Change what happens in the verse before it",
+     "Add a fourth chorus"
+    ],
+    1,
+    "The words stay, and the story around them moves. That is recoloring.",
+    [
+     "Louder can add force, but the words still mean what they meant.",
+     null,
+     "Another repeat with nothing new before it says the same thing again."
+    ],
+    "Same words, new meaning"
+   ],
+   [
+    "When is the earliest a listener can be surprised by a change in a repeat?",
+    [
+     "After hearing it once",
+     "After hearing it twice",
+     "After hearing it five times"
+    ],
+    1,
+    "Two times set the pattern. The third can break it.",
+    [
+     "Once isn’t a pattern yet, so there is nothing to break.",
+     null,
+     "It still works, but you have waited longer than you need to."
+    ],
+    "Say it, confirm it, change it"
    ]
+  ],
+  "sources": [
+   {
+    "for": "Say it, confirm it, change it",
+    "label": "Research",
+    "title": "The common AAB pattern in music and humor",
+    "who": "Rozin and colleagues, Emotion, 2006",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16938077/"
+   },
+   {
+    "for": "Same words, new meaning",
+    "label": "Taught by pros",
+    "title": "Songwriting Steps: Let’s Gain Weight!",
+    "who": "Susan Cattaneo, who credits Pat Pattison",
+    "url": "https://www.guitarworld.com/acoustic-nation/acoustic-nation-songwriting-steps-lets-gain-weight"
+   },
+   {
+    "for": "Change one small thing",
+    "label": "Taught by pros",
+    "title": "Down the Rabbit Hole",
+    "who": "Pat Pattison, American Songwriter, 2017",
+    "url": "https://americansongwriter.com/down-the-rabbit-hole-a-closer-look-at-phrasing-in-your-songwriting/"
+   }
   ]
  },
  {

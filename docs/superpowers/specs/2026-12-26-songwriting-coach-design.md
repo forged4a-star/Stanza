@@ -43,3 +43,12 @@ Lesson ids stay, so progress stays. New progress fields are added beside the old
 2. "Coach this" and "Take to coach".
 3. The analyzer, with its prompt.
 4. The rest of the course, syllabus first.
+
+## Step 1 as built (2.8.0)
+- **Nothing is locked** any more: every lesson opens; the page still suggests the next one.
+- **Learn, Songwriting:** the suggested lesson, then Textbook, Practice, Mix. The full list of lessons moved to its own Textbook page.
+- **3.4** has three passages, each with a labelled source, four questions that lead back to their passage, three drills, and a Mix. "A new note" and "one word in the last chorus" became "Change one small thing"; the claim about threes now says what the study found, and that its experiments used jokes.
+- **Notes without AI** (`core/mix/coach.ts`): said once; nothing new in between; came back after new lines; the same every time; too many words changed; stuck in the middle. Each gives what was counted, what a listener may feel, one thing to try, a passage and a drill. "Keep it as it is" is always an answer. A drill the coach points at comes first in Practice.
+- **Paste back** matches parts by name and number, marks new lines, leaves parts that weren't pasted, keeps sung lines without words, and saves a version first.
+- **Compare** matches lines by their words, so a retyped line counts as the same.
+- Kept in the settings table under `mix`. Unfinished Mixes and drill words stay on the device; songs, versions and practice history move as they already do.

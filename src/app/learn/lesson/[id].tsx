@@ -9,6 +9,7 @@ import { LessonBlock } from '../../../features/learn/LessonBlock';
 import { LearnPage, Rich } from '../../../features/learn/parts';
 import { CraftLessonPage } from '../../../features/learn/CraftLessonPage';
 import { LessonCheck } from '../../../features/learn/LessonCheck';
+import { useSpots } from '../../../features/learn/useSpots';
 import { useStudio } from '../../../store/studio';
 import { Button, Row } from '../../../ui/kit';
 import { displayText, font, space, useTheme } from '../../../ui/theme';
@@ -16,7 +17,7 @@ import { displayText, font, space, useTheme } from '../../../ui/theme';
 export default function LessonRoute() {
   const { id, at } = useLocalSearchParams<{ id: string; at?: string }>();
   const craft = SONGCRAFT.find((l) => l.id === id);
-  if (craft) return <CraftLessonPage key={craft.id} L={craft} />;
+  if (craft) return <CraftLessonPage key={craft.id} L={craft} at={at} />;
   const lesson = LESSONS.find((l) => l.id === id);
   if (!lesson)
     return (
@@ -33,9 +34,7 @@ function LessonPage({ L, at }: { L: Lesson; at?: string }) {
   const edit = useStudio((x) => x.edit);
   const next = LESSONS[LESSONS.indexOf(L) + 1];
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const spots = useRef<Record<string, number>>({});
-  const jumped = useRef(false);
-  const see = (h: string) => scroll.current?.scrollTo({ y: Math.max(0, (spots.current[h] ?? 0) - 12), animated: true });
+  const { mark, see } = useSpots(scroll, at);
   const miss = (q: Lesson['quiz'][number]) => edit((s) => missLesson(s, L.id, q));
 
   return (
@@ -57,14 +56,7 @@ function LessonPage({ L, at }: { L: Lesson; at?: string }) {
         return (
           <View
             key={i}
-            onLayout={(e) => {
-              if (!h) return;
-              spots.current[h] ??= e.nativeEvent.layout.y;
-              if (h === at && !jumped.current) {
-                jumped.current = true;
-                setTimeout(() => see(h), 60);
-              }
-            }}
+            {...(h ? mark(h) : null)}
           >
             <LessonBlock b={b} id={String(i)} onMiss={miss} onSee={see} />
           </View>

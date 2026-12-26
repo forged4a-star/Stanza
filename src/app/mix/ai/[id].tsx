@@ -1,0 +1,97 @@
+/** Take the song to an AI app of your choice, and bring the words back. Stanza itself sends nothing. */
+import { useMemo, useState } from 'react';
+import { Share, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { promptFor, readBack } from '../../../core/mix/prompt';
+import { plain } from '../../../core/studio/content';
+import { SONGCRAFT } from '../../../core/studio/songcraft';
+import { sectionDisplayNames } from '../../../core/model';
+import { LearnPage } from '../../../features/learn/parts';
+import { Big, Name, Say, Way } from '../../../features/mix/bits';
+import { takeWords } from '../../../features/mix/takeWords';
+import { useMixSong } from '../../../features/mix/useMixSong';
+import { copyToClipboard, readClipboard } from '../../../platform/clipboard';
+import { toast } from '../../../ui/Dialogs';
+import { FONT_FAMILIES } from '../../../ui/fontFamilies';
+import { Button, Field, Row } from '../../../ui/kit';
+import { NATIVE } from '../../../ui/motion';
+import { font, space, useTheme } from '../../../ui/theme';
+
+export default function TakeToAi() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const t = useTheme();
+  const { doc, mix, heart, notes } = useMixSong(id);
+  const [all, setAll] = useState(false);
+  const [back, setBack] = useState('');
+  const [busy, setBusy] = useState(false);
+  const L = SONGCRAFT.find((l) => l.id === mix?.lesson);
+  const prompt = useMemo(() => (doc && L ? promptFor({ sections: doc.sections, heart, notes, lesson: { title: L.t, idea: plain(L.sum) } }) : ''), [doc, L, heart, notes]);
+  const parts = useMemo(() => (doc && back.trim() ? readBack(back, doc.sections) : []), [doc, back]);
+  if (!doc || !L) return <LearnPage title="Your AI app" testID="ai-page" home={`/mix/song/${id}`}>{null}</LearnPage>;
+
+  const names = sectionDisplayNames(doc.sections);
+  const untouched = names.filter((_, i) => doc.sections[i].lines.some((l) => l.text.trim()) && !parts.some((p) => p.into === doc.sections[i].id));
+  const fresh = parts.reduce((n, p) => n + p.lines.filter((l) => l.isNew).length, 0);
+
+  const copy = async () => toast((await copyToClipboard(prompt)) ? 'Copied. Paste it into your AI app.' : 'Couldn’t copy. Hold the words below to select them.');
+  const paste = async () => {
+    const got = await readClipboard();
+    if (!got?.trim()) return toast('Nothing to paste. Copy the song from your AI app first.');
+    if (got.trim() === prompt.trim()) return toast('That’s still the prompt. Copy the song from your AI app first.');
+    setBack(got);
+  };
+  const take = async () => {
+    setBusy(true);
+    try {
+      const locked = await takeWords(parts);
+      setBack('');
+      toast(locked.length ? `Saved, but ${locked.join(' and ')} has a locked line and stayed as it was.` : 'Saved. How it was is in Older drafts.');
+      router.dismissTo(`/mix/song/${id}` as never);
+    } catch {
+      toast('Couldn’t keep a copy first, so nothing was changed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <LearnPage title="Your AI app" testID="ai-page" home={`/mix/song/${id}`}>
+      <Big>Take it with you</Big>
+      <Say>Copy this into Claude, ChatGPT, Gemini or any other. It asks for one note at a time, and it won’t write lines unless you ask.</Say>
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Button kind="primary" icon="copy-outline" title="Copy" onPress={() => void copy()} testID="ai-copy" />
+        {NATIVE && <Button icon="share-outline" title="Send to an app" onPress={() => void Share.share({ message: prompt }).catch(() => {})} testID="ai-share" />}
+      </Row>
+      <Text selectable numberOfLines={all ? undefined : 7} style={{ color: t.textDim, fontSize: font.body, lineHeight: 23, marginTop: space.sm }} testID="ai-prompt">
+        {prompt}
+      </Text>
+      <Way onPress={() => setAll(!all)} testID="ai-all">{all ? 'Show less' : 'Read all of it'}</Way>
+      <Say>Stanza sends nothing by itself. Your words only go where you paste them.</Say>
+
+      <View style={{ marginTop: space.xl, gap: space.md }}>
+        <Big>Bring it back</Big>
+        <Say>When you’re finished there, say “done”. Copy the song it sends, then paste it here.</Say>
+        <Button icon="clipboard-outline" title="Paste" onPress={() => void paste()} style={{ alignSelf: 'flex-start' }} testID="ai-paste" />
+        <Field value={back} onChangeText={setBack} multiline placeholder="or paste it in this box" accessibilityLabel="The song from your AI app" style={{ minHeight: 96, maxHeight: 220, textAlignVertical: 'top' }} testID="ai-back" />
+      </View>
+      {parts.length > 0 && (
+        <View style={{ gap: space.md }} testID="ai-parts">
+          <Say bright>{fresh ? `${fresh} ${fresh === 1 ? 'line is' : 'lines are'} new. Read them out loud first. Do they still sound like you?` : 'Nothing in it is new.'}</Say>
+          {parts.map((p, i) => (
+            <View key={i} style={{ marginTop: space.sm }}>
+              <Name>{p.name.toLowerCase()}{p.into ? '' : ', a new part'}</Name>
+              {p.lines.map((l, k) => (
+                <Text key={k} style={{ color: l.isNew ? t.accent : t.textDim, fontFamily: FONT_FAMILIES.display.regular, fontSize: 19, lineHeight: 30 }} accessibilityLabel={l.isNew ? `New: ${l.text}` : l.text}>
+                  {l.text}
+                </Text>
+              ))}
+            </View>
+          ))}
+          {untouched.length > 0 && <Say>{`${untouched.join(', ')} ${untouched.length === 1 ? 'isn’t' : 'aren’t'} in what you pasted, so ${untouched.length === 1 ? 'it stays' : 'they stay'} as ${untouched.length === 1 ? 'it is' : 'they are'}.`}</Say>}
+          <Button kind="primary" title="Use these words" busy={busy} disabled={!fresh && parts.every((p) => p.into)} onPress={() => void take()} style={{ minHeight: 56 }} testID="ai-take" />
+          <Say>What you have now is kept as an older draft.</Say>
+        </View>
+      )}
+    </LearnPage>
+  );
+}

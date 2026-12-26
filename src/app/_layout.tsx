@@ -21,6 +21,7 @@ import { stageFor, veilFor } from '../ui/motionMath';
 import { useStage } from '../store/stage';
 import { LEARN_SCOPE } from '../core/worlds/background';
 import { useBackgrounds } from '../store/backgrounds';
+import { useMix } from '../store/mix';
 import { useStudio } from '../store/studio';
 
 /** App-icon long-press → "Record idea" (iOS and Android). */
@@ -72,7 +73,7 @@ function Root() {
       try {
         await getDb();
         await useSettings.getState().load();
-        await Promise.all([useBackgrounds.getState().load(), useStudio.getState().load()]);
+        await Promise.all([useBackgrounds.getState().load(), useStudio.getState().load(), useMix.getState().load()]);
         setReady(true);
         setupQuickActions();
         // chord player volume: apply the saved level now and follow later changes

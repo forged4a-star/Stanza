@@ -36,13 +36,15 @@ export interface Studio {
   rev: ReviewMap;
   /** days the daily review was finished */
   revs: Record<string, number>;
+  /** practice drill → times done, when, and whether it was hard (or the coach pointed at it) */
+  prac: Record<string, { n: number; t: number; hard: 0 | 1 }>;
   macros: Record<string, Macro>;
   /** deleted macros, so another device doesn't bring them back */
   gone: Record<string, 1>;
   ear: { drill: string; level: Record<string, number>; dir: Direction };
 }
 
-export const freshStudio = (): Studio => ({ done: {}, drills: {}, quiz: {}, stats: {}, days: {}, rev: {}, revs: {}, macros: {}, gone: {}, ear: { drill: 'intervals', level: {}, dir: 'up' } });
+export const freshStudio = (): Studio => ({ done: {}, drills: {}, quiz: {}, stats: {}, days: {}, rev: {}, revs: {}, prac: {}, macros: {}, gone: {}, ear: { drill: 'intervals', level: {}, dir: 'up' } });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -77,6 +79,7 @@ export function cleanStudio(raw: unknown): Studio {
     days: pick(r.days, num),
     rev: pick(r.rev, (x) => (isObj(x) && isNum(x.b) && isNum(x.due) && isNum(x.t) ? { b: x.b, due: x.due, t: x.t, ...(isNum(x.l) && { l: x.l }) } : undefined)),
     revs: pick(r.revs, num),
+    prac: pick(r.prac, (x) => (isObj(x) && isNum(x.n) && isNum(x.t) ? { n: x.n, t: x.t, hard: x.hard ? 1 : 0 } : undefined)),
     macros: pick(r.macros, (m) => {
       const n = isObj(m) ? cleanNotes(m.n) : [];
       return isObj(m) && n.length ? { name: cleanMacroName(m.name), n, o: num(m.o) ?? 0, t: num(m.t) ?? 0 } : undefined;
@@ -115,7 +118,7 @@ export function mergeStudio(a: Studio, b: Studio): Studio {
   const macros = latest(a.macros, b.macros);
   for (const id in gone) delete macros[id];
   const two = !a.two || (b.two && b.two.t > a.two.t) ? b.two : a.two;
-  return { done: { ...a.done, ...b.done }, drills: { ...a.drills, ...b.drills }, ...(two && { two }), quiz: highest(a.quiz, b.quiz), stats, days: highest(a.days, b.days), rev: latest(a.rev, b.rev), revs: highest(a.revs, b.revs), macros, gone, ear: a.ear };
+  return { done: { ...a.done, ...b.done }, drills: { ...a.drills, ...b.drills }, ...(two && { two }), quiz: highest(a.quiz, b.quiz), stats, days: highest(a.days, b.days), rev: latest(a.rev, b.rev), revs: highest(a.revs, b.revs), prac: latest(a.prac, b.prac), macros, gone, ear: a.ear };
 }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

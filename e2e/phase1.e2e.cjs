@@ -212,7 +212,8 @@ async function main() {
     await id('open-library').click();
     await id('library-search').fill('morning');
     await id('song-Night Drive').waitFor();
-    assert.match(await id('song-Night Drive').innerText(), /morning/);
+    // the song is in the list before the search is done; its matching line comes with the result
+    await id('song-Night Drive').getByText(/morning/).first().waitFor();
     await shot('library');
   });
 

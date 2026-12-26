@@ -1,4 +1,4 @@
-/** Songwriting lessons: what opens when, drills that lead into your songs, the autopsy and the two-song project. */
+/** Songwriting lessons: what is next, drills that lead into your songs, the autopsy and the two-song project. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const ALL = require('../src/core/studio/content/songcraft.json');
@@ -51,16 +51,13 @@ const at = (no) => ALL.find((l) => l.no === no);
       await id('learn-continue').waitFor();
       await page.getByRole('tab', { name: 'Songwriting', exact: true }).click();
     });
-    await check('you can go two ahead and no further; a locked lesson says why', async () => {
-      await id('lesson-song-1-4').click();
-      await page.getByText('You can skip ahead by two').filter({ visible: true }).first().waitFor();
-      assert.match(page.url(), /\/learn/);
-      await lesson('1.4');
-      await id('lesson-locked').waitFor();
-      assert.equal(await page.getByTestId('lesson-drill').count(), 0);
-      await shot('locked');
-      await id('locked-go').click();
-      await page.waitForFunction((t) => [...document.querySelectorAll('[data-testid="lesson-title"]')].some((e) => e.textContent === t), at('1.1').t);
+    await check('nothing is locked: any lesson opens from the textbook', async () => {
+      await id('way-textbook').click();
+      await id('textbook-page').waitFor();
+      await id('lesson-song-4-2').click();
+      await page.waitForURL(/song-4-2/);
+      await id('lesson-drill').waitFor();
+      assert.equal(await id('lesson-next').isDisabled(), false);
     });
     await check('a lesson shows its idea, topics, a song to find, a drill and a check', async () => {
       await lesson('1.1');
@@ -106,21 +103,18 @@ const at = (no) => ALL.find((l) => l.no === no);
         await page.waitForFunction((t) => [...document.querySelectorAll('[data-testid="lesson-title"]')].some((e) => e.textContent === t), L.t);
         if (!(await page.getByTestId('lesson-passed').count())) await answer(L);
         if (L.project) {
-          assert.equal(await id('lesson-next').isDisabled(), true, `${L.no} should hold the next level back`);
           await id('drill-done').click();
         }
         await id('lesson-next').click();
       }
     };
-    await check('the next level waits for the last drill, as well as every quiz', async () => {
+    await check('a level is over with its last drill, and that is what comes next until then', async () => {
       await lesson('1.4');
       await walk('1.4', '1.11');
       await answer(at('1.11'));
       await settled();
       await page.goto(BASE + '/learn?track=songwriting');
-      assert.match(await id('level-2').innerText(), /Do the drill in 1\.11/);
-      await lesson('2.1');
-      await id('lesson-locked').waitFor();
+      assert.equal(await id('craft-next').innerText(), at('1.11').t);
       await lesson('1.11');
       await walk('1.11', '2.1');
       await id('lesson-drill').waitFor();

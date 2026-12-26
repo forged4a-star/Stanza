@@ -28,6 +28,7 @@ import { lineMenu } from './lineMenu';
 import { LivePhrases, LiveStrip, TAPE_COLUMN, TapeStrip } from './TapeStrip';
 import { enterAt, runsOf, tapeOf, type Clips } from '../../core/page/tape';
 import { answer, askedAt, type Asked } from '../../core/page/ask';
+import { MixPrompt, MixStep } from '../mix/MixStep';
 import { ASK_STRIP, AskStrip } from './AskStrip';
 import { Behind, type BehindId } from './Behind';
 import { LyricPage, type PageType } from './LyricPage';
@@ -411,6 +412,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
               <Pressable fixed onPress={openBehind} style={styles.title} accessibilityRole="button" accessibilityLabel={`${doc.song.title || 'Untitled'}. Everything else in this song.`} testID="page-title">
                 <Text style={[displayText(t, 26), { fontFamily: FONT_FAMILIES.display.bold, color: doc.song.title ? t.text : t.textFaint }]}>{doc.song.title || 'Untitled'}</Text>
               </Pressable>
+              <MixPrompt songId={songId} />
               {live !== 'off' && (
                 <Pressable onPress={() => onPick('comments')} style={styles.world} accessibilityRole="button" testID="page-live">
                   <Text style={{ color: t.textDim, fontSize: font.small }}>
@@ -473,6 +475,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
           </ScrollView>
         </View>
 
+        {!typing && !recording && phase === 'idle' && <MixStep doc={doc} />}
         {asked && !chordSheet && <AskStrip asked={asked} echoes={!!reply?.echoes} fade={askFade} onMore={() => onLookup(asked.word, asked.lineId)} />}
         {!typing && (
           <Text style={[styles.hint, { color: failing ? t.warn : t.textDim }]} accessibilityLiveRegion="polite" testID="page-hint">

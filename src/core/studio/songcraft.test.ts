@@ -4,7 +4,7 @@ import { freshStudio } from './progress';
 import { finishLesson, isKnown, reviewPlan } from './review';
 import { hearPhrase } from './phrase';
 import { searchLearn } from './searchLearn';
-import { craftDone, craftGate, LEVELS, nextCraft, SONGCRAFT, songTool } from './songcraft';
+import { craftDone, LEVELS, nextCraft, SONGCRAFT, songTool } from './songcraft';
 import { AUTOPSY_LAYERS, autopsyProgress, cleanSongNotes } from './songNotes';
 import { cleanStudio, mergeStudio } from './progress';
 import { Plan } from './plan';
@@ -35,6 +35,16 @@ describe('songwriting lessons', () => {
       }
     }
   });
+  it('a wrong answer that points somewhere points at a topic, and a source backs one', () => {
+    for (const l of SONGCRAFT) {
+      const topics = l.covers.map(([t]) => t);
+      for (const q of l.quiz) if (q[5]) expect(topics, q[0]).toContain(q[5]);
+      for (const x of l.sources ?? []) expect([topics.includes(x.for), x.url.startsWith('https://')], x.title).toEqual([true, true]);
+    }
+    const L = at('3.4');
+    expect(L.quiz.every((q) => q[5])).toBe(true);
+    expect(L.covers.every(([t]) => L.sources!.some((x) => x.for === t))).toBe(true);
+  });
   it('builds only on earlier lessons, and links to chord lessons that exist', () => {
     SONGCRAFT.forEach((l, i) => {
       for (const p of l.pre ?? []) expect(SONGCRAFT.findIndex((x) => x.id === p), `${l.no} ${p}`).toSatisfy((n: number) => n >= 0 && n < i);
@@ -43,28 +53,15 @@ describe('songwriting lessons', () => {
   });
 });
 
-describe('unlocking', () => {
-  it('lets you skip ahead by up to two', () => {
+describe('what is next', () => {
+  it('is the first lesson not finished, and a level ends with its drill', () => {
     const s = freshStudio();
-    expect(['1.1', '1.2', '1.3', '1.4'].map((n) => craftGate(s, at(n)).open)).toEqual([true, true, true, false]);
     pass(s, '1.2');
-    expect([craftGate(s, at('1.4')).open, craftGate(s, at('1.5')).open]).toEqual([true, false]);
     expect(nextCraft(s)?.no).toBe('1.1');
-  });
-  it('opens a level when every quiz before it is passed and its last drill is done', () => {
-    const s = freshStudio();
     for (const l of SONGCRAFT.filter((x) => x.u === 0)) s.done[l.id] = 1;
-    expect(craftGate(s, at('2.1'))).toMatchObject({ open: false, why: expect.stringContaining('drill') });
     expect(nextCraft(s)?.no).toBe('1.11');
     s.drills[at('1.11').id] = 1;
-    expect(craftGate(s, at('2.1')).open).toBe(true);
-    expect(craftGate(s, at('3.1'))).toMatchObject({ open: false });
     expect(nextCraft(s)?.no).toBe('2.1');
-  });
-  it('never locks a lesson you have finished', () => {
-    const s = freshStudio();
-    pass(s, '4.2');
-    expect(craftGate(s, at('4.2')).open).toBe(true);
   });
   it('is complete only with the last project done', () => {
     const s = freshStudio();

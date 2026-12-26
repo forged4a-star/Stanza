@@ -8,7 +8,7 @@ import { LESSONS, UNITS } from '../../core/studio/content';
 import { DRILLS } from '../../core/studio/drills';
 import { streak } from '../../core/studio/progress';
 import { reviewDone, reviewPlan } from '../../core/studio/review';
-import { CraftHero, CraftPath } from '../../features/learn/CraftPath';
+import { CraftHero, CraftWays } from '../../features/learn/CraftPath';
 import { Step } from '../../features/learn/Step';
 import { LearnPage } from '../../features/learn/parts';
 import { useStudio } from '../../store/studio';
@@ -44,6 +44,7 @@ export default function Learn() {
       {track === 'songwriting' ? (
         <Rise key="craft">
           <CraftHero />
+          <CraftWays />
         </Rise>
       ) : (
         <Rise key="music">
@@ -74,7 +75,6 @@ export default function Learn() {
         <Icon name="chevron-forward" size={20} color={t.textDim} />
       </Pressable>
 
-      {track === 'songwriting' && <CraftPath />}
       {track === 'music' && (
         <>
       <Text style={[{ color: t.text, marginTop: space.xl }, displayText(t, 30)]} accessibilityRole="header">
