@@ -25,13 +25,15 @@ import { MoveToWorld, type MoveTarget } from '../worlds/MoveToWorld';
 
 export type SongSheetAction = 'versions' | 'sound' | 'replay';
 
-export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onClose: () => void; onOpen: (a: SongSheetAction) => void }) {
+export type SongSheetTab = 'song' | 'view' | 'export';
+
+export function SongSheet({ visible, onClose, onOpen, start = 'song' }: { /** the part it opens on */ start?: SongSheetTab; visible: boolean; onClose: () => void; onOpen: (a: SongSheetAction) => void }) {
   const t = useTheme();
   const doc = useSong((s) => s.doc);
   const st = useSong.getState();
   const settings = useSettings();
   const [folders, setFolders] = useState<Folder[]>([]);
-  const [tab, setTab] = useState<'song' | 'view' | 'export'>('song');
+  const [tab, setTab] = useState<SongSheetTab>(start);
   const [moving, setMoving] = useState<MoveTarget | null>(null);
   const [bpmText, setBpmText] = useState('');
   const [keyText, setKeyText] = useState('');

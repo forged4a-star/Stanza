@@ -5,7 +5,7 @@
  * Song (details, history, export). Quick tools still open as sheets.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { Pressable } from '../../ui/motion';
 import { scrollBus } from '../../features/editor/scrollBus';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -37,12 +37,15 @@ import { parseKey, romanNumeral } from '../../core/music/theory';
 import { WordSheet, type WordTarget } from '../../features/words/WordSheet';
 import { analyzeLine, wordAtOffset } from '../../core/phonetics/line';
 import { InboxSheet } from '../../features/inbox/InboxSheet';
-import { SongSheet, type SongSheetAction } from '../../features/song/SongSheet';
+import { SongSheet, type SongSheetAction, type SongSheetTab } from '../../features/song/SongSheet';
 import { ShapeHeader, SONG_TABS, SongTabBar, TakesHeader, ToolPill, ToolStrip, useCardLabel, type SongTab } from '../../features/song/SongTabs';
 import { MoreButton, MoreSheet, useSlot } from '../../ui/modules';
 import { SheetInline } from '../../ui/BottomSheet';
 import { TakesSheet } from '../../features/takes/TakesSheet';
 import { BackToDraft, DRAFT, DraftView, type DraftTool } from '../../features/draft/DraftView';
+import { SongPageView } from '../../features/page/SongPageView';
+import type { BehindId } from '../../features/page/Behind';
+import { useSafetyCopy } from '../../features/page/safety';
 import { VersionsSheet } from '../../features/versions/VersionsSheet';
 import { useSettings } from '../../store/settings';
 import { findLine, flushSaves, useSong } from '../../store/song';
@@ -65,6 +68,11 @@ export default function SongPage() {
   const settings = useSettings();
   const capturePhase = useCapturePhase();
   const [sheet, setSheet] = useState<Sheet>(null);
+  // the quiet page; if everything could not be copied first, the older screen opens instead
+  const wantQuiet = settings.writingPage === 'new';
+  const safety = useSafetyCopy(wantQuiet);
+  const quiet = wantQuiet && safety === 'ready';
+  const [songStart, setSongStart] = useState<SongSheetTab>('song');
   const [tab, setTab] = useState<SongTab>('write');
   // another song opens on its words, not on whatever tab the last one was left on
   const [tabFor, setTabFor] = useState(id);
@@ -154,9 +162,17 @@ export default function SongPage() {
   // how much of the window the keyboard covers (0 when the system already resized the window)
   const kbCover = kbTop === null ? 0 : Math.max(0, winH - kbTop);
   useEffect(() => {
+    if (quiet) return; // that page sets its own
     scrollBus.by = (dy) => scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true });
     scrollBus.visibleBottom = () => (kbTop !== null ? kbTop - 84 : winH - 150);
-  }, [kbTop, winH]);
+  }, [kbTop, winH, quiet]);
+
+  // on the quiet page the phone's back button returns to the words first
+  useEffect(() => {
+    if (!quiet || tab === 'write') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => (setTab('write'), true));
+    return () => sub.remove();
+  }, [quiet, tab]);
 
   // stop the chord player when leaving the song
   useEffect(() => () => stopPlayer(), []);
@@ -246,7 +262,37 @@ export default function SongPage() {
     setCompare([b === 0 ? 1 : 0, b]);
   };
 
-  const draft = !!id && settings.drafts.includes(id);
+  const onBehind = (x: BehindId) => {
+    switch (x) {
+      case 'scraps':
+        return router.push('/scrapyard');
+      case 'takes':
+      case 'music':
+      case 'shape':
+        return goTab(x);
+      case 'song':
+      case 'export':
+        setSongStart(x);
+        return goTab('song');
+      case 'words':
+        return openWords();
+      case 'look':
+        return router.push('/appearance');
+      case 'piano':
+        return openPiano();
+      case 'sheet':
+        return settings.set({ chordSheet: true });
+      case 'library':
+        return void flushSaves().then(() => router.push('/library'));
+      case 'old':
+        settings.set({ writingPage: 'old' });
+        return toast('The old screen is back. Settings has the quiet page.');
+      default:
+        return setSheet(x);
+    }
+  };
+
+  const draft = !quiet && !!id && settings.drafts.includes(id);
   const setDraft = (on: boolean) => {
     Keyboard.dismiss();
     useSong.setState({ focus: null });
@@ -303,16 +349,38 @@ export default function SongPage() {
     }
   };
 
-  if (!doc || doc.song.id !== id) {
+  if (!doc || doc.song.id !== id || (wantQuiet && safety === 'working')) {
     return <View style={pageStyle(t)} />;
   }
 
   return (
-    <View style={[pageStyle(t), { paddingTop: draft ? 0 : insets.top }, draft && { backgroundColor: DRAFT.bg }]}>
+    <View style={[pageStyle(t), { paddingTop: draft || (quiet && tab === 'write') ? 0 : insets.top }, draft && { backgroundColor: DRAFT.bg }]}>
       {draft && tab === 'write' && <DraftView doc={doc} onTool={onDraftTool} />}
       {draft && tab !== 'write' && <BackToDraft onBack={backToWrite} />}
       {/* top bar: library, title, save state, song menu */}
-      {!draft && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
+      {quiet && (
+        <SongPageView
+          key={id}
+          doc={doc}
+          names={names}
+          visible={tab === 'write'}
+          kbTop={kbTop}
+          kbCover={kbCover}
+          takes={recordingsCount}
+          chordLabel={chordLabel}
+          onRecord={recordHere}
+          onName={onSectionMenu}
+          onLine={setLineMenu}
+          onPick={onBehind}
+          onOther={addSection}
+        />
+      )}
+      {quiet && tab !== 'write' && (
+        <Pressable onPress={backToWrite} style={styles.back} accessibilityRole="button" testID="back-to-words">
+          <Text style={{ color: t.textDim, fontSize: font.body }}>‹ Back to the words</Text>
+        </Pressable>
+      )}
+      {!draft && !quiet && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
         <IconButton
           icon="arrow-back"
           label="Home"
@@ -346,7 +414,7 @@ export default function SongPage() {
         />
       </View>}
 
-      {collabStatus !== 'off' && !draft && (
+      {collabStatus !== 'off' && !draft && !quiet && (
         <Pressable onPress={() => setSheet('comments')} style={[styles.live, { backgroundColor: t.surface2 }]} accessibilityRole="button" accessibilityLabel="Co-writers and comments" testID="live-bar">
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: collabStatus === 'live' ? t.ok : t.warn }} />
           <Text style={{ color: t.textDim, fontSize: font.small, flex: 1 }} numberOfLines={1}>
@@ -357,7 +425,7 @@ export default function SongPage() {
         </Pressable>
       )}
       {/* Write: the lyrics. Kept mounted (only hidden) so scroll position and edits survive tab switches. */}
-      <View style={{ flex: 1, display: tab === 'write' && !draft ? 'flex' : 'none' }}>
+      {!quiet && <View style={{ flex: 1, display: tab === 'write' && !draft ? 'flex' : 'none' }}>
         <ToolStrip>
           {/* a mode that's on keeps its switch in view, so it's easy to turn off */}
           {[...writeTools.shown, ...(settings.chordSheet && !writeTools.shown.includes('sheet') ? ['sheet'] : [])].map((x) => tool(x))}
@@ -414,17 +482,17 @@ export default function SongPage() {
             <Icon name="mic" size={28} color="#fff" />
           </Pressable>
         )}
-      </View>
+      </View>}
 
       {/* the other tabs are full pages */}
       <SheetInline.Provider value>
         <ChordsSheet visible={tab === 'music'} onClose={backToWrite} />
         <TakesSheet visible={tab === 'takes'} onClose={backToWrite} header={<TakesHeader inboxCount={inboxCount} onInbox={() => { setTab('write'); setSheet('inbox'); }} />} />
         <ShapeSheet key={shapeTab} initialTab={shapeTab} visible={tab === 'shape'} onClose={backToWrite} header={<ShapeHeader onOpen={openFromShape} />} />
-        <SongSheet visible={tab === 'song'} onClose={backToWrite} onOpen={openFromSongSheet} />
+        <SongSheet key={songStart} start={songStart} visible={tab === 'song'} onClose={backToWrite} onOpen={openFromSongSheet} />
       </SheetInline.Provider>
 
-      {!keyboardUp && capturePhase === 'idle' && !draft && <SongTabBar tab={tab} onTab={goTab} takes={recordingsCount} bottomInset={insets.bottom} />}
+      {!keyboardUp && capturePhase === 'idle' && !draft && !quiet && <SongTabBar tab={tab} onTab={goTab} takes={recordingsCount} bottomInset={insets.bottom} />}
 
       <MoreSheet visible={sheet === 'more'} onClose={() => setSheet(null)} slots={['song.tools', 'song.tabs']} empty={!writeTools.hidden.length && !songTabs.hidden.length}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -455,6 +523,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: TAP + 4 },
   title: { flex: 1, minWidth: 0, width: 0, paddingHorizontal: space.sm, minHeight: TAP },
   saveDot: { width: 20, alignItems: 'center' },
+  back: { minHeight: TAP, justifyContent: 'center', paddingHorizontal: space.lg, alignSelf: 'flex-start' },
   live: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, minHeight: 34 },
   page: { paddingHorizontal: space.md, paddingTop: space.lg, maxWidth: 760, width: '100%', alignSelf: 'center' },
   addSection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: TAP, alignSelf: 'flex-start', paddingHorizontal: space.xl, marginLeft: 22, marginTop: space.sm },

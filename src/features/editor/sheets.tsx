@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '../../ui/motion';
 import { SECTION_KIND_NAMES, SECTION_KINDS, parallelSectionIndex, sectionDisplayNames, type SectionKind } from '../../core/model';
 import { analyzeLine } from '../../core/phonetics/line';
+import { useSettings } from '../../store/settings';
 import { findLine, useSong } from '../../store/song';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
@@ -22,6 +23,7 @@ import { openMelody } from '../melody/MelodyRoll';
 export function LineSheet({ lineId, onClose, onLookup }: { lineId: string | null; onClose: () => void; onLookup?: (word: string) => void }) {
   const t = useTheme();
   const doc = useSong((s) => s.doc);
+  const quiet = useSettings((s) => s.writingPage === 'new');
   const st = useSong.getState();
   const at = doc && lineId ? findLine(doc, lineId) : null;
   const names = doc ? sectionDisplayNames(doc.sections) : [];
@@ -35,7 +37,7 @@ export function LineSheet({ lineId, onClose, onLookup }: { lineId: string | null
         <View style={{ paddingHorizontal: space.lg }}>
           <Text style={{ color: t.text, fontSize: font.lyric, lineHeight: font.lyricLine }}>{line.text || '(empty line)'}</Text>
           <SectionTitle>Versions of this line</SectionTitle>
-          {line.alts.length === 0 && <Text style={{ color: t.textDim, fontSize: font.small }}>Swipe a line left to keep its wording and try another. Swipe right to flip between versions.</Text>}
+          {line.alts.length === 0 && <Text style={{ color: t.textDim, fontSize: font.small }}>{quiet ? 'Keep this wording, then try another. Tap one here to swap it in.' : 'Swipe a line left to keep its wording and try another. Swipe right to flip between versions.'}</Text>}
         </View>
         {line.alts.map((a, i) => (
           <ListItem

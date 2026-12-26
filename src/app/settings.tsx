@@ -7,6 +7,7 @@ import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
 import { askText, toast } from '../ui/Dialogs';
 import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
+import { shareSafetyCopy } from '../features/page/safety';
 import { VolumeSlider } from '../features/chords/VolumeSlider';
 import { engineStats, previewChord } from '../audio/engine';
 import { useEffect, useState } from 'react';
@@ -24,6 +25,18 @@ export default function SettingsScreen() {
         <ListItem icon="color-palette-outline" title="Appearance" subtitle="Backgrounds, light or dark, accent, type, and which tools show" onPress={() => router.push('/appearance')} testID="open-appearance" />
         <ToggleRow icon="sparkles-outline" label="Daily card" hint="A writing prompt one day, a practice tip the next. Prompts only; never lyrics." value={s.dailyIdea} onChange={(v) => s.set({ dailyIdea: v, ideaHiddenDay: null })} testID="toggle-daily-idea" />
         <ListItem icon="stats-chart-outline" title="Your progress" subtitle="Writing, practice and your streak" onPress={() => router.push('/progress' as never)} testID="open-progress" />
+      </Group>
+      <Group title="Writing screen" pad>
+        <Segmented
+          value={s.writingPage}
+          onChange={(v) => s.set({ writingPage: v })}
+          options={[
+            { value: 'new', label: 'Quiet page' },
+            { value: 'old', label: 'Tabs and tools' },
+          ]}
+          testID="writing-page"
+        />
+        <Text style={{ color: t.textFaint, fontSize: font.small, marginTop: 4 }}>The same songs either way.</Text>
       </Group>
       <Group title="Lyric cards" pad>
           <Field label="Artist name on cards" value={s.artistName} onChangeText={(v) => s.setLive({ artistName: v })} placeholder="e.g. Sam Rivers" testID="settings-artist" />
@@ -87,6 +100,15 @@ export default function SettingsScreen() {
           }}
           testID="open-sync-file"
         />
+        {s.safetyCopy && (
+          <ListItem
+            icon="shield-checkmark-outline"
+            title="Copy from before the quiet page"
+            subtitle={`${s.safetyCopy.songs} ${s.safetyCopy.songs === 1 ? 'song' : 'songs'} as they were on ${new Date(s.safetyCopy.at).toLocaleDateString()}. Opens like a sync file. Audio is not in it.`}
+            onPress={() => void shareSafetyCopy().catch(() => toast('That copy could not be opened.'))}
+            testID="safety-copy"
+          />
+        )}
         <ListItem
           icon="gift-outline"
           title="Paste a code"

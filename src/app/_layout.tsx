@@ -13,7 +13,7 @@ import { CaptureHost } from '../features/capture/capture';
 import { useSettings } from '../store/settings';
 import { DialogHost } from '../ui/Dialogs';
 import { useAppFonts } from '../ui/fonts';
-import { ThemeScope, useTheme } from '../ui/theme';
+import { NightScope, ThemeScope, useTheme } from '../ui/theme';
 import { PianoDock } from '../features/piano/PianoDock';
 import { LiveBackdrop } from '../ui/Backdrop';
 import { veilFor } from '../ui/motionMath';
@@ -44,9 +44,12 @@ export function scopeOf(path: string): string | null {
 
 export default function RootLayout() {
   const path = usePathname();
+  const quiet = useSettings((s) => s.writingPage === 'new');
   return (
     <ThemeScope.Provider value={scopeOf(path)}>
-      <Root />
+      <NightScope.Provider value={quiet && path.startsWith('/song/')}>
+        <Root />
+      </NightScope.Provider>
     </ThemeScope.Provider>
   );
 }

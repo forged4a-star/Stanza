@@ -1,0 +1,22 @@
+# The writing page
+
+**Why:** opening a song should make you want to write. A private notebook at 9 p.m.: dark, quiet, mostly empty. Tools stay out of sight until reached for. It has to work with a guitar in the lap and one hand free.
+
+**Approaches:** three were drawn as playable mockups. A: one open page. B: one lit line at a time. C: "Tape", singing first, the take running beside the words. **C was picked**, with the record button redrawn from the writer's own sketch.
+
+**Order:** 2. the page itself (this document's scope) → 3. takes on lines, looping, scraps → 4. helpers when asked, older drafts → 5. world moods and motion. Stop after each step for testing. The old screen stays until the writer says the new one is better.
+
+## Step 2
+- **Page:** title and world at the top, quiet section names, large words. Tap a word to write there. One text box per section, so Enter, held Backspace, selection and paste behave like any notes app. The rest of the song dims while you type.
+- **Sections:** tap a name for its options; hold it and drag to move it. `+ verse  + refrain  + bridge  + other` after the last line. A refrain is a chorus labelled Refrain, so every tool treats it as one.
+- **Record button:** a red disc (#ef4136), 80 px, bottom middle. Recording: it shrinks to 61 % and 24 straight round-ended lines stand around it, following loudness, turning once in 36 s. With the keyboard open it is 33 px at the bottom right, in a 46 px target; recording there keeps the keyboard open. Holding it records a loose idea.
+- **Bottom words:** `takes` (if any) and `more`; `done` while typing; `discard` while recording.
+- **Behind the title** (also `more`): every tool of the old screen, as a plain list.
+- **Dark** unless the app is set to light, on the world's own background.
+- **Saving:** the store's queue, on every keystroke. Nothing is shown unless saving fails.
+- **Safety copy:** before the page is first shown, every song gets a named version and the whole library (without audio, which is not touched) is written to a file. If that fails, the old screen opens. No stored format changes.
+- **Existing songs:** chords over words, chord bars, melody, repeats, feelings, collapsed parts, locked lines and other wordings all show.
+- **Reusable:** `LyricPage` takes sections and callbacks and knows nothing about the store, so a second one can stand beside it.
+
+**Not in step 2:** the tape column, takes on lines, swipe to scraps, faint helpers on the page.
+**Never:** icon toolbars, cards in cards, popups while typing, goals or streaks, unasked suggestions.

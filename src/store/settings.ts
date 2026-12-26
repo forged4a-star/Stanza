@@ -89,6 +89,10 @@ export interface Settings {
   openOn: 'worlds' | 'world' | 'song';
   /** how the song library is shown, and saved views */
   library: LibraryPrefs;
+  /** the song screen: the quiet page, or the one with tabs and tools */
+  writingPage: 'new' | 'old';
+  /** the copy of everything made before the quiet page was first shown */
+  safetyCopy: { at: number; songs: number } | null;
   /** songs shown as a clean-slate draft (no sections, one Tools menu) */
   drafts: string[];
   /** which buttons, tools and tabs each screen shows, in order (the rest are under More) */
@@ -140,6 +144,9 @@ export const DEFAULT_SETTINGS: Settings = {
   cardFavs: [],
   openOn: 'worlds',
   library: DEFAULT_LIBRARY,
+  // the older browser tests ask for the older screen this way
+  writingPage: (globalThis as { STANZA_OLD_PAGE?: boolean }).STANZA_OLD_PAGE ? 'old' : 'new',
+  safetyCopy: null,
   drafts: [],
   modules: defaultModules(),
   world: OPEN_WORLD_ID,

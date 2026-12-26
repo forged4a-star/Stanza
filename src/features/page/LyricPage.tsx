@@ -1,0 +1,468 @@
+/**
+ * The words of a song on a quiet page. It is given sections and tells you what
+ * the writer did; it knows nothing about the open song, so two can stand side
+ * by side (one of them read-only).
+ */
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Keyboard, PanResponder, Platform, StyleSheet, Text, TextInput, View, type HostInstance, type TextInputInstance } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import type { Line, SectionWithLines } from '../../core/model';
+import { caretFromTap, dragList, lineAt, offsetOf, quietName, slotAt, type TextRow } from '../../core/page/place';
+import { repeatsOf } from '../../core/song/repeats';
+import { NO_SELECT } from '../../ui/DraggableList';
+import { QUIET_ITALIC } from '../../ui/fontFamilies';
+import { Icon } from '../../ui/kit';
+import { Pressable } from '../../ui/motion';
+import { font, space, TAP, useTheme } from '../../ui/theme';
+import { piecesOf } from '../chords/ChordSheetView';
+import { scrollBus } from '../editor/scrollBus';
+
+export interface PageType {
+  fontFamily?: string;
+  fontSize: number;
+  lineHeight: number;
+}
+
+export interface LyricPageProps {
+  sections: SectionWithLines[];
+  /** display names, one per section */
+  names: string[];
+  type: PageType;
+  /** where the caret should go; a new nonce asks again */
+  focus?: { lineId: string; caret: number; nonce: number } | null;
+  /** a line under a section's name (its chords, say) */
+  under?: (section: SectionWithLines, index: number) => ReactNode;
+  chordLabel?: (chord: string) => string;
+  /** shown on an empty first line */
+  placeholder?: string;
+  /** the space a dragged list may use, in window coordinates */
+  room?: () => { top: number; bottom: number };
+  readOnly?: boolean;
+  /** return false to refuse the change (a locked line) */
+  onText?: (sectionId: string, text: string) => boolean;
+  onCaret?: (lineId: string, pos: number) => void;
+  onWrite?: (lineId: string, caret: number) => void;
+  /** the section being written in, or null */
+  onEditing?: (sectionId: string | null) => void;
+  onName?: (sectionId: string) => void;
+  onLine?: (lineId: string) => void;
+  onExpand?: (sectionId: string) => void;
+  onMove?: (from: number, to: number) => void;
+  onDragging?: (on: boolean) => void;
+}
+
+export function LyricPage(p: LyricPageProps) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const told = useRef(p.onEditing);
+  told.current = p.onEditing;
+  useEffect(() => told.current?.(editing), [editing]);
+
+  const nonce = p.focus?.nonce;
+  useEffect(() => {
+    const at = p.focus && p.sections.find((s) => s.lines.some((l) => l.id === p.focus!.lineId));
+    if (at && !p.readOnly) setEditing(at.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nonce]);
+  const done = useCallback((id: string) => setEditing((now) => (now === id ? null : now)), []);
+
+  const [held, setHeld] = useState<Held | null>(null);
+  const hold = (index: number, y: number) => {
+    Keyboard.dismiss();
+    setHeld({ index, y });
+    p.onDragging?.(true);
+    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+  const move = useRef<(y: number) => void>(() => {});
+  const drop = useRef<() => number | null>(() => null);
+  const release = (index: number, keep: boolean) => {
+    const to = drop.current();
+    setHeld(null);
+    p.onDragging?.(false);
+    if (keep && to !== null && to !== index) p.onMove?.(index, to);
+  };
+
+  return (
+    <View>
+      <View style={held ? { opacity: 0 } : null}>
+        {p.sections.map((s, i) => (
+          <View key={s.id} style={styles.section} testID={`page-section-${i}`}>
+            <SectionName
+              section={s}
+              name={quietName(p.names[i], s.label)}
+              index={i}
+              fixed={!!p.readOnly}
+              canDrag={!!p.onMove && p.sections.length > 1}
+              onTap={() => p.onName?.(s.id)}
+              onHold={(y) => hold(i, y)}
+              onDrag={(y) => move.current(y)}
+              onRelease={(keep) => release(i, keep)}
+            />
+            {!s.collapsed && p.under?.(s, i)}
+            {s.collapsed && editing !== s.id ? (
+              <Folded section={s} type={p.type} onPress={() => p.onExpand?.(s.id)} index={i} />
+            ) : editing === s.id ? (
+              <SectionBox section={s} index={i} {...p} onDone={done} />
+            ) : (
+              s.lines.map((l, k) => (
+                <PageLine
+                  key={l.id}
+                  line={l}
+                  type={p.type}
+                  dim={editing !== null}
+                  placeholder={i === 0 && k === 0 && s.lines.length === 1 ? p.placeholder : undefined}
+                  chordLabel={p.chordLabel}
+                  onWrite={p.readOnly ? undefined : p.onWrite}
+                  onLine={p.onLine}
+                  testID={`page-line-${i}-${k}`}
+                />
+              ))
+            )}
+          </View>
+        ))}
+      </View>
+      {held && <DragList {...p} held={held} move={move} drop={drop} />}
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------ a line at rest
+
+interface LineProps {
+  line: Line;
+  type: PageType;
+  dim: boolean;
+  placeholder?: string;
+  chordLabel?: (c: string) => string;
+  onWrite?: (lineId: string, caret: number) => void;
+  onLine?: (lineId: string) => void;
+  testID: string;
+}
+
+const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, testID }: LineProps) {
+  const t = useTheme();
+  const text = useRef<HostInstance>(null);
+  const rows = useRef<TextRow[]>([]);
+  const pieces = useMemo(() => (line.chords.length ? piecesOf(line) : []), [line]);
+  const color = dim ? t.textDim : t.text;
+  const press = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
+    if (!onWrite) return;
+    const { pageX, pageY } = e.nativeEvent;
+    if (pieces.length || !line.text) return onWrite(line.id, -1);
+    if (Platform.OS === 'web') return onWrite(line.id, webCaret(pageX, pageY));
+    text.current?.measureInWindow((x, y) => onWrite(line.id, caretFromTap(rows.current, pageX - x, pageY - y, line.text.length)));
+  };
+  return (
+    <Pressable
+      fixed
+      onPress={press}
+      onLongPress={onLine && (() => onLine(line.id))}
+      delayLongPress={380}
+      style={styles.line}
+      accessibilityRole={onWrite ? 'button' : 'text'}
+      accessibilityLabel={line.text || placeholder || 'Empty line'}
+      accessibilityHint={onWrite ? 'Tap to write here. Hold for more.' : undefined}
+      testID={testID}
+    >
+      {pieces.length ? (
+        <View style={styles.pieces}>
+          {pieces.map((x, i) => (
+            <View key={i}>
+              {!!x.chord && <Text style={{ color: t.chord, fontSize: type.fontSize * 0.66, lineHeight: type.fontSize, paddingRight: 3 }}>{chordLabel?.(x.chord) ?? x.chord}</Text>}
+              <Text style={[type, { color }]}>{x.text}</Text>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <Text
+          ref={text}
+          style={[type, styles.words, { color: line.text ? color : t.textFaint }]}
+          onTextLayout={(e) => (rows.current = e.nativeEvent.lines)}
+        >
+          {line.text || placeholder || ' '}
+        </Text>
+      )}
+      {(line.locked || line.alts.length > 0) && (
+        <View style={styles.marks}>
+          {line.alts.length > 0 && (
+            <Text style={{ color: t.textFaint, fontSize: font.small }} accessibilityLabel={`${line.alts.length} other wordings`}>
+              +{line.alts.length}
+            </Text>
+          )}
+          {line.locked && <Icon name="lock-closed" size={13} color={t.textFaint} />}
+        </View>
+      )}
+    </Pressable>
+  );
+});
+
+/** On the web the browser knows which letter was clicked. */
+function webCaret(x: number, y: number): number {
+  const d = document as unknown as { caretPositionFromPoint?: (x: number, y: number) => { offset: number; offsetNode: Node } | null; caretRangeFromPoint?: (x: number, y: number) => { startOffset: number; startContainer: Node } | null };
+  const at = d.caretPositionFromPoint?.(x - window.scrollX, y - window.scrollY);
+  if (at) return at.offsetNode.nodeType === 3 ? at.offset : -1;
+  const r = d.caretRangeFromPoint?.(x - window.scrollX, y - window.scrollY);
+  return r && r.startContainer.nodeType === 3 ? r.startOffset : -1;
+}
+
+function Folded({ section, type, onPress, index }: { section: SectionWithLines; type: PageType; onPress: () => void; index: number }) {
+  const t = useTheme();
+  const first = section.lines.find((l) => l.text.trim())?.text ?? '';
+  return (
+    <Pressable fixed onPress={onPress} style={styles.line} accessibilityRole="button" accessibilityLabel={`Folded away: ${first || 'nothing written yet'}. Tap to open.`} testID={`page-folded-${index}`}>
+      <Text numberOfLines={1} style={[type, styles.words, { color: t.textFaint }]}>
+        {first ? `${first} …` : '…'}
+      </Text>
+    </Pressable>
+  );
+}
+
+// ------------------------------------------------------------------ writing
+
+/**
+ * One text box for the whole section, so Enter, held Backspace, selection and
+ * paste behave as anywhere else. A hidden copy of the lines measures where
+ * each one sits, to keep the caret above the keyboard.
+ */
+function SectionBox({ section, index, type, focus, placeholder, onText, onCaret, onDone }: LyricPageProps & { section: SectionWithLines; index: number; onDone: (id: string) => void }) {
+  const t = useTheme();
+  const ref = useRef<TextInputInstance>(null);
+  const lines = section.lines;
+  const value = useMemo(() => lines.map((l) => l.text).join('\n'), [lines]);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const [, again] = useState(0);
+  const sel = useRef(0);
+  const total = lines.reduce((sum, l) => sum + (heights[l.id] ?? type.lineHeight), 0);
+
+  const reveal = () => {
+    const { i } = lineAt(lines, sel.current);
+    const above = lines.slice(0, i).reduce((sum, l) => sum + (heights[l.id] ?? type.lineHeight), 0);
+    const tall = heights[lines[i]?.id] ?? type.lineHeight;
+    ref.current?.measureInWindow((_x, y) => {
+      const limit = scrollBus.visibleBottom() - 12;
+      if (y + above + tall > limit) scrollBus.by(y + above + tall - limit + type.lineHeight);
+      else if (y + above < 90) scrollBus.by(y + above - 140);
+    });
+  };
+  const revealNow = useRef(reveal);
+  revealNow.current = reveal;
+
+  useEffect(() => {
+    if (!focus || !lines.some((l) => l.id === focus.lineId)) return;
+    const off = offsetOf(lines, focus.lineId, focus.caret);
+    sel.current = off;
+    const node = ref.current as unknown as { focus: () => void; setSelection?: (a: number, b: number) => void; setSelectionRange?: (a: number, b: number) => void } | null;
+    node?.focus();
+    if (node?.setSelection) node.setSelection(off, off);
+    else node?.setSelectionRange?.(off, off);
+    const later = setTimeout(() => revealNow.current(), 60);
+    return () => clearTimeout(later);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.nonce]);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => setTimeout(() => revealNow.current(), 50));
+    return () => sub.remove();
+  }, []);
+
+  return (
+    <View>
+      <View style={styles.mirror} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {lines.map((l) => (
+          <Text
+            key={l.id}
+            style={type}
+            onLayout={(e) => {
+              const h = e.nativeEvent.layout.height;
+              setHeights((now) => (Math.abs((now[l.id] ?? 0) - h) < 0.5 ? now : { ...now, [l.id]: h }));
+            }}
+          >
+            {l.text || ' '}
+          </Text>
+        ))}
+      </View>
+      <TextInput
+        ref={ref}
+        testID={`page-input-${index}`}
+        value={value}
+        onChangeText={(v) => {
+          if (onText?.(section.id, v) === false) again((n) => n + 1); // refused: put the words back
+        }}
+        onSelectionChange={(e) => {
+          sel.current = e.nativeEvent.selection.start;
+          const at = lineAt(lines, sel.current);
+          if (lines[at.i]) onCaret?.(lines[at.i].id, at.pos);
+          revealNow.current();
+        }}
+        onBlur={() => {
+          // let the tap that took the caret away finish before the layout changes
+          setTimeout(() => {
+            if (!ref.current?.isFocused?.()) onDone(section.id);
+          }, Platform.OS === 'web' ? 200 : 0);
+        }}
+        multiline
+        scrollEnabled={false}
+        autoFocus
+        autoCapitalize="sentences"
+        autoCorrect
+        placeholder={index === 0 ? placeholder : undefined}
+        placeholderTextColor={t.textFaint}
+        selectionColor={t.accent}
+        style={[type, styles.input, { color: t.text, height: total + 6, marginBottom: -6 }]}
+        accessibilityLabel="Lyrics of this part"
+      />
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------ section names, and dragging them
+
+const HOLD_MS = 260;
+
+interface NameProps {
+  section: SectionWithLines;
+  name: string;
+  index: number;
+  fixed: boolean;
+  canDrag: boolean;
+  onTap: () => void;
+  onHold: (y: number) => void;
+  onDrag: (y: number) => void;
+  onRelease: (keep: boolean) => void;
+}
+
+function SectionName(p: NameProps) {
+  const t = useTheme();
+  const now = useRef(p);
+  now.current = p;
+  const [pan] = useState(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let holding = false;
+    const stop = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    };
+    const end = (keep: boolean) => {
+      stop();
+      if (holding) now.current.onRelease(keep);
+      holding = false;
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => !now.current.fixed,
+      // until it is held, the page may still take the touch and scroll
+      onPanResponderTerminationRequest: () => !holding,
+      onShouldBlockNativeResponder: () => false,
+      onPanResponderGrant: (e) => {
+        const y = e.nativeEvent.pageY;
+        holding = false;
+        stop();
+        if (now.current.canDrag)
+          timer = setTimeout(() => {
+            timer = null;
+            holding = true;
+            now.current.onHold(y);
+          }, HOLD_MS);
+      },
+      onPanResponderMove: (e, g) => {
+        if (holding) now.current.onDrag(e.nativeEvent.pageY);
+        else if (Math.abs(g.dx) + Math.abs(g.dy) > 8) stop();
+      },
+      onPanResponderRelease: (_, g) => {
+        if (!holding && Math.abs(g.dx) + Math.abs(g.dy) < 8) now.current.onTap();
+        end(true);
+      },
+      onPanResponderTerminate: () => end(false),
+    });
+  });
+  const times = repeatsOf(p.section);
+  return (
+    <View
+      {...pan.panHandlers}
+      style={[styles.name, p.fixed ? null : NO_SELECT]}
+      accessible
+      accessibilityRole={p.fixed ? 'header' : 'button'}
+      accessibilityLabel={`${p.name}${times > 1 ? `, played ${times} times` : ''}`}
+      accessibilityHint={p.fixed ? undefined : 'Tap for options. Hold and drag to move it.'}
+      onAccessibilityTap={p.onTap}
+      testID={`page-name-${p.index}`}
+    >
+      <Text style={[styles.nameText, { color: t.textDim }]} numberOfLines={1}>
+        {p.name}
+        {times > 1 ? `  ×${times}` : ''}
+        {p.section.feeling ? <Text style={{ color: t.textFaint }}>{`   ${p.section.feeling}`}</Text> : null}
+      </Text>
+    </View>
+  );
+}
+
+interface Held {
+  index: number;
+  /** where the finger was, in the window */
+  y: number;
+}
+
+/** While a name is held, the song folds to one row per section, all in view. */
+function DragList({ sections, names, room, held, move, drop }: LyricPageProps & { held: Held; move: React.RefObject<(y: number) => void>; drop: React.RefObject<() => number | null> }) {
+  const t = useTheme();
+  const box = useRef<HostInstance>(null);
+  const [origin, setOrigin] = useState<number | null>(null);
+  const [space_] = useState(() => room?.() ?? { top: 0, bottom: 640 });
+  const [to, setTo] = useState(held.index);
+  const [y] = useState(() => new Animated.Value(0));
+  const { row, top } = dragList(sections.length, held.index, held.y - space_.top, space_.bottom - space_.top);
+
+  useEffect(() => box.current?.measureInWindow((_x, wy) => setOrigin(wy)), []);
+  useEffect(() => {
+    let slot = held.index;
+    let moved = false;
+    y.setValue(held.y - space_.top - row / 2);
+    move.current = (wy) => {
+      if (!moved && Math.abs(wy - held.y) < 8) return;
+      moved = true;
+      y.setValue(wy - space_.top - row / 2);
+      const next = slotAt(wy - space_.top, top, row, sections.length);
+      if (next !== slot) {
+        slot = next;
+        setTo(next);
+        if (Platform.OS !== 'web') void Haptics.selectionAsync();
+      }
+    };
+    drop.current = () => slot;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <View ref={box} style={[StyleSheet.absoluteFill, NO_SELECT]} pointerEvents="none" testID="page-drag">
+      {origin !== null &&
+        sections.map((s, i) => {
+          const mine = i === held.index;
+          const shift = mine ? 0 : held.index < to && i > held.index && i <= to ? -1 : held.index > to && i < held.index && i >= to ? 1 : 0;
+          const first = s.lines.find((l) => l.text.trim())?.text ?? '';
+          return (
+            <Animated.View
+              key={s.id}
+              style={[styles.dragRow, { height: row, top: space_.top - origin, transform: [{ translateY: mine ? y : top + (i + shift) * row }], zIndex: mine ? 2 : 1 }]}
+              testID={`page-drag-${i}`}
+            >
+              <Text style={[styles.nameText, { color: mine ? t.accent : t.textDim }]}>{quietName(names[i], s.label)}</Text>
+              <Text numberOfLines={1} style={{ flex: 1, color: mine ? t.text : t.textFaint, fontSize: font.body }}>
+                {first}
+              </Text>
+            </Animated.View>
+          );
+        })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { marginBottom: space.xl + 4 },
+  name: { minHeight: TAP, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: space.xl, maxWidth: '100%' },
+  nameText: { fontSize: 16, lineHeight: 22, fontFamily: QUIET_ITALIC },
+  line: { flexDirection: 'row', alignItems: 'flex-start' },
+  words: { flex: 1 },
+  pieces: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
+  marks: { position: 'absolute', right: -18, top: 8, alignItems: 'center', gap: 2 },
+  mirror: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
+  input: { padding: 0, margin: 0, textAlignVertical: 'top', includeFontPadding: false, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
+  dragRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: space.lg },
+});

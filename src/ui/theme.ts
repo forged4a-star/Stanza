@@ -9,10 +9,14 @@ export type { Theme, PaletteName } from './themeEngine';
 /** Whose background to draw with: a world's id or 'learn'. Null = the world in use. */
 export const ThemeScope = createContext<string | null>(null);
 
+/** True on pages meant for the night: dark unless the app is set to light. */
+export const NightScope = createContext(false);
+
 export function useIsDark(): boolean {
+  const night = useContext(NightScope);
   const pref = useSettings((s) => s.theme);
   const system = useColorScheme();
-  return pref === 'dark' || (pref === 'system' && system === 'dark');
+  return pref === 'dark' || (pref === 'system' && (night || system === 'dark'));
 }
 
 /** The theme the app draws with: it follows the background of the world you are in. */

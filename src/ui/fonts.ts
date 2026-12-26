@@ -3,6 +3,7 @@ import { useFonts } from 'expo-font';
 import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium';
 import { Caveat_700Bold } from '@expo-google-fonts/caveat/700Bold';
 import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
+import { Fraunces_500Medium_Italic } from '@expo-google-fonts/fraunces/500Medium_Italic';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
@@ -18,6 +19,7 @@ export const ASSETS = {
   Caveat_500Medium,
   Caveat_700Bold,
   Fraunces_500Medium,
+  Fraunces_500Medium_Italic,
   Fraunces_700Bold,
   Inter_400Regular,
   Inter_600SemiBold,
