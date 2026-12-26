@@ -2,7 +2,7 @@
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { craftDone, craftFull, LEVELS, nextCraft, SONGCRAFT } from '../../core/studio/songcraft';
-import { drillOrder, MIXES } from '../../core/mix/lessons';
+import { drillOrder, nextMix } from '../../core/mix/lessons';
 import { useStudio } from '../../store/studio';
 import { alpha } from '../../ui/color';
 import { Button } from '../../ui/kit';
@@ -41,10 +41,11 @@ export function CraftHero() {
 export function CraftWays() {
   const t = useTheme();
   const drill = useStudio((x) => drillOrder(x.s.prac)[0]);
+  const mix = useStudio((x) => nextMix(x.s.done).lesson);
   const ways = [
     { id: 'textbook', title: 'Textbook', sub: 'Every lesson, to read or look something up', to: '/learn/textbook' },
     { id: 'practice', title: 'Practice', sub: `Make something small. Next: ${drill.title.toLowerCase()}`, to: '/learn/practice' },
-    { id: 'mix', title: 'Mix', sub: 'Write a new song with a coach beside you', to: `/mix/${MIXES[0].lesson}` },
+    { id: 'mix', title: 'Mix', sub: 'Write a new song with a coach beside you', to: `/mix/${mix}` },
   ];
   return (
     <View style={{ marginTop: space.xl }}>

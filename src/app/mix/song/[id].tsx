@@ -89,7 +89,7 @@ export default function Coach() {
     <LearnPage key="notes" title="Coach" testID="coach-mix" home={home}>
       {note ? (
         <Rise key={note.id + note.found} from={8} style={{ gap: space.md }} testID={`note-${note.id}`}>
-          <Name>{note.where}</Name>
+          <Name>{note.keep ? `${note.where} · keep this` : note.where}</Name>
           <Lyric testID="note-line">{spot?.text.trim()}</Lyric>
           <Say bright testID="note-found">{note.found}</Say>
           <Say>{note.feel}</Say>
@@ -111,8 +111,10 @@ export default function Coach() {
       <View style={{ marginTop: space.lg }}>
         <Way onPress={() => router.push(`/mix/ai/${id}` as never)} testID="coach-ai">Take it to your AI app</Way>
         {note && <Way onPress={() => router.push(`/mix/compare/${id}` as never)} testID="coach-compare">I’m done. Compare the two versions</Way>}
+        {!note && <Way onPress={() => router.push(`/mix/look/${id}` as never)} testID="coach-look">Look at the whole song</Way>}
         {!more && <Way onPress={() => setMore(true)} testID="coach-more">Something else</Way>}
-        {more && note && <Way onPress={() => router.push(`/learn/lesson/${mix.lesson}?at=${encodeURIComponent(note.see)}` as never)} testID="coach-read">Read why: {note.see.toLowerCase()}</Way>}
+        {more && note && <Way onPress={() => router.push(`/mix/look/${id}` as never)} testID="coach-look">Look at the whole song</Way>}
+        {more && note && <Way onPress={() => router.push(`/learn/lesson/${note.lesson}?at=${encodeURIComponent(note.see)}` as never)} testID="coach-read">Read why: {note.see.toLowerCase()}</Way>}
         {more && drill && <Way onPress={() => router.push(`/learn/practice/${drill.id}` as never)} testID="coach-drill">Practice this: {drill.title.toLowerCase()}</Way>}
         {more && <Way onPress={() => (useMix.getState().put(id, { done: 1 }), toSong(id))} testID="coach-leave">Stop here and leave the song as it is</Way>}
         {more && <Way onPress={() => setChoosing(true)} testID="coach-heart">Another line matters more</Way>}

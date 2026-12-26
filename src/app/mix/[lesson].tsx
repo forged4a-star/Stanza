@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { mixOf, type MixLesson } from '../../core/mix/lessons';
+import { MIXES, mixOf, type MixLesson } from '../../core/mix/lessons';
 import { openMixes } from '../../core/mix/session';
 import { SONGCRAFT } from '../../core/studio/songcraft';
 import { getDb } from '../../db/client';
@@ -28,6 +28,7 @@ export default function MixRoute() {
 
 function Start({ m }: { m: MixLesson }) {
   const [at, setAt] = useState(() => Math.floor(Math.random() * m.prompts.length));
+  const [others, setOthers] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<{ id: string; title: string }[]>([]);
   useFocusEffect(
@@ -74,6 +75,15 @@ function Start({ m }: { m: MixLesson }) {
       <Say>Type it or sing it. Don’t fix anything yet. The coach stays quiet until you’re done.</Say>
       <Button kind="primary" title="Start writing" busy={busy} onPress={() => void start(m.prompts[at])} style={{ minHeight: 56 }} testID="mix-start" />
       <Way onPress={() => void start('')} testID="mix-own">Start with my own idea</Way>
+      {!others && <Way onPress={() => setOthers(true)} testID="mix-others">Practice another idea</Way>}
+      {others && (
+        <View style={{ marginTop: space.md }}>
+          <Name>write a song with</Name>
+          {MIXES.filter((x) => x !== m).map((x) => (
+            <Way key={x.lesson} onPress={() => router.replace(`/mix/${x.lesson}` as never)} testID={`mix-to-${x.lesson}`}>{SONGCRAFT.find((l) => l.id === x.lesson)!.t}</Way>
+          ))}
+        </View>
+      )}
       {open.length > 0 && (
         <View style={{ marginTop: space.lg }}>
           <Name>not finished yet</Name>

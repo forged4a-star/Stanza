@@ -1,22 +1,28 @@
 /** Practice: small things to make, the ones you need first. */
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { drillOrder } from '../../../core/mix/lessons';
 import { LearnPage } from '../../../features/learn/parts';
-import { Big, Say } from '../../../features/mix/bits';
+import { Big, Say, Way } from '../../../features/mix/bits';
 import { useStudio } from '../../../store/studio';
 import { Pressable } from '../../../ui/motion';
 import { displayText, font, space, useTheme } from '../../../ui/theme';
 
+/** how many to show before you ask for the rest */
+const FEW = 4;
+
 export default function Practice() {
+  const [all, setAll] = useState(false);
   const t = useTheme();
   const prac = useStudio((x) => x.s.prac);
+  const drills = drillOrder(prac);
   return (
     <LearnPage title="Practice" testID="practice-page" home="/learn?track=songwriting">
       <Big>Make something small</Big>
       <Say>A few minutes each. What was hard comes back first.</Say>
       <View style={{ marginTop: space.lg }}>
-        {drillOrder(prac).map((d) => {
+        {(all ? drills : drills.slice(0, FEW)).map((d) => {
           const p = prac[d.id];
           return (
             <Pressable key={d.id} onPress={() => router.push(`/learn/practice/${d.id}` as never)} style={{ minHeight: 84, justifyContent: 'center' }} accessibilityRole="button" testID={`practice-${d.id}`}>
@@ -28,6 +34,7 @@ export default function Practice() {
           );
         })}
       </View>
+      {!all && <Way onPress={() => setAll(true)} testID="practice-all">{`All ${drills.length} of them`}</Way>}
     </LearnPage>
   );
 }

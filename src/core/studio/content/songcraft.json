@@ -158,6 +158,15 @@
     0,
     "Its job is the lift into the chorus."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Chorus or refrain",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   }
   ]
  },
  {
@@ -186,7 +195,7 @@
    ],
    [
     "Where the title goes",
-    "The first or last line of the chorus is the default, because those are the spots people remember."
+    "The first or last line of the chorus, or both. Those are the spots where people notice it."
    ],
    [
     "A singable title",
@@ -250,6 +259,22 @@
     2,
     "The syllables mean nothing. The tune is what sticks."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Where the title goes",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   },
+   {
+    "for": "Melodic hook",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
   ]
  },
  {
@@ -340,6 +365,22 @@
     2,
     "e-lec-TRIC-i-ty."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Strong and weak beats",
+    "label": "Research",
+    "title": "When strong syllables land on strong beats, words are easier to take in",
+    "who": "Gordon and others, 2011",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22144972/"
+   },
+   {
+    "for": "When it goes wrong",
+    "label": "Taught by pros",
+    "title": "Setting words to music",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/setting-words-to-music"
+   }
   ]
  },
  {
@@ -445,6 +486,29 @@
     0,
     "The vowel matches and the second word adds an L."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Family rhyme",
+    "label": "Taught by pros",
+    "title": "Surviving rhyme: meeting the family",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-surviving-rhyme-meeting-the-family/"
+   },
+   {
+    "for": "Rhyme schemes",
+    "label": "Taught by pros",
+    "title": "Motion creates emotion",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/motion-creates-e-motion-in-songwriting/"
+   },
+   {
+    "for": "Perfect rhyme",
+    "label": "Taught by pros",
+    "title": "Questions on rhyme",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/q-and-a-on-rhyme-with-pat-pattison/"
+   }
   ]
  },
  {
@@ -553,6 +617,22 @@
      ]
     ]
    ]
+  ],
+  "sources": [
+   {
+    "for": "Verse low, chorus high",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Range",
+    "label": "Taught by pros",
+    "title": "Singability",
+    "who": "Aaron Cheney",
+    "url": "https://thesonggarage.blogspot.com/2009/08/make-it-sing-right.html"
+   }
   ]
  },
  {
@@ -655,6 +735,15 @@
   "chords": [
    "major-scale",
    "minor-scales"
+  ],
+  "sources": [
+   {
+    "for": "Major or minor",
+    "label": "Research",
+    "title": "Tempo and mode both change how happy or sad music sounds",
+    "who": "Dalla Bella and others, 2001",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11274986/"
+   }
   ]
  },
  {
@@ -729,6 +818,15 @@
     0,
     "Used in the right spot, it stretches a word’s feeling."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Dummy lyrics",
+    "label": "One person’s view",
+    "title": "“Scrambled Eggs”",
+    "who": "Paul McCartney, quoted on The Paul McCartney Project",
+    "url": "https://www.the-paulmccartney-project.com/song/scrambled-eggs/"
+   }
   ]
  },
  {
@@ -736,7 +834,7 @@
   "no": "1.9",
   "u": 0,
   "t": "Repetition as the anchor",
-  "sum": "A song that’s new information all the way through feels thin. Something has to come back so the listener has ground to stand on.",
+  "sum": "If every part is new, a listener has nothing to hold on to. Something has to come back so they have ground to stand on.",
   "mins": 6,
   "covers": [
    [
@@ -800,6 +898,22 @@
     0,
     "That’s a refrain, and it can hold up a whole song."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Chorus return",
+    "label": "Research",
+    "title": "More repetitive lyrics were easier to take in, and those songs had better odds of reaching number one",
+    "who": "Nunes and others, 2015",
+    "url": "https://iris.unibocconi.it/handle/11565/3955321"
+   },
+   {
+    "for": "Chorus return",
+    "label": "Research",
+    "title": "Why repetition can turn almost anything into music",
+    "who": "Elizabeth Margulis, an essay in Aeon",
+    "url": "https://aeon.co/essays/why-repetition-can-turn-almost-anything-into-music"
+   }
   ]
  },
  {
@@ -835,7 +949,7 @@
    [
     "The Rolling Stones",
     "(I Can’t Get No) Satisfaction",
-    "The intro riff. Keith Richards has said he woke up, played it into a tape recorder and fell back asleep. The tape had the riff, then snoring."
+    "The intro riff. A few notes, small enough to catch in one take and hum back a month later."
    ]
   ],
   "drill": "One 20-minute fishing session. Record at least five takes into the Inbox and name every one.",
@@ -908,9 +1022,9 @@
   ],
   "listen": [
    [
-    "Radiohead",
-    "Lift",
-    "They played it live in the mid-90s, then shelved it for about twenty years before releasing it in 2017. It shows what happens when a song never gets called done."
+    "Daniel Johnston",
+    "True Love Will Find You in the End",
+    "A rough recording of a whole song. You can hear that it isn’t polished, and it’s finished anyway."
    ]
   ],
   "drill": "Finish one song: full lyrics, full form, and one demo take recorded in Stanza.",
@@ -1021,6 +1135,22 @@
     1,
     "Two labels and nothing to look at."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Action as emotion",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Image or label",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
   ]
  },
  {
@@ -1096,6 +1226,22 @@
     2,
     "Another sense puts the listener inside the scene."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Specific or generic",
+    "label": "Research",
+    "title": "People remember concrete words better than abstract ones",
+    "who": "Fliessbach and others, 2006",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16861011/"
+   },
+   {
+    "for": "Five senses",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
   ]
  },
  {
@@ -1108,7 +1254,7 @@
   "covers": [
    [
     "Simile and metaphor",
-    "A simile says one thing is like another. A metaphor says it is the other."
+    "A simile says one thing is like another. A metaphor says it is the other. Pat Pattison calls a metaphor a collision between ideas that don’t get along. The friction is what you’re after."
    ],
    [
     "Extended metaphor",
@@ -1194,6 +1340,29 @@
     1,
     "It’s specific, strange and true to life."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Simile and metaphor",
+    "label": "Taught by pros",
+    "title": "Making metaphors, part one",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/making-metaphors-part-one/"
+   },
+   {
+    "for": "Mixed metaphors",
+    "label": "Taught by pros",
+    "title": "Making metaphors, part one",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/making-metaphors-part-one/"
+   },
+   {
+    "for": "Fake-deep lines",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
   ]
  },
  {
@@ -1225,7 +1394,7 @@
    [
     "The Beatles",
     "A Hard Day’s Night",
-    "The title came from something Ringo Starr said by accident. A hook often starts as an overheard phrase."
+    "The title. It’s a slip of the tongue that a careful writer would have corrected, and that’s why you remember it."
    ]
   ],
   "drill": "Do 10 minutes of object writing. Pick the three best lines and save each one to your Inbox.",
@@ -1255,6 +1424,15 @@
     2,
     "Stopping to judge is what dries it up."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Object writing",
+    "label": "Taught by pros",
+    "title": "Object writing, from Writing Better Lyrics",
+    "who": "Pat Pattison, in Writer’s Digest",
+    "url": "https://writersdigest.com/wd-books/writing-better-lyrics-excerpt"
+   }
   ]
  },
  {
@@ -1335,6 +1513,29 @@
     1,
     "“I kept” is finished."
    ]
+  ],
+  "sources": [
+   {
+    "for": "First, second, third person",
+    "label": "Taught by pros",
+    "title": "Choosing the right point of view",
+    "who": "Erin Barra, at iZotope",
+    "url": "https://www.izotope.com/en/learn/songwriting-basics-choosing-the-right-point-of-view"
+   },
+   {
+    "for": "Who “you” is",
+    "label": "Taught by pros",
+    "title": "Direct address in songwriting",
+    "who": "Erin Chase, at Berklee Online",
+    "url": "https://online.berklee.edu/takenote/direct-address-in-songwriting-writing-lyrics-that-feel-like-conversations/"
+   },
+   {
+    "for": "A meaningful switch",
+    "label": "Taught by pros",
+    "title": "Lyric pitfalls",
+    "who": "Between the Rhymes, in American Songwriter",
+    "url": "https://americansongwriter.com/between-the-rhymes-lyric-pitfalls/"
+   }
   ]
  },
  {
@@ -1398,6 +1599,29 @@
     0,
     "He knows something new, and that changes the fight."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Second-verse slump",
+    "label": "Taught by pros",
+    "title": "Overcoming second verse hell",
+    "who": "Susan Cattaneo, in Guitar World",
+    "url": "https://www.guitarworld.com/acoustic-nation/acoustic-nation-songwriting-steps-overcoming-second-verse-hell"
+   },
+   {
+    "for": "What can change",
+    "label": "Taught by pros",
+    "title": "Lyric pitfalls",
+    "who": "Between the Rhymes, in American Songwriter",
+    "url": "https://americansongwriter.com/between-the-rhymes-lyric-pitfalls/"
+   },
+   {
+    "for": "The same chorus, more weight",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   }
   ]
  },
  {
@@ -1440,7 +1664,12 @@
    [
     "Nirvana",
     "Smells Like Teen Spirit",
-    "From the first verse into the first chorus: quiet, then loud. Kurt Cobain said he was trying to copy the Pixies’ loud-quiet dynamics."
+    "From the first verse into the first chorus: quiet, then loud. The chords hardly change. The weight does."
+   ],
+   [
+    "Twenty One Pilots",
+    "Heavydirtysoul",
+    "The verses are fast and packed with words. The chorus opens up and holds its notes."
    ]
   ],
   "drill": "List what changes between your verse and chorus. Stanza’s contrast meter compares them. If fewer than two things change, change one more.",
@@ -1488,6 +1717,29 @@
     2,
     "Those are what the ear notices first."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Range",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Rhythm",
+    "label": "Taught by pros",
+    "title": "Use melodic contrast to make your songs more memorable",
+    "who": "Benjamin Samama, on the Sonicbids blog",
+    "url": "https://blog.sonicbids.com/songwriting-101-how-to-use-melodic-contrast-to-make-your-songs-way-more-memorable"
+   },
+   {
+    "for": "Lyric zoom",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
   ]
  },
  {
@@ -1500,7 +1752,7 @@
   "covers": [
    [
     "What it does",
-    "It breaks the pattern just as the listener has learned it."
+    "It breaks the pattern just as the listener has learned it. Pat Pattison says a bridge before the last chorus should give the why of the song, so that chorus matters most."
    ],
    [
     "Middle eight",
@@ -1552,6 +1804,22 @@
     0,
     "A bridge is a tool, not a rule."
    ]
+  ],
+  "sources": [
+   {
+    "for": "What it does",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   },
+   {
+    "for": "New point of view",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   }
   ]
  },
  {
@@ -1572,7 +1840,7 @@
    ],
    [
     "Stability",
-    "Put an unsure line over a chord that doesn’t feel like home."
+    "Put an unsure line over a chord that doesn’t feel like home. An odd number of lines, or lines of uneven length, can feel unfinished too."
    ],
    [
     "Phrase length",
@@ -1629,6 +1897,22 @@
     2,
     "The rhythm sounds like what it describes."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Stability",
+    "label": "Taught by pros",
+    "title": "Pat Pattison, songwriting guru",
+    "who": "American Blues Scene",
+    "url": "https://www.americanbluesscene.com/?p=46791"
+   },
+   {
+    "for": "Stability",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
   ]
  },
  {
@@ -1652,7 +1936,7 @@
    ],
    [
     "Syncopation",
-    "Accents between the beats. They push the melody forward."
+    "Accents between the beats. They push the melody forward. In a study of drum grooves, a medium amount felt best. Too little or too much did less."
    ],
    [
     "Rests",
@@ -1737,6 +2021,29 @@
      ]
     ]
    ]
+  ],
+  "sources": [
+   {
+    "for": "Pickup or downbeat",
+    "label": "Taught by pros",
+    "title": "The art of phrasing",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/art-of-phrasing"
+   },
+   {
+    "for": "Starting late",
+    "label": "Taught by pros",
+    "title": "The art of phrasing",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/art-of-phrasing"
+   },
+   {
+    "for": "Syncopation",
+    "label": "Research",
+    "title": "A medium amount of syncopation made people want to move most",
+    "who": "Witek and others, 2014",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24740381/"
+   }
   ]
  },
  {
@@ -1752,7 +2059,7 @@
   "covers": [
    [
     "The pocket",
-    "Where your rhythm sits against the drums. Hum before you use words, until it locks in."
+    "Where your rhythm sits against the drums. Sing “ooh”, “ah” and made-up words until it locks in, then build on the first real word that falls out."
    ],
    [
     "Leaving room",
@@ -1771,7 +2078,7 @@
    [
     "Rihanna",
     "Umbrella",
-    "It was built from a stock GarageBand drum loop, and the melody and lyrics were written over the beat."
+    "The drums barely change. Listen to where the voice fills the space over them, and where it leaves it."
    ]
   ],
   "drill": "Loop four bars in Stanza. Record three different melodies over it, using nonsense words.",
@@ -1801,6 +2108,15 @@
     1,
     "You can’t tell if it’s the best one until it has competition."
    ]
+  ],
+  "sources": [
+   {
+    "for": "The pocket",
+    "label": "One person’s view",
+    "title": "What does it mean to be a topline songwriter?",
+    "who": "Nashville Songwriters Association",
+    "url": "https://nashvillesongwriters.com/node/383"
+   }
   ]
  },
  {
@@ -1816,7 +2132,7 @@
   "covers": [
    [
     "End-weight",
-    "The last word rings longest, so give it to the word that matters."
+    "The last word rings longest, so give it to the word that matters, and leave a little space after it."
    ],
    [
     "Filler",
@@ -1868,6 +2184,22 @@
     1,
     "The line was hiding under three words it didn’t need."
    ]
+  ],
+  "sources": [
+   {
+    "for": "End-weight",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Line length",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
   ]
  },
  {
@@ -1895,7 +2227,7 @@
    ],
    [
     "Sleep on it",
-    "You’ll hear tomorrow what you can’t hear tonight."
+    "You’ll hear tomorrow what you can’t hear tonight. Leonard Cohen said “Hallelujah” took ten years, and then that it might have been more."
    ],
    [
     "Keep useful weirdness",
@@ -1906,7 +2238,7 @@
    [
     "Leonard Cohen",
     "Hallelujah",
-    "He’s said to have drafted dozens of verses, 80 by the most common count, and kept only a few. Most of the writing was choosing."
+    "Leonard Cohen was known for finishing a verse before he let himself throw it away. What you hear is what was left."
    ]
   ],
   "drill": "Rewrite the song you finished in Level 1 using what this level taught. Save the old version first, then compare the two.",
@@ -1947,7 +2279,23 @@
     "Sticking is what a line is for."
    ]
   ],
-  "project": 1
+  "project": 1,
+  "sources": [
+   {
+    "for": "Strongest and weakest",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Sleep on it",
+    "label": "One person’s view",
+    "title": "The art of revision",
+    "who": "On Leonard Cohen, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-art-of-revision/"
+   }
+  ]
  },
  {
   "id": "song-3-1",
@@ -1971,18 +2319,18 @@
    ],
    [
     "Time to the first chorus",
-    "Under a minute is common in pop. Later is fine if something else pays off first."
+    "Time a few songs you love, then yours. Later is fine if something else pays off first."
    ],
    [
     "The 30-second mark",
-    "Spotify counts a play after 30 seconds, so many modern songs show their best idea before then."
+    "Spotify counts a play once someone has listened for 30 seconds. That’s not a reason to rush, but something worth staying for should come before then."
    ]
   ],
   "listen": [
    [
     "Billie Eilish",
     "bad guy",
-    "The opening. Eight bars of a bass line you could hum, then the voice comes in close. There’s something to follow from the first beat."
+    "The opening. A bass line you could hum, then the voice comes in close. There’s something to follow from the first beat."
    ]
   ],
   "drill": "Time how long each of your songs takes to reach its first vocal and its first chorus. Cut or shorten one intro.",
@@ -2011,6 +2359,22 @@
     0,
     "Many listeners never reach verse 3."
    ]
+  ],
+  "sources": [
+   {
+    "for": "The 30-second mark",
+    "label": "Taught by pros",
+    "title": "How your streams are counted",
+    "who": "Spotify for Artists",
+    "url": "https://support.spotify.com/us/artists/article/how-we-count-streams/"
+   },
+   {
+    "for": "The first ten seconds",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
   ]
  },
  {
@@ -2078,7 +2442,7 @@
   "no": "3.3",
   "u": 2,
   "t": "Expectation and surprise",
-  "sum": "Listeners predict what comes next. Most predictions should come true, so the few that don’t hit hard. David Huron’s book Sweet Anticipation is a good place to read the research.",
+  "sum": "Listeners guess what comes next. Most guesses should come true, so the few that don’t can hit hard.",
   "mins": 6,
   "pre": [
    "song-1-9"
@@ -2086,7 +2450,7 @@
   "covers": [
    [
     "Prediction and reward",
-    "Guessing right feels good. That’s part of why a returning chorus is satisfying."
+    "In one study, a chord pleased people most in two cases: when they were sure what was coming and it surprised them, or when they were unsure and it was what they’d expect."
    ],
    [
     "Genre expectations",
@@ -2098,14 +2462,14 @@
    ],
    [
     "How much is too much",
-    "If everything surprises, nothing does, because there’s no pattern left to break."
+    "If everything surprises, nothing does, because there’s no pattern left to break. In another study people liked music best when it was neither very easy nor very hard to predict."
    ]
   ],
   "listen": [
    [
     "Bill Withers",
     "Ain’t No Sunshine",
-    "The middle. Where more lyrics should be, he sings “I know” over and over. Withers said he meant to write more words there and was told to leave it."
+    "The middle. Where you’d expect more verse, he sings “I know” over and over. You wait for the next line, and it keeps not coming."
    ]
   ],
   "drill": "Find the most predictable moment in your song and break one expectation there: a chord, a word or a missing beat.",
@@ -2143,6 +2507,29 @@
     0,
     "Surprise only works against something the listener has learned."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Prediction and reward",
+    "label": "Research",
+    "title": "Uncertainty and surprise in chords",
+    "who": "Cheung and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31708393/"
+   },
+   {
+    "for": "How much is too much",
+    "label": "Research",
+    "title": "Predictability and liking in music",
+    "who": "Gold and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31636112/"
+   },
+   {
+    "for": "The deceptive move",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
   ]
  },
  {
@@ -2291,7 +2678,7 @@
    ],
    [
     "Holding back the chorus",
-    "Delay it by a bar or a line. Wanting it makes it bigger."
+    "Delay it by a bar or a line, or save your highest note until it comes. Wanting it makes it bigger."
    ],
    [
     "Drum drop-outs",
@@ -2304,6 +2691,10 @@
    [
     "Energy map",
     "Give every section a number from 1 to 10 and look at the line. Flat stretches are where people drift off."
+   ],
+   [
+    "Write for the stage",
+    "Tyler Joseph of Twenty One Pilots said they wrote Blurryface almost completely on the road. They asked what they loved, and what their live set still needed. Picture the room, and write the moment it’s missing."
    ]
   ],
   "listen": [
@@ -2338,6 +2729,29 @@
     0,
     "Loud is relative. Make the bar before it small."
    ]
+  ],
+  "sources": [
+   {
+    "for": "The pre-chorus lift",
+    "label": "Taught by pros",
+    "title": "The pre-chorus",
+    "who": "60-Second Songwriting, in Guitar World",
+    "url": "https://www.guitarworld.com/blogs/60-second-songwriting-song-structure-basics-the-pre-chorus"
+   },
+   {
+    "for": "Holding back the chorus",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Write for the stage",
+    "label": "One person’s view",
+    "title": "On writing Blurryface on tour",
+    "who": "Tyler Joseph, in Billboard",
+    "url": "https://www.billboard.com/?p=6583304"
+   }
   ]
  },
  {
@@ -2345,15 +2759,15 @@
   "no": "3.6",
   "u": 2,
   "t": "Why sad songs feel good",
-  "sum": "Sadness in a song is safe, so listeners can feel it without the cost. Chills tend to come from specific moments you can write on purpose.",
+  "sum": "Sadness in a song doesn’t cost you anything, so you can stay in it. People say it stirs memories, helps them handle feelings, and makes them feel for someone else.",
   "mins": 6,
   "pre": [
    "song-1-6"
   ],
   "covers": [
    [
-    "Catharsis",
-    "The idea that letting a feeling out brings relief. It’s a theory, and an old one, but it matches how people describe sad songs."
+    "Sad without the cost",
+    "In a survey about sad music, people said it let them imagine, feel for someone, and steady themselves, with none of the cost of real sadness. The feeling they named most was nostalgia, not sadness."
    ],
    [
     "Feeling understood",
@@ -2361,32 +2775,32 @@
    ],
    [
     "The clash that resolves",
-    "A note that rubs against the chord, then steps into it. It’s called an appoggiatura."
+    "A note that rubs against the chord, then steps into it. It’s called an appoggiatura. Try one on the word that hurts, and judge by ear."
    ],
    [
     "A sudden jump",
-    "In loudness or in range."
+    "Studies of chills often point to a change in loudness, or music that swells. A leap in range is worth trying too."
    ],
    [
     "A new voice",
-    "A harmony, a choir or a second singer appearing for the first time."
+    "A harmony, a choir or a second singer appearing for the first time. Studies have found chills at moments like that."
    ]
   ],
   "listen": [
    [
     "Adele",
     "Someone Like You",
-    "The chorus. A 2012 Wall Street Journal piece on why it makes people cry pointed to the small clashing notes that resolve in its melody."
+    "The chorus. Listen for the small notes that rub against the piano and then settle."
    ]
   ],
-  "drill": "Find the emotional peak of your song. Add one trigger there: a clashing note that resolves, a jump up, or a new voice.",
+  "drill": "Find the emotional peak of your song. Add one thing there: a clashing note that resolves, a swell, or a new voice.",
   "tools": [
    "melody",
    "energy"
   ],
   "quiz": [
    [
-    "What’s the chills trigger here?",
+    "What happens at the top of this phrase?",
     [
      "A new voice",
      "A sudden jump in range",
@@ -2405,7 +2819,7 @@
     ]
    ],
    [
-    "Which chills trigger does this phrase use?",
+    "What does this phrase do to get your attention?",
     [
      "A new voice",
      "A sudden jump in range",
@@ -2423,6 +2837,29 @@
      ]
     ]
    ]
+  ],
+  "sources": [
+   {
+    "for": "Sad without the cost",
+    "label": "Research",
+    "title": "The paradox of music-evoked sadness",
+    "who": "Taruffi and Koelsch, 2014",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25330315/"
+   },
+   {
+    "for": "A sudden jump",
+    "label": "Research",
+    "title": "Suppressing the chills (it sums up earlier studies)",
+    "who": "Bannister and Eerola, 2018",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30420822/"
+   },
+   {
+    "for": "A new voice",
+    "label": "Research",
+    "title": "Suppressing the chills (it sums up earlier studies)",
+    "who": "Bannister and Eerola, 2018",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30420822/"
+   }
   ]
  },
  {
@@ -2430,7 +2867,7 @@
   "no": "3.7",
   "u": 2,
   "t": "Why hooks stick",
-  "sum": "Earworms share features: a simple, common shape with one unusual jump, an upbeat tempo, and a rhythm you can say. You can build a hook to those specs.",
+  "sum": "One study of earworms found that how well known a song is, how lately you heard it, its tempo and the shape of its melody all help predict whether it gets stuck. You can’t control the first two. Make the shape easy to carry, then give it one thing of its own.",
   "mins": 6,
   "pre": [
    "song-1-3"
@@ -2438,11 +2875,11 @@
   "covers": [
    [
     "Contour",
-    "Keep the outline simple enough to draw in one stroke."
+    "The outline of the tune is one of the things that helps predict an earworm. Keep yours simple enough to draw in one stroke."
    ],
    [
-    "One leap people remember",
-    "A single unusual interval becomes the hook’s signature."
+    "One leap",
+    "Among small steps, one jump gives a hook an outline you can hum. Try it and see if you still know it tomorrow."
    ],
    [
     "Rhythmic identity",
@@ -2465,7 +2902,7 @@
    [
     "Lady Gaga",
     "Bad Romance",
-    "The chorus and the post-chorus hooks. It was the song named most often in a 2016 earworm study by Kelly Jakubowski and colleagues."
+    "The chorus and the hooks around it. Count how many different ones you could hum without the others."
    ]
   ],
   "drill": "Write three four-note hooks over one chord loop, each with a different leap. Record them, wait a day, and keep the one you still remember.",
@@ -2505,8 +2942,24 @@
      "Add four more notes"
     ],
     1,
-    "One unusual jump gives it an identity."
+    "One jump among small steps gives people something to recognize."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Contour",
+    "label": "Research",
+    "title": "Research on earworms",
+    "who": "Durham University, Music and Science",
+    "url": "https://musicscience.net/projects/music-memory/earworms/"
+   },
+   {
+    "for": "Repeat with variation",
+    "label": "Taught by pros",
+    "title": "Making your melodies memorable",
+    "who": "David Bawiec, at iZotope",
+    "url": "https://www.izotope.com/en/learn/songwriting-tips-making-your-melodies-memorable-part-2.html"
+   }
   ]
  },
  {
@@ -2542,7 +2995,7 @@
    [
     "Coldplay",
     "Fix You",
-    "It was written about a specific loss, but the “you” is never named, so anyone grieving can step into it."
+    "The “you” is never named, so anyone who has lost something can step into it."
    ]
   ],
   "drill": "Read your chorus as if you were a stranger. Is there room for them? Open one line so a stranger could take it as theirs.",
@@ -2569,6 +3022,15 @@
     0,
     "People find themselves in a real detail, not in a general claim."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Universal through specific",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
   ]
  },
  {
@@ -2576,7 +3038,7 @@
   "no": "3.9",
   "u": 2,
   "t": "Built for the replay",
-  "sum": "Familiarity breeds liking (psychologists call it the mere-exposure effect), so songs often get better on the second listen. Write lines that change meaning once the listener knows more.",
+  "sum": "Songs often grow on people, up to a point. Write lines that change meaning once the listener knows more, so there’s a reason to come back.",
   "mins": 6,
   "covers": [
    [
@@ -2589,14 +3051,14 @@
    ],
    [
     "First listen, tenth listen",
-    "The first gets the feeling and the hook. The tenth gets the clues. Write for both."
+    "The first gets the feeling and the hook. The tenth gets the clues. In one study people liked pieces more the more they heard them over four weeks. In another, hearing them again made people like them less. Give the tenth listen something new."
    ]
   ],
   "listen": [
    [
     "The Police",
     "Every Breath You Take",
-    "It’s often played at weddings, but Sting has said it’s about obsession and watching someone. Once you know that, every line turns."
+    "It sounds like devotion. Listen to what the narrator does in every line: he watches. Once you hear that, the whole song turns."
    ]
   ],
   "drill": "Write one line in a song of yours that means one thing the first time and another once the listener knows the ending.",
@@ -2622,8 +3084,24 @@
      "We tend to like what we’ve met before"
     ],
     2,
-    "It’s part of why a song grows on you."
+    "It’s part of why a song grows on you. It has a limit: hear something too often and it can wear off."
    ]
+  ],
+  "sources": [
+   {
+    "for": "First listen, tenth listen",
+    "label": "Research",
+    "title": "Repeated listening increased liking",
+    "who": "A four-week listening study, 2017",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28408864/"
+   },
+   {
+    "for": "First listen, tenth listen",
+    "label": "Research",
+    "title": "Repeated hearing lowered liking",
+    "who": "Gold and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31636112/"
+   }
   ]
  },
  {
@@ -2705,6 +3183,15 @@
     1,
     "Speed and anger say the same thing."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Happy music, sad words",
+    "label": "Research",
+    "title": "Tempo and mode both change how happy or sad music sounds",
+    "who": "Dalla Bella and others, 2001",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11274986/"
+   }
   ]
  },
  {
@@ -2792,6 +3279,15 @@
     0,
     "Several voices sound like a crowd."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Whisper, belt, scream",
+    "label": "Research",
+    "title": "Voices and music show emotion in many of the same ways",
+    "who": "Juslin and Laukka, 2003",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12956543/"
+   }
   ]
  },
  {
@@ -2799,9 +3295,13 @@
   "no": "3.12",
   "u": 2,
   "t": "Endings",
-  "sum": "People tend to remember the peak of an experience and its end most (Daniel Kahneman’s peak-end rule). The ending is the last thing the listener takes home.",
+  "sum": "The ending is the last thing the listener takes home. Psychologists call it the peak-end rule: people judge an experience a lot by its strongest moment and its last one. It wasn’t worked out on songs, but it’s a good reason to polish both.",
   "mins": 6,
   "covers": [
+   [
+    "The biggest moment and the last",
+    "If you only have time to fix two places, fix these."
+   ],
    [
     "Fade or hard stop",
     "A fade says it goes on without you. A stop says that’s all."
@@ -2827,7 +3327,7 @@
    [
     "The Beatles",
     "A Day in the Life",
-    "The end. One huge piano chord is left to ring for about 40 seconds."
+    "The end. One huge piano chord is left to ring until it’s gone."
    ],
    [
     "Panchiko",
@@ -2862,7 +3362,23 @@
     "Those are what people tend to remember."
    ]
   ],
-  "project": 1
+  "project": 1,
+  "sources": [
+   {
+    "for": "The biggest moment and the last",
+    "label": "Research",
+    "title": "The peak-end rule",
+    "who": "Horwitz and others, 2024",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39018885/"
+   },
+   {
+    "for": "Fade or hard stop",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   }
+  ]
  },
  {
   "id": "song-4-1",
@@ -2929,6 +3445,22 @@
     1,
     "People justify themselves, and that’s what chills."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Unreliable narrators",
+    "label": "One person’s view",
+    "title": "A look back at Randy Newman",
+    "who": "NPR",
+    "url": "https://www.nhpr.org/2024-10-25/singer-songwriter-randy-newman-looks-back-on-his-decades-long-music-career"
+   },
+   {
+    "for": "Narrator and writer",
+    "label": "One person’s view",
+    "title": "Randy Newman on writing characters",
+    "who": "Songfacts",
+    "url": "https://www.songfacts.com/blog/interviews/randy-newman"
+   }
   ]
  },
  {
@@ -3059,6 +3591,15 @@
     1,
     "The line can stay exactly the same."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Refrain changed by its verses",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   }
   ]
  },
  {
@@ -3083,7 +3624,7 @@
    ],
    [
     "Several readings",
-    "If you can name two, it’s ambiguous. If you can’t name one, it’s vague."
+    "If you can name two, it’s ambiguous. If you can’t name one, it’s vague. Pat Pattison puts it the same way: ambiguity deepens a line, vagueness only confuses."
    ],
    [
     "Restraint",
@@ -3143,6 +3684,15 @@
     0,
     "Every word is abstract, so there’s no anchor."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Several readings",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
   ]
  },
  {
@@ -3220,6 +3770,22 @@
     2,
     "The sound stays and the predictability goes."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Stacked end rhymes",
+    "label": "Taught by pros",
+    "title": "Questions on rhyme",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/q-and-a-on-rhyme-with-pat-pattison/"
+   },
+   {
+    "for": "Multisyllabic rhyme",
+    "label": "Research",
+    "title": "On the metrical techniques of flow in rap",
+    "who": "Kyle Adams, Music Theory Online, 2009",
+    "url": "https://mtosmt.org/issues/mto.09.15.5/mto.09.15.5.adams.php"
+   }
   ]
  },
  {
@@ -3295,6 +3861,15 @@
     0,
     "K, T and P hit. L, S and W slide."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Open and closed vowels",
+    "label": "Taught by pros",
+    "title": "Singability",
+    "who": "Aaron Cheney",
+    "url": "https://thesonggarage.blogspot.com/2009/08/make-it-sing-right.html"
+   }
   ]
  },
  {
@@ -3346,7 +3921,7 @@
    [
     "Migos",
     "Versace",
-    "The triplet flow that a lot of rap picked up after it."
+    "Tap the beat and count three even syllables to each tap."
    ]
   ],
   "drill": "Write four bars over one loop, then rewrite them in a triplet flow. Record both.",
@@ -3413,6 +3988,15 @@
      ]
     ]
    ]
+  ],
+  "sources": [
+   {
+    "for": "Syllable density",
+    "label": "Research",
+    "title": "On the metrical techniques of flow in rap",
+    "who": "Kyle Adams, Music Theory Online, 2009",
+    "url": "https://mtosmt.org/issues/mto.09.15.5/mto.09.15.5.adams.php"
+   }
   ]
  },
  {
@@ -3493,6 +4077,15 @@
   ],
   "chords": [
    "borrowed"
+  ],
+  "sources": [
+   {
+    "for": "Borrowed chord",
+    "label": "Taught by pros",
+    "title": "Mode mixture",
+    "who": "Integrated Music Theory",
+    "url": "https://intmus.github.io/inttheory/16-mode-mixture/a1-ex-intromodemix.html"
+   }
   ]
  },
  {
@@ -3533,6 +4126,11 @@
     "Queen",
     "Bohemian Rhapsody",
     "The whole song: a ballad, an opera section and a hard rock section with no repeating chorus, held together by one story."
+   ],
+   [
+    "Twenty One Pilots",
+    "Ode to Sleep",
+    "One writer said it feels like someone turning a radio dial. Styles change without warning, and the voice and the fear underneath stay the same."
    ]
   ],
   "drill": "Write one sentence on the job of each section in a song of yours. Cut or rewrite any section without a job.",
@@ -3562,6 +4160,15 @@
     1,
     "The listener needs an anchor of some kind."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Multi-part songs",
+    "label": "One person’s view",
+    "title": "On “Ode to Sleep”",
+    "who": "Relix magazine",
+    "url": "https://relix.com/features/detail/twenty_one_pilots"
+   }
   ]
  },
  {
@@ -3633,6 +4240,29 @@
     1,
     "You make a moment by leaving room for it."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Entries and exits",
+    "label": "Taught by pros",
+    "title": "Strong arrangements",
+    "who": "Mix Rescue, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/mix-rescue-strong-arrangements"
+   },
+   {
+    "for": "Space",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   },
+   {
+    "for": "Counter-melody",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   }
   ]
  },
  {
@@ -3671,7 +4301,7 @@
    [
     "Twenty One Pilots",
     "Trench (album)",
-    "It has a whole world around it, with letters on a hidden website, but “Jumpsuit” works as a song about anxiety with none of that."
+    "It has a whole world around it, with a walled city and clues hidden outside the songs. “Jumpsuit” works as a song about anxiety with none of that."
    ],
    [
     "Kendrick Lamar",
@@ -3705,6 +4335,15 @@
     1,
     "People who want it will find it, and nobody else gets lost."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Story outside the songs",
+    "label": "One person’s view",
+    "title": "On Trench and its world",
+    "who": "NME",
+    "url": "https://www.nme.com/big-reads/twenty-one-pilots-interview-nme-big-read-2455816/"
+   }
   ]
  },
  {
@@ -3787,7 +4426,7 @@
   "covers": [
    [
     "Many parts (4.9)",
-    "The band has said it was joined from three separate ideas, with The Beatles’ “Happiness Is a Warm Gun” as a model."
+    "Thom Yorke described it as a cross between “Bohemian Rhapsody” and The Beatles’ “Happiness Is a Warm Gun”, two songs that are also made of parts."
    ],
    [
     "Contrast (2.7)",
@@ -3795,11 +4434,15 @@
    ],
    [
     "Dark humor as tone",
-    "The title comes from Marvin, the depressed robot in The Hitchhiker’s Guide to the Galaxy. The song is bitter and funny together."
+    "The title is what Marvin, the depressed robot in The Hitchhiker’s Guide to the Galaxy, gets called. The song is bitter and funny together."
    ],
    [
     "Building and breaking (4.10)",
     "Instruments pile up, fall away, and come back heavier."
+   ],
+   [
+    "Rewriting (2.13)",
+    "Yorke has said he wrote its lyrics 30 or 40 times."
    ]
   ],
   "listen": [
@@ -3853,6 +4496,22 @@
     0,
     "The parts differ, but they’re all angry at the same thing."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Many parts (4.9)",
+    "label": "One person’s view",
+    "title": "Radiohead on OK Computer",
+    "who": "Rolling Stone",
+    "url": "https://www.rollingstone.com/music/features/exclusive-thom-yorke-and-radiohead-on-ok-computer-w484570"
+   },
+   {
+    "for": "Rewriting (2.13)",
+    "label": "One person’s view",
+    "title": "Thom Yorke’s BBC interview",
+    "who": "SPIN",
+    "url": "https://www.spinmagazine.com/2017/06/thom-yorke-radiohead-bbc-interview/"
+   }
   ]
  },
  {
@@ -3945,7 +4604,7 @@
   "covers": [
    [
     "Small story, big theme (4.12)",
-    "The theft is real and ordinary, and it opens the door to everything else."
+    "The theft really happened: someone broke into Tyler Joseph’s car and took the radio. It’s small and ordinary, and it opens the door to everything else."
    ],
    [
     "Build and release (3.5)",
@@ -3958,6 +4617,10 @@
    [
     "The callback (3.12)",
     "The end lands back where it started."
+   ],
+   [
+    "No chorus (4.9)",
+    "There isn’t one. What holds it together is the rise, and the silence he keeps coming back to."
    ]
   ],
   "listen": [
@@ -4000,6 +4663,22 @@
     0,
     "The arrangement does what the narrator feels."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Small story, big theme (4.12)",
+    "label": "One person’s view",
+    "title": "Car Radio",
+    "who": "Wikipedia, on what Tyler Joseph has said",
+    "url": "https://en.wikipedia.org/wiki/Car_Radio_(song)"
+   },
+   {
+    "for": "No chorus (4.9)",
+    "label": "One person’s view",
+    "title": "Car Radio",
+    "who": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Car_Radio_(song)"
+   }
   ]
  },
  {
@@ -4072,6 +4751,15 @@
     0,
     "The words stay unclear, while the shift from quiet to heavy is impossible to miss. You could still argue for the words."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Quiet verse, heavy chorus (2.7)",
+    "label": "One person’s view",
+    "title": "The story of White Pony",
+    "who": "Louder",
+    "url": "https://www.loudersound.com/music/albums/deftones-white-pony-the-story-of-the-album"
+   }
   ]
  },
  {
@@ -4172,11 +4860,11 @@
    ],
    [
     "Strings as story (4.8, 4.10)",
-    "Jonny Greenwood’s arrangement drifts, then slides into clashing clusters."
+    "The strings drift, then slide into clashing clusters."
    ],
    [
     "Repetition as self-talk (1.9)",
-    "Thom Yorke has said the line came from Michael Stipe’s advice to repeat it to himself when touring got too much."
+    "The line sounds like something he’s telling himself until it works. Repeating it is the point."
    ]
   ],
   "listen": [
@@ -4328,7 +5016,7 @@
    [
     "Radiohead",
     "Nude",
-    "It existed in some form around the OK Computer era and was only released in 2007, on In Rainbows, after years of versions."
+    "Listen for how little there is: a bass line, a voice, and room around both. Ask what you’d have added, and why they didn’t."
    ]
   ],
   "drill": "Make an edited version of one of your songs that’s at least 20 percent shorter. Save the old one first, play both back to back, and keep the better one.",
@@ -4385,7 +5073,7 @@
    ],
    [
     "Jam rules",
-    "Record everything, and don’t write lyrics in the room."
+    "Record everything. While ideas are coming, nobody says no. If you don’t like one, stay quiet and wait for the next."
    ],
    [
     "The final call",
@@ -4396,7 +5084,7 @@
    [
     "The Beatles",
     "Getting Better",
-    "Paul McCartney’s hopeful chorus line gets John Lennon’s sour answer sung back at it, and the clash makes the song."
+    "The chorus. A hopeful line gets a sour answer sung straight back at it, and the clash makes the song."
    ]
   ],
   "drill": "Swap a song with a bandmate. Each of you writes the strongest line, the weakest line and one smallest fix for the other’s song, then talk it through.",
@@ -4423,6 +5111,22 @@
     0,
     "It’s about them, not about how the song works."
    ]
+  ],
+  "sources": [
+   {
+    "for": "Jam rules",
+    "label": "Taught by pros",
+    "title": "Co-writing: the no-free zone",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-pat-pattison-on-co-writing-the-no-free-zone/"
+   },
+   {
+    "for": "Splitting roles",
+    "label": "Taught by pros",
+    "title": "Co-writing roles",
+    "who": "SongTown",
+    "url": "https://songtown.com/on-songwriting/roles-in-the-room-the-songwriters-guide-to-co-writing/"
+   }
   ]
  },
  {

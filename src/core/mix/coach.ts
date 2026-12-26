@@ -7,13 +7,14 @@
 import { normLine } from '../lyrics/timeline';
 import { sectionDisplayNames, type SectionWithLines } from '../model';
 import { repeatsOf } from '../song/repeats';
+import { lookAt } from './look';
 
 export interface Heart {
   id: string;
   text: string;
 }
 export interface Note {
-  id: 'once' | 'nothing-between' | 'too-many' | 'middle' | 'meaning' | 'last-time';
+  id: string;
   lineId: string;
   /** "Verse 2, line 3" */
   where: string;
@@ -21,10 +22,16 @@ export interface Note {
   feel: string;
   /** what to try */
   ask: string;
-  /** the topic in the lesson, and a drill for it */
+  /** the lesson, the topic in it, and a drill for it ('' when there is none) */
+  lesson: string;
   see: string;
   drill: string;
+  /** odd, and worth leaving alone */
+  keep?: true;
 }
+
+/** the lesson about lines that come back */
+const RETURNS = 'song-3-4';
 
 const wordsOf = (s: string) => normLine(s).split(' ').filter(Boolean);
 
@@ -90,6 +97,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
       found: asked ? 'The song says this line once.' : 'You said this line matters most. The song says it once.',
       feel: 'Someone hearing it for the first time gets one chance at it, and then it’s gone.',
       ask: asked ? 'Is this one they should remember? If so, let it come back: end another part on it.' : 'Let it come back. End another part on it, or give it a part of its own.',
+      lesson: RETURNS,
       see: 'Say it, confirm it, change it',
       drill: 'third-time',
     });
@@ -103,6 +111,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
         found: `The line comes back here with ${off.off} words different.`,
         feel: 'A listener may hear a new line, instead of the old one changed.',
         ask: 'Is that on purpose? If not, put back every word but the one that matters.',
+        lesson: RETURNS,
         see: 'Change one small thing',
         drill: 'one-word',
       });
@@ -114,6 +123,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
         found: 'The line comes back, but nothing new has happened since the last time.',
         feel: 'It gets stronger, like saying something twice. It can’t mean anything new yet.',
         ask: 'Put something between the two times: a new moment, a later day, another person.',
+        lesson: RETURNS,
         see: 'Same words, new meaning',
         drill: 'three-meanings',
       });
@@ -125,6 +135,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
         found: `The line comes back after ${between.length} new ${between.length === 1 ? 'line' : 'lines'}.`,
         feel: 'Now a listener knows more than they did. That’s where the same words can start to hurt.',
         ask: 'Say out loud what it means the first time, then here. If the two are the same, change what happens just before it.',
+        lesson: RETURNS,
         see: 'Same words, new meaning',
         drill: 'three-meanings',
       });
@@ -136,6 +147,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
         found: `You sing it ${again} times, the same every time.`,
         feel: 'By the last one a listener is waiting for it, so one new word would be loud.',
         ask: 'Is it the same on purpose? If not, try one different word here, and leave the rest.',
+        lesson: RETURNS,
         see: 'Change one small thing',
         drill: 'one-word',
       });
@@ -148,6 +160,7 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
       found: `It sits in the middle of ${names[me.s]}, with another line right behind it.`,
       feel: 'There’s no room after it, so it may go by before a listener takes it in.',
       ask: 'Try it as the last line of this part, and leave a breath after it.',
+      lesson: RETURNS,
       see: 'Say it, confirm it, change it',
       drill: 'third-time',
     });
@@ -156,6 +169,13 @@ export function notesFor(sections: SectionWithLines[], heart: Heart, /** you onl
 
 /** About one line, or one part. For a part: the line in it that comes back most, or that none does. */
 export function spotNotes(sections: SectionWithLines[], spot: { lineId?: string; sectionId?: string }): Note[] {
+  const mine = new Set(spot.lineId ? [spot.lineId] : sections.find((s) => s.id === spot.sectionId)?.lines.map((l) => l.id));
+  const counted = lookAt(sections).notes.filter((n) => mine.has(n.lineId) && n.where !== 'The whole song');
+  // the ones about how it sounds first, then what comes back
+  return [...counted, ...returning(sections, spot)];
+}
+
+function returning(sections: SectionWithLines[], spot: { lineId?: string; sectionId?: string }): Note[] {
   if (spot.lineId) return notesFor(sections, { id: spot.lineId, text: '' }, true);
   const i = sections.findIndex((s) => s.id === spot.sectionId);
   const mine = (sections[i]?.lines ?? []).filter((l) => l.text.trim());
@@ -174,10 +194,17 @@ export function spotNotes(sections: SectionWithLines[], spot: { lineId?: string;
       found: `No line in ${name} comes back anywhere in the song.`,
       feel: 'A listener can enjoy it, but there’s nothing here to sing along to the second time.',
       ask: 'That can be right. If you want them to hold on to something here, pick one line and let it return.',
+      lesson: RETURNS,
       see: 'Say it, confirm it, change it',
       drill: 'third-time',
     },
   ];
+}
+
+/** In a Mix, what the lesson is about comes first. */
+export function coachNotes(sections: SectionWithLines[], heart: Heart, lesson: string): Note[] {
+  const about = lesson === RETURNS ? [] : lookAt(sections).notes.filter((n) => n.lesson === lesson);
+  return [...about, ...notesFor(sections, heart)];
 }
 
 export const nextNote = (notes: Note[], seen: string[]): Note | null => notes.find((n) => !seen.includes(n.id)) ?? null;

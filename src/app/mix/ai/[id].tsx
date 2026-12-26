@@ -5,7 +5,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { spotNotes } from '../../../core/mix/coach';
 import { MIXES } from '../../../core/mix/lessons';
 import { isOpen } from '../../../core/mix/session';
-import { promptFor, readBack } from '../../../core/mix/prompt';
+import { lookAt } from '../../../core/mix/look';
+import { opinionFor, promptFor, readBack } from '../../../core/mix/prompt';
 import { plain } from '../../../core/studio/content';
 import { SONGCRAFT } from '../../../core/studio/songcraft';
 import { sectionDisplayNames } from '../../../core/model';
@@ -22,7 +23,7 @@ import { NATIVE } from '../../../ui/motion';
 import { font, space, useTheme } from '../../../ui/theme';
 
 export default function TakeToAi() {
-  const { id, line } = useLocalSearchParams<{ id: string; line?: string }>();
+  const { id, line, look } = useLocalSearchParams<{ id: string; line?: string; look?: string }>();
   const t = useTheme();
   const { doc, mix, heart, notes } = useMixSong(id);
   const [all, setAll] = useState(false);
@@ -32,10 +33,11 @@ export default function TakeToAi() {
   const home = isOpen(mix) ? `/mix/song/${id}` : `/song/${id}`;
   const prompt = useMemo(() => {
     if (!doc || !L) return '';
+    if (look) return opinionFor(doc.sections, lookAt(doc.sections, doc.song.title));
     const at = line ? findLine(doc, line) : null;
     const asked = at?.line.text.trim() ? { spot: `“${at.line.text.trim()}” in ${sectionDisplayNames(doc.sections)[at.s]}`, notes: spotNotes(doc.sections, { lineId: at.line.id }) } : { notes };
     return promptFor({ sections: doc.sections, heart: isOpen(mix) ? heart : null, lesson: { title: L.t, idea: plain(L.sum) }, ...asked });
-  }, [doc, L, heart, notes, line, mix]);
+  }, [doc, L, heart, notes, line, look, mix]);
   const parts = useMemo(() => (doc && back.trim() ? readBack(back, doc.sections) : []), [doc, back]);
   if (!doc || !L) return <LearnPage title="Your AI app" testID="ai-page" home={home}>{null}</LearnPage>;
 
@@ -67,7 +69,7 @@ export default function TakeToAi() {
   return (
     <LearnPage title="Your AI app" testID="ai-page" home={home}>
       <Big>Take it with you</Big>
-      <Say>Copy this into Claude, ChatGPT, Gemini or any other. It asks for one note at a time, and it won’t write lines unless you ask.</Say>
+      <Say>{look ? 'Copy this into Claude, ChatGPT, Gemini or any other. It asks what a first-time listener would hear. What comes back is an opinion, so argue with it.' : 'Copy this into Claude, ChatGPT, Gemini or any other. It asks for one note at a time, and it won’t write lines unless you ask.'}</Say>
       <Row style={{ flexWrap: 'wrap' }}>
         <Button kind="primary" icon="copy-outline" title="Copy" onPress={() => void copy()} testID="ai-copy" />
         {NATIVE && <Button icon="share-outline" title="Send to an app" onPress={() => void Share.share({ message: prompt }).catch(() => {})} testID="ai-share" />}

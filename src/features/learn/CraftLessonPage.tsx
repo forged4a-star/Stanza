@@ -59,6 +59,12 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
         ))}
       </View>
 
+      {!L.finish && L.covers.some(([x]) => !L.sources?.some((y) => y.for === x)) && (
+        <Text style={{ color: t.textDim, fontSize: font.small + 1, lineHeight: 20, marginTop: space.md }} testID="lesson-unsourced">
+          {L.sources ? 'Anything without a source under it is what a word means, or something to try and judge by ear.' : 'No sources here. It’s what words mean, and things to try and judge by ear.'}
+        </Text>
+      )}
+
       {L.listen.length > 0 && <H>Listen</H>}
       {L.listen.map(([who, song, what]) => (
         <View key={song} style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }} testID="lesson-listen">
@@ -98,6 +104,11 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
               <Button key={x} compact kind={i ? 'plain' : 'primary'} title={TOOL_LABEL[x]} onPress={() => void openTool(x)} testID={`drill-${x}`} />
             ))}
           </Row>
+          {drillsOf(L.id).map((d) => (
+            <Pressable key={d.id} onPress={() => router.push(`/learn/practice/${d.id}` as never)} style={{ minHeight: 48, justifyContent: 'center' }} accessibilityRole="button" testID={`make-${d.id}`}>
+              <Text style={{ color: t.text, fontSize: 17 }}>{`Or a quick one: ${d.title.toLowerCase()}, ${d.mins} minutes`}</Text>
+            </Pressable>
+          ))}
           {!L.finish && (
             <ToggleRow
               flush

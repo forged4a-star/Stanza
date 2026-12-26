@@ -58,3 +58,11 @@ Lesson ids stay, so progress stays. New progress fields are added beside the old
 - **Closing** returns to the word you were writing, if you were writing (`features/page/held.ts` notes it before the first menu closes the keyboard).
 - **Take to coach:** behind the title. The same session page as Mix, without something to write about. "Before the coach" and "With the coach" are kept as versions of the same song. Nothing shows on the page until you choose a line, and "Stop here" ends it.
 - The part menu stays at five choices: Rename moved under More.
+
+## Steps 3 and 4 as built (3.0.0)
+- **One analyzer** (`core/mix/look.ts`): counts what is sung and what is new, syllables per line, end sounds, and points at things that may be on purpose. Each finding is a fact, what a listener may feel, a question, a lesson passage and a drill. No score. "Coach this" adds its findings for that line or part; a Mix starts with the ones its lesson is about; `/mix/look/[id]` shows the whole song.
+- **Keep this:** a line much longer or shorter than its neighbors that comes back, a line that stops short, and the one line without a rhyme partner are marked as worth leaving alone. At least one is in the first three when there is one.
+- **The judged half** is a prompt (`opinionFor`) to take to an AI app. Every answer has to start with "My opinion:", and it is told what was counted and that it can't hear the tune.
+- **The course:** still 59 lessons with the same ids, so progress holds. Sources sit under the topic they back, labelled Research, Taught by pros or One person's view, and only pages that were opened are listed. What couldn't be backed up was cut or turned into something to hear for yourself. Topics without a source say so.
+- 20 drills (4 shown, the rest one tap further) and 9 Mixes. The Learn page offers the Mix for the furthest lesson finished.
+- **Not backed up, so not claimed:** anything from Huron's *Sweet Anticipation* or Webb's *Tunesmith* (neither book was read), who said what about "Satisfaction", "Lift", "Umbrella", "Ain't No Sunshine", "Every Breath You Take" and "Mr. Brightside".

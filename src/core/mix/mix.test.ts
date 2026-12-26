@@ -133,8 +133,8 @@ describe('practice', () => {
     expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length);
   });
   it('brings back what was hard, then what is new', () => {
-    const [a, b, c] = DRILLS.map((d) => d.id);
-    expect(drillOrder({ [a]: { n: 1, t: 9, hard: 0 }, [c]: { n: 0, t: 5, hard: 1 } }).map((d) => d.id)).toEqual([c, b, a]);
+    const [a, b, c, ...rest] = DRILLS.map((d) => d.id);
+    expect(drillOrder({ [a]: { n: 1, t: 9, hard: 0 }, [c]: { n: 0, t: 5, hard: 1 } }).map((d) => d.id)).toEqual([c, b, ...rest, a]);
   });
   it('a Mix survives being saved, and junk does not', () => {
     const s = { lesson: 'song-3-4', prompt: 'p', heart: { id: 'l', text: 'x' }, raw: 'r', seen: ['once'], t: 2 };

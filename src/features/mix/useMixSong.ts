@@ -1,7 +1,7 @@
 /** The song a Mix page is about, opened if it isn't yet, and what the coach makes of it. */
 import { useCallback, useEffect, useMemo } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { heartNow, nextNote, notesFor, type Heart, type Note } from '../../core/mix/coach';
+import { coachNotes, heartNow, nextNote, type Heart, type Note } from '../../core/mix/coach';
 import { MIXES } from '../../core/mix/lessons';
 import { isOpen, type MixSession } from '../../core/mix/session';
 import type { SongDoc } from '../../core/model';
@@ -17,7 +17,7 @@ export interface Coached {
 export function useCoach(doc: SongDoc | null, mix: MixSession | undefined): Coached {
   return useMemo(() => {
     const heart = doc && mix ? heartNow(doc.sections, mix.heart) : null;
-    const notes = doc && heart ? notesFor(doc.sections, heart) : [];
+    const notes = doc && heart ? coachNotes(doc.sections, heart, mix?.lesson ?? '') : [];
     return { heart, notes, note: nextNote(notes, mix?.seen ?? []) };
   }, [doc, mix]);
 }
