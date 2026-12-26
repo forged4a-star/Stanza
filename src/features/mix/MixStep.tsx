@@ -5,7 +5,9 @@ import { isOpen } from '../../core/mix/session';
 import type { SongDoc } from '../../core/model';
 import { useMix } from '../../store/mix';
 import { useSong } from '../../store/song';
+import { toast } from '../../ui/Dialogs';
 import { QUIET_ITALIC } from '../../ui/fontFamilies';
+import { IconButton } from '../../ui/kit';
 import { Pressable, Rise } from '../../ui/motion';
 import { font, space, TAP, useTheme } from '../../ui/theme';
 import { useCoach } from './useMixSong';
@@ -21,12 +23,16 @@ export function MixPrompt({ songId }: { songId: string }) {
   );
 }
 
-export function MixStep({ doc }: { doc: SongDoc }) {
+export function MixStep({ doc, old }: { doc: SongDoc; /** the old writing screen, which has no menu behind its title */ old?: boolean }) {
   const t = useTheme();
   const mix = useMix((s) => s.sessions[doc.song.id]);
   const sung = useSong((s) => s.recordings.length > 0);
   const { note } = useCoach(doc, mix);
-  if (!isOpen(mix)) return null;
+  if (!isOpen(mix) || mix.hid) return null;
+  const hide = () => {
+    useMix.getState().put(doc.song.id, { hid: 1 });
+    toast(old ? 'Hidden. “Take to coach” is behind the title on the new writing screen.' : 'Hidden. Tap the title, then “Take to coach”, to go back.');
+  };
   if (!mix.heart && !sung && !doc.sections.some((s) => s.lines.some((l) => l.text.trim()))) return null;
   return (
     <Rise from={8} style={styles.wrap}>
@@ -38,11 +44,13 @@ export function MixStep({ doc }: { doc: SongDoc }) {
         )}
         <Text style={{ color: t.accent, fontSize: font.body + 1, lineHeight: 26 }}>{mix.heart ? 'Back to the coach ›' : 'That’s my draft ›'}</Text>
       </Pressable>
+      <IconButton icon="close" label="Hide the way back to the coach" onPress={hide} testID="mix-hide" />
     </Rise>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: space.xl, maxWidth: 760, width: '100%', alignSelf: 'center' },
-  step: { minHeight: TAP, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  // the left inset matches the x, so the words stay centered
+  wrap: { flexDirection: 'row', alignItems: 'center', paddingLeft: TAP + space.sm, paddingRight: space.sm, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  step: { flex: 1, minHeight: TAP, alignItems: 'center', justifyContent: 'center', gap: 2 },
 });

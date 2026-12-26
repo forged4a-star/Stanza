@@ -13,6 +13,8 @@ export interface MixSession {
   t: number;
   /** a song you already had, brought to the coach */
   taken?: 1;
+  /** its way back was closed on the writing page; the coach is still behind the title */
+  hid?: 1;
   done?: 1;
 }
 export interface MixData {
@@ -39,6 +41,7 @@ export function cleanMix(raw: unknown): MixData {
       seen: texts(x.seen),
       t: typeof x.t === 'number' ? x.t : 0,
       ...(x.taken ? { taken: 1 as const } : {}),
+      ...(x.hid ? { hid: 1 as const } : {}),
       ...(x.done ? { done: 1 as const } : {}),
     };
   }

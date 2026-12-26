@@ -137,7 +137,7 @@ describe('practice', () => {
     expect(drillOrder({ [a]: { n: 1, t: 9, hard: 0 }, [c]: { n: 0, t: 5, hard: 1 } }).map((d) => d.id)).toEqual([c, b, ...rest, a]);
   });
   it('a Mix survives being saved, and junk does not', () => {
-    const s = { lesson: 'song-3-4', prompt: 'p', heart: { id: 'l', text: 'x' }, raw: 'r', seen: ['once'], t: 2 };
+    const s = { lesson: 'song-3-4', prompt: 'p', heart: { id: 'l', text: 'x' }, raw: 'r', seen: ['once'], t: 2, hid: 1 };
     const d = cleanMix(JSON.parse(JSON.stringify({ sessions: { a: s, b: { ...s, t: 3 }, c: { ...s, done: 1 }, d: 4 }, boxes: { x: ['a', 3], y: 1 } })));
     expect(d.sessions.a).toEqual(s);
     expect([openMixes(d, 'song-3-4'), d.boxes]).toEqual([['b', 'a'], { x: ['a', ''] }]);

@@ -141,6 +141,31 @@ const HEART = 'I left the light on for you';
       await page.goto(BASE + `/song/${song}?open=versions`);
       for (const n of ['Before the coach', 'With the coach']) await page.getByText(n).filter({ visible: true }).first().waitFor();
     });
+    await check('the way back closes with its x, stays closed, and the coach is still behind the title', async () => {
+      await page.goto(BASE + '/song/' + song);
+      await id('page-title').click();
+      await id('behind-coach').click();
+      await id('heart-0-0').click();
+      await id('coach-write').click();
+      await page.waitForURL(new RegExp(song));
+      await done();
+      await id('mix-step').waitFor();
+      await shot('6-way-back');
+      await id('mix-hide').click();
+      await id('mix-step').waitFor({ state: 'detached' });
+      await shot('7-hidden');
+      await page.goto(BASE + '/song/' + song);
+      await id('page-title').waitFor();
+      await wait(600);
+      assert.equal(await page.getByTestId('mix-step').filter({ visible: true }).count(), 0);
+      await id('page-title').click();
+      await id('behind-coach').click();
+      // the same session, where it was
+      await id('coach-write').waitFor();
+      await id('coach-more').click();
+      await id('coach-leave').click();
+      await id('page-title').waitFor();
+    });
     await check('you can stop halfway and the page is quiet again', async () => {
       await page.goto(BASE + '/song/' + song);
       await id('page-title').click();

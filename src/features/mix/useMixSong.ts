@@ -47,7 +47,7 @@ export function usePointed(drill: string | undefined) {
 
 /** The whole song to the coach. One already under way goes on where it was. */
 export function takeToCoach(songId: string) {
-  if (!isOpen(useMix.getState().sessions[songId])) useMix.getState().put(songId, { lesson: MIXES[0].lesson, prompt: '', heart: null, raw: null, seen: [], taken: 1, done: undefined });
+  if (!isOpen(useMix.getState().sessions[songId])) useMix.getState().put(songId, { lesson: MIXES[0].lesson, prompt: '', heart: null, raw: null, seen: [], taken: 1, hid: undefined, done: undefined });
   router.push(`/mix/song/${songId}` as never);
 }
 

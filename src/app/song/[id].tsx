@@ -392,7 +392,7 @@ export default function SongPage() {
           <Text style={{ color: t.textDim, fontSize: font.body }}>‹ Back to the words</Text>
         </Pressable>
       )}
-      {!quiet && tab === 'write' && <MixStep doc={doc} />}
+      {!quiet && tab === 'write' && <MixStep doc={doc} old />}
       {!draft && !quiet && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
         <IconButton
           icon="arrow-back"
