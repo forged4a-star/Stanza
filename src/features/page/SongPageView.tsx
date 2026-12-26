@@ -2,7 +2,7 @@
  * The open song on the quiet page: its words, the record button, and at most
  * two words beside it. Everything else is behind the title.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Keyboard, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,11 +13,11 @@ import { findLine, flushSaves, useSong } from '../../store/song';
 import { useSettings } from '../../store/settings';
 import { currentWorldId, useWorldId } from '../../store/world';
 import { useCollab } from '../../collab/collab';
-import { alpha } from '../../ui/color';
 import { toast } from '../../ui/Dialogs';
 import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
-import { easeOut, NATIVE, Pressable, still, useValue } from '../../ui/motion';
+import { easeOut, glide, NATIVE, Pressable, Rise, still, useValue } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
+import { setStage } from '../../store/stage';
 import { cancelCapture, startCapture, stopCapture, useCapturePhase, useCaptureSeconds, useCaptureTarget, useOwnCaptureControls } from '../capture/capture';
 import { ChordSheetView } from '../chords/ChordSheetView';
 import { caret } from '../editor/LyricLine';
@@ -141,6 +141,26 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
     askLine(caret.lineId, caret.pos);
     useSong.getState().requestFocus(caret.lineId, caret.pos);
   };
+
+  // ---- the world comes in with you, steps back while you write, and nears while you sing
+  const [arriving, setArriving] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setArriving(false), 450);
+    return () => (clearTimeout(id), setStage('arrive'));
+  }, []);
+  useEffect(() => setStage(!visible ? 'away' : arriving ? 'arrive' : recording ? 'sing' : typing ? 'write' : 'rest'), [visible, arriving, recording, typing]);
+  const glow = useValue(still() ? 0 : 1);
+  useEffect(() => glide(glow, 0, 1600, NATIVE, 700), [glow]);
+  const shown = useValue(1);
+  useEffect(() => glide(shown, behind ? 0 : 1, behind ? 160 : 320), [shown, behind]);
+  // when the tape column opens or folds, the words slide over instead of jumping
+  const slide = useValue(0);
+  const wide = useRef(column);
+  useLayoutEffect(() => {
+    if (wide.current !== column && !still()) slide.setValue(wide.current - column);
+    wide.current = column;
+    glide(slide, 0, 420);
+  }, [column, slide]);
 
   // ---- scrolling, and keeping the caret in view
   const scroll = useRef<ScrollViewInstance>(null);
@@ -356,14 +376,16 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
 
   return (
     <View style={{ flex: 1, display: visible ? 'flex' : 'none' }} testID="quiet-page">
-      <View style={{ flex: 1, opacity: behind ? 0 : 1, paddingBottom: kbCover }} pointerEvents={behind ? 'none' : 'auto'} accessibilityElementsHidden={behind} importantForAccessibility={behind ? 'no-hide-descendants' : 'auto'}>
-        <View ref={area} onLayout={measure} style={{ flex: 1 }}>
+      <Animated.View style={{ flex: 1, opacity: shown, paddingBottom: kbCover }} pointerEvents={behind ? 'none' : 'auto'} accessibilityElementsHidden={behind} importantForAccessibility={behind ? 'no-hide-descendants' : 'auto'}>
+        <View ref={area} onLayout={measure} style={[{ flex: 1 }, SOFT_END]}>
           <ScrollView
             ref={scroll}
             onScroll={(e) => (y.current = e.nativeEvent.contentOffset.y)}
             scrollEventThrottle={32}
             scrollEnabled={!dragging}
             showsVerticalScrollIndicator={false}
+            // Android fades the words themselves at the edge, so the world shows through
+            fadingEdgeLength={{ start: 0, end: 36 }}
             contentContainerStyle={[styles.page, column > 0 && { paddingLeft: space.lg }, { paddingTop: insets.top + space.lg }]}
             keyboardShouldPersistTaps={Platform.OS === 'web' ? 'always' : 'handled'}
             keyboardDismissMode="interactive"
@@ -381,6 +403,10 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
                 testID="page-world"
               >
                 <Text style={{ color: t.textDim, fontSize: font.small + 1 }}>‹ {world}</Text>
+                {/* its name is lit as you come in */}
+                <Animated.Text style={[styles.lit, { color: t.accent, opacity: glow }]} aria-hidden accessibilityElementsHidden importantForAccessibility="no">
+                  ‹ {world}
+                </Animated.Text>
               </Pressable>
               <Pressable fixed onPress={openBehind} style={styles.title} accessibilityRole="button" accessibilityLabel={`${doc.song.title || 'Untitled'}. Everything else in this song.`} testID="page-title">
                 <Text style={[displayText(t, 26), { fontFamily: FONT_FAMILIES.display.bold, color: doc.song.title ? t.text : t.textFaint }]}>{doc.song.title || 'Untitled'}</Text>
@@ -397,7 +423,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
             {chordSheet ? (
               <ChordSheetView doc={doc} names={names} label={chordLabel} />
             ) : (
-              <>
+              <Animated.View style={{ transform: [{ translateX: slide }] }}>
                 <LyricPage
                   sections={doc.sections}
                   names={names}
@@ -442,10 +468,9 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
                     </Pressable>
                   ))}
                 </View>
-              </>
+              </Animated.View>
             )}
           </ScrollView>
-          {!t.page.photo && <View pointerEvents="none" style={[styles.fade, { backgroundImage: `linear-gradient(${alpha(t.page.to, 0)}, ${alpha(t.page.to, 0.92)})` } as object]} />}
         </View>
 
         {asked && !chordSheet && <AskStrip asked={asked} echoes={!!reply?.echoes} fade={askFade} onMore={() => onLookup(asked.word, asked.lineId)} />}
@@ -455,7 +480,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
           </Text>
         )}
         <View style={[styles.bar, { height: barH, paddingBottom: typing ? 0 : insets.bottom }]} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
-          {left ? <Word {...left} /> : <View />}
+          {left ? <Word key={left.id} {...left} /> : <View />}
           {typing && !recording && !blank && <Word word={asked ? 'enough' : 'ask'} press={ask} id="page-ask" keep />}
           {typing ? (
             <Text style={[styles.beside, { color: failing ? t.warn : t.textDim }]} testID="page-hint">
@@ -474,7 +499,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
             onLongPress={() => !recording && startCapture({ songId: null, label: 'Idea' })}
           />
         </View>
-      </View>
+      </Animated.View>
       {behind && <Behind title={doc.song.title} onTitle={(v) => useSong.getState().setTitle(v)} onPick={pick} onClose={() => setBehind(false)} />}
     </View>
   );
@@ -483,9 +508,11 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
 function Word({ word, press, id, end, keep }: { word: string; press: () => void; id: string; end?: boolean; /** leave the caret where it is */ keep?: boolean }) {
   const t = useTheme();
   return (
+    <Rise from={0}>
     <Pressable onPress={press} {...(keep ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : null)} style={[styles.word, end && { alignItems: 'flex-end' }]} accessibilityRole="button" testID={id}>
       <Text style={{ color: t.textDim, fontSize: font.body }}>{word}</Text>
     </Pressable>
+    </Rise>
   );
 }
 
@@ -504,6 +531,9 @@ function useWorldName(): string {
   return name;
 }
 
+/** the same soft edge in a browser */
+const SOFT_END = Platform.OS === 'web' ? ({ maskImage: 'linear-gradient(#000 calc(100% - 36px), transparent)' } as object) : null;
+
 const styles = StyleSheet.create({
   page: { paddingHorizontal: space.xl, paddingBottom: 72, maxWidth: 760, width: '100%', alignSelf: 'center' },
   world: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: space.xl },
@@ -512,7 +542,7 @@ const styles = StyleSheet.create({
   underItem: { minHeight: 36, justifyContent: 'center' },
   add: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg },
   addItem: { minHeight: TAP, justifyContent: 'center', paddingRight: 4 },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 40 },
+  lit: { position: 'absolute', left: 0, fontSize: font.small + 1 },
   hint: { textAlign: 'center', fontSize: 15, lineHeight: 22, minHeight: 22, fontVariant: ['tabular-nums'] },
   bar: { paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', maxWidth: 760, width: '100%', alignSelf: 'center' },
   beside: { flex: 1, fontSize: 15, marginRight: 72, marginLeft: space.md, fontVariant: ['tabular-nums'] },

@@ -14,7 +14,7 @@ import * as repo from '../../db/repo';
 import { flushSaves, useSong } from '../../store/song';
 import { confirm, toast } from '../../ui/Dialogs';
 import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
-import { Pressable } from '../../ui/motion';
+import { Pressable, Rise } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -108,7 +108,7 @@ export function DraftPage() {
             </Text>
             <Text style={{ color: t.textDim, fontSize: font.body, lineHeight: 24 }}>{different ? 'Tap a bright line to bring it back.' : 'Every line here is still in the song.'}</Text>
             {draft.data.sections.map((s, i) => (
-              <View key={s.id} style={styles.section}>
+              <Rise key={draft.id + s.id} i={i} from={6} slow style={styles.section}>
                 <Text style={[styles.name, { color: t.textDim }]} accessibilityRole="header">
                   {quietName(names[i], s.label)}
                 </Text>
@@ -131,7 +131,7 @@ export function DraftPage() {
                     </Pressable>
                   );
                 })}
-              </View>
+              </Rise>
             ))}
             <Pressable onPress={() => void all()} style={styles.back} accessibilityRole="button" testID="draft-all">
               <Text style={{ color: t.textDim, fontFamily: QUIET_ITALIC, fontSize: 16 }}>bring all of it back</Text>

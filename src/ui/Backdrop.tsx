@@ -4,16 +4,13 @@ import { Animated, Image, StyleSheet, View, type ViewStyle } from 'react-native'
 import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import type { SceneId } from '../core/worlds/background';
 import { useArtUri } from './useArtUri';
+import { useDrift, type Depth } from './drift';
 import { glide, still, useValue } from './motion';
 import type { Theme } from './themeEngine';
 
 const fill = StyleSheet.absoluteFill;
 
-/** How far the two depths of a picture have moved, for a wallpaper that is alive. */
-export interface Depth {
-  far: object;
-  near: object;
-}
+export type { Depth };
 
 export function Backdrop({ t, testID, depth }: { t: Theme; testID?: string; depth?: Depth }) {
   const { scene, layers, photo, scrim } = t.page;
@@ -25,10 +22,10 @@ export function Backdrop({ t, testID, depth }: { t: Theme; testID?: string; dept
       {scene !== 'none' &&
         (depth ? (
           <>
-            <Animated.View style={[styles.roomy, { transform: depth.far as [] }]}>
+            <Animated.View style={[styles.roomy, { transform: depth.far as [], opacity: depth.farFade ?? 1 }]}>
               <Scene id={scene} c={c} only="far" />
             </Animated.View>
-            <Animated.View style={[styles.roomy, { transform: depth.near as [] }]}>
+            <Animated.View style={[styles.roomy, { transform: depth.near as [], opacity: depth.nearFade ?? 1 }]}>
               <Scene id={scene} c={c} only="near" />
             </Animated.View>
           </>
@@ -57,7 +54,7 @@ export function wash(t: Theme): ViewStyle {
  * The wallpaper behind every page. It cross-fades when you walk from one world
  * to another, and steps back (`veil`) on pages where you read or work.
  */
-export function LiveBackdrop({ t, veil, testID }: { t: Theme; veil: number; testID?: string }) {
+export function LiveBackdrop({ t, veil, ms = 420, alive = false, testID }: { t: Theme; veil: number; /** how long it takes to step back or near */ ms?: number; /** the picture moves, slowly */ alive?: boolean; testID?: string }) {
   const key = JSON.stringify(t.page);
   const [stack, setStack] = useState([{ key, t }]);
   const top = stack[stack.length - 1];
@@ -76,17 +73,21 @@ export function LiveBackdrop({ t, veil, testID }: { t: Theme; veil: number; test
     const done = setTimeout(() => setStack((s) => s.slice(-1)), 520);
     return () => clearTimeout(done);
   }, [key, fade]);
-  useEffect(() => glide(dim, veil, 420), [dim, veil]);
+  useEffect(() => glide(dim, veil, ms), [dim, veil, ms]);
   return (
     <View pointerEvents="none" style={fill}>
       {stack.map((x, i) => (
         <Animated.View key={x.key} style={[fill, i > 0 && { opacity: fade }]}>
-          <Backdrop t={x.t} testID={i === stack.length - 1 ? testID : undefined} />
+          <Living t={x.t} alive={alive && i === stack.length - 1} testID={i === stack.length - 1 ? testID : undefined} />
         </Animated.View>
       ))}
-      <Animated.View style={[fill, wash(t), { opacity: dim }]} />
+      <Animated.View testID="veil" style={[fill, wash(t), { opacity: dim }]} />
     </View>
   );
+}
+
+function Living({ t, alive, testID }: { t: Theme; alive: boolean; testID?: string }) {
+  return <Backdrop t={t} depth={useDrift(t.page.scene, alive)} testID={testID} />;
 }
 
 const styles = StyleSheet.create({ roomy: { position: 'absolute', top: -36, bottom: -36, left: -24, right: -24 } });

@@ -13,7 +13,7 @@ import { repeatsOf } from '../../core/song/repeats';
 import { NO_SELECT } from '../../ui/DraggableList';
 import { QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Icon } from '../../ui/kit';
-import { easeOut, Pressable, still, useValue } from '../../ui/motion';
+import { easeOut, glide, Pressable, Rise, still, useValue } from '../../ui/motion';
 import { mix } from '../../ui/color';
 import { font, space, TAP, useTheme, type Theme } from '../../ui/theme';
 import { piecesOf } from '../chords/ChordSheetView';
@@ -97,7 +97,8 @@ export function LyricPage(p: LyricPageProps) {
     <View>
       <View style={held ? { opacity: 0 } : null}>
         {p.sections.map((s, i) => (
-          <View key={s.id} style={styles.section} testID={`page-section-${i}`}>
+          <Rise key={s.id} i={i} from={8} slow style={styles.section} testID={`page-section-${i}`}>
+            <Soften on={editing !== null && editing !== s.id}>
             <SectionName
               indent={p.column ?? 0}
               section={s}
@@ -123,7 +124,6 @@ export function LyricPage(p: LyricPageProps) {
                   key={l.id}
                   line={l}
                   type={p.type}
-                  dim={editing !== null}
                   placeholder={i === 0 && k === 0 && s.lines.length === 1 ? p.placeholder : undefined}
                   chordLabel={p.chordLabel}
                   column={p.column ?? 0}
@@ -139,7 +139,8 @@ export function LyricPage(p: LyricPageProps) {
                 />
               ))
             )}
-          </View>
+            </Soften>
+          </Rise>
         ))}
       </View>
       {held && <DragList {...p} held={held} move={move} drop={drop} />}
@@ -147,12 +148,18 @@ export function LyricPage(p: LyricPageProps) {
   );
 }
 
+/** The parts you are not writing in step back a little, softly. */
+function Soften({ on, children }: { on: boolean; children: ReactNode }) {
+  const v = useValue(1);
+  useEffect(() => glide(v, on ? 0.72 : 1, 420), [v, on]);
+  return <Animated.View style={{ opacity: v }}>{children}</Animated.View>;
+}
+
 // ------------------------------------------------------------------ a line at rest
 
 interface LineProps {
   line: Line;
   type: PageType;
-  dim: boolean;
   placeholder?: string;
   chordLabel?: (c: string) => string;
   onWrite?: (lineId: string, caret: number) => void;
@@ -167,9 +174,9 @@ interface LineProps {
   testID: string;
 }
 
-const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, column, beside, wordless, onCut, count, glows, fade, testID }: LineProps) {
+const PageLine = memo(function PageLine({ line, type, placeholder, chordLabel, onWrite, onLine, column, beside, wordless, onCut, count, glows, fade, testID }: LineProps) {
   const [tall, setTall] = useState(type.lineHeight);
-  const away = useSwipeAway(onCut && (line.text.trim() || wordless) ? () => onCut(line.id) : null);
+  const away = useSwipeAway(onCut && (line.text.trim() || wordless) ? () => onCut(line.id) : null, !line.locked);
   const t = useTheme();
   const text = useRef<HostInstance>(null);
   const rows = useRef<TextRow[]>([]);
@@ -178,7 +185,7 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
     let at = 0;
     return pieces.map((x) => (at += x.text.length) - x.text.length);
   }, [pieces]);
-  const color = dim ? t.textDim : t.text;
+  const color = t.text;
   const press = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
     if (!onWrite || Date.now() - away.last.current < 300) return; // the end of a drag is not a tap
     const { pageX, pageY } = e.nativeEvent;
@@ -187,7 +194,7 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
     text.current?.measureInWindow((x, y) => onWrite(line.id, caretFromTap(rows.current, pageX - x, pageY - y, line.text.length)));
   };
   return (
-    <View {...away.handlers}>
+    <Animated.View {...away.handlers} style={away.closing && { height: Animated.multiply(away.room, tall), overflow: 'hidden' }}>
       {away.on &&
         (['left', 'right'] as const).map((side) => (
           // in the space the line leaves behind
@@ -248,7 +255,7 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
       )}
     </Pressable>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 });
 
@@ -288,7 +295,11 @@ function Count({ n, fade, type, top = 0 }: { n: number; fade: Animated.Value; ty
 }
 
 /** Drag a line sideways and let go: it slides off. A small drag slides back. */
-function useSwipeAway(cut: (() => boolean) | null) {
+function useSwipeAway(cut: (() => boolean) | null, free: boolean) {
+  const room = useValue(1);
+  const [closing, setClosing] = useState(false);
+  const loose = useRef(free);
+  loose.current = free;
   const x = useValue(0);
   const [on, setOn] = useState(false);
   const [fade] = useState(() => x.interpolate({ inputRange: [-260, -60, 60, 260], outputRange: [0.15, 1, 1, 0.15], extrapolate: 'clamp' }));
@@ -314,13 +325,21 @@ function useSwipeAway(cut: (() => boolean) | null) {
           now.current?.();
           x.setValue(0); // the line may stay (locked, or the only one in its part)
           setOn(false);
+          setClosing(false);
+          room.setValue(1);
+        };
+        /** the lines below move up into its place */
+        const close = () => {
+          if (!loose.current) return gone();
+          setClosing(true);
+          Animated.timing(room, { toValue: 0, duration: 200, easing: easeOut, useNativeDriver: false }).start(gone);
         };
         if (still()) gone();
-        else Animated.timing(x, { toValue: Math.sign(g.dx) * 420, duration: 160, easing: easeOut, useNativeDriver: false }).start(gone);
+        else Animated.timing(x, { toValue: Math.sign(g.dx) * 420, duration: 160, easing: easeOut, useNativeDriver: false }).start(close);
       },
     });
   });
-  return { x, fade, on, last, handlers: cut || on ? pan.panHandlers : null };
+  return { x, fade, on, last, room, closing, handlers: cut || on ? pan.panHandlers : null };
 }
 
 /** On the web the browser knows which letter was clicked. */

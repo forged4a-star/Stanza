@@ -35,4 +35,12 @@
 - **Naming, deleting and comparing versions** moved to everything else, "Name this version".
 - **Stored:** nothing new.
 
+## Step 5
+- **The world behind the words** is the picture and colours painted for it; no new setting. How much shows follows what you do: all of it as you come in (0.45 s), settling over 1.8 s to half; it steps back and holds still while you type; it comes nearer while you sing. `stageFor` holds the numbers.
+- **It moves slowly** at rest: stars wander and dim, waves and strings sway, rain falls, the sun breathes. Far and near parts move apart.
+- **Coming in:** parts rise 8 px, one after another, within a second; the world's name is lit in its accent, then dims. Everything can be tapped from the first frame.
+- **On the page:** other parts dim softly while you write; the lines below move up when one is cut; words slide over when the tape column opens; the bar's words and the list behind the title fade.
+- **Reduced motion:** the world is simply at rest; nothing moves, comes or goes.
+- **Reading:** text colours are checked against every shade of the picture at full strength, so any amount of it is safe.
+
 **Never:** icon toolbars, cards in cards, popups while typing, goals or streaks, unasked suggestions.

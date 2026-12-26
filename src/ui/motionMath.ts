@@ -17,3 +17,23 @@ export function veilFor(path: string): number {
   if (path === '/' || path === '/worlds' || /^\/world\/[^/]+$/.test(path)) return 0;
   return /^\/(song|draft|story|comic|take|coach|band|video|card)\//.test(path) ? 0.8 : 0.62;
 }
+
+/** What you are doing in a song. The world comes in with you, steps back when you write, and nears when you sing. */
+export type Stage = 'arrive' | 'rest' | 'write' | 'sing' | 'away';
+const STAGE: Record<Stage, { veil: number; ms: number }> = {
+  arrive: { veil: 0.08, ms: 300 },
+  rest: { veil: 0.5, ms: 1800 },
+  write: { veil: 0.78, ms: 1200 },
+  sing: { veil: 0.2, ms: 1200 },
+  // takes, chords and the other tools of a song
+  away: { veil: 0.8, ms: 420 },
+};
+
+/** The wallpaper behind a page of the quiet screen, or null for any other page. */
+export function stageFor(path: string, stage: Stage, still: boolean): { veil: number; ms: number; alive: boolean } | null {
+  const song = path.startsWith('/song/');
+  if (!song && path !== '/scrapyard' && path !== '/drafts') return null;
+  // with reduced motion nothing comes and goes: it is simply at rest
+  const s = !song || (still && stage !== 'away') ? 'rest' : stage;
+  return { ...STAGE[s], alive: s !== 'write' && s !== 'away' };
+}

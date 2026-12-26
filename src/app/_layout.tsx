@@ -16,7 +16,9 @@ import { useAppFonts } from '../ui/fonts';
 import { NightScope, ThemeScope, useTheme } from '../ui/theme';
 import { PianoDock } from '../features/piano/PianoDock';
 import { LiveBackdrop } from '../ui/Backdrop';
-import { veilFor } from '../ui/motionMath';
+import { still } from '../ui/motion';
+import { stageFor, veilFor } from '../ui/motionMath';
+import { useStage } from '../store/stage';
 import { LEARN_SCOPE } from '../core/worlds/background';
 import { useBackgrounds } from '../store/backgrounds';
 import { useStudio } from '../store/studio';
@@ -59,6 +61,9 @@ function Root() {
   const [error, setError] = useState<string | null>(null);
   const t = useTheme();
   const path = usePathname();
+  const quiet = useSettings((s) => s.writingPage === 'new');
+  const stage = useStage((s) => s.stage);
+  const near = quiet ? stageFor(path, stage, still()) : null;
   // the bundled typefaces load in a moment; showing the app before then would flash the wrong font
   const fontsReady = useAppFonts();
 
@@ -102,7 +107,7 @@ function Root() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
-        <LiveBackdrop t={t} veil={veilFor(path)} testID="backdrop" />
+        <LiveBackdrop t={t} veil={near?.veil ?? veilFor(path)} ms={near?.ms} alive={near?.alive} testID="backdrop" />
         {ready && fontsReady ? (
           <ThemeProvider value={CLEAR}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }} />
