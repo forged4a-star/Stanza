@@ -51,6 +51,8 @@ export interface Settings {
   volume: number;
   /** smooth = deep output buffers (no crackle); fast = lowest latency */
   audioMode: 'smooth' | 'fast';
+  /** lesson examples play chords a note at a time */
+  arpeggio: boolean;
   /** chord player pattern and metronome */
   pattern: import('../core/audio/patterns').PatternId | string;
   /** strum patterns you made (the pattern id is `custom:<id>`) */
@@ -120,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pattern: 'strum-folk',
   customStrums: [],
   metronome: false,
+  arpeggio: false,
   smooth: true,
   chordSheet: false,
   dailyIdea: true,

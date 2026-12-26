@@ -48,7 +48,7 @@ export const staffImpl = (() => {
         const k = n.l + ',' + n.o, cur = mem[k] ?? sigs[n.l] ?? 0; if (n.a === cur) return; mem[k] = n.a;
         const y = Y(n, cl(n)); col = lastY !== 999 && Math.abs(y - lastY) < 28 ? col + 1 : 0; lastY = y; acc.push({ n, y, col });
       });
-      const aw = acc.length ? (Math.max(...acc.map(a => a.col)) + 1) * 11 + 3 : 0; x += aw;
+      const x0 = x, aw = acc.length ? (Math.max(...acc.map(a => a.col)) + 1) * 11 + 3 : 0; x += aw;
       acc.forEach(a => { s += g(ACCG[a.n.a] || 'sharp', x - 3 - ACCW[a.n.a] - a.col * 11, a.y); });
       const ys = ns.map(n => Y(n, cl(n))), c0 = cl(ns[0]), mid = tops[c0] + 20, hi = ys.at(-1), lo = ys[0];
       const up = lo - mid > mid - hi || (lo - mid === mid - hi && lo > mid), hw = d === 'w' ? 16.9 : 11.8; let shift = false, second = false;
@@ -61,7 +61,7 @@ export const staffImpl = (() => {
       });
       const sx = up ? x + hw - .6 : x + .6, idx = out.length;
       if (d !== 'w' && d !== 'e') { const e = up ? hi - 34 : lo + 34; see(e); s += `<path class="ln" d="M${sx} ${up ? lo : hi}V${e}"/>`; }
-      out += `<g class="n ${it.c || ''}" data-i="${i}">${s}</g>`;
+      out += `<g class="n ${it.c || ''}" data-i="${i}" data-x="${x0} ${x + hw + (second ? hw : 0)}">${s}</g>`;
       if (d === 'e') { const item = { up: group.length ? group[0].up : up, y0: hi, y1: lo }; item.sx = item.up ? x + hw - .6 : x + .6; item.near = item.up ? lo : hi; item.put = q => { out += q; }; group.push(item); }
       if (it.label) out += `<text x="${x + hw / 2}" y="@@" text-anchor="middle">${esc(it.label)}</text>`;
       x += Math.max(hw + (second ? hw : 0) + 12, (d === 'w' ? 40 : 19 + beats * 15), it.label ? it.label.length * 7.4 + 8 : 0) * gap; beat += beats;

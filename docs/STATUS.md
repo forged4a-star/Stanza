@@ -10,6 +10,14 @@ Playwright). iOS and Android native projects are generated with
 environment has no macOS/Xcode and cannot download the Android SDK. Anything
 that only exists natively is marked *not run on a device*.
 
+## Version 2.3 — examples you can press (Dec 26)
+
+- In the music lessons, every chord or note on a staff plays when pressed, and so does
+  each chord of a "Hear it" (`features/learn/Clip.tsx`).
+- An arpeggio switch sits under every example with chords. It is one remembered setting.
+- Fixed: noteheads were black on Android. A `<g>` without a colour resets to black there
+  (browsers inherit), so `staffSvg` now puts a colour on every mark. A unit test holds this.
+
 ## Version 2.2 — songwriting lessons (Dec 26)
 
 A second track in Learn: 59 songwriting lessons in 5 levels, from a first finished

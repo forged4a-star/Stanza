@@ -4,7 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { linkTo, plain, type Block, type Quiz } from '../../core/studio/content';
-import { hearPhrase, parseLine, phraseOf, staffPhrase } from '../../core/studio/phrase';
+import { parseLine, phraseOf, staffPhrase } from '../../core/studio/phrase';
 import { parseKey } from '../../core/music/theory';
 import { T, type Spelled } from '../../core/studio/theory';
 import { Button, cardStyle, Icon, Row } from '../../ui/kit';
@@ -12,6 +12,7 @@ import { displayText, font, space, useTheme } from '../../ui/theme';
 import { CircleOfFifths } from '../chords/CircleOfFifths';
 import { PianoKeys } from '../chords/ChordDiagram';
 import { Staff } from '../studio/Staff';
+import { ArpeggioRow, Clip, hearExample } from './Clip';
 import { hear, Rich } from './parts';
 import { QuizCard } from './QuizCard';
 import { usePianoExercise } from './usePianoExercise';
@@ -61,7 +62,8 @@ export function LessonBlock({ b, id, onMiss, onSee }: { b: Block; id: string; on
         <Rich html={b.ex.q} style={{ fontWeight: '700' }} />
         {steps(b.ex.steps)}
         <Rich html={`<b>Answer:</b> ${b.ex.a}`} />
-        {b.ex.hear && <Button compact icon="play" title={b.ex.hear[0]} onPress={() => hear(hearPhrase(b.ex.hear![1], b.ex.hear![2]))} style={{ alignSelf: 'flex-start' }} />}
+        {b.ex.hear && <Clip clip={b.ex.hear} />}
+        {b.ex.hear?.[1].includes('+') && <ArpeggioRow />}
       </View>
     );
   if ('slip' in b)
@@ -144,19 +146,23 @@ export function LessonBlock({ b, id, onMiss, onSee }: { b: Block; id: string; on
     );
   if ('hear' in b)
     return (
-      <Row style={{ flexWrap: 'wrap' }}>
-        {b.hear.map((h) => (
-          <Button key={h[0]} icon="play" title={plain(h[0])} onPress={() => hear(hearPhrase(h[1], h[2]))} />
-        ))}
-      </Row>
+      <View style={{ gap: space.xs }}>
+        <Row style={{ flexWrap: 'wrap' }}>
+          {b.hear.map((h) => (
+            <Clip key={h[0]} clip={h} />
+          ))}
+        </Row>
+        {b.hear.some((h) => h[1].includes('+')) && <ArpeggioRow />}
+      </View>
     );
   if ('st' in b)
     return (
       <View style={{ gap: space.xs }}>
         <Row>
-          <PlayDot onPress={() => hear(staffPhrase(b.st, b.step, !!b.beat), setHit)} />
-          <Staff opts={staff!} hit={hit} height={120} maxWidth={wide - 60} />
+          <PlayDot onPress={() => hearExample(staffPhrase(b.st, b.step, !!b.beat), setHit, !!b.beat)} />
+          <Staff opts={staff!} hit={hit} height={120} maxWidth={wide - 60} onPress={(i) => hearExample(phraseOf([staff!.items[i].n as string[]]).map((e) => ({ ...e, i })), setHit)} />
         </Row>
+        {b.st.includes('+') && <ArpeggioRow />}
         {cap(b.cap)}
       </View>
     );

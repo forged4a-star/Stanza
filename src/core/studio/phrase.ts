@@ -105,3 +105,45 @@ export function staffPhrase(line: string, step = 0.5, beat = false): Phrase {
   if (beat) for (let c = 0; c * step < t - 1e-6; c++) ev.push({ t: c * step, drum: c % 4 ? 'tick' : 'tick1', vel: 0.4 });
   return ev.sort((a, b) => a.t - b.t);
 }
+
+/** seconds between the notes of an arpeggio */
+const CLIMB = 0.2;
+
+/** Every chord broken up from its lowest note to its highest. Over a click (`inTime`) each still fits its own beats; otherwise a chord takes as long as it needs. */
+export function arpeggiate(p: Phrase, inTime = false): Phrase {
+  if (!p.some((e) => (e.m?.length ?? 0) > 1)) return p;
+  const starts = p.filter((e) => !e.drum).map((e) => e.t);
+  let late = 0;
+  return p.flatMap((e) => {
+    if (e.drum) return [e];
+    const t = e.t + late;
+    const n = e.m?.length ?? 0;
+    if (n < 2) return [{ ...e, t }];
+    const next = starts.find((s) => s > e.t);
+    const len = next === undefined ? (e.dur ?? 1) : next - e.t;
+    const gap = inTime ? Math.min(CLIMB, len / n) : CLIMB;
+    // the last chord rings on once it is whole
+    const room = inTime ? len : next === undefined ? n * CLIMB + 1.2 : Math.max(len, n * CLIMB + 0.25);
+    late += room - len;
+    return [...e.m!].sort((a, b) => a - b).map((m, k) => ({ ...e, t: t + k * gap, m: [m], dur: room - k * gap }));
+  });
+}
+
+const CHORD_WORD = /^([A-G][♭♯]?(maj|m|sus|add)?[°ø]?[\d♭♯]*(\/[A-G][♭♯]?)?|[♭♯]?[IViv]+[°ø]?[\d⁰-⁹₀-₉/]*)$/;
+export interface ClipChord {
+  name: string;
+  notes: string[];
+}
+
+/** The chords of a "Hear it" example one by one: named when its label lists them ("F7, then home to B♭"), otherwise by their notes. Null when there is only one, or none. */
+export function clipChords(label: string, spec: string): { lead: string; named: boolean; chords: ClipChord[] } | null {
+  if (spec.includes(':')) return null;
+  const all = spec.split(' ').map((g) => g.split('+'));
+  const chords = all.filter((g) => g.length > 1);
+  if (!chords.length || all.length < 2) return null;
+  const [, lead = '', list] = /^(?:([^:]+):\s*)?(.*)$/.exec(label)!;
+  const words = list.trim().split(/\s+to\s+|,\s*then\s+(?:home to\s+)?|\s+/);
+  if (words.length === all.length && chords.length === all.length && words.every((w) => CHORD_WORD.test(w))) return { lead, named: true, chords: chords.map((notes, i) => ({ name: words[i], notes })) };
+  const byNotes = (g: string[]) => [...new Set(g.map((n) => T.name(T.parse(n))))].join(' ');
+  return { lead: label, named: false, chords: chords.map((notes) => ({ name: byNotes(notes), notes })) };
+}
