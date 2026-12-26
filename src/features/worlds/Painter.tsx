@@ -1,6 +1,7 @@
 /** Paint a world (or Learn): ready-made backgrounds, your own colours, or a photo. Every change shows straight away. */
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { BACKGROUNDS, SCENES, type Background, type SceneId } from '../../core/worlds/background';
 import { backgroundOf, dropPhoto, useBackgrounds } from '../../store/backgrounds';
 import { Backdrop } from '../../ui/Backdrop';

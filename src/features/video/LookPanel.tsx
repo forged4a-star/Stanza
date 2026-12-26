@@ -1,5 +1,6 @@
 /** Pick a look: for the whole video, or (from the look lane) from a moment on. */
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { LOOKS } from '../../core/video/looks';
 import { fontFor } from '../../core/video/measure';
 import { LOOK_IDS, type LookId } from '../../core/video/types';

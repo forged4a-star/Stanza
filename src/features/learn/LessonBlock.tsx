@@ -1,6 +1,7 @@
 /** One block of a lesson: words, an example to hear, a table, or something to play. */
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { linkTo, plain, type Block, type Quiz } from '../../core/studio/content';
 import { hearPhrase, parseLine, phraseOf, staffPhrase } from '../../core/studio/phrase';

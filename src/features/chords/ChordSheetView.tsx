@@ -7,7 +7,8 @@
 import { repeatsOf } from '../../core/song/repeats';
 import { memo, useMemo } from 'react';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { chordSheetText } from '../../core/export/chordSheet';
 import type { Line, SectionWithLines, SongDoc } from '../../core/model';
 import { analyzeLine } from '../../core/phonetics/line';

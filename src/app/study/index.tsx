@@ -3,19 +3,18 @@
  * Kept apart from your own songs. Across two or more, it shows what they share.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { analyzeStudy, compareStudies } from '../../core/study/analyze';
 import { getDb } from '../../db/client';
 import { deleteStudy, listStudies, restoreStudy, type StudySummary } from '../../db/studies';
 import { choose, toast } from '../../ui/Dialogs';
-import { Button, Chip, Empty, IconButton, ListItem, Row, cardStyle, pageStyle } from '../../ui/kit';
-import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
+import { Button, Chip, Empty, IconButton, ListItem, Row, cardStyle } from '../../ui/kit';
+import { Page } from '../../ui/Page';
+import { font, space, useTheme } from '../../ui/theme';
 
 export default function StudyShelf() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<StudySummary[] | null>(null);
   const load = useCallback(async () => setItems(await listStudies(await getDb())), []);
   useFocusEffect(
@@ -39,18 +38,7 @@ export default function StudyShelf() {
   };
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]} testID="study-page">
-      <Row style={{ minHeight: TAP + 4, paddingHorizontal: space.xs }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/worlds'))} testID="study-back" />
-        <View style={{ flex: 1 }}>
-          <Text style={[{ color: t.text }, displayText(t, font.title + 2)]} accessibilityRole="header">
-            Study shelf
-          </Text>
-          <Text style={{ color: t.textDim, fontSize: font.small }}>Learn from other people's songs</Text>
-        </View>
-        <Button compact kind="primary" icon="add" title="Paste a song" onPress={() => router.push('/study/edit')} testID="study-add" />
-      </Row>
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xxl + insets.bottom, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <Page title="Study shelf" sub="Learn from other people's songs" home="/worlds" backID="study-back" testID="study-page" right={<Button compact kind="primary" icon="add" title="Paste a song" onPress={() => router.push('/study/edit')} testID="study-add" />}>
         {items && items.length === 0 && (
           <Empty
             icon="school-outline"
@@ -75,7 +63,7 @@ export default function StudyShelf() {
             )}
           </View>
         )}
-        <View>
+        <View style={{ marginHorizontal: -space.lg }}>
           {(items ?? []).map((s) => (
             <ListItem
               key={s.id}
@@ -89,7 +77,6 @@ export default function StudyShelf() {
             />
           ))}
         </View>
-      </ScrollView>
-    </View>
+    </Page>
   );
 }

@@ -1,6 +1,6 @@
 /** Daily review: ten questions from what you missed and what you know. */
 import { useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { router } from 'expo-router';
 import { stopPhrase } from '../../audio/live';
 import { questionPhrase, type DrillItem } from '../../core/studio/drills';

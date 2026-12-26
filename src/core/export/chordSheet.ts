@@ -4,7 +4,7 @@
  * anywhere (and reads back through the lyrics importer).
  */
 import { textHeadings } from '../song/repeats';
-import { sectionDisplayNames, type SongDoc } from '../model';
+import { type SongDoc } from '../model';
 import { analyzeLine } from '../phonetics/line';
 import { romanNumeral, parseKey, transposeChord } from '../music/theory';
 

@@ -2,14 +2,14 @@
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { useCallback } from 'react';
-import { router, useFocusEffect } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import { playPhrase, stopPhrase } from '../../audio/live';
 import { rich } from '../../core/studio/content';
 import type { Phrase } from '../../core/studio/phrase';
-import { Icon, IconButton, pageStyle, Row } from '../../ui/kit';
-import { displayText, font, space, useTheme } from '../../ui/theme';
-import { Pressable } from 'react-native';
+import { Icon } from '../../ui/kit';
+import { Page } from '../../ui/Page';
+import { font, space, useTheme } from '../../ui/theme';
+import { Pressable } from '../../ui/motion';
 import { usePiano } from '../piano/store';
 
 /** Play it, light it on the piano if that is open, and say which staff note is sounding. */
@@ -41,23 +41,12 @@ export function Rich({ html, style, testID }: { html: string; style?: TextStyle;
 }
 
 export function LearnPage({ title, right, children, testID, scroll, home = '/learn' }: { title: string; home?: string; right?: ReactNode; children: ReactNode; testID: string; scroll?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
   // nothing keeps sounding on the page after this one
   useFocusEffect(useCallback(() => stopPhrase, []));
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]} testID={testID}>
-      <Row style={{ paddingHorizontal: space.xs, minHeight: 56 }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(home as never))} testID="learn-back" />
-        <Text style={[{ color: t.text, flex: 1 }, displayText(t, 24)]} numberOfLines={1} accessibilityRole="header">
-          {title}
-        </Text>
-        {right}
-      </Row>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 + insets.bottom, maxWidth: 720, width: '100%', alignSelf: 'center', gap: space.md }} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
-    </View>
+    <Page quiet title={title} home={home} backID="learn-back" right={right} testID={testID} scroll={scroll} width={720}>
+      {children}
+    </Page>
   );
 }
 

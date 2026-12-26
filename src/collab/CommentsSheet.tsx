@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../ui/motion';
 import { sectionDisplayNames } from '../core/model';
 import { findLine, useSong } from '../store/song';
 import { BottomSheet } from '../ui/BottomSheet';

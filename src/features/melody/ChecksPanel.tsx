@@ -1,6 +1,7 @@
 /** Prosody, singability and range checks across the song, plus the singer's range. */
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { startMic } from '../../audio/mic';
 import { allIssues, type Issue } from '../../core/lyrics/checks';
 import { findFlags } from '../../core/lyrics/shape';

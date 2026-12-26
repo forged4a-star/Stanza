@@ -1,6 +1,7 @@
 /** Art attached to comic pages and panels: pick an image, show it, open it full screen. Stanza keeps a copy and never edits it. */
 import { useState } from 'react';
-import { Image, Modal, Pressable, Text, View } from 'react-native';
+import { Image, Modal, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { writeAudio } from '../../audio/storage';
 import { pickFile } from '../../platform/share';

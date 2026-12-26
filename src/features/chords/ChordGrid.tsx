@@ -3,8 +3,10 @@
  * per bar. Tap a chord to change it, tap + to add a bar, long-press a bar to
  * split it, play to loop the section.
  */
+import { alpha } from '../../ui/color';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import type { SectionWithLines } from '../../core/model';
 import { useSong } from '../../store/song';
 import { choose } from '../../ui/Dialogs';
@@ -53,7 +55,7 @@ function ChordGridImpl({ section, label, index }: Props) {
             key={bi}
             onLongPress={() => barMenu(bi)}
             delayLongPress={350}
-            style={[styles.bar, bar.chords.map(label).join('').length + bar.chords.length > 7 && styles.wide, { borderColor: playingBar === bi ? t.accent : t.border, backgroundColor: playingBar === bi ? t.accent + '22' : 'transparent' }]}
+            style={[styles.bar, bar.chords.map(label).join('').length + bar.chords.length > 7 && styles.wide, { borderColor: playingBar === bi ? t.accent : 'transparent', backgroundColor: playingBar === bi ? alpha(t.accent, 0.24) : alpha(t.surface2, 0.8) }]}
             accessibilityLabel={`Bar ${bi + 1}: ${bar.chords.join(', ')}. Long-press for options.`}
             testID={`bar-${index}-${bi}`}
           >
@@ -66,7 +68,7 @@ function ChordGridImpl({ section, label, index }: Props) {
             ))}
           </Pressable>
         ))}
-        <Pressable onPress={() => openChordPicker({ kind: 'bar', sectionId: section.id, bar: null, slot: 0 })} style={[styles.bar, styles.add, { borderColor: t.border }]} accessibilityRole="button" accessibilityLabel="Add a bar" testID={`add-bar-${index}`}>
+        <Pressable onPress={() => openChordPicker({ kind: 'bar', sectionId: section.id, bar: null, slot: 0 })} style={[styles.bar, styles.add]} accessibilityRole="button" accessibilityLabel="Add a bar" testID={`add-bar-${index}`}>
           <Icon name="add" size={18} color={t.textDim} />
         </Pressable>
       </View>
@@ -78,10 +80,10 @@ export const ChordGrid = memo(ChordGridImpl);
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', alignItems: 'flex-start', marginLeft: 22, marginRight: 46, marginBottom: space.sm, gap: space.sm },
-  play: { width: 36, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  play: { width: 40, height: 42, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   bars: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  bar: { width: '23.5%', minHeight: 40, borderWidth: 1, borderRadius: radius.sm, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
+  bar: { width: '23.5%', minHeight: 42, borderWidth: 1, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
   wide: { width: '48.5%' },
   slot: { flexGrow: 1, flexShrink: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36 },
-  add: { justifyContent: 'center', borderStyle: 'dashed' },
+  add: { justifyContent: 'center', borderColor: 'transparent' },
 });

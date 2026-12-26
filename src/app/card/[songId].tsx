@@ -3,7 +3,8 @@
  * colours, extras, credits). Everything is undoable and saved with the song.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layoutCard } from '../../core/cards/layout';

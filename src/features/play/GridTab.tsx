@@ -1,6 +1,7 @@
 /** Eight notes of the scale and three drums, over sixteen steps, going round and round. */
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { drumAt, isLooping, noteAt, setLiveInstrument, startLoop, stopLoop } from '../../audio/live';
 import { chordNotes, smoothTo } from '../../core/audio/patterns';
 import type { DrumName } from '../../core/studio/phrase';

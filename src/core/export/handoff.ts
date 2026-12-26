@@ -4,7 +4,7 @@
  * reports what is in the song; it never writes or suggests words.
  */
 import { headings } from '../song/repeats';
-import { SECTION_KIND_NAMES, sectionDisplayNames, type SongDoc } from '../model';
+import { SECTION_KIND_NAMES, type SongDoc } from '../model';
 import { keyName, parseKey } from '../music/theory';
 import { songProgress } from '../song/progress';
 

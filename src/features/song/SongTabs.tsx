@@ -4,15 +4,16 @@
  * sit on top of the Takes and Shape pages.
  */
 import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { createContext, useContext, useState, type ComponentProps } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Marker, Pressable, tick } from '../../ui/motion';
 import { progressFromDoc } from '../../core/song/progress';
 import { flushSaves, useSong } from '../../store/song';
 import { alpha } from '../../ui/color';
-import { Icon } from '../../ui/kit';
+import { Group, Icon, ListItem } from '../../ui/kit';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { GoalCard } from '../shape/GoalSheet';
-import { font, space, TAP, useTheme } from '../../ui/theme';
+import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 import { useCardBreaks } from '../cards/CardSheet';
 import { useSlot } from '../../ui/modules';
 
@@ -31,19 +32,26 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
   const t = useTheme();
   const { shown } = useSlot('song.tabs');
   // the chosen tabs in the chosen order; a hidden tab opened from More shows while it is open
+  const [spots, setSpots] = useState<Record<string, { x: number; w: number }>>({});
+  const spot = spots[tab];
   const tabs = SONG_TABS.filter((x) => shown.includes(x.id) || x.id === tab).sort((a, b) => order(shown, a.id) - order(shown, b.id));
   return (
     <View
-      style={[styles.bar, { backgroundColor: t.surface2, marginBottom: bottomInset + space.sm }]}
+      style={[styles.bar, { backgroundColor: t.surface2, marginBottom: bottomInset + space.sm }, { boxShadow: '0 8px 28px rgba(0,0,0,0.22)' } as object]}
       accessibilityRole="tablist"
       testID="song-tabs"
     >
+      <Marker at={spot && { x: spot.x + (spot.w - PILL) / 2, w: PILL }} style={{ top: 7, height: 32, borderRadius: 16, backgroundColor: alpha(t.accent, 0.2) }} />
       {tabs.map((x) => {
         const on = tab === x.id;
         return (
           <Pressable
             key={x.id}
-            onPress={() => onTab(x.id)}
+            onPress={() => (tick(), onTab(x.id))}
+            onLayout={(e) => {
+              const { x: left, width: w } = e.nativeEvent.layout;
+              setSpots((m) => (m[x.id]?.x === left && m[x.id]?.w === w ? m : { ...m, [x.id]: { x: left, w } }));
+            }}
             style={({ pressed }) => [styles.tab, pressed && { opacity: 0.6 }]}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
@@ -52,7 +60,7 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
             accessibilityHint={x.hint}
             testID={x.testID}
           >
-            <View style={[styles.pill, on && { backgroundColor: alpha(t.accent, 0.16) }]}>
+            <View style={styles.pill}>
               <Icon name={on ? x.on : x.icon} size={22} color={on ? t.accent : t.textDim} />
               {x.id === 'takes' && takes > 0 && (
                 <View style={[styles.badge, { backgroundColor: t.record }]}>
@@ -68,17 +76,24 @@ export function SongTabBar({ tab, onTab, takes, bottomInset }: { tab: SongTab; o
   );
 }
 
+/** width of the marker behind the open tab's icon */
+const PILL = 60;
+
+/** Inside the strip above the lyrics tools are plain words; elsewhere each sits on its own soft shape. */
+const InStrip = createContext(false);
+
 const order = (l: string[], id: string) => (l.includes(id) ? l.indexOf(id) : l.length);
 
 /** One writing tool on the Write tab: icon and a word, so nothing hides behind a symbol. */
 export function ToolPill({ icon, label, onPress, active, testID, hint }: { icon: IconName; label: string; onPress: () => void; active?: boolean; testID?: string; hint?: string }) {
   const t = useTheme();
+  const strip = useContext(InStrip);
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.tool,
-        { borderColor: active ? alpha(t.accent, 0.7) : t.border, backgroundColor: active ? alpha(t.accent, 0.15) : alpha(t.surface, 0.7), borderRadius: t.r.pill },
+        { backgroundColor: active ? alpha(t.accent, 0.18) : strip ? 'transparent' : alpha(t.surface2, 0.8), borderRadius: t.r.pill },
         pressed && { opacity: 0.6 },
       ]}
       accessibilityRole="button"
@@ -97,7 +112,7 @@ export function ToolPill({ icon, label, onPress, active, testID, hint }: { icon:
 export function ToolStrip({ children }: { children: React.ReactNode }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.strip} keyboardShouldPersistTaps="always" testID="write-tools">
-      {children}
+      <InStrip.Provider value>{children}</InStrip.Provider>
     </ScrollView>
   );
 }
@@ -109,19 +124,18 @@ export function ActionCard({ icon, title, subtitle, onPress, testID, color }: { 
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { borderColor: alpha(c, 0.45), backgroundColor: alpha(c, 0.1), borderRadius: t.r.lg }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.card, { backgroundColor: alpha(c, 0.18), borderRadius: t.r.xl }, pressed && { opacity: 0.85 }]}
       accessibilityRole="button"
       accessibilityLabel={title}
       testID={testID}
     >
-      <View style={[styles.cardIcon, { backgroundColor: alpha(c, 0.2) }]}>
-        <Icon name={icon} size={22} color={c} />
+      <View style={[styles.cardIcon, { backgroundColor: c }]}>
+        <Icon name={icon} size={26} color={color ? '#fff' : t.accentText} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>{title}</Text>
-        <Text style={{ color: t.textDim, fontSize: font.small }}>{subtitle}</Text>
+        <Text style={[{ color: t.text }, displayText(t, 21)]}>{title}</Text>
+        <Text style={{ color: t.text, fontSize: font.small + 1, lineHeight: 19 }}>{subtitle}</Text>
       </View>
-      <Icon name="chevron-forward" size={18} color={t.textFaint} />
     </Pressable>
   );
 }
@@ -142,7 +156,8 @@ export function TakesHeader({ inboxCount, onInbox }: { inboxCount: number; onInb
         testID="open-full-take"
         color={useTheme().record}
       />
-      <ActionCard
+      <Group style={{ marginTop: space.xs }}>
+      <ListItem
         icon="mic-circle-outline"
         title="Sing-along coach"
         subtitle="Sing a part and see how close you are to the tune"
@@ -152,7 +167,8 @@ export function TakesHeader({ inboxCount, onInbox }: { inboxCount: number; onInb
         }}
         testID="open-coach"
       />
-      <ActionCard icon="file-tray-outline" title={`Inbox (${inboxCount})`} subtitle="Loose ideas you recorded anywhere. Move them into this song." onPress={onInbox} testID="open-inbox" />
+      <ListItem icon="file-tray-outline" title={`Inbox (${inboxCount})`} subtitle="Loose ideas you recorded anywhere. Move them into this song." onPress={onInbox} testID="open-inbox" />
+      </Group>
     </View>
   );
 }
@@ -198,13 +214,13 @@ export function useCardLabel() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', marginHorizontal: space.md, marginTop: space.xs, paddingHorizontal: space.sm, borderRadius: 34, maxWidth: 520, width: '94%', alignSelf: 'center' },
+  bar: { flexDirection: 'row', marginHorizontal: space.md, paddingTop: 0, marginTop: space.xs, paddingHorizontal: space.sm, borderRadius: 34, maxWidth: 520, width: '94%', alignSelf: 'center' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: TAP + 8 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 56, height: 32, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -2, right: 6, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   badgeText: { color: '#fff', fontSize: 10, fontWeight: '800' },
-  tool: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, paddingHorizontal: 12, minHeight: 36 },
-  strip: { gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.xs },
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderWidth: 1, minHeight: 64 },
-  cardIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  tool: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 40 },
+  strip: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  card: { flexDirection: 'row', alignItems: 'center', gap: space.lg, padding: space.lg, minHeight: 64 },
+  cardIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
 });

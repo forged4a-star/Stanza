@@ -4,14 +4,15 @@
  * Roman numerals; and a chord detector that listens to the mic.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { previewChord } from '../../audio/engine';
 import { startMic } from '../../audio/mic';
 import { PATTERNS } from '../../core/audio/patterns';
 import { openCode } from '../share/openCode';
 import { customPatternId, emptyStrum, type CustomStrum } from '../../core/audio/strums';
 import { StrumEditor } from './StrumEditor';
-import { INSTRUMENTS, tapTempo } from '../../core/audio/synth';
+import { tapTempo } from '../../core/audio/synth';
 import { capoAdvice, describeCapo } from '../../core/music/capoAdvice';
 import { describeMovement, easiestFingering } from '../../core/music/fingering';
 import { detectChord, type DetectedChord } from '../../core/music/detect';
@@ -19,12 +20,12 @@ import { PROGRESSIONS, realiseProgression, suggestNext } from '../../core/music/
 import { keyName, parseChord, parseKey, romanNumeral, type Key } from '../../core/music/theory';
 import { sectionDisplayNames } from '../../core/model';
 import { useSettings } from '../../store/settings';
-import { findLine, flushSaves, useSong } from '../../store/song';
+import { flushSaves, useSong } from '../../store/song';
 import { router } from 'expo-router';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, choose, toast } from '../../ui/Dialogs';
 import { useSlot } from '../../ui/modules';
-import { Button, Chip, Icon, IconButton, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
+import { Button, Chip, Icon, IconButton, Row, SectionTitle, Segmented, ToggleRow, Group, ListItem, SwitchChip, cardStyle } from '../../ui/kit';
 import { displayText, font, radius, space, useTheme } from '../../ui/theme';
 import { GuitarDiagram, PianoKeys } from './ChordDiagram';
 import { VolumeSlider } from './VolumeSlider';
@@ -83,7 +84,6 @@ export function ChordsSheet({ visible, onClose }: { visible: boolean; onClose: (
 function BpmControl() {
   const t = useTheme();
   const doc = useSong((s) => s.doc)!;
-  const player = usePlayer();
   const taps = useRef<number[]>([]);
   const [text, setText] = useState(String(Math.round(doc.song.bpm)));
   const [focused, setFocused] = useState(false);
@@ -104,41 +104,41 @@ function BpmControl() {
     else setText(String(Math.round(doc.song.bpm)));
   };
   return (
-    <View style={{ alignItems: 'center', gap: space.sm, marginTop: space.md }}>
-      <Row style={{ justifyContent: 'center', gap: space.md }}>
-        <Button compact title="−5" onPress={() => setBpm(doc.song.bpm - 5)} testID="bpm-down" />
-        <View style={{ alignItems: 'center', minWidth: 120 }}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            onFocus={() => setFocused(true)}
-            onBlur={commit}
-            onSubmitEditing={commit}
-            keyboardType="number-pad"
-            returnKeyType="done"
-            maxLength={3}
-            selectTextOnFocus
-            style={[{ color: t.text, textAlign: 'center', minWidth: 120, paddingVertical: 0 }, displayText(t, 44)]}
-            accessibilityLabel="Tempo in beats per minute. Type a number."
-            testID="player-bpm"
-          />
-          <Text style={{ color: t.textDim, fontSize: font.small }}>bpm · tap the number to type</Text>
-        </View>
-        <Button compact title="+5" onPress={() => setBpm(doc.song.bpm + 5)} testID="bpm-up" />
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onFocus={() => setFocused(true)}
+          onBlur={commit}
+          onSubmitEditing={commit}
+          keyboardType="number-pad"
+          returnKeyType="done"
+          maxLength={3}
+          selectTextOnFocus
+          style={[{ color: t.text, width: text.length > 2 ? 104 : 72, paddingVertical: 0, paddingHorizontal: 0 }, displayText(t, 54), Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+          accessibilityLabel="Tempo in beats per minute. Type a number."
+          testID="player-bpm"
+        />
+        <Text style={{ color: t.textDim, fontSize: font.small + 1 }}>bpm</Text>
+      </View>
+      <Row style={{ gap: space.xs, marginLeft: -space.md }}>
+        <IconButton icon="remove" label="5 slower" onPress={() => setBpm(doc.song.bpm - 5)} testID="bpm-down" />
+        <IconButton icon="add" label="5 faster" onPress={() => setBpm(doc.song.bpm + 5)} testID="bpm-up" />
+        <Button
+          compact
+          kind="ghost"
+          title="Tap"
+          icon="hand-left-outline"
+          onPress={() => {
+            const n = Date.now();
+            taps.current = [...taps.current.filter((x) => n - x < 4000), n];
+            const bpm = tapTempo(taps.current);
+            if (bpm) setBpm(bpm);
+          }}
+          testID="tap-tempo"
+        />
       </Row>
-      <Button
-        compact
-        title="Tap tempo"
-        icon="hand-left-outline"
-        onPress={() => {
-          const n = Date.now();
-          taps.current = [...taps.current.filter((x) => n - x < 4000), n];
-          const bpm = tapTempo(taps.current);
-          if (bpm) setBpm(bpm);
-        }}
-        testID="tap-tempo"
-      />
-      {player.playing && <Text style={{ color: t.textFaint, fontSize: font.tiny }}>Changes apply straight away.</Text>}
     </View>
   );
 }
@@ -159,42 +159,40 @@ function PlayTab() {
   };
   return (
     <View>
-      <Button
-        icon="people-outline"
-        title="Backing band (drums and bass)"
-        onPress={async () => {
-          stopPlayer();
-          await flushSaves();
-          router.push(`/band/${doc.song.id}`);
-        }}
-        style={{ alignSelf: 'flex-start', marginBottom: space.md }}
-        testID="open-band"
-      />
-      <Button icon="musical-notes-outline" title="Play the piano" onPress={openPiano} style={{ alignSelf: 'flex-start', marginBottom: space.md }} testID="open-piano" />
-      {playable.length === 0 && <Text style={{ color: t.textDim, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Chip label="Whole song" selected={scope === 'song'} onPress={() => setScope('song')} />
-        {playable.map(({ s, i }) => (
-          <Chip key={s.id} label={names[i]} selected={scope === s.id} onPress={() => setScope(s.id)} />
-        ))}
-      </Row>
-      <BpmControl />
-      <VolumeSlider />
-      <Row style={{ marginTop: space.lg, justifyContent: 'center', gap: space.lg }}>
-        <Pressable
-          onPress={() => (player.playing ? stopPlayer() : playScope(scope))}
-          disabled={!playable.length}
-          style={[styles.bigPlay, { backgroundColor: playable.length ? t.accent : t.surface2 }, playable.length ? ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object) : null]}
-          accessibilityRole="button"
-          accessibilityLabel={player.playing ? 'Stop' : 'Play'}
-          testID="player-play"
-        >
-          <Icon name={player.playing ? 'stop' : 'play'} size={30} color={t.accentText} />
-        </Pressable>
-      </Row>
-      <ToggleRow label="Loop" value={player.loop} onChange={(v) => usePlayer.setState({ loop: v })} />
-      <ToggleRow label="Metronome" value={settings.metronome} onChange={(v) => (settings.set({ metronome: v }), setTimeout(restart, 0))} testID="metronome" />
-      <ToggleRow label="Smooth chord changes" value={settings.smooth} onChange={(v) => (settings.set({ smooth: v }), setTimeout(restart, 0))} testID="smooth" />
+      {playable.length === 0 && <Text style={{ color: t.textDim, fontSize: font.body, lineHeight: 23, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
+      {/* everything about playing it, in one place */}
+      <View style={[cardStyle(t), { borderRadius: t.r.xl, padding: space.xl, paddingBottom: space.md, marginTop: space.xs }]}>
+        <Row style={{ gap: space.md }}>
+          <BpmControl />
+          <Pressable
+            onPress={() => (player.playing ? stopPlayer() : playScope(scope))}
+            disabled={!playable.length}
+            style={[styles.bigPlay, { backgroundColor: playable.length ? t.accent : t.surface2 }]}
+            accessibilityRole="button"
+            accessibilityLabel={player.playing ? 'Stop' : 'Play'}
+            testID="player-play"
+          >
+            <Icon name={player.playing ? 'stop' : 'play'} size={38} color={playable.length ? t.accentText : t.textFaint} />
+          </Pressable>
+        </Row>
+        <VolumeSlider />
+        <Row style={{ flexWrap: 'wrap', gap: space.xs, marginHorizontal: -space.sm }}>
+          <SwitchChip icon="repeat" label="Loop" value={player.loop} onChange={(v) => usePlayer.setState({ loop: v })} />
+          <SwitchChip icon="timer-outline" label="Metronome" value={settings.metronome} onChange={(v) => (settings.set({ metronome: v }), setTimeout(restart, 0))} testID="metronome" />
+          <SwitchChip icon="water-outline" label="Smooth" value={settings.smooth} onChange={(v) => (settings.set({ smooth: v }), setTimeout(restart, 0))} testID="smooth" />
+        </Row>
+      </View>
+      {playable.length > 0 && (
+        <>
+          <SectionTitle>What to play</SectionTitle>
+          <Row style={{ flexWrap: 'wrap' }}>
+            <Chip label="Whole song" selected={scope === 'song'} onPress={() => setScope('song')} />
+            {playable.map(({ s, i }) => (
+              <Chip key={s.id} label={names[i]} selected={scope === s.id} onPress={() => setScope(s.id)} />
+            ))}
+          </Row>
+        </>
+      )}
       <SectionTitle>Time signature</SectionTitle>
       <Row style={{ flexWrap: 'wrap' }}>
         {(['4/4', '3/4', '6/8', '2/4', '12/8'] as const).map((ts) => (
@@ -236,6 +234,20 @@ function PlayTab() {
         <Button compact icon="add" title="New strum" onPress={() => setStrumEditor({ strum: emptyStrum(), existing: false })} testID="new-strum" />
         {selectedCustom && <Button compact icon="create-outline" title={`Edit "${selectedCustom.name}"`} onPress={() => setStrumEditor({ strum: selectedCustom, existing: true })} testID="edit-strum" />}
       </Row>
+      <Group title="Play along">
+        <ListItem
+          icon="people-outline"
+          title="Backing band"
+          subtitle="Drums and bass under your chords"
+          onPress={async () => {
+            stopPlayer();
+            await flushSaves();
+            router.push(`/band/${doc.song.id}`);
+          }}
+          testID="open-band"
+        />
+        <ListItem icon="musical-notes-outline" title="Play the piano" subtitle="It names what you play and adds it to the song" onPress={openPiano} testID="open-piano" />
+      </Group>
       <StrumEditor initial={strumEditor?.strum ?? null} existing={!!strumEditor?.existing} onClose={() => (setStrumEditor(null), setTimeout(restart, 0))} />
     </View>
   );
@@ -316,16 +328,16 @@ function IdeasTab() {
       </Row>
       <View testID="suggestions">
         {ideas.map((s, i) => (
-          <Pressable key={s.chord + s.source + i} onPress={() => previewChord(s.chord, settings.instrument, doc.song.capo)} style={[styles.sugg, { borderBottomColor: t.border }]} accessibilityRole="button" accessibilityLabel={`${s.chord}, ${s.roman}, ${s.fn}. ${s.why}`}>
-            <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: FN_COLOURS[s.fn] }} />
+          <Pressable key={s.chord + s.source + i} onPress={() => previewChord(s.chord, settings.instrument, doc.song.capo)} style={styles.sugg} accessibilityRole="button" accessibilityLabel={`${s.chord}, ${s.roman}, ${s.fn}. ${s.why}`}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: FN_COLOURS[s.fn] }} />
             <View style={{ width: 70 }}>
-              <Text style={{ color: t.text, fontSize: font.body + 1, fontWeight: '700' }}>{s.chord}</Text>
+              <Text style={[{ color: t.text }, displayText(t, 21)]}>{s.chord}</Text>
               <Text style={{ color: t.textDim, fontSize: font.tiny }} numberOfLines={1}>
                 {s.roman}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: FN_COLOURS[s.fn], fontSize: font.small, fontWeight: '700' }}>
+              <Text style={{ color: t.text, fontSize: font.small + 1, fontWeight: '700' }}>
                 {s.fn}
                 {s.source !== 'diatonic' ? ` · ${s.source}` : ''}
               </Text>
@@ -344,7 +356,7 @@ function IdeasTab() {
       {PROGRESSIONS.map((p) => {
         const chords = realiseProgression(p, key);
         return (
-          <View key={p.name} style={[styles.prog, { borderBottomColor: t.border }]}>
+          <View key={p.name} style={styles.prog}>
             <Pressable style={{ flex: 1 }} onPress={() => playScope('preview', { bars: chords.map((c) => ({ chords: [c] })) })} accessibilityRole="button" accessibilityLabel={`Play ${p.name}`}>
               <Text style={{ color: t.text, fontSize: font.body }}>
                 {p.name} <Text style={{ color: t.textFaint, fontSize: font.tiny }}>{p.kind}</Text>
@@ -543,10 +555,10 @@ function DetectTab({ active }: { active: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  bigPlay: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  sugg: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 56 },
+  bigPlay: { width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center' },
+  sugg: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, minHeight: 64 },
   meter: { width: 40, height: 4, borderRadius: 2, overflow: 'hidden' },
-  prog: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  prog: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.md },
   shapes: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   shape: { alignItems: 'center', padding: space.sm, borderRadius: radius.md, gap: 4 },
 });

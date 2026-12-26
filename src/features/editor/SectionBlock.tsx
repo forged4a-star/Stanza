@@ -1,6 +1,7 @@
 import { repeatsOf } from '../../core/song/repeats';
 import { memo, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import type { SectionWithLines } from '../../core/model';
 import { useSong } from '../../store/song';
 import { Icon } from '../../ui/kit';

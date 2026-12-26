@@ -4,9 +4,8 @@
  * tools show are for the whole app. A preview at the top shows every change.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../ui/motion';
 import { SLOT_IDS, defaultModules, everythingSlot } from '../core/ui/modules';
 import { LIB_VIEWS } from '../core/library/view';
 import { LEARN_SCOPE } from '../core/worlds/background';
@@ -18,15 +17,15 @@ import { useWorldId } from '../store/world';
 import { Backdrop } from '../ui/Backdrop';
 import { alpha, fromHsl, isHex, toHsl } from '../ui/color';
 import { FONT_FAMILIES, FONT_ORDER, type FontKey } from '../ui/fontFamilies';
-import { Button, Chip, Field, Icon, IconButton, Row, SectionTitle, Segmented, Slider, Toggle, cardStyle, pageStyle } from '../ui/kit';
+import { Button, Chip, Field, Icon, Row, SectionTitle, Segmented, Slider, Toggle, cardStyle } from '../ui/kit';
+import { Page } from '../ui/Page';
 import { ModuleEditor } from '../ui/modules';
-import { displayText, font, space, TAP, ThemeScope, useIsDark, useTheme } from '../ui/theme';
+import { displayText, font, space, ThemeScope, useIsDark, useTheme } from '../ui/theme';
 import { LINE_SPACING, LYRIC_SIZE } from '../ui/themeEngine';
 import { ACCENT_SWATCHES } from '../ui/tweaks';
 
 export default function Appearance() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const s = useSettings();
   const dark = useIsDark();
   const worldId = useWorldId();
@@ -44,18 +43,16 @@ export default function Appearance() {
   }, [worldId]);
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]}>
-      <Row style={{ minHeight: TAP + 8, paddingHorizontal: space.xs }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="appearance-back" />
-        <Text style={[{ color: t.text, flex: 1 }, displayText(t, 28)]} accessibilityRole="header">
-          Appearance
-        </Text>
-        <Button compact kind="ghost" title="Reset" disabled={!Object.keys(c).length} onPress={() => s.resetCustom()} testID="appearance-reset" />
-      </Row>
-
-      <Preview />
-
-      <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 80 + insets.bottom, gap: space.sm }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="appearance-scroll">
+    <Page
+      title="Appearance"
+      quiet
+      home="/"
+      backID="appearance-back"
+      scrollID="appearance-scroll"
+      gap={space.sm}
+      right={<Button compact kind="ghost" title="Reset" disabled={!Object.keys(c).length} onPress={() => s.resetCustom()} testID="appearance-reset" />}
+      pinned={<Preview />}
+    >
         <SectionTitle>Backgrounds</SectionTitle>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }} contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.lg }}>
           {places.map((p) => (
@@ -146,9 +143,8 @@ export default function Appearance() {
           <Button compact title="Show everything" onPress={() => s.set({ modules: Object.fromEntries(SLOT_IDS.map((x) => [x, everythingSlot(x)])) as ReturnType<typeof defaultModules> })} testID="all-all" />
         </Row>
         <ModuleEditor slots={SLOT_IDS} />
-      </ScrollView>
       {painting && <Painter scope={painting.id} name={painting.name} visible onClose={() => setPainting(null)} />}
-    </View>
+    </Page>
   );
 }
 
@@ -186,10 +182,10 @@ function Preview() {
       </Text>
       <Text style={{ color: t.chord, fontWeight: '700', fontSize: font.small, marginTop: 2 }}>Am     F     C</Text>
       <Row style={{ marginTop: t.sp(space.sm) }}>
-        <Pressable style={{ borderRadius: t.r.md, paddingHorizontal: t.sp(16), minHeight: t.sp(36), alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent }} accessibilityRole="button" accessibilityLabel="Sample button" testID="preview-record">
+        <Pressable style={{ borderRadius: t.r.pill, paddingHorizontal: t.sp(16), minHeight: t.sp(36), alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent }} accessibilityRole="button" accessibilityLabel="Sample button" testID="preview-record">
           <Text style={{ color: t.accentText, fontWeight: '700' }}>Record</Text>
         </Pressable>
-        <View style={{ borderRadius: t.r.pill, borderWidth: 1, borderColor: alpha(t.accent, 0.7), backgroundColor: alpha(t.accent, 0.15), paddingHorizontal: 12, minHeight: t.sp(32), justifyContent: 'center' }}>
+        <View style={{ borderRadius: t.r.pill, backgroundColor: alpha(t.accent, 0.2), paddingHorizontal: 12, minHeight: t.sp(32), justifyContent: 'center' }}>
           <Text style={{ color: t.text, fontWeight: '700', fontSize: font.small + 1 }}>Chip</Text>
         </View>
         <View style={{ flex: 1 }} />

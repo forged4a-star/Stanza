@@ -13,7 +13,7 @@ export const todaysTip = () => TIPS[(Plan.day() * 7) % TIPS.length];
 export function TipCard({ tip, today, children }: { tip: (typeof TIPS)[number]; today?: boolean; children?: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={[cardStyle(t, { padded: true }), { gap: space.xs }]} testID={today ? 'tip-today' : undefined}>
+    <View style={[cardStyle(t, { padded: true }), { gap: space.md, padding: space.lg, borderRadius: t.r.xl }]} testID={today ? 'tip-today' : undefined}>
       <Text style={{ color: t.accent, fontSize: font.small, fontWeight: '700' }}>{today ? 'Today’s tip' : tip[0]}</Text>
       <Text style={[{ color: t.text }, displayText(t, 19)]}>{plain(tip[1])}</Text>
       <Rich html={tip[2]} style={{ fontSize: 16, lineHeight: 24 }} />

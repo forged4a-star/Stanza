@@ -5,7 +5,8 @@
  */
 import { repeatsOf } from '../../core/song/repeats';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { now as audioNow, outputRate, playPcm, stopAll } from '../../audio/engine';

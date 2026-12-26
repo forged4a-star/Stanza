@@ -15,7 +15,8 @@ import { DialogHost } from '../ui/Dialogs';
 import { useAppFonts } from '../ui/fonts';
 import { ThemeScope, useTheme } from '../ui/theme';
 import { PianoDock } from '../features/piano/PianoDock';
-import { Backdrop } from '../ui/Backdrop';
+import { LiveBackdrop } from '../ui/Backdrop';
+import { veilFor } from '../ui/motionMath';
 import { LEARN_SCOPE } from '../core/worlds/background';
 import { useBackgrounds } from '../store/backgrounds';
 import { useStudio } from '../store/studio';
@@ -54,6 +55,7 @@ function Root() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useTheme();
+  const path = usePathname();
   // the bundled typefaces load in a moment; showing the app before then would flash the wrong font
   const fontsReady = useAppFonts();
 
@@ -84,12 +86,20 @@ function Root() {
   useEffect(() => {
     if (Platform.OS === 'web') document.body.style.backgroundColor = t.bg;
   }, [t.bg]);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    // with a mouse, things you can press brighten a little before you do
+    const css = document.createElement('style');
+    css.textContent = '@media (hover: hover) { [role=button], [role=tab], [role=switch] { transition: filter 140ms ease-out } [role=button]:hover, [role=tab]:hover, [role=switch]:hover { filter: brightness(1.1) } }';
+    document.head.appendChild(css);
+    return () => css.remove();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
-        <Backdrop t={t} testID="backdrop" />
+        <LiveBackdrop t={t} veil={veilFor(path)} testID="backdrop" />
         {ready && fontsReady ? (
           <ThemeProvider value={CLEAR}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }} />

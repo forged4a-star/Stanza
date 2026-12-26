@@ -3,19 +3,8 @@
  * screen), can be dragged taller or down to dismiss. No native dependency.
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  Animated,
-  KeyboardAvoidingView,
-  Modal,
-  PanResponder,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Pressable, Rise, still } from './motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { font, radius, space, TAP, useTheme, displayText } from './theme';
@@ -56,13 +45,15 @@ function InlinePage({ visible, title, headerRight, children, contentStyle, testI
       <View testID={testID} style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         {(title || headerRight) && (
           <View style={[styles.header, { paddingTop: space.sm, paddingBottom: space.xs }]}>
-            <Text style={[styles.title, { color: t.text }, displayText(t, 26)]} numberOfLines={1} accessibilityRole="header">
+            <Text style={[styles.title, { color: t.text }, displayText(t, 34)]} numberOfLines={1} accessibilityRole="header">
               {title}
             </Text>
             {headerRight}
           </View>
         )}
-        <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
+        <Rise i={1} from={18} style={[{ flex: 1 }, contentStyle]}>
+          {children}
+        </Rise>
         {overlay}
       </View>
     </SheetInline.Provider>
@@ -83,9 +74,11 @@ function SlideSheet({ visible, onClose, title, height = 0.55, headerRight, child
       setMounted(true);
       setH(height);
       translate.setValue(winH);
-      Animated.spring(translate, { toValue: 0, useNativeDriver: Platform.OS !== 'web', bounciness: 0, speed: 18 }).start();
+      if (still()) translate.setValue(0);
+      else Animated.spring(translate, { toValue: 0, useNativeDriver: Platform.OS !== 'web', bounciness: 2, speed: 16 }).start();
     } else if (mounted) {
-      Animated.timing(translate, { toValue: winH, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start(() => setMounted(false));
+      if (still()) return setMounted(false);
+      Animated.timing(translate, { toValue: winH, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start(() => setMounted(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
@@ -111,7 +104,10 @@ function SlideSheet({ visible, onClose, title, height = 0.55, headerRight, child
   return (
     <Modal transparent visible={mounted} onRequestClose={onClose} animationType="none" statusBarTranslucent>
       <KeyboardAvoidingView style={StyleSheet.absoluteFill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(0,0,0,0.12)' : t.backdrop }]} onPress={onClose} accessibilityLabel="Close" />
+        {/* the dim follows the sheet, also while you drag it */}
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: translate.interpolate({ inputRange: [0, sheetH], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
+          <Pressable fixed style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(0,0,0,0.12)' : t.backdrop }]} onPress={onClose} accessibilityLabel="Close" />
+        </Animated.View>
         <Animated.View
           testID={testID}
           style={[
@@ -119,7 +115,6 @@ function SlideSheet({ visible, onClose, title, height = 0.55, headerRight, child
             {
               height: sheetH,
               backgroundColor: t.surface,
-              borderColor: t.border,
               borderTopLeftRadius: t.r.xl,
               borderTopRightRadius: t.r.xl,
               paddingBottom: insets.bottom,
@@ -132,7 +127,7 @@ function SlideSheet({ visible, onClose, title, height = 0.55, headerRight, child
             <View style={[styles.grabber, { backgroundColor: t.textFaint, opacity: 0.55 }]} />
             {(title || headerRight) && (
               <View style={styles.header}>
-                <Text style={[styles.title, { color: t.text }, displayText(t, font.body + 4)]} numberOfLines={1} accessibilityRole="header">
+                <Text style={[styles.title, { color: t.text }, displayText(t, 23)]} numberOfLines={1} accessibilityRole="header">
                   {title}
                 </Text>
                 {headerRight}
@@ -158,13 +153,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     maxWidth: 760,
     alignSelf: 'center',
     width: '100%',
   },
-  grabArea: { paddingTop: space.sm },
+  grabArea: { paddingTop: space.md, paddingBottom: space.xs },
   grabber: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: space.xs },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, minHeight: TAP - 4, gap: space.sm },
   title: { flex: 1, fontSize: font.body + 1, fontWeight: '600' },

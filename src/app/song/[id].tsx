@@ -5,7 +5,8 @@
  * Song (details, history, export). Quick tools still open as sheets.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { scrollBus } from '../../features/editor/scrollBus';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,7 +48,7 @@ import { useSettings } from '../../store/settings';
 import { findLine, flushSaves, useSong } from '../../store/song';
 import { choose, toast } from '../../ui/Dialogs';
 import { Icon, IconButton, pageStyle } from '../../ui/kit';
-import { font, radius, space, TAP, useTheme, displayText } from '../../ui/theme';
+import { font, space, TAP, useTheme, displayText } from '../../ui/theme';
 import { alpha } from '../../ui/color';
 import { openPiano } from '../../features/piano/store';
 import { currentWorldId, enterSongWorld } from '../../store/world';
@@ -290,7 +291,7 @@ export default function SongPage() {
   };
 
   if (!doc || doc.song.id !== id) {
-    return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+    return <View style={pageStyle(t)} />;
   }
 
   return (
@@ -300,7 +301,7 @@ export default function SongPage() {
       {/* top bar: library, title, save state, song menu */}
       {!draft && <View style={[styles.top, { borderBottomColor: 'transparent' }]}>
         <IconButton
-          icon="home-outline"
+          icon="arrow-back"
           label="Home"
           onPress={async () => {
             await flushSaves();
@@ -308,6 +309,19 @@ export default function SongPage() {
           }}
           testID="open-home"
         />
+        <TextInput
+          value={doc.song.title}
+          onChangeText={(v) => useSong.getState().setTitle(v)}
+          placeholder="Untitled"
+          placeholderTextColor={t.textFaint}
+          style={[styles.title, { color: t.text }, displayText(t, 24), Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+          accessibilityLabel="Song title"
+          testID="song-title"
+          returnKeyType="done"
+        />
+        <View style={styles.saveDot} accessibilityLabel={saveState === 'saved' ? 'All changes saved' : saveState === 'saving' ? 'Saving' : 'Save failed, retrying'} testID={`save-${saveState}`}>
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: saveState === 'saved' ? t.ok : saveState === 'saving' ? t.textFaint : t.danger, opacity: saveState === 'saved' ? 0.6 : 1 }} />
+        </View>
         <IconButton
           icon="library-outline"
           label="Library"
@@ -317,19 +331,6 @@ export default function SongPage() {
           }}
           testID="open-library"
         />
-        <TextInput
-          value={doc.song.title}
-          onChangeText={(v) => useSong.getState().setTitle(v)}
-          placeholder="Untitled"
-          placeholderTextColor={t.textFaint}
-          style={[styles.title, { color: t.text }, displayText(t, 22), Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-          accessibilityLabel="Song title"
-          testID="song-title"
-          returnKeyType="done"
-        />
-        <View style={styles.saveDot} accessibilityLabel={saveState === 'saved' ? 'All changes saved' : saveState === 'saving' ? 'Saving' : 'Save failed, retrying'} testID={`save-${saveState}`}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: saveState === 'saved' ? t.ok : saveState === 'saving' ? t.textFaint : t.danger, opacity: saveState === 'saved' ? 0.6 : 1 }} />
-        </View>
       </View>}
 
       {collabStatus !== 'off' && !draft && (
@@ -379,9 +380,9 @@ export default function SongPage() {
               />
               ))
             )}
-            {!settings.chordSheet && <Pressable onPress={addSection} style={[styles.addSection, { borderColor: alpha(t.accent, 0.4), borderRadius: t.r.md, backgroundColor: alpha(t.accent, 0.05) }]} accessibilityRole="button" testID="add-section">
-              <Icon name="add" size={18} color={t.textDim} />
-              <Text style={{ color: t.textDim, fontSize: font.body }}>Section</Text>
+            {!settings.chordSheet && <Pressable onPress={addSection} style={[styles.addSection, { borderRadius: t.r.pill, backgroundColor: alpha(t.surface2, 0.8) }]} accessibilityRole="button" testID="add-section">
+              <Icon name="add" size={18} color={t.accent} />
+              <Text style={{ color: t.text, fontSize: font.body, fontWeight: '600' }}>Section</Text>
             </Pressable>}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -391,7 +392,7 @@ export default function SongPage() {
           <Pressable
             onPress={recordHere}
             onLongPress={() => startCapture({ songId: null, label: 'Idea' })}
-            style={({ pressed }) => [styles.rec, { bottom: space.md + kbCover, backgroundColor: t.record }, ({ boxShadow: `0 10px 26px ${alpha(t.record, 0.5)}` } as object), pressed && { transform: [{ scale: 0.95 }] }]}
+            style={[styles.rec, { bottom: space.md + kbCover, backgroundColor: t.record }, ({ boxShadow: `0 10px 26px ${alpha(t.record, 0.5)}` } as object)]}
             accessibilityRole="button"
             accessibilityLabel="Record"
             accessibilityHint="Records a take for the section you're on. Long-press to record a loose idea to the Inbox."
@@ -443,6 +444,6 @@ const styles = StyleSheet.create({
   saveDot: { width: 20, alignItems: 'center' },
   live: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, minHeight: 34 },
   page: { paddingHorizontal: space.md, paddingTop: space.lg, maxWidth: 760, width: '100%', alignSelf: 'center' },
-  addSection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: TAP, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, marginLeft: 22, marginRight: 46 },
+  addSection: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: TAP, alignSelf: 'flex-start', paddingHorizontal: space.xl, marginLeft: 22, marginTop: space.sm },
   rec: { position: 'absolute', right: space.lg, width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', elevation: 6 },
 });

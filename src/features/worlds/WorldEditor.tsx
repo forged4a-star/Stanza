@@ -1,6 +1,6 @@
 /** Create or edit a world: name and notes. Open World keeps its name and can't be deleted. */
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import type { World } from '../../db/worlds';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button, Field } from '../../ui/kit';

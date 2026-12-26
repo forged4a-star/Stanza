@@ -4,7 +4,8 @@
  * modules (used both from a screen's More panel and from Settings → Interface).
  */
 import { Fragment, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from './motion';
 import { SLOTS, defaultSlot, everythingSlot, hiddenIn, moveModule, shownIn, toggleModule, type SlotId } from '../core/ui/modules';
 import { useSettings } from '../store/settings';
 import { BottomSheet } from './BottomSheet';
@@ -33,9 +34,9 @@ export function SlotModules({ slot, render }: { slot: SlotId; render: (id: strin
 export function MoreButton({ onPress, slot, label = 'More' }: { onPress: () => void; slot: string; label?: string }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={[styles.more, { borderColor: t.border, borderRadius: t.r.pill }]} accessibilityRole="button" accessibilityLabel={`${label}: hidden tools and customise this screen`} testID={`more-${slot}`}>
+    <Pressable onPress={onPress} style={[styles.more, { borderRadius: t.r.pill }]} accessibilityRole="button" accessibilityLabel={`${label}: hidden tools and customise this screen`} testID={`more-${slot}`}>
       <Icon name="ellipsis-horizontal" size={16} color={t.textDim} />
-      <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: t.textDim, fontSize: font.small + 1, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -81,7 +82,7 @@ export function ModuleEditor({ slots }: { slots: SlotId[] }) {
             {l.map((m, i) => {
               const mi = info.modules.find((x) => x.id === m.id)!;
               return (
-                <View key={m.id} style={[styles.row, { borderBottomColor: t.border }]}>
+                <View key={m.id} style={styles.row}>
                   <Pressable
                     onPress={() => put(slot, toggleModule(l, slot, m.id))}
                     disabled={mi.fixed}
@@ -115,6 +116,6 @@ export function ModuleEditor({ slots }: { slots: SlotId[] }) {
 }
 
 const styles = StyleSheet.create({
-  more: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 36, borderWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 40 },
+  row: { flexDirection: 'row', alignItems: 'center' },
 });

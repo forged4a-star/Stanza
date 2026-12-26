@@ -1,7 +1,8 @@
 /** A goal for the song ("two verses and a chorus by Friday"), shown on the Shape page. */
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SECTION_KIND_NAMES, type SectionKind } from '../../core/model';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
+import { type SectionKind } from '../../core/model';
 import { bumpReq, dueChoices, describeDue, describeReq, GOAL_PRESETS, goalProgress, statusLine, type Goal, type GoalReq, type GoalReqType } from '../../core/song/goals';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';

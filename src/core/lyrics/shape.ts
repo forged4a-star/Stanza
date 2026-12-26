@@ -4,7 +4,7 @@
  * questions that help the writer say what they mean (never lyrics).
  */
 import { sectionDisplayNames, type SectionKind, type SectionWithLines } from '../model';
-import { analyzeLine, FUNCTION_WORDS } from '../phonetics/line';
+import { analyzeLine } from '../phonetics/line';
 import { stepsPerBar } from '../music/melody';
 
 // ------------------------------------------------------------------ contrast

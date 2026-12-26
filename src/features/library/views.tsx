@@ -3,21 +3,16 @@
  * saved views) and the grid, board and shelf views. The list view stays in
  * the library screen.
  */
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { songColor } from './songColor';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { boardColumns, groupSongs, LIB_GROUPS, LIB_SORTS, LIB_VIEWS, nextStatus, type LibGroup, type LibSort, type LibView, type SavedView } from '../../core/library/view';
 import type { Folder } from '../../core/model';
 import { songProgress } from '../../core/song/progress';
 import type * as repo from '../../db/repo';
 import { Chip, Icon, Row, cardStyle, type IconName } from '../../ui/kit';
-import { ACCENT_SWATCHES } from '../../ui/tweaks';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { displayText, font, space, useTheme } from '../../ui/theme';
-
-export const songColor = (id: string) => {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return ACCENT_SWATCHES[h % ACCENT_SWATCHES.length];
-};
 
 const VIEW_INFO: Record<LibView, { label: string; icon: IconName }> = {
   list: { label: 'List', icon: 'reorder-four-outline' },

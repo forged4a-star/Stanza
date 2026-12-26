@@ -1,4 +1,6 @@
 /** Progress: one streak, with writing and practice shown separately. */
+import { alpha } from '../ui/color';
+import { Fill } from '../ui/motion';
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -38,7 +40,7 @@ export default function Progress() {
   );
   return (
     <LearnPage title="Your progress" testID="progress-page" home="/worlds">
-      <Text style={[{ color: t.text }, displayText(t, 40)]} accessibilityRole="header" testID="stat-streak">
+      <Text style={[{ color: t.text }, displayText(t, 46)]} accessibilityRole="header" testID="stat-streak">
         {run ? `${run} ${run === 1 ? 'day' : 'days'} in a row` : 'Start a streak today'}
       </Text>
       <Text style={{ color: t.textDim, fontSize: font.body, lineHeight: 23 }}>A day counts when you write for a minute or answer a practice question.</Text>
@@ -71,9 +73,7 @@ function Bar({ label, share, text }: { label: string; share: number; text: strin
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 }} accessible accessibilityLabel={`${label}: ${text}`}>
       <Text style={{ color: t.text, flex: 1, fontSize: font.body }}>{label}</Text>
-      <View style={{ width: 120, height: 8, borderRadius: 4, backgroundColor: t.surface2, overflow: 'hidden' }}>
-        <View style={{ width: `${Math.round(share * 100)}%`, height: 8, backgroundColor: t.accent }} />
-      </View>
+      <Fill value={share} height={6} color={t.accent} track={alpha(t.text, 0.12)} style={{ width: 120 }} />
       <Text style={{ color: t.textDim, width: 48, textAlign: 'right' }}>{text}</Text>
     </View>
   );

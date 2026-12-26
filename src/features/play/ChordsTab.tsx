@@ -1,6 +1,7 @@
 /** Every chord of the key on pads, and a loop of the ones you like. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { startTransport, stopTransport } from '../../audio/engine';
 import { noteAt, noteOff, noteOn, setLiveInstrument, stopLoop, stopPhrase } from '../../audio/live';
 import { arrange } from '../../core/band/arrange';

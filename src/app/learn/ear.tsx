@@ -94,7 +94,7 @@ export default function Ear() {
 
   return (
     <LearnPage title="Ear training" testID="ear-page" scroll={scroll}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.xs }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.xs }}>
         {DRILLS.map((x) => (
           <Chip key={x.id} label={x.name} selected={x.id === d.id} onPress={() => router.setParams({ drill: x.id })} testID={`drill-${x.id}`} />
         ))}
@@ -105,7 +105,7 @@ export default function Ear() {
             {d.name}
           </Text>
           <Text style={{ color: t.text, fontSize: 18 }}>{d.ask}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {d.levels.map((n, i) => (
               <Chip key={n} label={`${i + 1}. ${n}`} selected={i === level} onPress={() => setLevel(i)} testID={`level-${i + 1}`} />
             ))}
@@ -117,7 +117,7 @@ export default function Ear() {
               ))}
             </View>
           )}
-          <Button kind="primary" icon="play" title="Start a round of ten" onPress={start} testID="ear-start" />
+          <Button kind="primary" icon="play" title="Start a round of ten" onPress={start} style={{ minHeight: 56, marginTop: space.sm }} testID="ear-start" />
           <SectionTitle>{d.paper ? 'How to read them' : 'How to listen'}</SectionTitle>
           <Rich html={d.how} />
           <Accuracy drill={d.id} />

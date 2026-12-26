@@ -3,8 +3,10 @@
  * they look the same on iOS, Android and web (RN's Alert can't prompt on
  * Android and does nothing on web).
  */
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Animated, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { glide, Pressable, still, useValue } from './motion';
+import { Button } from './kit';
 import { create } from 'zustand';
 import { font, radius, space, TAP, useTheme, displayText } from './theme';
 
@@ -56,14 +58,21 @@ export function DialogHost() {
   const req = useDialogs((s) => s.queue[0]);
   const tst = useDialogs((s) => s.toast);
   const [text, setText] = useState('');
-  const fade = useRef(new Animated.Value(0)).current;
+  const fade = useValue(0);
+  const pop = useValue(0);
 
   useEffect(() => {
     if (req?.kind === 'prompt') setText(req.value);
   }, [req]);
-  useEffect(() => {
-    Animated.timing(fade, { toValue: tst ? 1 : 0, duration: 160, useNativeDriver: Platform.OS !== 'web' }).start();
+  useLayoutEffect(() => {
+    if (tst && !still()) fade.setValue(0);
+    glide(fade, tst ? 1 : 0, 260);
   }, [tst, fade]);
+  useLayoutEffect(() => {
+    if (!req) return;
+    if (!still()) pop.setValue(0);
+    glide(pop, 1, 260);
+  }, [req, pop]);
 
   const lift = useDialogs((s) => s.lift);
   const close = (v: unknown) => {
@@ -75,7 +84,7 @@ export function DialogHost() {
   return (
     <>
       {tst && (
-        <Animated.View pointerEvents="box-none" style={[styles.toastWrap, { opacity: fade }, lift > 0 && { bottom: lift + 72 }]}>
+        <Animated.View pointerEvents="box-none" style={[styles.toastWrap, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }, lift > 0 && { bottom: lift + 72 }]}>
           <View style={[styles.toast, { backgroundColor: t.dark ? '#f1efe9' : '#222', borderRadius: t.r.pill }]} accessibilityLiveRegion="polite">
             <Text style={{ color: t.dark ? '#111' : '#fff', fontSize: font.small + 1, flexShrink: 1 }}>{tst.text}</Text>
             {tst.action && (
@@ -96,12 +105,14 @@ export function DialogHost() {
       )}
       {/* mounted only while needed so it stacks above any open sheet */}
       {req && (
-      <Modal transparent visible animationType={Platform.OS === 'web' ? 'none' : 'fade'} onRequestClose={() => close(req?.kind === 'confirm' ? false : null)}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: t.backdrop }]} onPress={() => close(req?.kind === 'confirm' ? false : null)} />
+      <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={() => close(req?.kind === 'confirm' ? false : null)}>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: pop }]}>
+          <Pressable fixed style={[StyleSheet.absoluteFill, { backgroundColor: t.backdrop }]} onPress={() => close(req?.kind === 'confirm' ? false : null)} />
+        </Animated.View>
         {req && (
           <View style={styles.center} pointerEvents="box-none">
-            <View style={[styles.box, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.r.xl }, ({ boxShadow: '0 20px 60px rgba(0,0,0,0.35)' } as object)]} accessibilityViewIsModal testID="dialog">
-              <Text style={[{ color: t.text }, displayText(t, font.body + 3)]} accessibilityRole="header">
+            <Animated.View style={[styles.box, { backgroundColor: t.surface, borderRadius: t.r.xl, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }, ({ boxShadow: '0 20px 60px rgba(0,0,0,0.35)' } as object)]} accessibilityViewIsModal testID="dialog">
+              <Text style={[{ color: t.text }, displayText(t, 23)]} accessibilityRole="header">
                 {req.title}
               </Text>
               {!!req.message && <Text style={{ color: t.textDim, fontSize: font.body, marginTop: space.sm }}>{req.message}</Text>}
@@ -121,25 +132,21 @@ export function DialogHost() {
               {req.kind === 'choose' ? (
                 <View style={{ marginTop: space.md }}>
                   {req.options.map((o) => (
-                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, { borderTopColor: t.border }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
-                      <Text style={{ color: o.danger ? t.danger : t.text, fontSize: font.body }}>{o.label}</Text>
+                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
+                      <Text style={{ color: o.danger ? t.danger : t.text, fontSize: font.body + 1, fontWeight: '600' }}>{o.label}</Text>
                     </Pressable>
                   ))}
-                  <Pressable onPress={() => close(null)} style={[styles.choice, { borderTopColor: t.border }]} accessibilityRole="button">
+                  <Pressable onPress={() => close(null)} style={styles.choice} accessibilityRole="button">
                     <Text style={{ color: t.textDim, fontSize: font.body }}>Cancel</Text>
                   </Pressable>
                 </View>
               ) : (
                 <View style={styles.actions}>
-                  <Pressable testID="dialog-cancel" onPress={() => close(req.kind === 'confirm' ? false : null)} style={styles.action} accessibilityRole="button">
-                    <Text style={{ color: t.textDim, fontSize: font.body }}>Cancel</Text>
-                  </Pressable>
-                  <Pressable testID="dialog-ok" onPress={() => close(req.kind === 'confirm' ? true : text)} style={styles.action} accessibilityRole="button">
-                    <Text style={{ color: req.kind === 'confirm' && req.danger ? t.danger : t.accent, fontSize: font.body, fontWeight: '700' }}>{req.ok}</Text>
-                  </Pressable>
+                  <Button kind="ghost" title="Cancel" onPress={() => close(req.kind === 'confirm' ? false : null)} testID="dialog-cancel" />
+                  <Button kind={req.kind === 'confirm' && req.danger ? 'danger' : 'primary'} title={req.ok} onPress={() => close(req.kind === 'confirm' ? true : text)} testID="dialog-ok" />
                 </View>
               )}
-            </View>
+            </Animated.View>
           </View>
         )}
       </Modal>
@@ -150,11 +157,10 @@ export function DialogHost() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
-  box: { width: '100%', maxWidth: 420, borderRadius: radius.lg, padding: space.xl, borderWidth: StyleSheet.hairlineWidth },
+  box: { width: '100%', maxWidth: 420, borderRadius: radius.lg, padding: space.xl },
   input: { marginTop: space.lg, minHeight: TAP, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: font.body, borderWidth: StyleSheet.hairlineWidth },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: space.lg, gap: space.sm },
-  action: { minHeight: TAP, minWidth: 72, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
-  choice: { minHeight: TAP, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: space.xl, gap: space.sm },
+  choice: { minHeight: TAP + 4, justifyContent: 'center', marginHorizontal: -space.md, paddingHorizontal: space.md },
   toastWrap: { position: 'absolute', left: 0, right: 0, bottom: 110, alignItems: 'center', zIndex: 1000, elevation: 20 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.pill, maxWidth: 520, marginHorizontal: space.lg },
 });

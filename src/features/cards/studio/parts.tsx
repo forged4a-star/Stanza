@@ -1,6 +1,7 @@
 /** Small shared pieces of the Card Studio panels. */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import { isColour } from '../../../core/cards/spec';
 import { Chip, Row, Slider } from '../../../ui/kit';
 import { font, space, useTheme } from '../../../ui/theme';

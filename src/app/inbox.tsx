@@ -1,9 +1,8 @@
 /** Full-screen Inbox: loose ideas, ready to start a song or join one. */
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { openSong } from '../features/nav/openSong';
-import { router, useFocusEffect } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import type { Idea, Recording } from '../core/model';
 import { deleteAudio } from '../audio/storage';
 import { getDb } from '../db/client';
@@ -12,15 +11,15 @@ import { startCapture, useCapturePhase } from '../features/capture/capture';
 import { addTextIdea } from '../features/inbox/InboxSheet';
 import { TakeRow, useTakePlayer } from '../features/takes/TakesSheet';
 import { choose, toast } from '../ui/Dialogs';
-import { Button, Empty, IconButton, Row, pageStyle } from '../ui/kit';
-import { font, space, TAP, useTheme, displayText } from '../ui/theme';
+import { Button, Empty, IconButton, Row } from '../ui/kit';
+import { Page } from '../ui/Page';
+import { font, space, useTheme } from '../ui/theme';
 import { currentWorldId } from '../store/world';
 
 type Item = Idea & { recording: Recording | null };
 
 export default function InboxScreen() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<Item[]>([]);
   const player = useTakePlayer();
   const phase = useCapturePhase();
@@ -44,28 +43,21 @@ export default function InboxScreen() {
   };
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]}>
-      <Row style={{ minHeight: TAP + 4, paddingHorizontal: space.xs }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
-        <Text style={[{ flex: 1, color: t.text }, displayText(t, font.title + 2)]} accessibilityRole="header">
-          Inbox
-        </Text>
-      </Row>
-      <Row style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
+    <Page title="Inbox" sub="Loose lines, chords and hums, waiting for a song." home="/library">
+      <Row>
         <Button compact title="Line" icon="add" onPress={async () => (await addTextIdea('text')) && load()} style={{ flex: 1 }} testID="inbox-add-line" />
         <Button compact title="Chords" icon="add" onPress={async () => (await addTextIdea('chords')) && load()} style={{ flex: 1 }} />
         <Button compact title="Hum" icon="mic" onPress={() => startCapture({ songId: null, label: 'Idea' })} style={{ flex: 1 }} />
       </Row>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         {items.length === 0 && <Empty icon="file-tray-outline" title="Nothing waiting" hint="Capture a line, a hum or a chord loop. Open a song and drag ideas in from the Inbox sheet." />}
         {items.map((it) => (
           <View key={it.id} style={[styles.row, { borderBottomColor: t.border }]}>
             {it.kind === 'audio' && it.recording ? (
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, marginLeft: -space.lg }}>
                 <TakeRow rec={it.recording} player={player} onChanged={load} />
               </View>
             ) : (
-              <View style={{ flex: 1, paddingHorizontal: space.lg, paddingVertical: space.md }}>
+              <View style={{ flex: 1, paddingVertical: space.md }}>
                 <Text style={{ color: t.textDim, fontSize: font.tiny, fontWeight: '700' }}>{it.kind === 'chords' ? 'CHORDS' : 'LINE'}</Text>
                 <Text style={{ color: t.text, fontSize: font.lyric - 1 }}>{it.text}</Text>
               </View>
@@ -85,8 +77,7 @@ export default function InboxScreen() {
             )}
           </View>
         ))}
-      </ScrollView>
-    </View>
+    </Page>
   );
 }
 

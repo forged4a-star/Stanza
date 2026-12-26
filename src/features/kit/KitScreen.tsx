@@ -5,7 +5,8 @@
  * checklist remembers what has been posted. Nothing here writes words.
  */
 import { createRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layoutCard, paginate } from '../../core/cards/layout';

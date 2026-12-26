@@ -3,7 +3,8 @@
  * phoneme counts, vowel heatmap, most-repeated words).
  */
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { sectionDisplayNames } from '../../core/model';
 import { PHONES, VOWEL_CODES } from '../../core/phonetics/arpabet';
 import { analyzeLine } from '../../core/phonetics/line';

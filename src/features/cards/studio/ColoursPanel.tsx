@@ -1,5 +1,6 @@
 /** Background (solid, gradient, glow, pattern or a photo), whole palettes, grain and vignette. */
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import { PALETTES } from '../../../core/cards/palettes';
 import { applyPalette } from '../../../core/cards/presets';
 import { BG_KINDS, PATTERNS, type BgKind, type Pattern } from '../../../core/cards/spec';

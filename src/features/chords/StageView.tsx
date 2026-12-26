@@ -9,7 +9,8 @@
  */
 import { headings } from '../../core/song/repeats';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { columnsFor, paginate, spreadsOf, standBlocks, type StandBlock } from '../../core/export/standLayout';
 import { type SongDoc } from '../../core/model';

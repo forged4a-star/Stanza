@@ -5,7 +5,8 @@
  * character, caption, SFX, thought). Everything saves as you type.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { comicScript, letteringList, pageWarnings, panelWords, scriptHtml } from '../../core/comics/script';
