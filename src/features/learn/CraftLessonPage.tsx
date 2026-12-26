@@ -91,9 +91,8 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
         </View>
       )}
 
-      {mix ? (
-        <MakeIt lesson={L.id} />
-      ) : (
+      {mix && <MakeIt lesson={L.id} />}
+      {/* always here: a level's project is finished with the switch on this card */}
         <View style={[cardStyle(t, { padded: true, accentEdge: t.accent }), { gap: space.md, padding: space.lg, borderRadius: t.r.xl, marginTop: space.xl }]} testID="lesson-drill">
           <Text style={[{ color: t.text }, displayText(t, 25)]} accessibilityRole="header">
             {L.project ? 'Project' : 'Drill'}
@@ -104,7 +103,7 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
               <Button key={x} compact kind={i ? 'plain' : 'primary'} title={TOOL_LABEL[x]} onPress={() => void openTool(x)} testID={`drill-${x}`} />
             ))}
           </Row>
-          {drillsOf(L.id).map((d) => (
+          {!mix && drillsOf(L.id).map((d) => (
             <Pressable key={d.id} onPress={() => router.push(`/learn/practice/${d.id}` as never)} style={{ minHeight: 48, justifyContent: 'center' }} accessibilityRole="button" testID={`make-${d.id}`}>
               <Text style={{ color: t.text, fontSize: 17 }}>{`Or a quick one: ${d.title.toLowerCase()}, ${d.mins} minutes`}</Text>
             </Pressable>
@@ -120,7 +119,6 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
             />
           )}
         </View>
-      )}
 
       {L.finish === 'capstone' && <Capstone L={L} />}
       {L.finish === 'autopsy' && s.done[L.id] && <Text style={[{ color: t.text }, displayText(t, 24)]} testID="lesson-result">Your autopsy is full and the top change is recorded. This lesson is finished.</Text>}

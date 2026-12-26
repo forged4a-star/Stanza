@@ -57,6 +57,16 @@ const shots = process.argv[2] || null;
       assert.equal(await id('piano-name').innerText(), 'A');
       await page.mouse.up();
     });
+    await check('a pressed key goes darker, white or black', async () => {
+      const shade = (m) => id(`key-${m}`).evaluate((e) => getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0, 3).reduce((x, y) => x + +y, 0));
+      const up = [await shade(60), await shade(61)];
+      for (const k of ['a', 'w', 'g']) await page.keyboard.down(k);
+      await page.waitForTimeout(100);
+      const down = [await shade(60), await shade(61)];
+      await shot('dark-keys');
+      for (const k of ['a', 'w', 'g']) await page.keyboard.up(k);
+      assert.ok(down[0] < up[0] && down[1] < up[1], `${up} → ${down}`);
+    });
     await check('hold keeps notes down until they are pressed again', async () => {
       await id('piano-options').click();
       await id('piano-hold').click();

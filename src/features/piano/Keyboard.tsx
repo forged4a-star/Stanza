@@ -36,21 +36,23 @@ export function useFaces(): (m: number) => Face {
   }, [p.root, p.scale, p.labels, lo]);
 }
 
-const Key = memo(function Key({ m, x, w, h, face, on, picked, t }: { m: number; x: number; w: number; h: number; face: Face; on: boolean; picked: boolean; t: Theme }) {
+const Key = memo(function Key({ m, x, w, h, face, down, on, picked, t }: { m: number; x: number; w: number; h: number; face: Face; /** under a finger */ down: boolean; /** lit from somewhere else */ on: boolean; picked: boolean; t: Theme }) {
   const white = isWhite(m);
   const base = white ? '#f7f5f0' : '#1c1b20';
   const tint = face.tone === 'root' ? mix(base, t.accent, white ? 0.5 : 0.6) : face.tone === 'in' ? mix(base, t.accent, white ? 0.18 : 0.3) : face.tone === 'off' && white ? '#cfccc6' : base;
-  const bg = on || picked ? t.accent : tint;
-  const ink = on || picked ? t.accentText : white ? '#1c1b20' : '#f7f5f0';
+  const lit = !down && (on || picked);
+  // a pressed key goes darker, in its own color
+  const bg = down ? mix(tint, '#000000', white ? 0.4 : 0.7) : lit ? t.accent : tint;
+  const ink = lit ? t.accentText : white ? '#1c1b20' : '#f7f5f0';
   return (
     <View
       accessible
       accessibilityRole="button"
       accessibilityLabel={T.name(T.fromMidi(m), 1)}
-      accessibilityState={{ selected: on || picked }}
+      accessibilityState={{ selected: down || on || picked }}
       onAccessibilityTap={() => (keyDown(`a${m}`, m), setTimeout(() => keyUp(`a${m}`), 700))}
       testID={`key-${m}`}
-      style={[styles.key, { left: x, width: w, height: h, backgroundColor: bg, borderColor: white ? '#b9b5ad' : '#000', zIndex: white ? 1 : 2, pointerEvents: 'none' }]}
+      style={[styles.key, { left: x, width: w, height: h, backgroundColor: bg, borderWidth: down && !white ? 1.5 : StyleSheet.hairlineWidth, borderColor: down && !white ? t.accent : white ? '#b9b5ad' : '#000', zIndex: white ? 1 : 2, pointerEvents: 'none' }]}
     >
       {!!face.t && (
         <Text style={{ color: alpha(ink, 0.85), fontSize: white ? 12 : 10, fontWeight: '700' }} numberOfLines={1} allowFontScaling={false}>
@@ -127,7 +129,7 @@ export function Keyboard({ height = 132 }: { height?: number }) {
       testID="keyboard"
       {...handlers}
     >
-      {width > 0 && keys.map((k) => <Key key={k.m} {...k} face={faces(k.m)} on={!!held[k.m] || glow.includes(k.m)} picked={!!making?.notes.includes(k.m)} t={t} />)}
+      {width > 0 && keys.map((k) => <Key key={k.m} {...k} face={faces(k.m)} down={!!held[k.m]} on={glow.includes(k.m)} picked={!!making?.notes.includes(k.m)} t={t} />)}
     </View>
   );
 }
