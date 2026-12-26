@@ -2,7 +2,7 @@
  * A page: its name large at the top of what scrolls, and small in the bar once
  * the large one has gone by. Parts come in order when the page opens.
  */
-import { Children, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { Children, Fragment, isValidElement, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Animated, StyleSheet, Text, View, type ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,13 @@ interface Props {
   /** stays in view between the bar and what scrolls */
   pinned?: ReactNode;
 }
+
+/** The parts of a page, with groups opened up, so each part gets its own place and spacing. */
+const parts = (children: ReactNode, at = ''): { key: string; node: ReactNode }[] =>
+  Children.toArray(children).flatMap((node, i) => {
+    const key = `${at}${(isValidElement(node) && node.key) || i}`;
+    return isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment ? parts(node.props.children, key) : [{ key, node }];
+  });
 
 export function Page({ title, sub, home, backID, right, children, testID, scrollID, scroll, width = 760, gap = space.md, quiet, pinned }: Props) {
   const t = useTheme();
@@ -72,9 +79,9 @@ export function Page({ title, sub, home, backID, right, children, testID, scroll
             {!!sub && <Text style={{ color: t.textDim, fontSize: font.body, lineHeight: 23 }}>{sub}</Text>}
           </Rise>
         )}
-        {Children.toArray(children).map((x, i) => (
-          <Rise key={(x as { key?: string }).key ?? i} i={i + 1}>
-            {x}
+        {parts(children).map((x, i) => (
+          <Rise key={x.key} i={i + 1}>
+            {x.node}
           </Rise>
         ))}
       </Animated.ScrollView>

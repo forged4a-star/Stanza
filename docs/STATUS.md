@@ -10,6 +10,21 @@ Playwright). iOS and Android native projects are generated with
 environment has no macOS/Xcode and cannot download the Android SDK. Anything
 that only exists natively is marked *not run on a device*.
 
+## Version 2.1 — calm motion (Dec 26)
+
+Every screen redrawn to match the opening. The rules are in
+`docs/superpowers/specs/2026-12-26-calm-motion-design.md`. No feature was removed
+and the way songs are stored did not change.
+
+- **One shared page** (`src/ui/Page.tsx`): a large title that tucks into the bar as you scroll.
+- **Movement** (`src/ui/motion.tsx`): presses sink a few pixels, parts arrive one after
+  another, markers slide, bars fill, backgrounds cross-fade. `e2e/motion.e2e.cjs` checks
+  that nothing is left half-drawn, and that with reduced motion on nothing moves.
+- **Backgrounds step back**: full on the opening and a world's page, quieter elsewhere.
+- **Music, Play** is one panel (tempo, play, volume, loop, metronome, smooth), and
+  **Learn** is a path that fills in as lessons are finished.
+- Not run on a phone here: how smooth the movement is on a real device.
+
 ## Version 2 — one app (Dec 25)
 
 Stanza and the piano chord macro app merged into one. The list of every feature

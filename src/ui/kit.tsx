@@ -126,7 +126,7 @@ export function Button({
       accessibilityLabel={title}
       style={({ pressed }) => [
         styles.btn,
-        { borderRadius: t.r.pill, minHeight: compact ? t.sp(40) : t.sp(TAP + 2), paddingHorizontal: t.sp(compact ? space.md : space.lg), backgroundColor: bg },
+        { borderRadius: t.r.pill, minHeight: compact ? t.sp(40) : t.sp(TAP + 2), paddingHorizontal: t.sp(compact ? space.md : space.lg), minWidth: t.sp(compact ? 44 : TAP + 2), backgroundColor: bg },
         primary && fx({ backgroundImage: t.gradient, boxShadow: disabled ? undefined : t.shadow.glow }),
         pressed && { opacity: 0.88 },
         (disabled || busy) && { opacity: 0.45 },
@@ -270,7 +270,7 @@ export function SwitchChip({ label, icon, value, onChange, testID }: { label: st
       aria-checked={value}
       accessibilityLabel={label}
       testID={testID}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: t.sp(40), paddingHorizontal: space.md, borderRadius: t.r.pill, backgroundColor: value ? alpha(t.accent, 0.22) : 'transparent' }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: t.sp(40), paddingHorizontal: 10, borderRadius: t.r.pill, backgroundColor: value ? alpha(t.accent, 0.22) : 'transparent' }}
     >
       {icon && <Ionicons name={icon} size={17} color={value ? t.accent : t.textDim} />}
       <Text style={{ color: value ? t.text : t.textDim, fontSize: font.small + 1, fontWeight: value ? '700' : '500' }}>{label}</Text>
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   toggleKnob: { width: 22, height: 22, borderRadius: 11 },
   track: { overflow: 'hidden', borderWidth: 1 },
   seg: { flexDirection: 'row', paddingHorizontal: 4, paddingVertical: 4 },
-  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
+  segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   field: { paddingHorizontal: space.md, fontSize: font.body, borderWidth: 1 },
   knob: { position: 'absolute', width: 26, height: 26, borderRadius: 13, borderWidth: 3, top: (TAP - 26) / 2 },
 });

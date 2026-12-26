@@ -76,7 +76,7 @@ export default function Worlds() {
             ) : item.key === LEARN_SCOPE ? (
               <LearnPanel place={{ index, scroll, drift }} height={height} onPaint={() => paint(LEARN_SCOPE, 'Learn')} />
             ) : (
-              <MorePanel place={{ index, scroll, drift }} shown={at === index} height={height} onNew={() => setMaking(true)} />
+              <MorePanel place={{ index, scroll, drift }} height={height} onNew={() => setMaking(true)} />
             )}
           </ThemeScope.Provider>
         )}
@@ -195,7 +195,7 @@ function LearnPanel({ height, place, onPaint }: { height: number; place: Place; 
   );
 }
 
-function MorePanel({ height, place, shown, onNew }: { height: number; place: Place; shown: boolean; onNew: () => void }) {
+function MorePanel({ height, place, onNew }: { height: number; place: Place; onNew: () => void }) {
   const t = useTheme();
   const row = (icon: IconName, title: string, onPress: () => void, testID: string) => (
     <Pressable key={testID} onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60 }, pressed && { opacity: 0.6 }]}>
@@ -214,14 +214,12 @@ function MorePanel({ height, place, shown, onNew }: { height: number; place: Pla
   ];
   return (
     <Panel height={height} place={place}>
-      {/* they arrive one after another each time you get here */}
-      <View key={shown ? 'here' : 'away'}>
-        {rows.map((r, i) => (
-          <Rise key={i} i={i} from={22}>
-            {r}
-          </Rise>
-        ))}
-      </View>
+      {/* they gather as the panel comes up, the lower ones from further away, and follow your finger */}
+      {rows.map((r, i) => (
+        <Animated.View key={i} style={!still() && { transform: [{ translateY: place.scroll.interpolate({ inputRange: [(place.index - 1) * height, place.index * height], outputRange: [i * 26, 0], extrapolate: 'clamp' }) }] }}>
+          {r}
+        </Animated.View>
+      ))}
     </Panel>
   );
 }

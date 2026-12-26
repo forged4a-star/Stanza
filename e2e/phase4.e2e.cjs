@@ -161,7 +161,7 @@ const ROW = 18;
     await check('MIDI export includes the melody track', async () => {
       await id('open-song-sheet').click();
       await tab('Export');
-      const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'MIDI (chords + melody)' }).click()]);
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'MIDI', exact: true }).click()]);
       const buf = require('node:fs').readFileSync(await dl.path());
       assert.equal(buf.slice(0, 4).toString(), 'MThd');
       const mtrk = buf.toString('latin1').split('MTrk').length - 1;

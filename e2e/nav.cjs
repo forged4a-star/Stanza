@@ -185,4 +185,14 @@ async function showModules(page, base, pairs) {
   await page.waitForTimeout(500);
 }
 
-module.exports = { showModules, clickTab, navId, closeTop, reach, viaMore, openEditor, WHERE };
+/** From the opening, go to the last panel, let the scroll settle, and press New world. */
+async function newWorld(page) {
+  await page.getByTestId('dot-more').click();
+  await page.waitForFunction(() => {
+    const e = document.querySelector('[data-testid="worlds-scroll"]');
+    return e && Math.abs(e.scrollTop + e.clientHeight - e.scrollHeight) < 2;
+  });
+  await page.getByTestId('new-world').click();
+}
+
+module.exports = { newWorld, showModules, clickTab, navId, closeTop, reach, viaMore, openEditor, WHERE };

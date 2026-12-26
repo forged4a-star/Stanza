@@ -161,7 +161,7 @@ function PlayTab() {
     <View>
       {playable.length === 0 && <Text style={{ color: t.textDim, fontSize: font.body, lineHeight: 23, marginBottom: space.md }}>Add chords to a section (tap + under its name, or use Circle / Ideas) and play them here.</Text>}
       {/* everything about playing it, in one place */}
-      <View style={[cardStyle(t), { borderRadius: t.r.xl, padding: space.xl, paddingBottom: space.md, marginTop: space.xs }]}>
+      <View style={[cardStyle(t), { borderRadius: t.r.xl, padding: space.lg, paddingTop: space.xl, paddingBottom: space.md, marginTop: space.xs }]}>
         <Row style={{ gap: space.md }}>
           <BpmControl />
           <Pressable

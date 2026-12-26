@@ -1,6 +1,7 @@
 /** Comics/Manga: start a comic in a world, panels and lines with a character, art on a panel and a page, pages, split, undo, manga order, export, reload. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { newWorld } = require('./nav.cjs');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
 // an 8x8 red PNG
@@ -42,7 +43,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR
     await check('a world with a character, and its Comics workspace is open', async () => {
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
-      await id('new-world').click();
+      await newWorld(page);
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });

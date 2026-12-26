@@ -1,6 +1,7 @@
 /** Album paste import: one pasted block with several tracks becomes several songs in the world; pasting again updates them. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { newWorld } = require('./nav.cjs');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
 
@@ -68,7 +69,7 @@ quiet now`;
     await check('a world with its Songs open', async () => {
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
-      await id('new-world').click();
+      await newWorld(page);
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });

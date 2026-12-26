@@ -1,6 +1,7 @@
 /** Story import: paste a manuscript from notes, preview what changes, import, and the old text is kept as a version. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { newWorld } = require('./nav.cjs');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
 
@@ -42,7 +43,7 @@ const shots = process.argv[2] || null;
     await check('a story with four written sections', async () => {
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
-      await id('new-world').click();
+      await newWorld(page);
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });

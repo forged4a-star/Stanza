@@ -78,10 +78,10 @@ export function LiveBackdrop({ t, veil, testID }: { t: Theme; veil: number; test
   }, [key, fade]);
   useEffect(() => glide(dim, veil, 420), [dim, veil]);
   return (
-    <View pointerEvents="none" style={fill} testID={testID}>
+    <View pointerEvents="none" style={fill}>
       {stack.map((x, i) => (
         <Animated.View key={x.key} style={[fill, i > 0 && { opacity: fade }]}>
-          <Backdrop t={x.t} />
+          <Backdrop t={x.t} testID={i === stack.length - 1 ? testID : undefined} />
         </Animated.View>
       ))}
       <Animated.View style={[fill, wash(t), { opacity: dim }]} />

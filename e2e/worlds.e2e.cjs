@@ -1,6 +1,6 @@
 /** Worlds: the chooser, a new world, its launcher, songs kept apart per world, characters, moving a song, Open World tools. */
 const { chromium } = require('playwright');
-const { navId } = require('./nav.cjs');
+const { navId, newWorld } = require('./nav.cjs');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
@@ -45,7 +45,7 @@ const shots = process.argv[2] || null;
     });
 
     await check('a new world opens on its launcher: Songs ready, Story and Comics next', async () => {
-      await id('new-world').click();
+      await newWorld(page);
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });
