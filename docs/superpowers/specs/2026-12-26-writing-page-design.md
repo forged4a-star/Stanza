@@ -27,5 +27,12 @@
 - **Hold a line:** other wordings, its takes, rhymes, lock, cut.
 - **Stored:** two new tables (`tape`, `take_levels`); nothing existing changes. The tape goes into sync files.
 
-**Not in step 2:** the tape column, takes on lines, swipe to scraps, faint helpers on the page.
+## Step 4
+- **ask:** a word beside `done` while you type. It answers for the word the caret is on; at the end of a line, its last word; on an empty line, the end of the line before. Rhymes anywhere in the song light up, syllables with the same vowel are underlined (in that part only), each line's syllable count stands in the margin, and one row of rhymes sits above the bar; tap it for all of them and meanings.
+- **Then it leaves:** after 20 seconds, or at `enough`. It fades both ways, the caret stays put, and counts follow what you type. Nothing shows unless asked.
+- **Without the keyboard:** hold a line, "Rhymes for …".
+- **Older drafts:** a page per draft, `earlier` and `later` at the bottom. Drafts with no different words are skipped. Lines still in the song are dim; the rest are bright, with today's wording under a rewritten one. A tap brings a line back: a rewritten line swaps, and today's words stay as another wording; a cut line goes between its old neighbours. `undo` for six seconds. "bring all of it back" restores the draft and keeps the current song as one.
+- **Naming, deleting and comparing versions** moved to everything else, "Name this version".
+- **Stored:** nothing new.
+
 **Never:** icon toolbars, cards in cards, popups while typing, goals or streaks, unasked suggestions.

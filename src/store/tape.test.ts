@@ -159,3 +159,53 @@ it('the tape travels in a sync file, and goes when its take is deleted', async (
   await repo.deleteRecording(other, r.id);
   expect(await repo.loadTape(other, id)).toEqual({});
 });
+
+describe('a line from an older draft', () => {
+  const fresh = async () => {
+    await flushSaves();
+    const id = st().doc!.song.id;
+    const snap = await repo.createSnapshot(testDb, id, 'then');
+    return (await repo.getSnapshot(testDb, snap!.id))!.data.sections;
+  };
+  it('goes back between its old neighbours, and undo takes it out', async () => {
+    const s = st().doc!.sections[0].id;
+    st().setSectionText(s, 'one\ntwo\nthree');
+    const old = await fresh();
+    st().setLineChords(line(0, 1), [{ syl: 0, chord: 'G' }]);
+    st().setSectionText(s, 'one\nthree');
+    const got = st().bringBack(old, old[0].lines[1].id)!;
+    expect(page()[0]).toEqual(['one', 'two', 'three']);
+    await reopen();
+    expect(page()[0]).toEqual(['one', 'two', 'three']);
+    got.undo();
+    expect(page()[0]).toEqual(['one', 'three']);
+  });
+  it('puts old words back and keeps the new ones as another wording', async () => {
+    const s = st().doc!.sections[0].id;
+    st().setSectionText(s, 'one\ntwo');
+    const old = await fresh();
+    st().setLineText(line(0, 1), 'two, but better');
+    const got = st().bringBack(old, line(0, 1))!;
+    expect(st().doc!.sections[0].lines[1]).toMatchObject({ text: 'two', alts: ['two, but better'] });
+    await reopen();
+    expect(st().doc!.sections[0].lines[1]).toMatchObject({ text: 'two', alts: ['two, but better'] });
+    got.undo();
+    expect(st().doc!.sections[0].lines[1]).toMatchObject({ text: 'two, but better', alts: [] });
+  });
+  it('never writes over a locked line', async () => {
+    const s = st().doc!.sections[0].id;
+    st().setSectionText(s, 'one');
+    const old = await fresh();
+    st().setLineText(line(0, 0), 'kept');
+    st().toggleLock(line(0, 0));
+    st().bringBack(old, line(0, 0));
+    expect(page()[0]).toEqual(['kept', 'one']);
+  });
+  it('still comes back when its whole part was deleted', async () => {
+    const part = st().addSection('verse', undefined, ['from the lost verse']);
+    const old = await fresh();
+    st().deleteSection(part);
+    expect(st().bringBack(old, old[1].lines[0].id)).not.toBeNull();
+    expect(page()[0]).toContain('from the lost verse');
+  });
+});

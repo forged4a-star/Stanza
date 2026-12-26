@@ -2,6 +2,7 @@
  * The open song. Every edit updates memory first (so typing never waits on
  * disk) and is pushed to the autosave queue in the same tick.
  */
+import { placeFor } from '../core/page/drafts';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import {
@@ -109,6 +110,12 @@ interface SongStore {
   splitTape: (lineId: string, at: number) => string | null;
   /** Cut a line: its words go to the scraps. Returns a way to undo it, or null if it is locked. */
   cutLine: (lineId: string) => (() => void) | null;
+
+  /**
+   * Take one line from an older draft. A line you rewrote gets its old words back and
+   * keeps today's as another wording; a line you cut goes in again near its old neighbours.
+   */
+  bringBack: (draft: SectionWithLines[], lineId: string) => { sectionId: string; undo: () => void } | null;
 
   setTitle: (title: string) => void;
   setMeta: (patch: repo.SongPatch) => void;
@@ -281,6 +288,46 @@ export const useSong = create<SongStore>((set, get) => {
         set({ recordings: get().recordings.map((r) => (r.id === rec.id ? { ...r, ...patch } : r)) });
         push((d) => repo.updateRecording(d, rec.id, patch));
       }
+    },
+
+    bringBack: (draft, lineId) => {
+      const doc = get().doc;
+      const old = draft.flatMap((s) => s.lines).find((l) => l.id === lineId);
+      if (!doc || !old) return null;
+      const here = findLine(doc, lineId);
+      if (here && !here.line.locked) {
+        const write = (text: string, alts: string[]) => {
+          patchLine(lineId, (l) => ({ ...l, text, alts }));
+          push((d) => repo.updateLine(d, lineId, { text, alts }), 'alts:' + lineId);
+          emit({ t: 'lineText', lineId, text });
+          emit({ t: 'lineMeta', lineId, patch: { alts } });
+        };
+        const { text, alts } = here.line;
+        const rest = alts.filter((a) => a !== old.text);
+        write(old.text, text.trim() && !rest.includes(text) ? [...rest, text] : rest);
+        return {
+          sectionId: here.section.id,
+          undo: () => {
+            // not if you have written over it since
+            if (get().doc?.song.id === doc.song.id && findLine(get().doc!, lineId)?.line.text === old.text) write(text, alts);
+          },
+        };
+      }
+      const place = here ? { sectionId: here.section.id, index: here.l + 1 } : placeFor(draft, doc.sections, lineId);
+      if (!place) return null;
+      const line: Line = { ...old, id: newId(), sectionId: place.sectionId, sort: place.index, locked: false };
+      const lines = [...doc.sections.find((s) => s.id === place.sectionId)!.lines];
+      const afterLineId = lines[place.index - 1]?.id ?? null;
+      lines.splice(place.index, 0, line);
+      patchSection(place.sectionId, (s) => ({ ...s, lines: reindex(lines) }));
+      push((d) => repo.insertLine(d, line));
+      emit({ t: 'insertLine', sectionId: place.sectionId, afterLineId, line: linePayload(line) });
+      return {
+        sectionId: place.sectionId,
+        undo: () => {
+          if (get().doc?.song.id === doc.song.id) get().removeLine(line.id, false);
+        },
+      };
     },
 
     splitTape: (lineId, atMs) => {

@@ -3,7 +3,7 @@
  * two words beside it. Everything else is behind the title.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
+import { Animated, BackHandler, Keyboard, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SectionKind, SectionWithLines, SongDoc } from '../../core/model';
@@ -16,7 +16,7 @@ import { useCollab } from '../../collab/collab';
 import { alpha } from '../../ui/color';
 import { toast } from '../../ui/Dialogs';
 import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
-import { Pressable } from '../../ui/motion';
+import { easeOut, NATIVE, Pressable, still, useValue } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 import { cancelCapture, startCapture, stopCapture, useCapturePhase, useCaptureSeconds, useCaptureTarget, useOwnCaptureControls } from '../capture/capture';
 import { ChordSheetView } from '../chords/ChordSheetView';
@@ -27,12 +27,16 @@ import { deckAt, loopLine, markDeck, playAll, stopDeck, useDeck, useTakeLevels }
 import { lineMenu } from './lineMenu';
 import { LivePhrases, LiveStrip, TAPE_COLUMN, TapeStrip } from './TapeStrip';
 import { enterAt, runsOf, tapeOf, type Clips } from '../../core/page/tape';
+import { answer, askedAt, type Asked } from '../../core/page/ask';
+import { ASK_STRIP, AskStrip } from './AskStrip';
 import { Behind, type BehindId } from './Behind';
 import { LyricPage, type PageType } from './LyricPage';
 import { RecordSun } from './RecordSun';
 
 const BAR = 136;
 const BAR_TYPING = 72;
+/** what you asked for stays this long, then leaves */
+const ASK_MS = 20000;
 
 /** The words are the biggest thing here: larger than elsewhere, unless you chose a size. */
 function usePageType(): PageType {
@@ -108,6 +112,36 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   const type = useMemo(() => (column ? { ...words, lineHeight: Math.max(38, words.lineHeight) } : words), [words, column]);
   const barH = typing ? BAR_TYPING : BAR + insets.bottom;
 
+  // ---- asking: counts, rhymes and echoes come up softly, then leave
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const askFade = useValue(0);
+  const reply = useMemo(() => (asked ? answer(doc.sections, asked) : null), [asked, doc.sections]);
+  const fadeAsk = useCallback(
+    (to: number, then?: () => void) => {
+      if (still()) return (askFade.setValue(to), then?.());
+      Animated.timing(askFade, { toValue: to, duration: to ? 350 : 700, easing: easeOut, useNativeDriver: NATIVE }).start(({ finished }) => finished && then?.());
+    },
+    [askFade]
+  );
+  const enough = useCallback(() => fadeAsk(0, () => setAsked(null)), [fadeAsk]);
+  useEffect(() => {
+    if (!asked) return;
+    fadeAsk(1);
+    const id = setTimeout(enough, ASK_MS);
+    return () => clearTimeout(id);
+  }, [asked, enough, fadeAsk]);
+  const askLine = useCallback((lineId: string, at = -1) => {
+    const got = askedAt(useSong.getState().doc!.sections, lineId, at);
+    if (got) setAsked(got);
+  }, []);
+  /** about the word you are on; the caret stays put, and in sight */
+  const ask = () => {
+    if (asked) return enough();
+    if (!caret.lineId) return;
+    askLine(caret.lineId, caret.pos);
+    useSong.getState().requestFocus(caret.lineId, caret.pos);
+  };
+
   // ---- scrolling, and keeping the caret in view
   const scroll = useRef<ScrollViewInstance>(null);
   const area = useRef<HostInstance>(null);
@@ -117,8 +151,8 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   useEffect(() => {
     if (!visible) return;
     scrollBus.by = (dy) => scroll.current?.scrollTo({ y: Math.max(0, y.current + dy), animated: true });
-    scrollBus.visibleBottom = () => (kbTop ?? winH) - (kbTop === null ? BAR : BAR_TYPING);
-  }, [visible, kbTop, winH]);
+    scrollBus.visibleBottom = () => (kbTop ?? winH) - (kbTop === null ? BAR : BAR_TYPING) - (asked ? ASK_STRIP : 0);
+  }, [visible, kbTop, winH, asked]);
 
   // ---- a blank song is ready to be typed in; the button is right there if you would rather sing
   const songId = doc.song.id;
@@ -187,8 +221,8 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
     return true;
   }, []);
 
-  const go = useRef({ wordings: onLine, lookup: onLookup, cut });
-  go.current = { wordings: onLine, lookup: onLookup, cut };
+  const go = useRef({ wordings: onLine, ask: askLine, cut });
+  go.current = { wordings: onLine, ask: askLine, cut };
   const onHold = useCallback((lineId: string) => void lineMenu(lineId, go.current), []);
 
   /** onto the line you were last on; with none, a new part at the end */
@@ -374,6 +408,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
                   placeholder={blank ? 'Write, or sing first' : undefined}
                   room={() => frame.current}
                   column={column}
+                  asked={reply && { answer: reply, fade: askFade }}
                   beside={beside}
                   wordless={wordless}
                   onCut={cut}
@@ -413,6 +448,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
           {!t.page.photo && <View pointerEvents="none" style={[styles.fade, { backgroundImage: `linear-gradient(${alpha(t.page.to, 0)}, ${alpha(t.page.to, 0.92)})` } as object]} />}
         </View>
 
+        {asked && !chordSheet && <AskStrip asked={asked} echoes={!!reply?.echoes} fade={askFade} onMore={() => onLookup(asked.word, asked.lineId)} />}
         {!typing && (
           <Text style={[styles.hint, { color: failing ? t.warn : t.textDim }]} accessibilityLiveRegion="polite" testID="page-hint">
             {hint}
@@ -420,6 +456,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
         )}
         <View style={[styles.bar, { height: barH, paddingBottom: typing ? 0 : insets.bottom }]} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
           {left ? <Word {...left} /> : <View />}
+          {typing && !recording && !blank && <Word word={asked ? 'enough' : 'ask'} press={ask} id="page-ask" keep />}
           {typing ? (
             <Text style={[styles.beside, { color: failing ? t.warn : t.textDim }]} testID="page-hint">
               {hint}
@@ -443,10 +480,10 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   );
 }
 
-function Word({ word, press, id, end }: { word: string; press: () => void; id: string; end?: boolean }) {
+function Word({ word, press, id, end, keep }: { word: string; press: () => void; id: string; end?: boolean; /** leave the caret where it is */ keep?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={press} style={[styles.word, end && { alignItems: 'flex-end' }]} accessibilityRole="button" testID={id}>
+    <Pressable onPress={press} {...(keep ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : null)} style={[styles.word, end && { alignItems: 'flex-end' }]} accessibilityRole="button" testID={id}>
       <Text style={{ color: t.textDim, fontSize: font.body }}>{word}</Text>
     </Pressable>
   );

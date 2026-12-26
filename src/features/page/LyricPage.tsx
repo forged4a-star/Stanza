@@ -8,12 +8,14 @@ import { Animated, Keyboard, PanResponder, Platform, StyleSheet, Text, TextInput
 import * as Haptics from 'expo-haptics';
 import type { Line, SectionWithLines } from '../../core/model';
 import { caretFromTap, dragList, lineAt, offsetOf, quietName, slotAt, type TextRow } from '../../core/page/place';
+import { spansOf, type Answer, type Glow } from '../../core/page/ask';
 import { repeatsOf } from '../../core/song/repeats';
 import { NO_SELECT } from '../../ui/DraggableList';
 import { QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Icon } from '../../ui/kit';
 import { easeOut, Pressable, still, useValue } from '../../ui/motion';
-import { font, space, TAP, useTheme } from '../../ui/theme';
+import { mix } from '../../ui/color';
+import { font, space, TAP, useTheme, type Theme } from '../../ui/theme';
 import { piecesOf } from '../chords/ChordSheetView';
 import { scrollBus } from '../editor/scrollBus';
 
@@ -38,6 +40,8 @@ export interface LyricPageProps {
   /** the space a dragged list may use, in window coordinates */
   room?: () => { top: number; bottom: number };
   readOnly?: boolean;
+  /** something was asked: line lengths, and which letters light up, fading with `fade` */
+  asked?: { answer: Answer; fade: Animated.Value } | null;
   /** room kept left of the words, and what stands in it beside a line that is `height` tall */
   column?: number;
   beside?: (lineId: string, height: number) => ReactNode;
@@ -125,6 +129,9 @@ export function LyricPage(p: LyricPageProps) {
                   column={p.column ?? 0}
                   beside={p.beside}
                   wordless={p.wordless?.(l.id) ?? false}
+                  count={p.asked?.answer.counts[l.id]}
+                  glows={p.asked?.answer.glows[l.id]}
+                  fade={p.asked?.fade}
                   onCut={p.readOnly ? undefined : p.onCut}
                   onWrite={p.readOnly ? undefined : p.onWrite}
                   onLine={p.onLine}
@@ -154,16 +161,23 @@ interface LineProps {
   beside?: (lineId: string, height: number) => ReactNode;
   wordless: boolean;
   onCut?: (lineId: string) => boolean;
+  count?: number;
+  glows?: Glow[];
+  fade?: Animated.Value;
   testID: string;
 }
 
-const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, column, beside, wordless, onCut, testID }: LineProps) {
+const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLabel, onWrite, onLine, column, beside, wordless, onCut, count, glows, fade, testID }: LineProps) {
   const [tall, setTall] = useState(type.lineHeight);
   const away = useSwipeAway(onCut && (line.text.trim() || wordless) ? () => onCut(line.id) : null);
   const t = useTheme();
   const text = useRef<HostInstance>(null);
   const rows = useRef<TextRow[]>([]);
   const pieces = useMemo(() => (line.chords.length ? piecesOf(line) : []), [line]);
+  const starts = useMemo(() => {
+    let at = 0;
+    return pieces.map((x) => (at += x.text.length) - x.text.length);
+  }, [pieces]);
   const color = dim ? t.textDim : t.text;
   const press = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
     if (!onWrite || Date.now() - away.last.current < 300) return; // the end of a drag is not a tap
@@ -204,7 +218,10 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
           {pieces.map((x, i) => (
             <View key={i}>
               {!!x.chord && <Text style={{ color: t.chord, fontSize: type.fontSize * 0.66, lineHeight: type.fontSize, paddingRight: 3 }}>{chordLabel?.(x.chord) ?? x.chord}</Text>}
-              <Text style={[type, { color }]}>{x.text}</Text>
+              <View>
+                <Text style={[type, { color }]}>{x.text}</Text>
+                {glows && fade && <Lit text={x.text} glows={within(glows, starts[i], x.text.length)} type={type} fade={fade} />}
+              </View>
             </View>
           ))}
         </View>
@@ -217,7 +234,9 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
           {line.text || placeholder || (wordless ? NO_WORDS : ' ')}
         </Text>
       )}
-      {(line.locked || line.alts.length > 0) && (
+      {!pieces.length && glows && fade && <Lit text={line.text} glows={glows} type={type} fade={fade} />}
+      {!!count && fade && <Count n={count} fade={fade} type={type} />}
+      {!fade && (line.locked || line.alts.length > 0) && (
         <View style={styles.marks}>
           {line.alts.length > 0 && (
             <Text style={{ color: t.textFaint, fontSize: font.small }} accessibilityLabel={`${line.alts.length} other wordings`}>
@@ -234,6 +253,39 @@ const PageLine = memo(function PageLine({ line, type, dim, placeholder, chordLab
 });
 
 const NO_WORDS = 'no words yet';
+
+/** A vowel echo is quieter than a rhyme, and underlined, so the two differ by more than colour. */
+export const echoStyle = (t: Theme) => ({ color: mix(t.text, t.accent, 0.3), textDecorationLine: 'underline' as const });
+
+/** The part of a line's glow that falls in one piece of it. */
+const within = (glows: Glow[], at: number, n: number): Glow[] =>
+  glows.map((g) => ({ ...g, from: Math.max(0, g.from - at), to: Math.min(n, g.to - at) })).filter((g) => g.to > g.from);
+
+/** The same words again exactly on top, only the glowing letters visible, so the glow can come and go softly. */
+function Lit({ text, glows, type, fade }: { text: string; glows: Glow[]; type: PageType; fade: Animated.Value }) {
+  const t = useTheme();
+  return (
+    <Animated.View style={[styles.lit, { opacity: fade }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <Text style={[type, styles.clear]} selectable={false}>
+        {spansOf(text, glows).map((s, i) => (
+          <Text key={i} style={s.kind === 'rhyme' ? { color: t.accent } : s.kind && echoStyle(t)}>
+            {s.text}
+          </Text>
+        ))}
+      </Text>
+    </Animated.View>
+  );
+}
+
+/** How many syllables, in the margin. */
+function Count({ n, fade, type, top = 0 }: { n: number; fade: Animated.Value; type: PageType; top?: number }) {
+  const t = useTheme();
+  return (
+    <Animated.Text style={[styles.count, { top, lineHeight: type.lineHeight, color: t.textDim, opacity: fade }]} pointerEvents="none" accessibilityLabel={`${n} syllables`} testID="page-count">
+      {n}
+    </Animated.Text>
+  );
+}
 
 /** Drag a line sideways and let go: it slides off. A small drag slides back. */
 function useSwipeAway(cut: (() => boolean) | null) {
@@ -299,7 +351,7 @@ function Folded({ section, type, onPress, index }: { section: SectionWithLines; 
  * paste behave as anywhere else. A hidden copy of the lines measures where
  * each one sits, to keep the caret above the keyboard.
  */
-function SectionBox({ section, index, type, focus, placeholder, column = 0, beside, wordless, onText, onCaret, onDone }: LyricPageProps & { section: SectionWithLines; index: number; onDone: (id: string) => void }) {
+function SectionBox({ section, index, type, focus, placeholder, column = 0, beside, wordless, asked, onText, onCaret, onDone }: LyricPageProps & { section: SectionWithLines; index: number; onDone: (id: string) => void }) {
   const t = useTheme();
   const ref = useRef<TextInputInstance>(null);
   const lines = section.lines;
@@ -408,6 +460,13 @@ function SectionBox({ section, index, type, focus, placeholder, column = 0, besi
         style={[type, styles.input, { color: t.text, height: total + 6, marginBottom: -6 }]}
         accessibilityLabel="Lyrics of this part"
       />
+      {asked &&
+        lines.map((l, i) => (
+          <View key={l.id} style={[styles.over, { left: column, top: tops[i] }]} pointerEvents="none">
+            {asked.answer.glows[l.id] && <Lit text={l.text} glows={asked.answer.glows[l.id]} type={type} fade={asked.fade} />}
+            {!!asked.answer.counts[l.id] && <Count n={asked.answer.counts[l.id]} fade={asked.fade} type={type} />}
+          </View>
+        ))}
     </View>
   );
 }
@@ -564,6 +623,10 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   pieces: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },
   marks: { position: 'absolute', right: -18, top: 8, alignItems: 'center', gap: 2 },
+  lit: { position: 'absolute', left: 0, right: 0, top: 0 },
+  clear: { color: 'transparent', includeFontPadding: false },
+  over: { position: 'absolute', right: 0 },
+  count: { position: 'absolute', right: -17, width: 18, textAlign: 'right', fontSize: 13, fontVariant: ['tabular-nums'] },
   mirror: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   input: { padding: 0, margin: 0, textAlignVertical: 'top', includeFontPadding: false, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
   dragRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: space.lg },

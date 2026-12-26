@@ -6,7 +6,7 @@ import { choose } from '../../ui/Dialogs';
 
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
 
-export async function lineMenu(lineId: string, go: { wordings: (lineId: string) => void; lookup: (word: string, lineId: string) => void; cut: (lineId: string) => void }): Promise<void> {
+export async function lineMenu(lineId: string, go: { wordings: (lineId: string) => void; ask: (lineId: string) => void; cut: (lineId: string) => void }): Promise<void> {
   const { doc, recordings, clips } = useSong.getState();
   const at = doc && findLine(doc, lineId);
   if (!doc || !at) return;
@@ -29,7 +29,7 @@ export async function lineMenu(lineId: string, go: { wordings: (lineId: string) 
   );
   const st = useSong.getState();
   if (v === 'alts') go.wordings(lineId);
-  if (v === 'words') go.lookup(last!, lineId);
+  if (v === 'words') go.ask(lineId);
   if (v === 'lock') st.toggleLock(lineId);
   if (v === 'cut') go.cut(lineId);
   if (v === 'takes') {

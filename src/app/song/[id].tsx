@@ -266,6 +266,10 @@ export default function SongPage() {
     switch (x) {
       case 'scraps':
         return router.push('/scrapyard');
+      case 'versions':
+        return router.push('/drafts');
+      case 'saved':
+        return setSheet('versions');
       case 'takes':
       case 'music':
       case 'shape':

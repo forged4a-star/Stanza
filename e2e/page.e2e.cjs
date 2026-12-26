@@ -219,7 +219,7 @@ const shots = process.argv[2] || null;
         await id('back-to-words').click();
         await id('page-more').waitFor();
       }
-      for (const x of ['versions', 'words', 'import', 'inbox', 'cards', 'replay', 'comments']) {
+      for (const x of ['saved', 'words', 'import', 'inbox', 'cards', 'replay', 'comments']) {
         await id('page-more').click();
         await pick(x);
         await wait(500);
@@ -230,7 +230,7 @@ const shots = process.argv[2] || null;
         if (await id('back-to-words').isVisible().catch(() => false)) await id('back-to-words').click();
         await id('page-more').waitFor();
       }
-      for (const [x, url] of [['scraps', '/scrapyard'], ['look', '/appearance'], ['library', '/library']]) {
+      for (const [x, url] of [['scraps', '/scrapyard'], ['versions', '/drafts'], ['look', '/appearance'], ['library', '/library']]) {
         await id('page-more').click();
         await pick(x);
         await page.waitForURL('**' + url);
@@ -296,7 +296,7 @@ const shots = process.argv[2] || null;
     });
     await check('everything was copied first: a version of the song, and a file in Settings', async () => {
       await id('page-more').click();
-      await pick('versions');
+      await pick('saved');
       await page.getByText('Before the quiet page').first().waitFor();
       await page.goto(BASE + '/settings');
       await id('safety-copy').waitFor({ timeout: 30000 });

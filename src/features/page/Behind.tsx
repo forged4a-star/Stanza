@@ -6,7 +6,7 @@ import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Pressable, Rise } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 
-export type BehindId = 'scraps' | 'versions' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old';
+export type BehindId = 'scraps' | 'versions' | 'saved' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old';
 
 /** the few you reach for while writing */
 const MAIN: { id: BehindId; title: string; hint: string }[] = [
@@ -18,7 +18,7 @@ const MAIN: { id: BehindId; title: string; hint: string }[] = [
 ];
 /** the rest, one tap further */
 const REST: { name: string; items: { id: BehindId; title: string }[] }[] = [
-  { name: 'this song', items: [{ id: 'song', title: 'About it' }, { id: 'shape', title: 'Shape' }, { id: 'sheet', title: 'Chord sheet' }, { id: 'replay', title: 'Replay the writing' }] },
+  { name: 'this song', items: [{ id: 'song', title: 'About it' }, { id: 'shape', title: 'Shape' }, { id: 'sheet', title: 'Chord sheet' }, { id: 'saved', title: 'Name this version' }, { id: 'replay', title: 'Replay the writing' }] },
   { name: 'ideas', items: [{ id: 'piano', title: 'Piano' }, { id: 'inbox', title: 'Loose ideas' }, { id: 'cards', title: 'Writing rules' }, { id: 'import', title: 'Paste words in' }] },
   { name: 'other people', items: [{ id: 'export', title: 'Send it out' }, { id: 'comments', title: 'Co-writers' }] },
   { name: 'the app', items: [{ id: 'library', title: 'All songs' }, { id: 'look', title: 'Text and colors' }, { id: 'old', title: 'Old writing screen' }] },
