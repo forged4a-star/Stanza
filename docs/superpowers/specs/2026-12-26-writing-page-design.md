@@ -11,7 +11,7 @@
 - **Sections:** tap a name for its options; hold it and drag to move it. `+ verse  + refrain  + bridge  + other` after the last line. A refrain is a chorus labelled Refrain, so every tool treats it as one.
 - **Record button:** a red disc (#ef4136), 80 px, bottom middle. Recording: it shrinks to 61 % and 24 straight round-ended lines stand around it, following loudness, turning once in 36 s. With the keyboard open it is 33 px at the bottom right, in a 46 px target; recording there keeps the keyboard open. Holding it records a loose idea.
 - **Bottom words:** `takes` (if any) and `more`; `done` while typing; `discard` while recording.
-- **Behind the title** (also `more`): every tool of the old screen, as a plain list.
+- **Behind the title** (also `more`): five things you reach for, low on the screen; "everything else" holds the rest, in groups. A part's options are five words, then More.
 - **Dark** unless the app is set to light, on the world's own background.
 - **Saving:** the store's queue, on every keystroke. Nothing is shown unless saving fails.
 - **Safety copy:** before the page is first shown, every song gets a named version and the whole library (without audio, which is not touched) is written to a file. If that fails, the old screen opens. No stored format changes.

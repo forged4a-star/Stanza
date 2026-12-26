@@ -5,7 +5,7 @@ import { copyWithToast } from '../export/exportActions';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '../../ui/motion';
-import { SECTION_KIND_NAMES, SECTION_KINDS, parallelSectionIndex, sectionDisplayNames, type SectionKind } from '../../core/model';
+import { SECTION_KIND_NAMES, SECTION_KINDS, parallelSectionIndex, sectionDisplayNames, type SectionKind, type SectionWithLines } from '../../core/model';
 import { analyzeLine } from '../../core/phonetics/line';
 import { useSettings } from '../../store/settings';
 import { findLine, useSong } from '../../store/song';
@@ -100,6 +100,37 @@ export function LineSheet({ lineId, onClose, onLookup }: { lineId: string | null
 
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 
+/** On the quiet page: the five things you reach for, then the rest. Comparing and cards are behind the title. */
+async function quietMenu(name: string, sec: SectionWithLines, several: boolean): Promise<string | null> {
+  const first = await choose(
+    name,
+    [
+      { label: 'Rename', value: 'rename' },
+      { label: 'Chords', value: 'chords' },
+      { label: 'Duplicate', value: 'dup' },
+      { label: 'Delete', value: 'delete', danger: true },
+      { label: 'More', value: 'more' },
+    ],
+    undefined,
+    true
+  );
+  if (first !== 'more') return first;
+  return choose(
+    name,
+    [
+      { label: 'Melody', value: 'melody' },
+      { label: sec.feeling ? `Feeling: ${sec.feeling}` : 'Feeling', value: 'feeling' },
+      { label: `Played ${times(repeatsOf(sec))}`, value: 'repeats' },
+      { label: 'Change type', value: 'kind' },
+      { label: 'Copy the words', value: 'copy' },
+      ...(several ? [{ label: 'Move', value: 'move' }] : []),
+      { label: sec.collapsed ? 'Unfold' : 'Fold away', value: 'collapse' },
+    ],
+    undefined,
+    true
+  );
+}
+
 export async function sectionMenu(sectionId: string, onCompare: (a: number, b: number) => void) {
   const st = useSong.getState();
   const doc = st.doc!;
@@ -107,7 +138,7 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
   const sec = doc.sections[idx];
   const names = sectionDisplayNames(doc.sections);
   const p = parallelSectionIndex(doc.sections, idx);
-  const choice = await choose(names[idx], [
+  const choice = useSettings.getState().writingPage === 'new' ? await quietMenu(names[idx], sec, doc.sections.length > 1) : await choose(names[idx], [
     { label: sec.bars.length ? 'Add a bar of chords' : 'Add chords', value: 'chords' },
     { label: 'Melody (piano roll)', value: 'melody' },
     { label: sec.feeling ? `Feeling: ${sec.feeling}` : 'Name the feeling', value: 'feeling' },
@@ -175,6 +206,11 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
         );
         if (other !== null) onCompare(Number(other), idx);
       }
+      break;
+    }
+    case 'move': {
+      const way = await choose('Move it', [...(idx > 0 ? [{ label: 'Up', value: 'up' }] : []), ...(idx < doc.sections.length - 1 ? [{ label: 'Down', value: 'down' }] : [])], undefined, true);
+      if (way) st.moveSection(idx, way === 'up' ? idx - 1 : idx + 1);
       break;
     }
     case 'up':

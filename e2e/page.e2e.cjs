@@ -37,6 +37,12 @@ const shots = process.argv[2] || null;
     await page.mouse.up();
     await wait(500);
   };
+  /** something behind the title, wherever it sits there */
+  const pick = async (x) => {
+    await id('behind').waitFor();
+    if (!(await id(`behind-${x}`).count())) await id('behind-rest').click();
+    await id(`behind-${x}`).click();
+  };
   const closeSheet = async () => {
     await page.getByRole('button', { name: 'Close sheet' }).filter({ visible: true }).last().click();
     await wait(450);
@@ -134,9 +140,24 @@ const shots = process.argv[2] || null;
     await check('a tap on a name gives its options', async () => {
       await id('page-name-0').click();
       await id('dialog').waitFor();
-      await shot('name');
-      await id('dialog-cancel').or(id('dialog').getByRole('button', { name: 'Cancel' })).first().click();
+      assert.equal(await id('dialog').getByRole('button').count(), 5);
+      await id('dialog').getByRole('button', { name: 'More' }).click();
+      await id('dialog').getByRole('button', { name: 'Move' }).click();
+      await id('dialog').getByRole('button', { name: 'Down' }).click();
       await wait(300);
+      assert.deepEqual(await parts(), ['verse', 'bridge', 'refrain']);
+      await id('page-name-1').click();
+      await id('dialog').getByRole('button', { name: 'More' }).click();
+      await wait(350);
+      await shot('name-more');
+      await id('dialog').getByRole('button', { name: 'Move' }).click();
+      await id('dialog').getByRole('button', { name: 'Up' }).click();
+      await id('page-name-0').click();
+      await wait(350);
+      await shot('name');
+      await id('dialog-outside').click({ position: { x: 20, y: 20 } });
+      await id('dialog').waitFor({ state: 'detached' });
+      assert.deepEqual(await parts(), ['bridge', 'verse', 'refrain']);
     });
 
     await check('the red button records, and the take is kept', async () => {
@@ -179,6 +200,10 @@ const shots = process.argv[2] || null;
       await id('behind').waitFor();
       await wait(500);
       await shot('behind');
+      await id('behind-rest').click();
+      await wait(500);
+      await shot('behind-rest');
+      await id('behind-close').click();
       await id('page-title-input').fill('Going Over Home');
       await id('behind-close').click();
       assert.equal(await id('page-title').innerText(), 'Going Over Home');
@@ -188,7 +213,7 @@ const shots = process.argv[2] || null;
       const pages = { music: 'chords-tabs', takes: null, shape: null, song: 'song-sheet', export: 'song-sheet' };
       for (const [x, inside] of Object.entries(pages)) {
         await id('page-more').click();
-        await id(`behind-${x}`).click();
+        await pick(x);
         await id('back-to-words').waitFor();
         if (inside) await id(inside).waitFor();
         await id('back-to-words').click();
@@ -196,7 +221,7 @@ const shots = process.argv[2] || null;
       }
       for (const x of ['versions', 'words', 'import', 'inbox', 'cards', 'replay', 'comments']) {
         await id('page-more').click();
-        await id(`behind-${x}`).click();
+        await pick(x);
         await wait(500);
         const close = page.getByRole('button', { name: /Close|Back/ }).filter({ visible: true });
         assert.ok((await close.count()) > 0, `${x} opened nothing that can be closed`);
@@ -207,7 +232,7 @@ const shots = process.argv[2] || null;
       }
       for (const [x, url] of [['scraps', '/scrapyard'], ['look', '/appearance'], ['library', '/library']]) {
         await id('page-more').click();
-        await id(`behind-${x}`).click();
+        await pick(x);
         await page.waitForURL('**' + url);
         await page.goBack();
         await id('page-more').waitFor();
@@ -216,7 +241,7 @@ const shots = process.argv[2] || null;
 
     await check('the old screen is one tap away, with the same words', async () => {
       await id('page-more').click();
-      await id('behind-old').click();
+      await pick('old');
       await id('song-tabs').waitFor();
       assert.match(await id('lyric-page').innerText(), /only going over/);
       await wait(600);
@@ -271,7 +296,7 @@ const shots = process.argv[2] || null;
     });
     await check('everything was copied first: a version of the song, and a file in Settings', async () => {
       await id('page-more').click();
-      await id('behind-versions').click();
+      await pick('versions');
       await page.getByText('Before the quiet page').first().waitFor();
       await page.goto(BASE + '/settings');
       await id('safety-copy').waitFor({ timeout: 30000 });

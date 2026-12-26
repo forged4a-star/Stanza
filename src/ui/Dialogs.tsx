@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Animated, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { glide, Pressable, still, useValue } from './motion';
+import { FONT_FAMILIES, QUIET_ITALIC } from './fontFamilies';
 import { Button } from './kit';
 import { create } from 'zustand';
 import { font, radius, space, TAP, useTheme, displayText } from './theme';
@@ -13,7 +14,7 @@ import { font, radius, space, TAP, useTheme, displayText } from './theme';
 type Request =
   | { kind: 'confirm'; title: string; message?: string; ok: string; danger?: boolean; resolve: (v: boolean) => void }
   | { kind: 'prompt'; title: string; message?: string; value: string; ok: string; placeholder?: string; multiline?: boolean; resolve: (v: string | null) => void }
-  | { kind: 'choose'; title: string; message?: string; options: { label: string; value: string; danger?: boolean }[]; resolve: (v: string | null) => void };
+  | { kind: 'choose'; title: string; message?: string; options: { label: string; value: string; danger?: boolean }[]; quiet?: boolean; resolve: (v: string | null) => void };
 
 interface DialogStore {
   queue: Request[];
@@ -40,8 +41,8 @@ export function askText(title: string, value = '', opts: { message?: string; ok?
   return new Promise((resolve) => enqueue({ kind: 'prompt', title, value, ok: opts.ok ?? 'Save', message: opts.message, placeholder: opts.placeholder, multiline: opts.multiline, resolve }));
 }
 
-export function choose(title: string, options: { label: string; value: string; danger?: boolean }[], message?: string): Promise<string | null> {
-  return new Promise((resolve) => enqueue({ kind: 'choose', title, options, message, resolve }));
+export function choose(title: string, options: { label: string; value: string; danger?: boolean }[], message?: string, /** a few large words, low on the screen; tap outside to leave */ quiet = false): Promise<string | null> {
+  return new Promise((resolve) => enqueue({ kind: 'choose', title, options, message, quiet, resolve }));
 }
 
 let toastId = 0;
@@ -74,6 +75,7 @@ export function DialogHost() {
     glide(pop, 1, 260);
   }, [req, pop]);
 
+  const quiet = req?.kind === 'choose' && !!req.quiet;
   const lift = useDialogs((s) => s.lift);
   const close = (v: unknown) => {
     if (!req) return;
@@ -107,12 +109,12 @@ export function DialogHost() {
       {req && (
       <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={() => close(req?.kind === 'confirm' ? false : null)}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: pop }]}>
-          <Pressable fixed style={[StyleSheet.absoluteFill, { backgroundColor: t.backdrop }]} onPress={() => close(req?.kind === 'confirm' ? false : null)} />
+          <Pressable fixed style={[StyleSheet.absoluteFill, { backgroundColor: t.backdrop }]} onPress={() => close(req?.kind === 'confirm' ? false : null)} accessibilityRole="button" accessibilityLabel="Cancel" testID="dialog-outside" />
         </Animated.View>
         {req && (
-          <View style={styles.center} pointerEvents="box-none">
-            <Animated.View style={[styles.box, { backgroundColor: t.surface, borderRadius: t.r.xl, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }, ({ boxShadow: '0 20px 60px rgba(0,0,0,0.35)' } as object)]} accessibilityViewIsModal testID="dialog">
-              <Text style={[{ color: t.text }, displayText(t, 23)]} accessibilityRole="header">
+          <View style={[styles.center, quiet && styles.low]} pointerEvents="box-none">
+            <Animated.View style={[styles.box, quiet && styles.airy, { backgroundColor: t.surface, borderRadius: t.r.xl, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }, ({ boxShadow: '0 20px 60px rgba(0,0,0,0.35)' } as object)]} accessibilityViewIsModal testID="dialog">
+              <Text style={quiet ? { color: t.textDim, fontFamily: QUIET_ITALIC, fontSize: 17, lineHeight: 26 } : [{ color: t.text }, displayText(t, 23)]} accessibilityRole="header">
                 {req.title}
               </Text>
               {!!req.message && <Text style={{ color: t.textDim, fontSize: font.body, marginTop: space.sm }}>{req.message}</Text>}
@@ -132,13 +134,15 @@ export function DialogHost() {
               {req.kind === 'choose' ? (
                 <View style={{ marginTop: space.md }}>
                   {req.options.map((o) => (
-                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
-                      <Text style={{ color: o.danger ? t.danger : t.text, fontSize: font.body + 1, fontWeight: '600' }}>{o.label}</Text>
+                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, quiet && styles.roomy, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
+                      <Text style={quiet ? [displayText(t, 21), { fontFamily: FONT_FAMILIES.display.regular, color: o.danger ? t.danger : t.text }] : { color: o.danger ? t.danger : t.text, fontSize: font.body + 1, fontWeight: '600' }}>{o.label}</Text>
                     </Pressable>
                   ))}
-                  <Pressable onPress={() => close(null)} style={styles.choice} accessibilityRole="button">
-                    <Text style={{ color: t.textDim, fontSize: font.body }}>Cancel</Text>
-                  </Pressable>
+                  {!quiet && (
+                    <Pressable onPress={() => close(null)} style={styles.choice} accessibilityRole="button">
+                      <Text style={{ color: t.textDim, fontSize: font.body }}>Cancel</Text>
+                    </Pressable>
+                  )}
                 </View>
               ) : (
                 <View style={styles.actions}>
@@ -157,6 +161,9 @@ export function DialogHost() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  low: { justifyContent: 'flex-end', paddingBottom: 72 },
+  airy: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 20 },
+  roomy: { minHeight: 62 },
   box: { width: '100%', maxWidth: 420, borderRadius: radius.lg, padding: space.xl },
   input: { marginTop: space.lg, minHeight: TAP, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: font.body, borderWidth: StyleSheet.hairlineWidth },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: space.xl, gap: space.sm },

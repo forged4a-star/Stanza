@@ -48,5 +48,5 @@ export const lyricText = (t: Theme) => ({ fontFamily: t.lyric.fontFamily, fontSi
 
 /** Heading text in the chosen display typeface (or bold system text). */
 export const displayText = (t: Theme, size: number): TextStyle =>
-  // the line height leaves room for tall letters, so nothing is clipped at the top of a heading
-  t.fonts.displayBold ? { fontFamily: t.fonts.displayBold, fontWeight: 'normal', fontSize: size, lineHeight: Math.round(size * 1.28) } : { fontWeight: '700', fontSize: size, lineHeight: Math.round(size * 1.28) };
+  // the line height leaves room for tall letters, so nothing is clipped at the top of a heading, or the tail of a y or g at the bottom
+  t.fonts.displayBold ? { fontFamily: t.fonts.displayBold, fontWeight: 'normal', fontSize: size, lineHeight: Math.round(size * 1.42) } : { fontWeight: '700', fontSize: size, lineHeight: Math.round(size * 1.42) };
