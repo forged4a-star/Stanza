@@ -24,6 +24,7 @@ import { caret } from '../editor/LyricLine';
 import { scrollBus } from '../editor/scrollBus';
 import { MelodyRoll, openMelody, useMelodyUI } from '../melody/MelodyRoll';
 import { deckAt, loopLine, markDeck, playAll, stopDeck, useDeck, useTakeLevels } from './deck';
+import { held } from './held';
 import { lineMenu } from './lineMenu';
 import { LivePhrases, LiveStrip, TAPE_COLUMN, TapeStrip } from './TapeStrip';
 import { enterAt, runsOf, tapeOf, type Clips } from '../../core/page/tape';
@@ -66,11 +67,13 @@ interface Props {
   onLine: (lineId: string) => void;
   /** look a word up */
   onLookup: (word: string, lineId: string) => void;
+  /** ask the coach about this line */
+  onCoach: (lineId: string) => void;
   onPick: (id: BehindId) => void;
   onOther: () => void;
 }
 
-export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chordLabel, onName, onLine, onLookup, onPick, onOther }: Props) {
+export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chordLabel, onName, onLine, onLookup, onCoach, onPick, onOther }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -242,9 +245,20 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
     return true;
   }, []);
 
-  const go = useRef({ wordings: onLine, ask: askLine, cut });
-  go.current = { wordings: onLine, ask: askLine, cut };
-  const onHold = useCallback((lineId: string) => void lineMenu(lineId, go.current), []);
+  const go = useRef({ wordings: onLine, ask: askLine, coach: onCoach, cut });
+  go.current = { wordings: onLine, ask: askLine, coach: onCoach, cut };
+  // a menu can close the keyboard, so where you were writing is noted before it opens
+  const wrote = useRef({ on: false, until: 0, done: false });
+  const onEditing = useCallback((sectionId: string | null) => {
+    const { done } = wrote.current;
+    wrote.current = { on: sectionId !== null, until: done ? 0 : Date.now() + 1200, done: done && sectionId === null };
+    setEditing(sectionId);
+  }, []);
+  const note = () => (held.at = caret.lineId && (wrote.current.on || Date.now() < wrote.current.until) ? { lineId: caret.lineId, pos: caret.pos } : null);
+  const onHold = useCallback((lineId: string) => {
+    note();
+    void lineMenu(lineId, go.current);
+  }, []);
 
   /** onto the line you were last on; with none, a new part at the end */
   const sing = () => {
@@ -325,6 +339,8 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
   };
 
   const stopTyping = () => {
+    // you said so yourself: nothing to come back to
+    wrote.current = { on: false, until: 0, done: true };
     if (useDeck.getState().mode === 'loop') stopDeck();
     Keyboard.dismiss();
     if (Platform.OS === 'web') (document.activeElement as HTMLElement | null)?.blur();
@@ -443,8 +459,8 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
                   onText={onText}
                   onCaret={onCaret}
                   onWrite={onWrite}
-                  onEditing={setEditing}
-                  onName={onName}
+                  onEditing={onEditing}
+                  onName={(id) => (note(), onName(id))}
                   onLine={onHold}
                   onExpand={(id) => useSong.getState().updateSection(id, { collapsed: false })}
                   onMove={(a, b) => useSong.getState().moveSection(a, b)}

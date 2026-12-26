@@ -6,12 +6,13 @@ import { FONT_FAMILIES, QUIET_ITALIC } from '../../ui/fontFamilies';
 import { Pressable, Rise } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 
-export type BehindId = 'scraps' | 'versions' | 'saved' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old';
+export type BehindId = 'coach' | 'scraps' | 'versions' | 'saved' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old';
 
 /** the few you reach for while writing */
 const MAIN: { id: BehindId; title: string; hint: string }[] = [
   { id: 'takes', title: 'Takes', hint: 'Every recording of this song' },
   { id: 'music', title: 'Chords and melody', hint: 'Play, strum, capo, tuner, band' },
+  { id: 'coach', title: 'Take to coach', hint: 'One note at a time on the whole song' },
   { id: 'words', title: 'Rhymes and meanings', hint: 'For the word you were last on' },
   { id: 'scraps', title: 'Scraps', hint: 'Every line you cut, from any song' },
   { id: 'versions', title: 'Older drafts', hint: 'Look back, bring back a line or all of it' },

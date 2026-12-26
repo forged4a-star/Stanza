@@ -62,7 +62,7 @@ interface At {
 }
 
 /** Everything worth saying, the most useful first. The coach gives one at a time. */
-export function notesFor(sections: SectionWithLines[], heart: Heart): Note[] {
+export function notesFor(sections: SectionWithLines[], heart: Heart, /** you only asked about this line; you didn't say it matters most */ asked = false): Note[] {
   const names = sectionDisplayNames(sections);
   const all: At[] = sections.flatMap((s, i) => {
     const full = s.lines.filter((l) => l.text.trim());
@@ -87,9 +87,9 @@ export function notesFor(sections: SectionWithLines[], heart: Heart): Note[] {
       id: 'once',
       lineId: me.id,
       where: where(me),
-      found: 'You said this line matters most. The song says it once.',
+      found: asked ? 'The song says this line once.' : 'You said this line matters most. The song says it once.',
       feel: 'Someone hearing it for the first time gets one chance at it, and then it’s gone.',
-      ask: 'Let it come back. End another part on it, or give it a part of its own.',
+      ask: asked ? 'Is this one they should remember? If so, let it come back: end another part on it.' : 'Let it come back. End another part on it, or give it a part of its own.',
       see: 'Say it, confirm it, change it',
       drill: 'third-time',
     });
@@ -152,6 +152,32 @@ export function notesFor(sections: SectionWithLines[], heart: Heart): Note[] {
       drill: 'third-time',
     });
   return out;
+}
+
+/** About one line, or one part. For a part: the line in it that comes back most, or that none does. */
+export function spotNotes(sections: SectionWithLines[], spot: { lineId?: string; sectionId?: string }): Note[] {
+  if (spot.lineId) return notesFor(sections, { id: spot.lineId, text: '' }, true);
+  const i = sections.findIndex((s) => s.id === spot.sectionId);
+  const mine = (sections[i]?.lines ?? []).filter((l) => l.text.trim());
+  if (!mine.length) return [];
+  const all = sections.flatMap((s) => s.lines.filter((l) => l.text.trim()).map((l) => ({ words: normLine(l.text), n: repeatsOf(s) })));
+  const times = mine.map((l) => all.reduce((n, x) => n + (x.words === normLine(l.text) ? x.n : 0), 0));
+  const most = Math.max(...times);
+  if (most > 1) return notesFor(sections, { id: mine[times.indexOf(most)].id, text: '' }, true);
+  const name = sectionDisplayNames(sections)[i];
+  const end = mine[mine.length - 1];
+  return [
+    {
+      id: 'once',
+      lineId: end.id,
+      where: `${name}, line ${mine.length}`,
+      found: `No line in ${name} comes back anywhere in the song.`,
+      feel: 'A listener can enjoy it, but there’s nothing here to sing along to the second time.',
+      ask: 'That can be right. If you want them to hold on to something here, pick one line and let it return.',
+      see: 'Say it, confirm it, change it',
+      drill: 'third-time',
+    },
+  ];
 }
 
 export const nextNote = (notes: Note[], seen: string[]): Note | null => notes.find((n) => !seen.includes(n.id)) ?? null;

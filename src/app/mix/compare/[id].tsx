@@ -50,7 +50,7 @@ export default function Compare() {
   const keep = async () => {
     setBusy(true);
     await flushSaves();
-    const kept = await repo.createSnapshot(await getDb(), id, 'Developed');
+    const kept = await repo.createSnapshot(await getDb(), id, mix.taken ? 'With the coach' : 'Developed');
     setBusy(false);
     if (!kept) return toast('Couldn’t save the version. Try again.');
     useMix.getState().put(id, { done: 1 });
@@ -64,10 +64,10 @@ export default function Compare() {
   return (
     <LearnPage title="Side by side" testID="compare-page" home={`/mix/song/${id}`}>
       <Big>{changed ? 'What got clearer?' : 'Nothing has changed yet'}</Big>
-      <Say>{!raw ? 'The raw draft isn’t here any more, so there’s nothing to compare with.' : changed ? 'Did anything true get lost? Tap a line on the left to bring it back.' : 'That’s fine, if the first draft already says it.'}</Say>
+      <Say>{!raw ? 'The older version isn’t here any more, so there’s nothing to compare with.' : changed ? 'Did anything true get lost? Tap a line on the left to bring it back.' : 'That’s fine, if it already says it.'}</Say>
       {raw && (
         <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.lg }}>
-          <View style={{ flex: 1 }}><Name>raw</Name></View>
+          <View style={{ flex: 1 }}><Name>{mix.taken ? 'before' : 'raw'}</Name></View>
           <View style={{ flex: 1 }}><Name>now</Name></View>
         </View>
       )}

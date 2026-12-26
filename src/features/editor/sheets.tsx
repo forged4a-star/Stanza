@@ -100,12 +100,12 @@ export function LineSheet({ lineId, onClose, onLookup }: { lineId: string | null
 
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 
-/** On the quiet page: the five things you reach for, then the rest. Comparing and cards are behind the title. */
+/** On the quiet page: the few things you reach for, then the rest. Comparing and cards are behind the title. */
 async function quietMenu(name: string, sec: SectionWithLines, several: boolean): Promise<string | null> {
   const first = await choose(
     name,
     [
-      { label: 'Rename', value: 'rename' },
+      ...(sec.lines.some((l) => l.text.trim()) ? [{ label: 'Coach this', value: 'coach' }] : []),
       { label: 'Chords', value: 'chords' },
       { label: 'Duplicate', value: 'dup' },
       { label: 'Delete', value: 'delete', danger: true },
@@ -118,6 +118,7 @@ async function quietMenu(name: string, sec: SectionWithLines, several: boolean):
   return choose(
     name,
     [
+      { label: 'Rename', value: 'rename' },
       { label: 'Melody', value: 'melody' },
       { label: sec.feeling ? `Feeling: ${sec.feeling}` : 'Feeling', value: 'feeling' },
       { label: `Played ${times(repeatsOf(sec))}`, value: 'repeats' },
@@ -131,7 +132,7 @@ async function quietMenu(name: string, sec: SectionWithLines, several: boolean):
   );
 }
 
-export async function sectionMenu(sectionId: string, onCompare: (a: number, b: number) => void) {
+export async function sectionMenu(sectionId: string, onCompare: (a: number, b: number) => void, onCoach: () => void) {
   const st = useSong.getState();
   const doc = st.doc!;
   const idx = doc.sections.findIndex((s) => s.id === sectionId);
@@ -146,6 +147,7 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     { label: 'Change type', value: 'kind' },
     { label: 'Rename', value: 'rename' },
     { label: 'Copy the words', value: 'copy' },
+    ...(sec.lines.some((l) => l.text.trim()) ? [{ label: 'Coach this', value: 'coach' }] : []),
     { label: 'Make a lyric card', value: 'card' },
     { label: 'Duplicate', value: 'dup' },
     { label: sec.collapsed ? 'Expand' : 'Collapse', value: 'collapse' },
@@ -155,6 +157,9 @@ export async function sectionMenu(sectionId: string, onCompare: (a: number, b: n
     { label: 'Delete section', value: 'delete', danger: true },
   ]);
   switch (choice) {
+    case 'coach':
+      onCoach();
+      break;
     case 'card':
       router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id, section: sectionId } });
       break;

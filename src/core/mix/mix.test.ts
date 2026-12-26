@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SectionKind, SectionWithLines } from '../model';
 import { SONGCRAFT } from '../studio/songcraft';
 import { cleanStudio, freshStudio, mergeStudio } from '../studio/progress';
-import { heartNow, nextNote, notesFor, wordsChanged } from './coach';
+import { heartNow, nextNote, notesFor, spotNotes, wordsChanged } from './coach';
 import { pairUp } from './compare';
 import { DRILLS, drillById, drillOrder, MIXES } from './lessons';
 import { draftText, promptFor, readBack, withGaps } from './prompt';
@@ -62,12 +62,26 @@ describe('the coach', () => {
   });
 });
 
+describe('one spot', () => {
+  it('about a line it was only asked about, it does not claim you chose it', () => {
+    const n = spotNotes(song(['verse', 'one', HEART]), { lineId: '0-1' })[0];
+    expect([n.id, n.found]).toEqual(['once', 'The song says this line once.']);
+  });
+  it('about a part, it looks at the line that comes back most', () => {
+    const s = song(['verse', 'one', 'two'], ['chorus', 'x', HEART], ['verse', 'three', HEART]);
+    expect(spotNotes(s, { sectionId: 's1' })[0].id).toBe('meaning');
+    expect(spotNotes(s, { sectionId: 's0' })[0].found).toBe('No line in Verse 1 comes back anywhere in the song.');
+    expect(spotNotes(song(['verse', '']), { sectionId: 's0' })).toEqual([]);
+  });
+});
+
 describe('the prompt', () => {
   const s = song(['verse', 'one', HEART], ['chorus', 'two']);
   it('holds the draft, the line, the facts, and the rules', () => {
     const p = promptFor({ sections: s, heart: { id: '0-1', text: HEART }, lesson: { title: 'T', idea: 'I.' }, notes: notesFor(s, { id: '0-1', text: HEART }) });
     for (const x of ['[Verse]\none\n' + HEART, `“${HEART}”`, 'The song says it once', 'One note at a time', 'unless I ask', 'square brackets']) expect(p).toContain(x);
   });
+  it('starts with the spot you asked about', () => expect(promptFor({ sections: s, heart: null, spot: 'x in y', lesson: { title: 'T', idea: 'I.' }, notes: [] })).toContain('Start with this spot: x in y'));
   it('its own format reads back as the same song', () => {
     const back = readBack(draftText(s), s);
     expect(back.map((p) => p.into)).toEqual(['s0', 's1']);
@@ -127,6 +141,8 @@ describe('practice', () => {
     const d = cleanMix(JSON.parse(JSON.stringify({ sessions: { a: s, b: { ...s, t: 3 }, c: { ...s, done: 1 }, d: 4 }, boxes: { x: ['a', 3], y: 1 } })));
     expect(d.sessions.a).toEqual(s);
     expect([openMixes(d, 'song-3-4'), d.boxes]).toEqual([['b', 'a'], { x: ['a', ''] }]);
+    const own = { ...s, prompt: '', taken: 1 };
+    expect(openMixes(cleanMix({ sessions: { a: own, b: { ...own, heart: null } } }), 'song-3-4')).toEqual(['a']);
     expect(cleanMix(null)).toEqual({ sessions: {}, boxes: {} });
   });
   it('what you practiced is kept, and two devices combine', () => {

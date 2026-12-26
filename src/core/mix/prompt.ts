@@ -8,6 +8,8 @@ import type { Heart, Note } from './coach';
 export interface Brief {
   sections: SectionWithLines[];
   heart: Heart | null;
+  /** the one spot you asked about, if you came from there */
+  spot?: string;
   lesson: { title: string; idea: string };
   /** what was measured */
   notes: Note[];
@@ -22,7 +24,7 @@ export const draftText = (sections: SectionWithLines[]): string => {
     .join('\n\n');
 };
 
-export function promptFor({ sections, heart, lesson, notes }: Brief): string {
+export function promptFor({ sections, heart, spot, lesson, notes }: Brief): string {
   return [
     'Be my songwriting coach for the draft below. I write the lines. You help me hear it the way a listener would.',
     `What I’m practicing: ${lesson.title}. ${lesson.idea}`,
@@ -37,7 +39,7 @@ export function promptFor({ sections, heart, lesson, notes }: Brief): string {
 - Don’t write lines for me unless I ask. When I ask, offer the smallest change that works.
 - Be honest. No scores and no empty praise.`,
     `When I say “done”, send me the whole song as it stands, using only words I agreed to. Put each part’s name in square brackets on its own line, like [Verse 1], with no empty lines inside a part and nothing before or after the song.`,
-    'Start with your first note.',
+    spot ? `Start with this spot: ${spot}` : 'Start with your first note.',
   ].join('\n\n');
 }
 

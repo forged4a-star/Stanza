@@ -2,6 +2,9 @@
 import { useMemo, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { spotNotes } from '../../../core/mix/coach';
+import { MIXES } from '../../../core/mix/lessons';
+import { isOpen } from '../../../core/mix/session';
 import { promptFor, readBack } from '../../../core/mix/prompt';
 import { plain } from '../../../core/studio/content';
 import { SONGCRAFT } from '../../../core/studio/songcraft';
@@ -11,6 +14,7 @@ import { Big, Name, Say, Way } from '../../../features/mix/bits';
 import { takeWords } from '../../../features/mix/takeWords';
 import { useMixSong } from '../../../features/mix/useMixSong';
 import { copyToClipboard, readClipboard } from '../../../platform/clipboard';
+import { findLine } from '../../../store/song';
 import { toast } from '../../../ui/Dialogs';
 import { FONT_FAMILIES } from '../../../ui/fontFamilies';
 import { Button, Field, Row } from '../../../ui/kit';
@@ -18,16 +22,22 @@ import { NATIVE } from '../../../ui/motion';
 import { font, space, useTheme } from '../../../ui/theme';
 
 export default function TakeToAi() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, line } = useLocalSearchParams<{ id: string; line?: string }>();
   const t = useTheme();
   const { doc, mix, heart, notes } = useMixSong(id);
   const [all, setAll] = useState(false);
   const [back, setBack] = useState('');
   const [busy, setBusy] = useState(false);
-  const L = SONGCRAFT.find((l) => l.id === mix?.lesson);
-  const prompt = useMemo(() => (doc && L ? promptFor({ sections: doc.sections, heart, notes, lesson: { title: L.t, idea: plain(L.sum) } }) : ''), [doc, L, heart, notes]);
+  const L = SONGCRAFT.find((l) => l.id === (mix?.lesson || MIXES[0].lesson));
+  const home = isOpen(mix) ? `/mix/song/${id}` : `/song/${id}`;
+  const prompt = useMemo(() => {
+    if (!doc || !L) return '';
+    const at = line ? findLine(doc, line) : null;
+    const asked = at?.line.text.trim() ? { spot: `“${at.line.text.trim()}” in ${sectionDisplayNames(doc.sections)[at.s]}`, notes: spotNotes(doc.sections, { lineId: at.line.id }) } : { notes };
+    return promptFor({ sections: doc.sections, heart: isOpen(mix) ? heart : null, lesson: { title: L.t, idea: plain(L.sum) }, ...asked });
+  }, [doc, L, heart, notes, line, mix]);
   const parts = useMemo(() => (doc && back.trim() ? readBack(back, doc.sections) : []), [doc, back]);
-  if (!doc || !L) return <LearnPage title="Your AI app" testID="ai-page" home={`/mix/song/${id}`}>{null}</LearnPage>;
+  if (!doc || !L) return <LearnPage title="Your AI app" testID="ai-page" home={home}>{null}</LearnPage>;
 
   const names = sectionDisplayNames(doc.sections);
   const untouched = names.filter((_, i) => doc.sections[i].lines.some((l) => l.text.trim()) && !parts.some((p) => p.into === doc.sections[i].id));
@@ -46,7 +56,7 @@ export default function TakeToAi() {
       const locked = await takeWords(parts);
       setBack('');
       toast(locked.length ? `Saved, but ${locked.join(' and ')} has a locked line and stayed as it was.` : 'Saved. How it was is in Older drafts.');
-      router.dismissTo(`/mix/song/${id}` as never);
+      router.dismissTo(home as never);
     } catch {
       toast('Couldn’t keep a copy first, so nothing was changed.');
     } finally {
@@ -55,7 +65,7 @@ export default function TakeToAi() {
   };
 
   return (
-    <LearnPage title="Your AI app" testID="ai-page" home={`/mix/song/${id}`}>
+    <LearnPage title="Your AI app" testID="ai-page" home={home}>
       <Big>Take it with you</Big>
       <Say>Copy this into Claude, ChatGPT, Gemini or any other. It asks for one note at a time, and it won’t write lines unless you ask.</Say>
       <Row style={{ flexWrap: 'wrap' }}>

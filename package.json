@@ -1,6 +1,6 @@
 {
   "name": "stanza",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "main": "index.ts",
   "dependencies": {
     "@bacons/apple-targets": "^5.0.0",

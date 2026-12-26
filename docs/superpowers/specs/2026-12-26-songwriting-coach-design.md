@@ -52,3 +52,9 @@ Lesson ids stay, so progress stays. New progress fields are added beside the old
 - **Paste back** matches parts by name and number, marks new lines, leaves parts that weren't pasted, keeps sung lines without words, and saves a version first.
 - **Compare** matches lines by their words, so a retyped line counts as the same.
 - Kept in the settings table under `mix`. Unfinished Mixes and drill words stay on the device; songs, versions and practice history move as they already do.
+
+## Step 2 as built (2.9.0)
+- **Coach this:** hold a line, or tap a part's name. One note in a sheet over the page; the fix is written on the page. For a part it looks at the line in it that comes back most. It doesn't say you chose the line, only what the song does with it. "More help" holds the AI prompt (which starts with that spot), the passage and the drill.
+- **Closing** returns to the word you were writing, if you were writing (`features/page/held.ts` notes it before the first menu closes the keyboard).
+- **Take to coach:** behind the title. The same session page as Mix, without something to write about. "Before the coach" and "With the coach" are kept as versions of the same song. Nothing shows on the page until you choose a line, and "Stop here" ends it.
+- The part menu stays at five choices: Rename moved under More.

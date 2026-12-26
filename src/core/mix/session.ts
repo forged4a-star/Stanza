@@ -11,6 +11,8 @@ export interface MixSession {
   /** notes you have answered or chosen to leave */
   seen: string[];
   t: number;
+  /** a song you already had, brought to the coach */
+  taken?: 1;
   done?: 1;
 }
 export interface MixData {
@@ -36,6 +38,7 @@ export function cleanMix(raw: unknown): MixData {
       raw: typeof x.raw === 'string' ? x.raw : null,
       seen: texts(x.seen),
       t: typeof x.t === 'number' ? x.t : 0,
+      ...(x.taken ? { taken: 1 as const } : {}),
       ...(x.done ? { done: 1 as const } : {}),
     };
   }
@@ -43,9 +46,12 @@ export function cleanMix(raw: unknown): MixData {
   return out;
 }
 
+/** Under way: a song brought to the coach only counts once you chose its line. */
+export const isOpen = (s: MixSession | undefined): s is MixSession => !!s && !s.done && !(s.taken && !s.heart);
+
 /** Unfinished ones, the newest first. */
 export const openMixes = (d: MixData, lesson: string): string[] =>
   Object.entries(d.sessions)
-    .filter(([, s]) => s.lesson === lesson && !s.done)
+    .filter(([, s]) => s.lesson === lesson && isOpen(s))
     .sort((a, b) => b[1].t - a[1].t)
     .map(([id]) => id);

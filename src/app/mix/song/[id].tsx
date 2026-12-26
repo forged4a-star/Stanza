@@ -1,5 +1,5 @@
 /** The coach: first which line matters, then one spot at a time. You write the lines. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { drillById } from '../../../core/mix/lessons';
@@ -9,10 +9,9 @@ import { getDb } from '../../../db/client';
 import * as repo from '../../../db/repo';
 import { LearnPage } from '../../../features/learn/parts';
 import { Big, Lyric, Name, Say, Way } from '../../../features/mix/bits';
-import { toSong, useMixSong } from '../../../features/mix/useMixSong';
+import { toSong, useMixSong, usePointed } from '../../../features/mix/useMixSong';
 import { useMix } from '../../../store/mix';
 import { flushSaves, useSong } from '../../../store/song';
-import { useStudio } from '../../../store/studio';
 import { toast } from '../../../ui/Dialogs';
 import { FONT_FAMILIES } from '../../../ui/fontFamilies';
 import { Button } from '../../../ui/kit';
@@ -26,11 +25,7 @@ export default function Coach() {
   const [choosing, setChoosing] = useState(false);
   const [more, setMore] = useState(false);
   const drill = note && drillById(note.drill);
-  // what the coach points at comes back in Practice
-  const point = drill?.id;
-  useEffect(() => {
-    if (point && !useStudio.getState().s.prac[point]?.hard) useStudio.getState().edit((s) => void (s.prac[point] = { n: s.prac[point]?.n ?? 0, t: Date.now(), hard: 1 }));
-  }, [point]);
+  usePointed(drill?.id);
 
   const home = `/song/${id}`;
   if (!doc) return <LearnPage title="Coach" testID="coach-mix" home={home}>{null}</LearnPage>;
@@ -56,7 +51,7 @@ export default function Coach() {
       let raw = mix.raw;
       if (!raw) {
         await flushSaves();
-        raw = (await repo.createSnapshot(await getDb(), id, 'Raw draft'))?.id ?? null;
+        raw = (await repo.createSnapshot(await getDb(), id, mix.taken ? 'Before the coach' : 'Raw draft'))?.id ?? null;
         if (!raw) return toast('Couldn’t keep a copy of your draft. Try again.');
       }
       useMix.getState().put(id, { heart: { id: line.id, text: line.text.trim() }, raw, seen: [] });
@@ -110,7 +105,7 @@ export default function Coach() {
           <Say>I can count what comes back and what changes. I can’t tell you if it’s moving. Sing it to someone once, then ask which line they remember.</Say>
           <Lyric testID="note-line">{heart.text}</Lyric>
           <Say>If it’s that one, it’s working.</Say>
-          <Button kind="primary" title="Compare with my raw draft" onPress={() => router.push(`/mix/compare/${id}` as never)} style={{ minHeight: 56 }} testID="coach-compare" />
+          <Button kind="primary" title="Compare with how it was" onPress={() => router.push(`/mix/compare/${id}` as never)} style={{ minHeight: 56 }} testID="coach-compare" />
         </View>
       )}
       <View style={{ marginTop: space.lg }}>
@@ -119,6 +114,7 @@ export default function Coach() {
         {!more && <Way onPress={() => setMore(true)} testID="coach-more">Something else</Way>}
         {more && note && <Way onPress={() => router.push(`/learn/lesson/${mix.lesson}?at=${encodeURIComponent(note.see)}` as never)} testID="coach-read">Read why: {note.see.toLowerCase()}</Way>}
         {more && drill && <Way onPress={() => router.push(`/learn/practice/${drill.id}` as never)} testID="coach-drill">Practice this: {drill.title.toLowerCase()}</Way>}
+        {more && <Way onPress={() => (useMix.getState().put(id, { done: 1 }), toSong(id))} testID="coach-leave">Stop here and leave the song as it is</Way>}
         {more && <Way onPress={() => setChoosing(true)} testID="coach-heart">Another line matters more</Way>}
       </View>
     </LearnPage>

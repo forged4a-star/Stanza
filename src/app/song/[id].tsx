@@ -43,6 +43,8 @@ import { MoreButton, MoreSheet, useSlot } from '../../ui/modules';
 import { SheetInline } from '../../ui/BottomSheet';
 import { TakesSheet } from '../../features/takes/TakesSheet';
 import { BackToDraft, DRAFT, DraftView, type DraftTool } from '../../features/draft/DraftView';
+import { CoachSheet, type Spot } from '../../features/mix/CoachSheet';
+import { takeToCoach } from '../../features/mix/useMixSong';
 import { MixStep } from '../../features/mix/MixStep';
 import { SongPageView } from '../../features/page/SongPageView';
 import type { BehindId } from '../../features/page/Behind';
@@ -68,6 +70,7 @@ export default function SongPage() {
   const recordingsCount = useSong((s) => s.recordings.length);
   const settings = useSettings();
   const capturePhase = useCapturePhase();
+  const [coached, setCoached] = useState<Spot | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   // the quiet page; if everything could not be copied first, the older screen opens instead
   const wantQuiet = settings.writingPage === 'new';
@@ -216,7 +219,7 @@ export default function SongPage() {
     startCapture({ songId: d.song.id, sectionId, label: sectionDisplayNames(d.sections)[i] });
   }, []);
 
-  const onSectionMenu = useCallback((sectionId: string) => void sectionMenu(sectionId, (a, b) => setCompare([a, b])), []);
+  const onSectionMenu = useCallback((sectionId: string) => void sectionMenu(sectionId, (a, b) => setCompare([a, b]), () => setCoached({ sectionId })), []);
 
   const addSection = async () => {
     const d = useSong.getState().doc!;
@@ -265,6 +268,9 @@ export default function SongPage() {
 
   const onBehind = (x: BehindId) => {
     switch (x) {
+      case 'coach':
+        if (!useSong.getState().doc!.sections.some((s) => s.lines.some((l) => l.text.trim()))) return toast('Write a few words first. Then there’s something to coach.');
+        return takeToCoach(id!);
       case 'scraps':
         return router.push('/scrapyard');
       case 'versions':
@@ -376,6 +382,7 @@ export default function SongPage() {
           onLookup={(word, lineId) => setWordTarget({ word, lineId })}
           onName={onSectionMenu}
           onLine={setLineMenu}
+          onCoach={(lineId) => setCoached({ lineId })}
           onPick={onBehind}
           onOther={addSection}
         />
@@ -512,6 +519,7 @@ export default function SongPage() {
       <ArrangeSheet visible={sheet === 'arrange'} onClose={() => setSheet(null)} />
       <InboxSheet visible={sheet === 'inbox'} onClose={() => setSheet(null)} />
       <LineSheet lineId={lineMenu} onClose={() => setLineMenu(null)} onLookup={(w) => setWordTarget({ word: w, lineId: lineMenu })} />
+      <CoachSheet spot={coached} onClose={() => setCoached(null)} />
       <CompareSheet pair={compare} onClose={() => setCompare(null)} />
       <SoundSheet visible={sheet === 'sound'} onClose={() => setSheet(null)} analysis={analysis} />
       <WordSheet target={wordTarget} onClose={() => setWordTarget(null)} />

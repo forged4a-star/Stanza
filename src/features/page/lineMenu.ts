@@ -6,7 +6,7 @@ import { choose } from '../../ui/Dialogs';
 
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
 
-export async function lineMenu(lineId: string, go: { wordings: (lineId: string) => void; ask: (lineId: string) => void; cut: (lineId: string) => void }): Promise<void> {
+export async function lineMenu(lineId: string, go: { wordings: (lineId: string) => void; ask: (lineId: string) => void; coach: (lineId: string) => void; cut: (lineId: string) => void }): Promise<void> {
   const { doc, recordings, clips } = useSong.getState();
   const at = doc && findLine(doc, lineId);
   if (!doc || !at) return;
@@ -21,6 +21,7 @@ export async function lineMenu(lineId: string, go: { wordings: (lineId: string) 
       ...(line.text.trim() || line.alts.length ? [{ label: line.alts.length ? `Other wordings (${line.alts.length})` : 'Try another wording', value: 'alts' }] : []),
       ...(takes.length ? [{ label: 'Takes', value: 'takes' }] : []),
       ...(last ? [{ label: `Rhymes for “${last}”`, value: 'words' }] : []),
+      ...(line.text.trim() ? [{ label: 'Coach this', value: 'coach' }] : []),
       { label: line.locked ? 'Unlock' : 'Lock', value: 'lock' },
       ...(line.locked ? [] : [{ label: 'Cut to scraps', value: 'cut' }]),
     ],
@@ -30,6 +31,7 @@ export async function lineMenu(lineId: string, go: { wordings: (lineId: string) 
   const st = useSong.getState();
   if (v === 'alts') go.wordings(lineId);
   if (v === 'words') go.ask(lineId);
+  if (v === 'coach') go.coach(lineId);
   if (v === 'lock') st.toggleLock(lineId);
   if (v === 'cut') go.cut(lineId);
   if (v === 'takes') {
