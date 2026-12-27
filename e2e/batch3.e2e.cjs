@@ -161,7 +161,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
 
     // the lyric card check lives in cards.e2e.cjs now (Card Studio)
 
-    await check('writing stats and the ring on the song list', async () => {
+    await check('writing stats, and no ring on the song list', async () => {
       await page.waitForTimeout(4600); // stats are written to the device a few seconds after the last edit
       await page.goto(BASE + '/progress');
       await id('writing-stats').waitFor({ timeout: 30000 });
@@ -172,8 +172,9 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       assert.match(await id('stat-streak').innerText(), /day|streak/);
       await page.goto(BASE + '/library');
       await id('new-song').waitFor({ timeout: 30000 });
-      // the list loads a moment after the screen appears
-      await page.getByLabel(/of 5 parts done/).first().waitFor({ timeout: 10000 });
+      // songs are not measured in the list
+      await page.locator('[data-testid^="song-"]').first().waitFor({ timeout: 10000 });
+      assert.equal(await page.getByLabel(/parts done/).count(), 0);
     });
 
     assert.deepEqual(errors.filter((e) => !/favicon|DevTools|Download the React/i.test(e)), []);

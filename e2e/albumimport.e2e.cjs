@@ -73,12 +73,13 @@ quiet now`;
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });
-      await id('quick-import').waitFor({ timeout: 10000 });
+      await id('world-menu').waitFor({ timeout: 10000 });
       libraryUrl = `${BASE}/library`;
     });
 
     await check('a single song still goes to Sort into sections', async () => {
-      await id('quick-import').click();
+      await id('world-menu').click();
+      await id('choice-import').click();
       await id('import-sheet').waitFor({ timeout: 10000 });
       await page.waitForTimeout(400);
       await id('import-text').fill('[Verse]\nla la\n\n[Chorus]\noh oh');

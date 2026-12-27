@@ -134,7 +134,7 @@ export function DialogHost() {
               {req.kind === 'choose' ? (
                 <ScrollView style={styles.options} showsVerticalScrollIndicator={false}>
                   {req.options.map((o) => (
-                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, quiet && styles.roomy, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button">
+                    <Pressable key={o.value} onPress={() => close(o.value)} style={({ pressed }) => [styles.choice, quiet && styles.roomy, { borderRadius: t.r.md }, pressed && { backgroundColor: t.surface2 }]} accessibilityRole="button" testID={`choice-${o.value}`}>
                       <Text style={quiet ? [displayText(t, 21), { fontFamily: FONT_FAMILIES.display.regular, color: o.danger ? t.danger : t.text }] : { color: o.danger ? t.danger : t.text, fontSize: font.body + 1, fontWeight: '600' }}>{o.label}</Text>
                     </Pressable>
                   ))}

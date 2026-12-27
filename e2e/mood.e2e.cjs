@@ -107,7 +107,8 @@ const WORLDS = ['tide', 'rain', 'moss', 'ember', 'plum', 'aurora', 'violet', 'co
       const song = p.page.url();
       for (const w of WORLDS) {
         await p.page.goto(BASE + '/world/open-world');
-        await p.id('world-paint').click({ timeout: 30000 });
+        await p.id('world-menu').click({ timeout: 30000 });
+      await p.id('choice-paint').click();
         await p.id(`bg-${w}`).click();
         await p.wait(300);
         await p.page.goto(song);

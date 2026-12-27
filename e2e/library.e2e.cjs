@@ -38,13 +38,13 @@ const shots = process.argv[2] || null;
   };
 
   try {
-    await check('new songs from the world page; Continue reopens the last one', async () => {
+    await check('new songs from the world page; the last one is first in the list', async () => {
       await home();
       await newSong('Zebra Song', 'stripes in the moonlight');
       await newSong('apple song', 'falling from the tree');
       await newSong('Home Song', 'the porch light is on');
-      await page.getByTestId('block-continue').filter({ hasText: 'Home Song' }).waitFor();
-      await id('continue-open').click();
+      await page.getByTestId('recent-0').filter({ hasText: 'Home Song' }).waitFor();
+      await id('recent-0-open').click();
       await id('lyric-page').waitFor();
       assert.equal(await id('song-title').inputValue(), 'Home Song');
     });
@@ -91,10 +91,12 @@ const shots = process.argv[2] || null;
       await id('board-col-idea').waitFor();
     });
 
-    await check('status counts on a world open its songs filtered to that status', async () => {
+    await check('the song list filters by status', async () => {
       await home();
-      await id('status-draft').click();
+      await id('world-menu').click();
+      await id('choice-all').click();
       await id('library-search').waitFor();
+      await page.getByTestId('library-status').getByText('Draft', { exact: true }).click();
       await id('lib-view-list').click();
       await page.waitForTimeout(400);
       const titles = await page.locator('[data-testid^="song-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')).filter((x) => !/song-(sheet|title)/.test(x)));

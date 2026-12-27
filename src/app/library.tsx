@@ -248,7 +248,6 @@ export default function Library() {
           </Text>
           <Text style={{ color: t.textDim, fontSize: font.small }} testID="library-count">
             {songs.length} {songs.length === 1 ? 'song' : 'songs'}
-            {!trash && songs.length > 0 ? ` · ${songs.filter((x) => x.status === 'finished').length} finished` : ''}
           </Text>
         </View>
         <IconButton icon="color-palette-outline" label="Look and feel" onPress={() => router.push('/appearance')} testID="open-appearance-lib" />

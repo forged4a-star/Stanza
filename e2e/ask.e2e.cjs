@@ -34,7 +34,8 @@ const shots = process.argv[2] || null;
   };
   const drafts = async () => {
     await id('page-more').click();
-    await id('behind-versions').click();
+    await id('behind-rest').click();
+      await id('behind-versions').click();
     await id('draft-page').waitFor();
   };
 

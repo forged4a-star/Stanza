@@ -417,6 +417,27 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX tape_song ON tape(song_id);
   CREATE TABLE take_levels (recording_id TEXT PRIMARY KEY NOT NULL, levels TEXT NOT NULL);
   `,
+  // 16: albums: songs of one world in a set order. Only new tables. A song is in one album at most (song_id is the key).
+  // Deleting is soft, so it can be undone and travels in a sync file; the songs themselves are never touched.
+  `
+  CREATE TABLE albums (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL DEFAULT 'open-world',
+    name TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0,
+    folded INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX albums_world ON albums(world_id, sort);
+  CREATE TABLE album_songs (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    album_id TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX album_songs_album ON album_songs(album_id, sort);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

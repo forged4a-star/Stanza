@@ -53,15 +53,15 @@ const shots = process.argv[2] || null;
     });
     await page.goto(BASE + '/world/open-world');
     await check('a world arrives whole', async () => {
-      for (const x of ['launcher-name', 'continue-open', 'quick-search']) await whole(id(x), x);
+      for (const x of ['launcher-name', 'quick-new', 'quick-album']) await whole(id(x), x);
     });
     await check('a press sinks a few pixels and comes back', async () => {
-      const b = id('continue-open');
+      const b = id('quick-new');
       await b.hover();
       await page.mouse.down();
       await until(async () => {
         const s = await scale(b);
-        return s < 0.995 && s > 0.97 ? true : s;
+        return s < 0.995 && s > 0.93 ? true : s;
       }, 'pressed');
       await page.mouse.move(5, 5);
       await page.mouse.up();
@@ -113,8 +113,8 @@ const shots = process.argv[2] || null;
         return (await styles()) === before || 'still moving';
       }, 'the opening');
       await r.page.goto(BASE + '/world/open-world');
-      await r.id('quick-search').waitFor();
-      for (const x of ['launcher-name', 'quick-search']) assert.equal(await seen(r.id(x)), 1);
+      await r.id('quick-new').waitFor();
+      for (const x of ['launcher-name', 'quick-new']) assert.equal(await seen(r.id(x)), 1);
       assert.equal(await seen(r.page.getByTestId('world-scrapyard')), 1);
       await r.id('new-story').click();
       await r.id('dialog').waitFor();

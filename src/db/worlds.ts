@@ -135,7 +135,7 @@ export async function touchWorld(d: SqlDriver, id: string, at = Date.now()): Pro
 export async function deleteWorld(db: Db, id: string): Promise<boolean> {
   if (id === OPEN_WORLD || !(await getWorld(db, id))) return false;
   await db.tx(async (d) => {
-    for (const t of ['songs', 'ideas', 'setlists', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id = ?`, [OPEN_WORLD, id]);
+    for (const t of ['songs', 'ideas', 'setlists', 'albums', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id = ?`, [OPEN_WORLD, id]);
     await d.run(`DELETE FROM world_entities WHERE world_id = ?`, [id]);
     await d.run(`DELETE FROM worlds WHERE id = ?`, [id]);
   });
@@ -191,6 +191,14 @@ export async function reorderEntities(d: SqlDriver, ids: string[]): Promise<void
   for (let i = 0; i < ids.length; i++) await d.run(`UPDATE world_entities SET sort = ? WHERE id = ?`, [i, ids[i]]);
 }
 
+/** Takes a song out of the album it is in, if any. */
+export async function leaveAlbum(d: SqlDriver, songId: string): Promise<void> {
+  const was = await d.first<Row>(`SELECT album_id FROM album_songs WHERE song_id = ?`, [songId]);
+  if (!was) return;
+  await d.run(`DELETE FROM album_songs WHERE song_id = ?`, [songId]);
+  await d.run(`UPDATE albums SET updated_at = ? WHERE id = ?`, [Date.now(), was.album_id]);
+}
+
 // ------------------------------------------------------------------ moving between worlds
 
 const TABLE: Record<ItemType, string> = { song: 'songs', idea: 'ideas', setlist: 'setlists' };
@@ -200,6 +208,7 @@ export async function moveToWorld(db: Db, type: ItemType, id: string, worldId: s
   if (!(await getWorld(db, worldId))) return false;
   await db.tx(async (d) => {
     await d.run(`UPDATE ${TABLE[type]} SET world_id = ? WHERE id = ?`, [worldId, id]);
+    if (type === 'song') await leaveAlbum(d, id);
     // a move counts as a change, so a sync file carries it to your other devices
     if (type !== 'idea') await d.run(`UPDATE ${TABLE[type]} SET updated_at = ? WHERE id = ?`, [Date.now(), id]);
     for (const eid of opts.entityIds ?? []) {

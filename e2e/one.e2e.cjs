@@ -38,7 +38,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
       soap = page.url().split('/world/')[1];
     });
     await check('painting a world changes it and no other world', async () => {
-      await id('world-paint').click();
+      await id('world-menu').click();
+      await id('choice-paint').click();
       await id('bg-cobalt').click();
       await closeSheet();
       assert.equal(await back('backdrop'), 'rgb(10, 26, 74)');
@@ -64,7 +65,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
     });
     await check('your own colour is used exactly, and a photo can be the background', async () => {
       await page.goto(`${BASE}/world/${soap}`);
-      await id('world-paint').click();
+      await id('world-menu').click();
+      await id('choice-paint').click();
       await page.getByRole('tab', { name: 'Your colours' }).click();
       await id('bg-top-hex').fill('#7a2e12');
       await id('bg-top-hex').press('Enter');

@@ -44,6 +44,7 @@ import { SheetInline } from '../../ui/BottomSheet';
 import { TakesSheet } from '../../features/takes/TakesSheet';
 import { BackToDraft, DRAFT, DraftView, type DraftTool } from '../../features/draft/DraftView';
 import { CoachSheet, type Spot } from '../../features/mix/CoachSheet';
+import { copySongLyrics, pickAlbumFor } from '../../features/albums/actions';
 import { takeToCoach } from '../../features/mix/useMixSong';
 import { MixStep } from '../../features/mix/MixStep';
 import { SongPageView } from '../../features/page/SongPageView';
@@ -271,6 +272,10 @@ export default function SongPage() {
       case 'coach':
         if (!useSong.getState().doc!.sections.some((s) => s.lines.some((l) => l.text.trim()))) return toast('Write a few words first. Then there’s something to coach.');
         return takeToCoach(id!);
+      case 'copy':
+        return void copySongLyrics(id!);
+      case 'album':
+        return void pickAlbumFor(id!, useSong.getState().doc!.song.title);
       case 'scraps':
         return router.push('/scrapyard');
       case 'versions':

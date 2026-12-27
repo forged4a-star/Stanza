@@ -4,16 +4,19 @@ import { Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { countsLabel } from '../../../core/worlds/format';
+import { startCapture } from '../../../features/capture/capture';
+import { newAlbum } from '../../../features/albums/actions';
+import { SongsPart } from '../../../features/albums/SongsPart';
 import { getDb } from '../../../db/client';
 import { deleteWorld, listWorlds, OPEN_WORLD, touchWorld, updateWorld, type WorldSummary } from '../../../db/worlds';
-import { ContinueBlock, GoalsBlock, IdeaBlock, InboxBlock, MadeBlock, PinnedBlock, QuickBlock, RecentBlock, SetsBlock, StatusBlock } from '../../../features/home/blocks';
+import { GoalsBlock, IdeaBlock, InboxBlock, MadeBlock, newSongFromHome, SetsBlock } from '../../../features/home/blocks';
 import { useHomeData } from '../../../features/home/useHomeData';
 import { Big } from '../../../features/worlds/Big';
 import { Painter } from '../../../features/worlds/Painter';
 import { ComicShelf, Part, StoryShelf, Tile } from '../../../features/worlds/Shelves';
 import { WorldEditor } from '../../../features/worlds/WorldEditor';
 import { useSettings } from '../../../store/settings';
-import { confirm } from '../../../ui/Dialogs';
+import { choose, confirm } from '../../../ui/Dialogs';
 import { Button, Empty, IconButton, Row, pageStyle } from '../../../ui/kit';
 import { wash } from '../../../ui/Backdrop';
 import { NATIVE, Rise, ScrollY, useValue } from '../../../ui/motion';
@@ -30,6 +33,8 @@ export default function WorldPage() {
   const [world, setWorld] = useState<WorldSummary | null | undefined>(undefined);
   const [editing, setEditing] = useState(false);
   const [painting, setPainting] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
+  const oldPage = useSettings((s) => s.writingPage === 'old');
   // the song list and new songs follow the world in use, so it has to be set before they load
   if (useSettings.getState().world !== id && id && world) useSettings.setState({ world: id });
   const { data, reload } = useHomeData();
@@ -56,8 +61,31 @@ export default function WorldPage() {
     );
   if (!world) return <View style={pageStyle(t)} />;
 
-  // the first view is the welcome: the name low on its wallpaper, and the way back into your song under it
-  const welcome = Math.max(220, Math.min(height * 0.5, 460));
+  const startAlbum = async () => {
+    const made = await newAlbum(id);
+    if (!made) return;
+    reload();
+    setAdding(made);
+  };
+  /** what you need now and then */
+  const menu = async () => {
+    const pick = await choose(world.name, [
+      { label: 'All songs, folders and Trash', value: 'all' },
+      { label: 'Import songs', value: 'import' },
+      // the quiet page is already a blank page, so a draft is only different on the older screen
+      ...(oldPage ? [{ label: 'New draft', value: 'draft' }] : []),
+      { label: 'Change the background', value: 'paint' },
+      { label: 'Edit name and description', value: 'edit' },
+    ]);
+    if (pick === 'all') router.push('/library');
+    if (pick === 'import') router.push({ pathname: '/library', params: { import: '1' } });
+    if (pick === 'draft') void newSongFromHome({ draft: true });
+    if (pick === 'paint') setPainting(true);
+    if (pick === 'edit') setEditing(true);
+  };
+
+  // the name on its wallpaper, then straight to the songs
+  const welcome = insets.top + TAP + 116;
   const fade = (from: number, to: number) => scroll.interpolate({ inputRange: [from, to], outputRange: [0, 1], extrapolate: 'clamp' });
   return (
     <View style={pageStyle(t)} testID="launcher-page">
@@ -72,30 +100,27 @@ export default function WorldPage() {
           keyboardShouldPersistTaps="handled"
           testID="world-scroll"
         >
-          <View style={{ minHeight: welcome, paddingTop: insets.top + TAP + space.xl, justifyContent: 'flex-end', gap: space.xs, marginBottom: space.xl }}>
+          <View style={{ minHeight: welcome, paddingTop: insets.top + TAP + space.lg, justifyContent: 'flex-end', gap: space.xs, marginBottom: space.lg }}>
             {/* it travels up from where it stood on the opening */}
-            <Rise from={Math.round(height * 0.3)} slow>
-              <Big testID="launcher-name">{world.name}</Big>
+            <Rise from={Math.round(height * 0.12)} slow>
+              <Big max={48} testID="launcher-name">{world.name}</Big>
             </Rise>
             <Rise i={2}>
-              <Text style={{ color: t.textDim, fontSize: font.body + 1 }}>{countsLabel(world)}</Text>
-              {!!world.notes && world.kind !== 'open' && <Text style={{ color: t.text, fontSize: font.body, lineHeight: 23, marginTop: space.sm }}>{world.notes}</Text>}
+              <Text style={{ color: t.textDim, fontSize: font.body + 1 }}>{data.loaded ? [n(data.songs.length, 'song'), data.albums.length && n(data.albums.length, 'album')].filter(Boolean).join(' · ') : ' '}</Text>
             </Rise>
           </View>
 
           {data.loaded && (
             <View testID="home">
               <Rise i={3} from={22}>
-                <ContinueBlock data={data} />
+                <Row style={{ gap: space.sm, marginBottom: space.xl }}>
+                  <Button kind="primary" icon="add" title="Song" onPress={() => void newSongFromHome()} style={{ flex: 1, paddingHorizontal: space.sm }} testID="quick-new" />
+                  <Button icon="mic-outline" title="Record" onPress={() => startCapture({ songId: null, label: 'Idea' })} style={{ flex: 1, paddingHorizontal: space.sm }} testID="quick-record" />
+                  <Button icon="albums-outline" title="Album" onPress={() => void startAlbum()} style={{ flex: 1, paddingHorizontal: space.sm }} testID="quick-album" />
+                </Row>
               </Rise>
               <Rise i={4} from={22}>
-                <QuickBlock />
-              </Rise>
-              <Rise i={5} from={22}>
-                {data.songs.length > 0 && <StatusBlock data={data} />}
-                {data.songs.some((s) => s.pinned) && <PinnedBlock data={data} />}
-                {data.songs.length > 1 && <RecentBlock data={data} />}
-                {data.goals.length > 0 && <GoalsBlock data={data} />}
+                <SongsPart songs={data.songs} albums={data.albums} adding={adding} onAdding={setAdding} reload={reload} />
               </Rise>
             </View>
           )}
@@ -112,6 +137,7 @@ export default function WorldPage() {
             <IdeaBlock />
             <InboxBlock data={data} />
             <SetsBlock data={data} />
+            {data.goals.length > 0 && <GoalsBlock data={data} />}
             {data.made.length > 0 && <MadeBlock data={data} />}
           </Part>
         )}
@@ -125,7 +151,7 @@ export default function WorldPage() {
 
       {/* the bar: clear over the wallpaper, solid with the name in it once the big one has gone by */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top + space.xs, paddingHorizontal: space.sm }} pointerEvents="box-none">
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.page.from, opacity: fade(welcome - 90, welcome - 40) }]} />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.page.from, opacity: fade(12, 44) }]} />
         <Row style={{ gap: 0, minHeight: TAP + space.xs }}>
           <IconButton icon="arrow-back" label="All worlds" onPress={() => (router.canGoBack() ? router.back() : router.replace('/worlds'))} testID="switch-world" />
           <Animated.View pointerEvents="none" style={{ flex: 1, opacity: fade(welcome - 60, welcome - 10), transform: [{ translateY: scroll.interpolate({ inputRange: [welcome - 60, welcome - 10], outputRange: [10, 0], extrapolate: 'clamp' }) }] }} aria-hidden>
@@ -134,8 +160,7 @@ export default function WorldPage() {
             </Text>
           </Animated.View>
           <IconButton icon="search" label="Search this world" onPress={() => router.push(`/world/${id}/search`)} testID="world-search" />
-          <IconButton icon="color-fill-outline" label="Paint this world" onPress={() => setPainting(true)} testID="world-paint" />
-          <IconButton icon="create-outline" label="Edit world" onPress={() => setEditing(true)} testID="world-edit" />
+          <IconButton icon="ellipsis-horizontal" label="More for this world" onPress={() => void menu()} testID="world-menu" />
         </Row>
       </View>
 
