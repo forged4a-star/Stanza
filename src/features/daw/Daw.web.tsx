@@ -3,7 +3,7 @@
  * elements rather than the app's phone components, because it lives on
  * dragging, scrolling two ways and a keyboard.
  */
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { zipSync } from 'fflate';
 import { writeAudio } from '../../audio/storage';
@@ -48,13 +48,15 @@ function Shell({ children }: { children: ReactNode }) {
 export function StudioHome() {
   const [list, setList] = useState<{ id: string; title: string; at: number; open: boolean; takes: number }[] | null>(null);
   const [find, setFind] = useState('');
-  useEffect(() => {
+  const load = useCallback(() => {
     void (async () => {
       const db = await getDb();
       const [songs, times] = [await repo.listSongs(db), await repo.studioTimes(db)];
       setList(songs.map((s) => ({ id: s.id, title: s.title || s.preview || 'Untitled', at: Math.max(s.updatedAt, times.get(s.id) ?? 0), open: times.has(s.id), takes: s.progress.takes })).sort((a, b) => Number(b.open) - Number(a.open) || b.at - a.at));
     })();
   }, []);
+  // again each time you come back to it
+  useFocusEffect(load);
   const open = (id: string) => router.push(`/studio/${id}` as never);
   const make = async () => {
     const title = await askText('Name the song', '', { ok: 'Start', placeholder: 'You can change it later' });
@@ -148,7 +150,7 @@ export function Studio({ id }: { id: string }) {
         const v = Math.max(playing ? Math.sqrt(Math.min(1, E.loudness(m.dataset.meter || null))) : 0, was * 0.88);
         if (Math.abs(v - was) < 0.001 && v < 0.001) return;
         m.dataset.v = String(v);
-        m.style.transform = `scaleX(${v})`;
+        m.style.clipPath = `inset(0 ${(1 - v) * 100}% 0 0)`;
       });
       const part = p.markers.find((m) => at >= m.at && at < m.at + m.len)?.sectionId ?? null;
       if (part !== shown) setNow((shown = part));
@@ -162,7 +164,7 @@ export function Studio({ id }: { id: string }) {
       <Shell>
         <div className="home">
           <h1>That song isn’t here</h1>
-          <button onClick={() => router.replace('/studio' as never)}>All songs</button>
+          <button onClick={() => router.dismissTo('/studio' as never)}>All songs</button>
         </div>
       </Shell>
     );
@@ -291,7 +293,7 @@ function Transport() {
   };
   return (
     <div className="bar" role="toolbar" aria-label="Studio">
-      <button className="plain sq" aria-label="All songs" title="All songs" data-testid="studio-back" onClick={() => router.replace('/studio' as never)}>
+      <button className="plain sq" aria-label="All songs" title="All songs" data-testid="studio-back" onClick={() => router.dismissTo('/studio' as never)}>
         <Ico d="M12 4 6 10l6 6" />
       </button>
       <span className="title" title="Double-click to rename" data-testid="studio-title" onDoubleClick={() => void rename()}>

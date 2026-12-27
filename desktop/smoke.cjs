@@ -1,6 +1,6 @@
 /*
- * Starts the desktop app for real, writes a song, quits, starts it again and
- * checks the song is still there. Needs a display (xvfb-run on Linux CI).
+ * Starts the desktop app for real, starts a song in the studio, records, quits
+ * straight away, starts it again and checks it is all still there. Needs a display (xvfb-run on Linux CI).
  *   ELECTRON_PATH=/path/to/electron node desktop/smoke.cjs
  * The app is started normally and driven over its debugging port, so this works with any Electron version.
  */
@@ -26,7 +26,7 @@ const ping = () =>
   });
 
 async function start() {
-  const args = [...(process.env.CI || process.env.STANZA_NO_SANDBOX ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`, ...(packaged ? [] : [path.join(__dirname, 'main.js')])];
+  const args = [...(process.env.CI || process.env.STANZA_NO_SANDBOX ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`, '--use-fake-device-for-media-stream', ...(packaged ? [] : [path.join(__dirname, 'main.js')])];
   const child = spawn(executable, args, { env: { ...process.env, STANZA_USER_DATA: userData }, stdio: 'ignore' });
   let exited = false;
   child.on('exit', () => (exited = true));
@@ -44,9 +44,12 @@ async function start() {
     throw new Error('The app window did not open.');
   })();
   const quit = async () => {
-    await browser.close().catch(() => {});
-    child.kill('SIGTERM');
+    // close the window the way a person does
+    if (process.platform === 'win32') spawn('taskkill', ['/PID', String(child.pid)], { stdio: 'ignore' });
+    else child.kill('SIGTERM');
     for (let i = 0; i < 40 && !exited; i++) await new Promise((r) => setTimeout(r, 250));
+    await browser.close().catch(() => {});
+    for (let i = 0; i < 8 && !exited; i++) await new Promise((r) => setTimeout(r, 250));
     if (!exited) child.kill('SIGKILL');
   };
   return { page, quit };
@@ -60,30 +63,42 @@ async function start() {
     let page = session.page;
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.getByTestId('lyric-page').waitFor({ timeout: 60000 });
+    await page.getByTestId('studio-home').waitFor({ timeout: 60000 });
     assert.match(page.url(), /^stanza:\/\/app\//);
     assert.equal(await page.title(), 'Stanza');
 
-    console.log('• write a song');
-    await page.getByTestId('song-title').fill('Desktop song');
-    await page.getByTestId('line-0-0-text').click();
-    await page.getByTestId('section-0-input').pressSequentially('kept on the desktop', { delay: 3 });
-    await page.evaluate(() => document.activeElement && document.activeElement.blur());
-    await page.waitForTimeout(2500);
+    console.log('• start a song in the studio, with words and drums');
+    await page.getByTestId('studio-new').click();
+    await page.getByPlaceholder('You can change it later').fill('Desktop song');
+    await page.getByText('Start', { exact: true }).click();
+    await page.getByTestId('words-0').locator('textarea').fill('kept on the desktop');
+    await page.getByTestId('bring-band').click();
+    await page.getByTestId('clip-0-0').waitFor();
+
+    console.log('• record the microphone');
+    await page.getByTestId('add-audio').click();
+    await page.getByTestId('studio-record').click();
+    await page.waitForTimeout(5000);
+    await page.getByTestId('studio-record').click();
+    await page.getByTestId('clip-1-0').waitFor();
+    // quit right after an edit: the window stores it before it goes
+    await page.getByTestId('mute-0').click();
     await session.quit();
 
-    console.log('• second start: the song is still there');
+    console.log('• second start: everything is still there');
     session = await start();
     page = session.page;
-    await page.getByTestId('lyric-page').waitFor({ timeout: 60000 });
-    await page.waitForTimeout(1000);
-    assert.equal(await page.getByTestId('song-title').inputValue(), 'Desktop song');
-    assert.match(await page.getByTestId('section-0').innerText(), /kept on the desktop/);
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.getByTestId('studio-song-0').click({ timeout: 60000 });
+    await page.getByTestId('clip-1-0').waitFor();
+    assert.equal(await page.getByTestId('studio-title').innerText(), 'Desktop song');
+    assert.equal(await page.getByTestId('words-0').locator('textarea').inputValue(), 'kept on the desktop');
+    assert.equal(await page.getByTestId('mute-0').getAttribute('aria-pressed'), 'true');
 
-    console.log('• the library works and shows the song');
-    await page.getByTestId('open-library').click();
-    await page.getByTestId('new-song').waitFor({ timeout: 30000 });
-    assert.match(await page.locator('body').innerText(), /Desktop song/);
+    console.log('• the writing side is one step away');
+    await page.getByTestId('studio-back').click();
+    await page.getByTestId('studio-writing').click();
+    await page.getByTestId('worlds-page').waitFor({ timeout: 30000 });
 
     assert.deepEqual(errors.filter((e) => !/favicon|DevTools/i.test(e)), []);
     console.log('desktop smoke test passed');

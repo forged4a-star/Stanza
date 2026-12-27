@@ -66,7 +66,7 @@ export const css = `
 .daw .head .t button.m{background:#d9a441;color:#1a1408}
 .daw .head .t button.s{background:var(--accent);color:var(--on)}
 .daw .meter{height:4px;border-radius:2px;background:var(--bg);overflow:hidden}
-.daw .meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#5fd08a 0 70%,#e8c14e 88%,#e8604e)}
+.daw .meter i{display:block;height:100%;width:100%;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#5fd08a 0 70%,#e8c14e 88%,#e8604e)}
 .daw .lane{position:relative;flex:1;background:var(--lane)}
 .daw .clip{position:absolute;top:4px;bottom:4px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--c) 34%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 60%,var(--bg));cursor:grab;touch-action:none}
 .daw .clip.on{border-color:var(--text);background:color-mix(in srgb,var(--c) 48%,var(--bg))}

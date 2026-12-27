@@ -219,6 +219,8 @@ function placeFile(file: string, name: string, dur: number, at: number, trackId:
   const to = trackId ?? audioTrackAt(at, dur / K.stepSec(p));
   edit((q) => K.addClip(q, to, c));
   set((s) => ({ picked: [c.id], trackId: to, loaded: s.loaded + 1 }));
+  // a recording can't be made again: store it now
+  void saveNow();
 }
 export async function addTake(r: Recording, at = E.position()) {
   const buf = await E.loadFile(r.file);

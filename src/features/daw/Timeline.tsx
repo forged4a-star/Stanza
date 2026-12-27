@@ -239,7 +239,7 @@ export function Timeline({ scroller }: { scroller: RefObject<HTMLDivElement | nu
             <p>Sing over a click, or let the song’s own chords play as a band and build on that. Everything saves as you go.</p>
           </div>
         )}
-        <div className="add">
+        <div className="add" style={none ? { paddingLeft: 28 } : undefined}>
           {none && (
             <>
               <button className="main" data-testid="bring-band" onClick={() => void bringBand()}>
@@ -265,7 +265,7 @@ export function Timeline({ scroller }: { scroller: RefObject<HTMLDivElement | nu
             </button>
           )}
         </div>
-        <div className="head1" id="daw-playhead" />
+        {!none && <div className="head1" id="daw-playhead" />}
       </div>
     </div>
   );
