@@ -43,13 +43,13 @@ function Strip() {
   return (
     <Row style={{ gap: 0 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.xs, alignItems: 'center', paddingRight: space.sm }} style={{ flex: 1 }} testID="macros">
-        {all.length === 0 && <Text style={{ color: t.textDim, fontSize: font.small }}>Macros: put any notes on one button.</Text>}
+        {all.length === 0 && <Text style={{ color: t.textDim, fontSize: font.small }}>Save any notes on one button. Tap + to make one.</Text>}
         {all.map(([id, m]) => (
           <MacroKey key={id} id={id} name={m.name} choosing={choosing} onChoose={() => (setChoosing(false), begin(id))} />
         ))}
       </ScrollView>
       {all.length > 0 && <Button compact kind="ghost" title={choosing ? 'Done' : 'Edit'} onPress={() => setChoosing(!choosing)} testID="macro-edit" />}
-      <IconButton icon="add" label="New macro" onPress={() => begin(null)} testID="macro-new" />
+      <IconButton icon="add" label="New chord button" onPress={() => begin(null)} testID="macro-new" />
     </Row>
   );
 }
@@ -117,7 +117,7 @@ function Editor() {
     <View style={{ gap: space.xs }} testID="macro-making">
       <Row>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Field value={m.name} onChangeText={(v) => set({ name: v })} placeholder={suggest(m.notes) || 'Name'} maxLength={24} accessibilityLabel="Macro name" testID="macro-name" />
+          <Field value={m.name} onChangeText={(v) => set({ name: v })} placeholder={suggest(m.notes) || 'Name'} maxLength={24} accessibilityLabel="Name of the button" testID="macro-name" />
         </View>
         <Button compact kind="ghost" title="Cancel" onPress={close} testID="macro-cancel" />
         <Button compact kind="primary" title="Save" disabled={!m.notes.length} onPress={save} testID="macro-save" />

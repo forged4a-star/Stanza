@@ -2,7 +2,7 @@
  * All persistence. Every function takes a driver so it can run standalone or
  * inside a transaction. Nothing here knows about React.
  */
-import { compact, type EditEvent } from '../core/lyrics/replay';
+import { compact, type EditEvent, changesBetween, type LyricState } from '../core/lyrics/replay';
 import { cleanSongNotes, type SongNotes } from '../core/studio/songNotes';
 import { parseGoal, type Goal } from '../core/song/goals';
 import { parseProject, type VideoProject } from '../core/video/types';
@@ -653,6 +653,38 @@ export async function deleteSnapshot(d: SqlDriver, id: string): Promise<void> {
   await d.run(`DELETE FROM snapshots WHERE id = ?`, [id]);
 }
 
+/** Put these sections in place of the ones the song has. */
+async function writeSections(d: SqlDriver, songId: string, sections: SongDoc['sections']): Promise<void> {
+  await d.run(`DELETE FROM sections WHERE song_id = ?`, [songId]);
+  for (let i = 0; i < sections.length; i++) {
+    const s = sections[i];
+    await insertSection(d, songId, i, {
+      id: s.id,
+      kind: s.kind,
+      label: s.label,
+      collapsed: s.collapsed,
+      feeling: s.feeling,
+      intensity: s.intensity,
+      repeats: s.repeats,
+      bars: s.bars,
+      melody: s.melody,
+      lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
+    });
+  }
+}
+
+/** New words for a song. The old ones are kept as a version, whose id comes back so this can be undone. */
+export async function replaceLyrics(db: Db, songId: string, sections: SongDoc['sections'], title?: string): Promise<string | null> {
+  const snap = await createSnapshot(db, songId, 'Before import', false);
+  await db.tx(async (d) => {
+    await writeSections(d, songId, sections);
+    if (title) await updateSong(d, songId, { title });
+    await touchSong(d, songId);
+    await refreshSearchText(d, songId);
+  });
+  return snap?.id ?? null;
+}
+
 /**
  * Restore a snapshot's lyrics, sections and song settings into the song.
  * The current state is saved as an automatic snapshot first, so a restore can
@@ -664,22 +696,7 @@ export async function restoreSnapshot(db: Db, snapshotId: string): Promise<SongD
   await createSnapshot(db, snap.songId, 'Before restore', true);
   await db.tx(async (d) => {
     const doc = snap.data;
-    await d.run(`DELETE FROM sections WHERE song_id = ?`, [snap.songId]);
-    for (let i = 0; i < doc.sections.length; i++) {
-      const s = doc.sections[i];
-      await insertSection(d, snap.songId, i, {
-        id: s.id,
-        kind: s.kind,
-        label: s.label,
-        collapsed: s.collapsed,
-        feeling: s.feeling,
-        intensity: s.intensity,
-        repeats: s.repeats,
-        bars: s.bars,
-        melody: s.melody,
-        lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
-      });
-    }
+    await writeSections(d, snap.songId, doc.sections);
     await updateSong(d, snap.songId, {
       title: doc.song.title,
       key: doc.song.key,
@@ -1069,6 +1086,24 @@ export async function listEditEvents(d: SqlDriver, songId: string): Promise<Edit
 export async function countEditEvents(d: SqlDriver, songId: string): Promise<number> {
   const r = await d.first<Row>(`SELECT COUNT(*) AS n FROM edit_log WHERE song_id = ?`, [songId]);
   return Number(r?.n ?? 0);
+}
+
+/** Remember, for the replay, words that arrived all at once while the song was not open. Returns when. */
+export async function recordArrival(d: SqlDriver, songId: string, before: LyricState | null, after: LyricState): Promise<number> {
+  const at = Date.now();
+  const from = before ?? { title: '', sections: [] };
+  if ((await countEditEvents(d, songId)) === 0) await addEditEvents(d, songId, [{ at: at - 1, kind: 'base', state: from }]);
+  await addEditEvents(d, songId, changesBetween(from, after, at));
+  return at;
+}
+
+/** Take the made-up typing off the pastes between two times. */
+export async function removeHumanized(d: SqlDriver, songId: string, from: number, to: number): Promise<void> {
+  const rows = await d.all<Row>(`SELECT id, data FROM edit_log WHERE song_id = ? AND kind = 'human'`, [songId]);
+  for (const r of rows) {
+    const x = parseJson<{ from: number; to: number }>(r.data, { from: 0, to: 0 });
+    if (x.from <= to && x.to >= from) await d.run(`DELETE FROM edit_log WHERE id = ?`, [r.id]);
+  }
 }
 
 export async function clearEditEvents(d: SqlDriver, songId: string): Promise<void> {

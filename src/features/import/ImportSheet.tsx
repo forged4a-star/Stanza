@@ -1,6 +1,6 @@
 /**
  * Import lyrics: paste text, the app labels the sections, you confirm or fix
- * the labels, then it becomes a new song (or is added to the open one).
+ * the labels, then it becomes a new song, or the words of the open one.
  */
 import { decodeShare } from '../../core/share/code';
 import { openCode } from '../share/openCode';
@@ -13,7 +13,10 @@ import { SECTION_KIND_NAMES, SECTION_KINDS, sectionDisplayNames, type SectionKin
 import { newId } from '../../core/util/id';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
-import { useSong } from '../../store/song';
+import { flushEditLog, humanizeLast } from '../../store/editLog';
+import { flushSaves, useSong } from '../../store/song';
+import { lyricStateOf } from '../../core/lyrics/replay';
+import { replaceSections } from '../../core/lyrics/replaceSections';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { choose, toast } from '../../ui/Dialogs';
 import { Button, Chip, Field, IconButton, Row } from '../../ui/kit';
@@ -50,6 +53,10 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
   const [sections, setSections] = useState<ImportedSection[] | null>(null);
+  /** add to the song's end instead of replacing its words */
+  const [atEnd, setAtEnd] = useState(false);
+  const [human, setHuman] = useState(false);
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [album, setAlbum] = useState<AlbumPlanRow[] | null>(null);
@@ -71,6 +78,9 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
       setTitle('');
       setSections(null);
       setAlbum(null);
+      setAtEnd(false);
+      setHuman(false);
+      setMore(false);
     }
   }, [visible]);
 
@@ -140,7 +150,8 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
     if (!sections) return;
     setBusy(true);
     try {
-      if (mode === 'append' && useSong.getState().doc) {
+      const open = useSong.getState().doc;
+      if (mode === 'append' && open && atEnd) {
         const st = useSong.getState();
         for (const s of sections) {
           const id = st.addSection(s.kind, undefined, s.lines.length ? s.lines.map((l) => l.text) : ['']);
@@ -149,7 +160,28 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
           const made = useSong.getState().doc!.sections.find((x) => x.id === id)!;
           s.lines.forEach((l, i) => l.chords.length && st.setLineChords(made.lines[i].id, l.chords));
         }
-        toast(`Added ${sections.length} sections`);
+        if (human) await humanizeLast(open.song.id);
+        toast(`Added ${plural(sections.length, 'section')}`);
+        onClose();
+      } else if (mode === 'append' && open) {
+        const songId = open.song.id;
+        await flushSaves();
+        await flushEditLog();
+        const db = await getDb();
+        const old = await repo.replaceLyrics(db, songId, replaceSections(useSong.getState().doc!, sections, newId), open.song.title.trim() ? undefined : title.trim());
+        await useSong.getState().reload();
+        await flushEditLog();
+        if (human) await humanizeLast(songId);
+        toast('New words in. The old ones are in Versions.', {
+          label: 'Undo',
+          run: () =>
+            void (async () => {
+              if (!old || useSong.getState().doc?.song.id !== songId) return;
+              await flushSaves();
+              await repo.restoreSnapshot(db, old);
+              await useSong.getState().reload();
+            })(),
+        });
         onClose();
       } else {
         const songId = newId();
@@ -174,7 +206,10 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
             };
           }),
         };
-        const made = await repo.importSongDoc(await getDb(), doc, { world: currentWorldId() });
+        const db = await getDb();
+        const made = await repo.importSongDoc(db, doc, { world: currentWorldId() });
+        await repo.recordArrival(db, made.song.id, null, lyricStateOf(made));
+        if (human) await humanizeLast(made.song.id);
         onClose();
         openSong(made.song.id);
       }
@@ -294,10 +329,25 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
                 ))}
               </View>
             ))}
+            <Button compact kind="ghost" icon={more ? 'chevron-up' : 'chevron-down'} title="More options" onPress={() => setMore(!more)} style={{ alignSelf: 'flex-start', marginTop: space.md }} testID="import-more" />
+            {more && (
+              <View style={{ gap: space.sm }}>
+                <Row style={{ flexWrap: 'wrap' }}>
+                  <Chip label="Humanize the replay" selected={human} onPress={() => setHuman(!human)} testID="import-human" />
+                  {mode === 'append' && <Chip label="Add to the end instead" selected={atEnd} onPress={() => setAtEnd(!atEnd)} testID="import-at-end" />}
+                </Row>
+                <Text style={{ color: t.textDim, fontSize: font.small }}>Humanize: in “Watch it being written”, these words are typed out instead of appearing at once. You can do it later from there too.</Text>
+              </View>
+            )}
           </ScrollView>
+          {mode === 'append' && (
+            <Text style={{ color: t.textDim, fontSize: font.small, paddingHorizontal: space.lg, paddingTop: space.sm }} testID="import-what">
+              {atEnd ? 'These go after the words you have.' : 'These replace the words in this song. The old ones are kept in Versions.'}
+            </Text>
+          )}
           <Row style={{ padding: space.lg, paddingTop: space.sm }}>
             <Button title="Back" onPress={() => setSections(null)} />
-            <Button title={mode === 'append' ? 'Add to this song' : 'Create song'} kind="primary" busy={busy} onPress={finish} style={{ flex: 1 }} disabled={!sections.length} testID="import-confirm" />
+            <Button title={mode === 'new' ? 'Create song' : atEnd ? 'Add to this song' : 'Replace the words'} kind="primary" busy={busy} onPress={finish} style={{ flex: 1 }} disabled={!sections.length} testID="import-confirm" />
           </Row>
         </View>
       )}

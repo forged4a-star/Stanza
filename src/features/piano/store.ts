@@ -29,8 +29,11 @@ interface PianoState {
   glow: number[];
   /** an exercise takes over the keys: it hears each one, and may refuse it */
   listener: ((midi: number) => void) | null;
+  /** which drawer is open above the keys */
+  drawer: Drawer | null;
 }
-export const usePiano = create<PianoState>(() => ({ open: false, lo: 48, held: {}, last: [], recording: false, take: null, making: null, glow: [], listener: null }));
+export type Drawer = 'chords' | 'sound' | 'keys' | 'record';
+export const usePiano = create<PianoState>(() => ({ open: false, lo: 48, held: {}, last: [], recording: false, take: null, making: null, glow: [], listener: null, drawer: null }));
 
 const down = new Map<string, number[]>();
 let rec: { t0: number; ev: PlayedNote[]; open: Map<string, PlayedNote[]> } | null = null;
@@ -138,6 +141,8 @@ export const setPiano = (p: Partial<ReturnType<typeof useSettings.getState>['pia
   s.setLive({ piano: { ...s.piano, ...p } });
 };
 
+/** Show the keys from this C. */
+export const showFrom = (lo: number) => usePiano.setState({ lo: Math.max(24, Math.min(84, Math.round(lo / 12) * 12)) });
 export const shiftOctave = (d: number) => usePiano.setState((s) => ({ lo: Math.max(24, Math.min(84, s.lo + 12 * d)) }));
 
 export function toggleRecording() {
@@ -153,7 +158,8 @@ export function toggleRecording() {
 }
 
 export function openPiano() {
-  usePiano.setState({ open: true });
+  // your own chords are one tap away as soon as there are any
+  usePiano.setState((s) => ({ open: true, drawer: s.drawer ?? (Object.keys(useStudio.getState().s.macros).length ? 'chords' : null) }));
   const { lo } = usePiano.getState();
   warm(Array.from({ length: 13 }, (_, i) => lo + 12 + i), useSettings.getState().instrument);
 }

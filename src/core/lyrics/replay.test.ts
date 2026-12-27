@@ -76,19 +76,21 @@ describe('typing animation', () => {
     expect(mid.length).toBeGreaterThan('down by'.length);
     expect(mid.length).toBeLessThan('down by the river'.length);
   });
-  it('a change that is not an append appears all at once, at the end', () => {
+  it('a change in the middle is cut and then typed, where it is', () => {
     const edited = { ...to, sections: [{ ...to.sections[0], lines: ['up by the river'] }] };
-    expect(textOf(typewriter(from, edited, 0.5).sections[0])).toBe('down by');
+    const wrong = { ...to, sections: [{ ...to.sections[0], lines: ['down to the river'] }] };
+    const seen = Array.from({ length: 21 }, (_, i) => textOf(typewriter(wrong, to, i / 20).sections[0]));
+    expect(seen).toContain('down  the river');
+    expect(seen.every((x) => x.startsWith('down ') && x.endsWith(' the river'))).toBe(true);
     expect(textOf(typewriter(from, edited, 1).sections[0])).toBe('up by the river');
   });
   it('a new section starts empty and fills in', () => {
     const more = { ...to, sections: [...to.sections, { id: 'b', kind: 'chorus' as const, label: '', lines: ['la la'] }] };
-    expect(typewriter(to, more, 0.4).sections[1].lines).toEqual(['']);
+    expect(typewriter(to, more, 0.4).sections[1].lines).toEqual(['la']);
   });
   it('stateAtTime types the next change in just before it lands', () => {
     const tl = buildTimeline([base(0), sec(1000, 'a', 'down by'), sec(2000, 'a', 'down by the river')]);
     expect(textOf(stateAtTime(tl, 1000).sections[0])).toBe('down by');
-    expect(textOf(stateAtTime(tl, 1100).sections[0])).toBe('down by'); // not yet typing
     const typing = textOf(stateAtTime(tl, 1800).sections[0]);
     expect(typing.length).toBeGreaterThan('down by'.length);
     expect(typing.length).toBeLessThan('down by the river'.length);

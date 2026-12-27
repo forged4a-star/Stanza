@@ -63,6 +63,9 @@ const Key = memo(function Key({ m, x, w, h, face, down, on, picked, t }: { m: nu
   );
 });
 
+/** How many white keys fit. */
+export const whitesFor = (width: number, wide: number) => Math.max(4, Math.min(36, Math.floor(width / wide)));
+
 export function Keyboard({ height = 132 }: { height?: number }) {
   const t = useTheme();
   const [width, setWidth] = useState(0);
@@ -72,7 +75,8 @@ export function Keyboard({ height = 132 }: { height?: number }) {
   const origin = useRef({ x: 0, y: 0 });
   const fingers = useRef(new Map<string, number>());
 
-  const count = Math.max(8, Math.min(24, Math.floor(width / 38)));
+  const wide = useSettings((s) => s.piano.wide);
+  const count = whitesFor(width, wide);
   const ww = width / count;
   const keys = useMemo(() => {
     const out: { m: number; x: number; w: number; h: number }[] = [];

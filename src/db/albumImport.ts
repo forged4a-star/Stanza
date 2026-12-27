@@ -4,6 +4,7 @@
  * lyrics are kept as a "Before import" snapshot first, so the change can be
  * undone from Versions. Other tracks become new songs. Recordings are untouched.
  */
+import { lyricStateOf } from '../core/lyrics/replay';
 import type { AlbumSection, AlbumTrack } from '../core/lyrics/album';
 import type { SongDoc } from '../core/model';
 import type { Db } from './driver';
@@ -129,6 +130,7 @@ export async function applyAlbum(db: Db, plan: AlbumPlanRow[], world: string): P
     const sections = row.track.sections.length ? row.track.sections.map(toNew) : [{ kind: 'verse' as const, lines: [{ text: '' }] }];
     if (row.action === 'update' && row.songId) {
       const songId = row.songId;
+      const old = await repo.loadSong(db, songId);
       await repo.createSnapshot(db, songId, 'Before import', false);
       await db.tx(async (d) => {
         await d.run(`DELETE FROM sections WHERE song_id = ?`, [songId]);
@@ -136,6 +138,8 @@ export async function applyAlbum(db: Db, plan: AlbumPlanRow[], world: string): P
         await repo.touchSong(d, songId);
         await repo.refreshSearchText(d, songId);
       });
+      const doc = await repo.loadSong(db, songId);
+      if (doc) await repo.recordArrival(db, songId, old && lyricStateOf(old), lyricStateOf(doc));
       updated++;
       firstSongId ??= songId;
     } else if (row.action === 'new') {
@@ -145,6 +149,8 @@ export async function applyAlbum(db: Db, plan: AlbumPlanRow[], world: string): P
         for (let i = 0; i < sections.length; i++) await repo.insertSection(d, made.song.id, i, sections[i]);
         await repo.refreshSearchText(d, made.song.id);
       });
+      const doc = await repo.loadSong(db, made.song.id);
+      if (doc) await repo.recordArrival(db, made.song.id, null, lyricStateOf(doc));
       added++;
       firstSongId ??= made.song.id;
     }
