@@ -7,7 +7,7 @@
  * Merging never throws work away:
  *  - songs: the newer copy wins; if that replaces yours, yours is kept first as
  *    a version ("Before sync file from <device>") in Versions
- *  - setlists, albums, videos, cards, kits, band settings: the newer copy wins
+ *  - setlists, albums, videos, cards, kits, band settings, studio sessions: the newer copy wins
  *  - ideas, scraps, versions, history, coach runs, goals, folders, card styles:
  *    combined (nothing is overwritten, nothing is doubled)
  *  - learning progress and macros: combined, nothing goes backwards
@@ -75,7 +75,7 @@ export interface MergeReport {
 /** combined: rows are added if missing, never overwritten */
 const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals', 'story_versions'];
 /** the newer row wins (by updated_at), keyed by its primary key */
-const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', albums: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id', song_notes: 'song_id', tape: 'line_id' };
+const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', albums: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id', song_notes: 'song_id', song_studios: 'song_id', tape: 'line_id' };
 
 const MANIFEST = 'stanza-sync.json';
 

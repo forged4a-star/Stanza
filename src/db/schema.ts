@@ -438,6 +438,14 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX album_songs_album ON album_songs(album_id, sort);
   `,
+  // 17: the desktop studio: one session of tracks and clips for a song (JSON, see core/daw/project.ts)
+  `
+  CREATE TABLE song_studios (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

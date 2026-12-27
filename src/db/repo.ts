@@ -1338,17 +1338,23 @@ export async function listRecentMade(d: SqlDriver, limit = 8): Promise<MadeItem[
 
 // ------------------------------------------------------------------ release kit, coach, band (raw JSON; callers parse)
 
-async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes', songId: string): Promise<unknown | null> {
+async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes' | 'song_studios', songId: string): Promise<unknown | null> {
   const r = await d.first<Row>(`SELECT data FROM ${table} WHERE song_id = ?`, [songId]);
   return r ? parseJson<unknown>(r.data, null) : null;
 }
 
-async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes', songId: string, data: unknown): Promise<void> {
+async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes' | 'song_studios', songId: string, data: unknown): Promise<void> {
   await d.run(`INSERT INTO ${table} (song_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(song_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [songId, JSON.stringify(data), Date.now()]);
 }
 
 export const getKit = (d: SqlDriver, songId: string) => getJson(d, 'song_kits', songId);
 export const saveKit = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_kits', songId, data);
+export const getStudio = (d: SqlDriver, songId: string) => getJson(d, 'song_studios', songId);
+export const saveStudio = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_studios', songId, data);
+/** When each song's studio session was last worked on. */
+export async function studioTimes(d: SqlDriver): Promise<Map<string, number>> {
+  return new Map((await d.all<Row>(`SELECT song_id, updated_at FROM song_studios`)).map((r) => [String(r.song_id), Number(r.updated_at)]));
+}
 export const getBand = (d: SqlDriver, songId: string) => getJson(d, 'song_bands', songId);
 export const saveBand = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_bands', songId, data);
 

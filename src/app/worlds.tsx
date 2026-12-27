@@ -1,6 +1,6 @@
 /** The opening: one full-screen panel per world on its own background, then Learn, then everything else. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, FlatList, StyleSheet, Text, useWindowDimensions, View, type FlatListInstance } from 'react-native';
+import { Animated, Easing, FlatList, Platform, StyleSheet, Text, useWindowDimensions, View, type FlatListInstance } from 'react-native';
 import { NATIVE, Pressable, Rise, still, tick, useValue } from '../ui/motion';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -204,6 +204,7 @@ function MorePanel({ height, place, onNew }: { height: number; place: Place; onN
     </Pressable>
   );
   const rows = [
+    ...(Platform.OS === 'web' ? [row('desktop-outline', 'Studio', () => router.push('/studio' as never), 'worlds-studio')] : []),
     row('add', 'New world', onNew, 'new-world'),
     row('search', 'Search everything', () => router.push('/search' as never), 'worlds-find'),
     row('bulb-outline', 'Ideas', () => router.push('/inbox'), 'worlds-ideas'),
