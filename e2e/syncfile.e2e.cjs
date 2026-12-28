@@ -33,6 +33,8 @@ const shots = process.argv[2] || null;
     await p.goto(BASE + '/settings');
     await p.getByTestId('open-sync-file').waitFor({ timeout: 30000 });
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.getByTestId('open-sync-file').click()]);
+    // any filter here makes Windows hide .stanza-sync files
+    assert.equal(await chooser.element().getAttribute('accept'), '');
     await chooser.setFiles(file);
     await p.getByTestId('dialog').waitFor();
     const text = await p.getByTestId('dialog').innerText();
