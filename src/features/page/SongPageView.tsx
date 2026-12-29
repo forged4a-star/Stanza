@@ -379,7 +379,7 @@ export function SongPageView({ doc, names, visible, kbTop, kbCover, takes, chord
     : typing
       ? { word: 'done', press: stopTyping, id: 'page-done' }
       : chordSheet
-        ? { word: 'words', press: () => useSettings.getState().set({ chordSheet: false }), id: 'page-words' }
+        ? { word: 'close', press: () => useSettings.getState().set({ chordSheet: false }), id: 'page-words' }
         : mode
           ? { word: 'stop', press: stopDeck, id: 'page-stop' }
           : onTape.length

@@ -5,9 +5,9 @@
  * remove it. Lyrics aren't edited here, so nothing moves by accident.
  */
 import { repeatsOf } from '../../core/song/repeats';
-import { memo, useMemo } from 'react';
-import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { memo, useCallback, useMemo } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '../../ui/motion';
 import { chordSheetText } from '../../core/export/chordSheet';
 import type { Line, SectionWithLines, SongDoc } from '../../core/model';
@@ -88,14 +88,27 @@ const LineView = memo(function LineView({ line, size, label }: { line: Line; siz
   );
 });
 
+const closeSheet = () => useSettings.getState().set({ chordSheet: false });
+
 export function ChordSheetView({ doc, names, label }: { doc: SongDoc; names: string[]; label: (chord: string) => string }) {
   const t = useTheme();
   const settings = useSettings();
   const size = settings.sheetSize;
   const key = parseKey(doc.song.key);
   const hasChords = doc.sections.some((s) => s.bars.length || s.lines.some((l) => l.chords.length));
+  // the phone's back button closes the sheet, not the song
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => (closeSheet(), true));
+      return () => sub.remove();
+    }, [])
+  );
   return (
     <View testID="chord-sheet">
+      <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
+        <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>Chord sheet</Text>
+        <Button compact icon="close" title="Close" onPress={closeSheet} testID="sheet-close" />
+      </Row>
       <View style={[styles.controls, { backgroundColor: t.surface2 }]}>
         <Row style={{ flexWrap: 'wrap' }}>
           <Text style={{ color: t.textDim, fontSize: font.small }}>Key {key ? keyName(key) : '—'}</Text>
