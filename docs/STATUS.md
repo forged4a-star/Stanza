@@ -142,8 +142,8 @@ light/dark, accent, type, and which tools show, all in Appearance).
   build, not Expo Go).
 
 ### Stubbed / limitations
-- "Let AI write lyrics" is a setting only: no generative model ships, so
-  nothing writes lyrics either way.
+- Nothing in the app writes lyrics: no generative model ships, and the old
+  "Let AI write lyrics" switch (which did nothing) has been removed.
 - Search uses substring matching over a maintained search column instead of
   SQLite FTS (FTS isn't in expo-sqlite's web build); fine for personal
   libraries of thousands of songs.

@@ -30,8 +30,6 @@ export interface Settings {
   sensitivity: number;
   scope: 'end' | 'all';
   palette: PaletteName;
-  /** AI may write or complete lyrics. Off by default; nothing generates lyrics unless this is on. */
-  aiWritesLyrics: boolean;
   /** cliché and repetition flags */
   clicheFlags: boolean;
   /** singer's comfortable range, MIDI */
@@ -112,7 +110,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sensitivity: DEFAULT_SOUND_SETTINGS.sensitivity,
   scope: DEFAULT_SOUND_SETTINGS.scope,
   palette: 'calm',
-  aiWritesLyrics: false,
   clicheFlags: false,
   vocalLow: 52,
   vocalHigh: 72,

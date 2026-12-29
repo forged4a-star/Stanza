@@ -60,16 +60,9 @@ export default function SettingsScreen() {
           <AudioInfo />
       </Group>
       <Group title="Help from the app">
-        <Text style={{ color: t.textDim, fontSize: font.small + 1, lineHeight: 20, paddingHorizontal: space.lg, paddingTop: space.md }}>
-          By default the app only looks things up (rhymes, words, chords) and asks questions to help you say what you mean. It never writes or finishes lyrics for you.
+        <Text style={{ color: t.textDim, fontSize: font.small + 1, lineHeight: 20, paddingHorizontal: space.lg, paddingVertical: space.md }}>
+          The app only looks things up (rhymes, words, chords) and asks questions to help you say what you mean. It never writes or finishes lyrics for you.
         </Text>
-        <ToggleRow
-          label="Let AI write or complete lyrics"
-          hint="Off. No lyric-writing model is installed in this version, so turning this on changes nothing yet."
-          value={s.aiWritesLyrics}
-          onChange={(v) => s.set({ aiWritesLyrics: v })}
-          testID="ai-writes-toggle"
-        />
       </Group>
       <SyncSettings />
       <Group title="Your data">
