@@ -1,7 +1,7 @@
 {
   "name": "stanza-desktop",
   "productName": "Stanza",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "private": true,
   "description": "Stanza, an offline-first songwriting app, as a desktop app",
   "author": "Stanza",
