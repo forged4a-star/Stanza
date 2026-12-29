@@ -10,6 +10,77 @@ Playwright). iOS and Android native projects are generated with
 environment has no macOS/Xcode and cannot download the Android SDK. Anything
 that only exists natively is marked *not run on a device*.
 
+## Version 2.3 — examples you can press (Dec 26)
+
+- In the music lessons, every chord or note on a staff plays when pressed, and so does
+  each chord of a "Hear it" (`features/learn/Clip.tsx`).
+- An arpeggio switch sits under every example with chords. It is one remembered setting.
+- Fixed: noteheads were black on Android. A `<g>` without a colour resets to black there
+  (browsers inherit), so `staffSvg` now puts a colour on every mark. A unit test holds this.
+
+## Version 2.2 — songwriting lessons (Dec 26)
+
+A second track in Learn: 59 songwriting lessons in 5 levels, from a first finished
+song to a two-song project. Content is `src/core/studio/content/songcraft.json`,
+the rules are `src/core/studio/songcraft.ts`.
+
+- Each lesson: the idea, every topic it covers in a line or two, real songs to go and
+  listen to (named, never quoted beyond a few words), a drill, and a quick check.
+- You can skip ahead by two. A level opens when every quiz before it is passed and its
+  last drill is ticked. Missed questions join the daily review.
+- Drill buttons open the tool they need in one of your songs (energy map, versions,
+  sound colors, section map, takes and so on).
+- New for the drills: a feeling and notes on every song (Song, Details), and the
+  **autopsy** page (15 layers, best and worst moment, three changes). Both are in the
+  new `song_notes` table and travel in sync files, not through the sync server.
+- Checked in Chromium by `e2e/songcraft.e2e.cjs`, which passes all 59 in order.
+
+## Version 2.1 — calm motion (Dec 26)
+
+Every screen redrawn to match the opening. The rules are in
+`docs/superpowers/specs/2026-12-26-calm-motion-design.md`. No feature was removed
+and the way songs are stored did not change.
+
+- **One shared page** (`src/ui/Page.tsx`): a large title that tucks into the bar as you scroll.
+- **Movement** (`src/ui/motion.tsx`): presses sink a few pixels, parts arrive one after
+  another, markers slide, bars fill, backgrounds cross-fade. `e2e/motion.e2e.cjs` checks
+  that nothing is left half-drawn, and that with reduced motion on nothing moves.
+- **Backgrounds step back**: full on the opening and a world's page, quieter elsewhere.
+- **Music, Play** is one panel (tempo, play, volume, loop, metronome, smooth), and
+  **Learn** is a path that fills in as lessons are finished.
+- Not run on a phone here: how smooth the movement is on a real device.
+
+## Version 2 — one app (Dec 25)
+
+Stanza and the piano chord macro app merged into one. The list of every feature
+of both, and what each overlap became, is in
+`docs/superpowers/specs/2026-12-25-one-app-feature-map.md`.
+
+### Works (tested)
+- **Worlds**: edge-to-edge pages, each world with its own background (ready-made,
+  your colours, or a photo). A world's page holds its songs, stories, comics and
+  cast. Libraries from 1.1 upgrade in place (`src/db/upgrade.test.ts`).
+- **Piano** on every music screen: hold, slide, octave, chord names, staff,
+  macros, record what you play into a section's melody.
+- **Play**: pads for every chord of a key, a chord loop, scales, a loop grid.
+  Any of them can be kept as a song.
+- **Learn**: 44 lessons, 9 ear training exercises, a daily review spaced 1, 3, 7,
+  16 and 35 days, tips, glossary, and the Study shelf.
+- **One of each**: song (with repeats and feel), chord picker, progression list,
+  rhythm list, sound list, share code (`STZ1.`), search, progress page and
+  streak, daily card, Appearance page. Codes from both older apps still open.
+- Sync files and the sync server carry macros and lesson progress; sync files also
+  carry world backgrounds.
+
+### Removed on purpose
+Interface styles, the looks gallery and the layout screen (now: backgrounds,
+light/dark, accent, type, and which tools show, all in Appearance).
+
+### Limits
+- Not run on a phone here: the piano's touch delay and sound on a device.
+- Progress in the old chord app has no export that this app can read. A code
+  with a `p` field is accepted, but the old app would need an update to make one.
+
 ## Phase 1 — data model, lyric editor, capture, library, export
 
 ### Works (tested)
@@ -998,3 +1069,67 @@ freeze came back each time.
   from this take". They also read the whole take on the JavaScript thread, so a
   long take can make them slow.
 
+
+## Story: import text (Dec 12)
+
+**Asked for:** bring a rewritten manuscript in from a notes app without retyping it.
+
+- Story menu (⋯) → **Import text…** opens a paste screen with a **Paste** button.
+- The pasted text is split at lines that are a section's title on their own.
+  `Kitchen`, `# Kitchen`, `Kitchen:` and `**Kitchen**` all match, and case does not
+  matter. The text under each title replaces that section's prose.
+- Before anything is saved, a preview lists each section as "Will update"
+  (with word counts before → after), "No change", or "New section". A line
+  starting with `#` that matches no section becomes a new section at the end.
+  Sections missing from the paste are listed and left alone. Text before the first
+  title, the story's own title and folder names are not imported.
+- A title with nothing under it never empties the section.
+- Every section that changes first saves a **"Before import"** version, so the
+  old text can be put back from the section's version history.
+- Updated sections switch to the Prose view, since that is where the text goes.
+- The plain-text and Markdown exports use the same layout, so an exported
+  manuscript can be edited elsewhere and imported back.
+- Tests: `src/core/stories/importText.test.ts` (7), `src/db/storyImport.test.ts`
+  (1), browser suite `e2e/storyimport.e2e.cjs` (6 checks, including the
+  clipboard Paste button and restoring the "Before import" version).
+- Known limits: plain text only. Bold or italic from the notes app comes in as
+  plain text. Repeated titles are matched in order.
+
+## Songs: paste a whole album (Dec 14)
+
+**Asked for:** paste one block of lyrics (an album draft from a Claude chat) and
+have Stanza split it into songs and sections, offline, without retyping.
+
+- **Where:** Songs → Import → Paste lyrics (or Home → Import). When the paste holds
+  several songs, the button reads **Split into songs** instead of "Sort into
+  sections". A single song works as before.
+- **Splitting songs:** a song starts at a line like `Track 1`, `Track 2: Title`,
+  `**Track 3**` or `### Track 4 – Title`, or after a line of `---`. The title is on
+  the Track line or the line after it. Without a Track line, a first line followed
+  by a blank line is the title. An album heading before the first track is ignored.
+- **Sections:** each song's lyrics go through the same section finder as a single
+  paste (headings like `[Chorus]`, blank lines, repeats become choruses, chord lines).
+- **Stage notes:** a line written as `*whispered*` is never a lyric. It becomes
+  the section's note (the feeling line next to the section label). A note
+  on its own between two parts goes with the part above it.
+- **Placeholders:** `[Not yet written]` (or any bracketed note that is not a
+  section name or chord) keeps an empty section with that text as its note.
+  `[Bridge – not yet written]` makes an empty Bridge.
+- **Preview:** each track shows "New song", "Will update…" or "no change", its
+  sections and how many parts are not written yet. Nothing is saved before
+  **Import N songs**.
+- **Updating:** a track whose title matches a song you already have replaces that
+  song's lyrics. Titles match loosely: capitals, punctuation, quotes, a leading
+  "The", a track number ("03.") and tags like "(draft)" are ignored. Songs in
+  this world are checked first, then other worlds (the preview names the world).
+  **Change** on any track picks the song it updates by hand, makes it a new song
+  instead, or skips it (Dec 17, after imports made new songs instead of updating).
+  The replaced lyrics are first saved as a **"Before import"** snapshot in
+  Versions. Chords and melody on the old lines are in that snapshot. Recordings
+  are untouched. A song updated in another world stays in that world.
+- Tests: `src/core/lyrics/album.test.ts` (8), `src/db/albumImport.test.ts` (6),
+  browser suite `e2e/albumimport.e2e.cjs` (8 checks, including re-pasting a
+  newer draft, a loosely matching title, and Change/skip).
+- Known limits: tested on an invented draft in the layout the other chat described,
+  not yet on the real album text. Track numbers are shown in the preview but not
+  stored on the song.

@@ -6,6 +6,7 @@
  * Deletes are soft (deleted_at) so they can be undone and travel in the sync
  * file. Order is a plain number renumbered 0..n whenever it changes.
  */
+import { parseBackground } from '../core/worlds/background';
 import { newId } from '../core/util/id';
 import type { SqlDriver } from './driver';
 
@@ -306,5 +307,7 @@ export const moveLine = (d: SqlDriver, id: string, dir: -1 | 1) => move(d, 'comi
 /** every art file a page or panel uses (for the sync file) */
 export async function artFiles(d: SqlDriver): Promise<string[]> {
   const rows = await d.all<Row>(`SELECT art FROM comic_pages WHERE art IS NOT NULL UNION SELECT art FROM comic_panels WHERE art IS NOT NULL`);
-  return rows.map((r) => r.art as string);
+  // photos used as a world's background travel with the art
+  const photos = (await d.all<Row>(`SELECT background FROM worlds WHERE background LIKE '%"photo"%'`)).map((r) => parseBackground(r.background, '')).flatMap((b) => (b.kind === 'photo' ? [b.photo] : []));
+  return [...new Set([...rows.map((r) => r.art as string), ...photos])];
 }

@@ -2,10 +2,14 @@
  * The preset gallery: hundreds of looks by category, search, favourites,
  * shuffle and remix, and the writer's own saved styles (shareable as a code).
  */
+import { getDb } from '../../../db/client';
+import * as repo from '../../../db/repo';
+import { openCode } from '../../share/openCode';
+import { encodeShare } from '../../../core/share/code';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { CATEGORIES, allPresets, remixColours, searchPresets, shufflePreset, type Category, type Preset } from '../../../core/cards/presets';
-import { encodeStyle, type CardContent } from '../../../core/cards/spec';
+import { type CardContent } from '../../../core/cards/spec';
 import { copyToClipboard } from '../../../platform/clipboard';
 import { useCardStudio } from '../../../store/cardStudio';
 import { useSettings } from '../../../store/settings';
@@ -55,10 +59,12 @@ export function PresetsPanel() {
     toast('Style saved');
   };
   const importStyle = async () => {
-    const code = await askText('Use a style code', '', { message: 'Paste a code someone shared (it starts with stanza-card/).', ok: 'Use it', placeholder: 'stanza-card/1/…' });
+    const code = await askText('Paste a code', '', { ok: 'Use it', placeholder: 'STZ1.…' });
     if (!code) return;
-    const err = useCardStudio.getState().importStyle(code.trim());
-    toast(err ?? 'Style applied');
+    const got = await openCode(code);
+    if (!got) return;
+    useCardStudio.setState({ styles: await repo.listCardStyles(await getDb()) });
+    if (got.cards[0]) useCardStudio.getState().applySpec(got.cards[0].spec);
   };
 
   const header = (
@@ -79,7 +85,7 @@ export function PresetsPanel() {
               <IconButton
                 icon="copy-outline"
                 label={`Copy the code for ${s.name}`}
-                onPress={() => void copyToClipboard(encodeStyle(s.spec, s.name)).then((ok) => toast(ok ? 'Style code copied: share it with anyone' : 'Could not copy'))}
+                onPress={() => void copyToClipboard(encodeShare({ cards: [{ name: s.name, spec: s.spec }] })).then((ok) => toast(ok ? 'Style code copied: share it with anyone' : 'Could not copy'))}
                 testID={`style-code-${i}`}
               />
               <IconButton

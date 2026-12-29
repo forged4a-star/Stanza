@@ -156,7 +156,7 @@ export default function SectionEditor() {
         )}
       </Row>
       {!focus && (
-        <View style={{ paddingHorizontal: t.preset.legacy ? space.lg : 0 }}>
+        <View style={{ paddingHorizontal: space.lg }}>
           <Segmented<S.SectionMode>
             options={[
               { value: 'prose', label: 'Prose' },

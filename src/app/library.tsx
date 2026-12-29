@@ -1,5 +1,8 @@
+import { alpha } from '../ui/color';
+import { SongLine } from '../features/library/SongLine';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../ui/motion';
 import { openSong } from '../features/nav/openSong';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,26 +13,15 @@ import { importProject } from '../features/export/exportActions';
 import { IdeaCard } from '../features/ideas/IdeaCard';
 import { ImportSheet } from '../features/import/ImportSheet';
 import { deleteAudio } from '../audio/storage';
-import { songProgress } from '../core/song/progress';
 import { askText, choose, confirm, toast } from '../ui/Dialogs';
-import { ProgressRing } from '../ui/ProgressRing';
 import { Chip, Empty, Icon, IconButton, Row, pageStyle, cardStyle } from '../ui/kit';
-import { ACCENT_SWATCHES } from '../ui/looks';
 import { displayText, font, radius, space, TAP, useTheme } from '../ui/theme';
 import { groupSongs, nextStatus, sortSongs, type LibraryPrefs, type SavedView } from '../core/library/view';
 import { newId } from '../core/util/id';
 import { SongBoard, SongGrid, Shelves, ViewBar } from '../features/library/views';
 import { useSettings } from '../store/settings';
-import { AppNav } from '../ui/AppNav';
 import { MoreButton, MoreSheet, useSlot } from '../ui/modules';
 import { currentWorldId } from '../store/world';
-
-/** each song gets its own colour, so the list is easy to scan */
-const songColor = (id: string) => {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return ACCENT_SWATCHES[h % ACCENT_SWATCHES.length];
-};
 
 const ago = (ms: number) => {
   const d = Date.now() - ms;
@@ -211,7 +203,7 @@ export default function Library() {
     </>
   );
   const trashButton = () => (
-        <Pressable onPress={() => (setMore(false), setTrash(!trash))} style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.r.pill }]} accessibilityRole="button" testID="toggle-trash">
+        <Pressable onPress={() => (setMore(false), setTrash(!trash))} style={[styles.pill, { backgroundColor: t.surface2, borderRadius: t.r.pill }]} accessibilityRole="button" testID="toggle-trash">
           <Icon name={trash ? 'musical-notes-outline' : 'trash-outline'} size={18} color={t.textDim} />
           <Text style={{ color: t.textDim }}>{trash ? 'Songs' : 'Trash'}</Text>
         </Pressable>
@@ -238,7 +230,7 @@ export default function Library() {
           }}
           testID="import"
 
-          style={[styles.pill, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.r.pill }]}
+          style={[styles.pill, { backgroundColor: t.surface2, borderRadius: t.r.pill }]}
           accessibilityRole="button"
         >
           <Icon name="download-outline" size={18} color={t.textDim} />
@@ -251,19 +243,18 @@ export default function Library() {
       <View style={styles.top}>
         <IconButton icon="arrow-back" label="Back to song" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ flex: 1, paddingHorizontal: space.sm }}>
-          <Text style={[{ color: t.text }, displayText(t, 28)]} accessibilityRole="header">
+          <Text style={[{ color: t.text }, displayText(t, 36)]} accessibilityRole="header">
             {trash ? 'Trash' : 'Your songs'}
           </Text>
           <Text style={{ color: t.textDim, fontSize: font.small }} testID="library-count">
             {songs.length} {songs.length === 1 ? 'song' : 'songs'}
-            {!trash && songs.length > 0 ? ` · ${songs.filter((x) => x.status === 'finished').length} finished` : ''}
           </Text>
         </View>
         <IconButton icon="color-palette-outline" label="Look and feel" onPress={() => router.push('/appearance')} testID="open-appearance-lib" />
         <IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings')} testID="open-settings" />
       </View>
-      <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
-        <View style={[styles.search, cardStyle(t), { borderRadius: t.r.lg, paddingLeft: space.md }]}>
+      <View style={{ paddingHorizontal: space.lg, gap: space.sm, maxWidth: 932, width: '100%', alignSelf: 'center' }}>
+        <View style={[styles.search, { backgroundColor: alpha(t.surface2, 0.9), borderRadius: t.r.pill, paddingLeft: space.lg }]}>
           <Icon name="search" size={18} color={t.textDim} />
           <TextInput
             value={query}
@@ -298,7 +289,7 @@ export default function Library() {
       <FlatList
         data={lib.group === 'none' || trash ? sorted : groupedFlat(sorted, lib.group, folders)}
         keyExtractor={(s) => s.id}
-        contentContainerStyle={{ padding: space.lg, paddingBottom: space.xl, gap: space.sm }}
+        contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.xs, maxWidth: 900, width: '100%', alignSelf: 'center' }}
         ListHeaderComponent={
           !trash && !query && (lc.has('idea') || lc.has('shortcuts')) ? (
             <View>
@@ -309,50 +300,36 @@ export default function Library() {
         ListEmptyComponent={<Empty icon={query ? 'search' : 'musical-notes-outline'} title={query ? 'Nothing matches' : trash ? 'Trash is empty' : 'No songs here yet'} />}
         renderItem={({ item: s }) =>
           'header' in s ? (
-            <Text style={[{ color: t.textDim, marginTop: space.sm }, displayText(t, 16)]}>{s.header}</Text>
+            <Text style={[{ color: t.textDim, marginTop: space.xl }, displayText(t, 17)]}>{s.header}</Text>
           ) : (
-          <Pressable
-            onPress={() => (trash ? songMenu(s) : openSong(s.id))}
-            onLongPress={() => songMenu(s)}
-            style={({ pressed }) => [cardStyle(t, { accentEdge: songColor(s.id), padded: true }), pressed && { opacity: 0.85 }]}
-            accessibilityRole="button"
-            accessibilityHint="Long-press for options"
-            testID={`song-${s.title || 'untitled'}`}
-          >
-            <Row>
-              {s.pinned && <Icon name="pin" size={14} color={t.accent} />}
-              <Text style={[{ color: t.text, flex: 1 }, displayText(t, 18)]} numberOfLines={1}>
-                {s.title || 'Untitled'}
-              </Text>
-              <Text style={{ color: t.textFaint, fontSize: font.small }}>{ago(s.updatedAt)}</Text>
-            </Row>
-            <Text style={[{ color: t.textDim, fontSize: font.body, marginTop: 4 }, t.fonts.lyric ? { fontFamily: t.fonts.lyric } : null]} numberOfLines={2}>
-              {s.match ?? (s.preview || 'Empty')}
-            </Text>
-            <Row style={{ marginTop: 6 }}>
-              <ProgressRing {...(({ done, total }) => ({ done, total }))(songProgress({ title: s.title, ...s.progress }))} size={24} />
-              <Text style={[styles.badge, { color: t.textDim, borderColor: t.border }]}>{s.status}</Text>
-              {s.tags.slice(0, 3).map((x) => (
-                <Text key={x} style={{ color: t.textFaint, fontSize: font.small }}>
-                  #{x}
+            <SongLine
+              s={s}
+              right={ago(s.updatedAt)}
+              empty="Empty"
+              onPress={() => (trash ? songMenu(s) : openSong(s.id))}
+              onLongPress={() => songMenu(s)}
+              hint="Long-press for options"
+              testID={`song-${s.title || 'untitled'}`}
+              below={
+                <Text style={{ color: t.textDim, fontSize: font.small, marginTop: space.xs }} numberOfLines={1}>
+                  {[STATUS_NAME[s.status], ...s.tags.slice(0, 3).map((x) => `#${x}`)].join(' · ')}
                 </Text>
-              ))}
-            </Row>
-          </Pressable>
+              }
+            />
           )
         }
       />
       )}
-      <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" />
+      <ImportSheet visible={importing} onClose={() => setImporting(false)} mode="new" onImported={() => void load()} />
       <View style={styles.bottom} pointerEvents="box-none">
         {(lc.has('trash') || trash) && trashButton()}
         {lc.has('import') && importButton()}
-        <Pressable onPress={newSong} style={[styles.pill, { backgroundColor: t.accent, borderColor: t.accent, borderRadius: t.r.pill }, ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object)]} accessibilityRole="button" testID="new-song">
+        <Pressable onPress={newSong} style={[styles.pill, { backgroundColor: t.accent, borderRadius: t.r.pill }, ({ backgroundImage: t.gradient, boxShadow: t.shadow.glow } as object)]} accessibilityRole="button" testID="new-song">
           <Icon name="add" size={20} color={t.accentText} />
           <Text style={{ color: t.accentText, fontWeight: '700' }}>New song</Text>
         </Pressable>
       </View>
-      <MoreSheet visible={more} onClose={() => setMore(false)} slots={['library.controls', 'app.nav']} empty={!lc.hidden.length}>
+      <MoreSheet visible={more} onClose={() => setMore(false)} slots={['library.controls']} empty={!lc.hidden.length}>
         {lc.hidden.map((x) =>
           x === 'idea' ? (
             <IdeaCard key={x} onStart={() => (setMore(false), void newSong())} />
@@ -367,10 +344,11 @@ export default function Library() {
           )
         )}
       </MoreSheet>
-      <AppNav active="songs" />
     </View>
   );
 }
+
+const STATUS_NAME = { idea: 'Idea', draft: 'Draft', finished: 'Finished' };
 
 /** list rows with a header row before each group */
 function groupedFlat(items: repo.SongListItem[], by: 'status' | 'folder', folders: Folder[]): (repo.SongListItem | { id: string; header: string })[] {
@@ -395,6 +373,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.md, padding: space.lg, borderWidth: StyleSheet.hairlineWidth },
   badge: { fontSize: font.tiny, textTransform: 'uppercase', letterSpacing: 0.6, borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1, overflow: 'hidden' },
   bottom: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP, paddingHorizontal: space.lg, borderRadius: radius.pill },
   shortcut: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP + 4, paddingHorizontal: space.md, borderRadius: radius.md },
 });

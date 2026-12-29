@@ -1,6 +1,7 @@
 /** Story: a story in a world, folders and sections, prose and outline, versions, focus mode, the plot map, links, appears-in, search, export, reload. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { newWorld } = require('./nav.cjs');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
 const shots = process.argv[2] || null;
 
@@ -43,7 +44,7 @@ const shots = process.argv[2] || null;
     await check('a world with a character, and its Story workspace is open', async () => {
       await page.goto(BASE);
       await id('worlds-page').waitFor({ timeout: 30000 });
-      await id('new-world').click();
+      await newWorld(page);
       await id('world-name').fill('This is Soap');
       await id('world-create').click();
       await id('launcher-page').waitFor({ timeout: 10000 });
@@ -54,7 +55,6 @@ const shots = process.argv[2] || null;
       await id('entity-save').click();
       await page.waitForTimeout(400);
       await page.goto(`${BASE}/world/${worldId}`);
-      await id('space-story').click();
       await id('stories-page').waitFor({ timeout: 10000 });
     });
 
@@ -228,7 +228,7 @@ const shots = process.argv[2] || null;
       assert.match(await id('story-The Long Wash').innerText(), /2 sections · 8 words/);
       await page.goto(BASE);
       await id(`world-card-${worldId}`).waitFor({ timeout: 30000 });
-      assert.match(await id(`world-card-${worldId}`).innerText(), /1 story/);
+      assert.match(await id(`world-card-${worldId}-text`).innerText(), /1 story/);
     });
 
     assert.deepEqual(errors, []);

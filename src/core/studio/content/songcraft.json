@@ -1,0 +1,5210 @@
+[
+ {
+  "id": "song-1-1",
+  "no": "1.1",
+  "u": 0,
+  "t": "What a song is for",
+  "sum": "A song carries one feeling to one listener over a few minutes. Before you write a line, you should be able to say that feeling in one sentence.",
+  "mins": 6,
+  "covers": [
+   [
+    "Topic or feeling",
+    "“Breakups” is a topic. “Relief that it’s over” is a feeling. A topic tells you what the song mentions; the feeling tells you what to keep and what to cut."
+   ],
+   [
+    "What only a song can do",
+    "It has time, melody and repetition. The same words can come back three times and hit differently each time, which a page can’t do."
+   ],
+   [
+    "Who it’s talking to",
+    "An ex, a younger you, a crowd. Decide who hears it, because that changes every word you’d pick."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "No Surprises",
+    "The whole song. The feeling stays one thing from start to finish. Only how close it gets to you changes."
+   ]
+  ],
+  "drill": "Write the core feeling of three songs you love, in one sentence each. Then open a song of yours and write its feeling at the top of its details.",
+  "tools": [
+   "song",
+   "inbox"
+  ],
+  "quiz": [
+   [
+    "Which of these is a feeling, not a topic?",
+    [
+     "High school",
+     "Small towns",
+     "Missing a town you couldn’t wait to leave",
+     "Moving away"
+    ],
+    2,
+    "The others name a subject. This one says what it’s like to be inside it."
+   ],
+   [
+    "“A song about my dad” is…",
+    [
+     "A feeling",
+     "Only a topic",
+     "Both"
+    ],
+    1,
+    "It says who the song mentions, but not what you feel. “Proud of him and still angry” would be a feeling."
+   ],
+   [
+    "Which sentence would help you most while writing?",
+    [
+     "It’s for my band’s next set",
+     "It’s a sad song in D minor",
+     "I’m scared my friends are growing up without me",
+     "It’s about friendship"
+    ],
+    2,
+    "It names one feeling clearly enough to test each line against."
+   ]
+  ]
+ },
+ {
+  "id": "song-1-2",
+  "no": "1.2",
+  "u": 0,
+  "t": "Song anatomy",
+  "sum": "Every section has a job. Verses bring detail and story, the chorus states the core and comes back, the pre-chorus lifts, the bridge gives a new view, and intros and outros frame it.",
+  "mins": 6,
+  "covers": [
+   [
+    "Chorus or refrain",
+    "A chorus is a whole section that returns. A refrain is one line that returns, usually closing each verse."
+   ],
+   [
+    "Post-chorus",
+    "A short extra hook right after the chorus, often just a few words or a riff."
+   ],
+   [
+    "Two common forms",
+    "Verse-chorus alternates story and core. AABA has no chorus: three similar sections with one contrasting B, called the bridge or middle eight."
+   ],
+   [
+    "Counting bars",
+    "Count “1 2 3 4” as one bar. Most sections run 4, 8 or 16 bars, so a surprise length gets noticed."
+   ],
+   [
+    "Song map",
+    "One row of section names with bar counts. It shows the shape of a song at a glance."
+   ]
+  ],
+  "listen": [
+   [
+    "Bob Dylan",
+    "Blowin’ in the Wind",
+    "There’s no separate big chorus. The title line comes back as a refrain at the end of each verse."
+   ],
+   [
+    "Coldplay",
+    "Yellow",
+    "A clear verse-chorus song to chart bar by bar."
+   ]
+  ],
+  "drill": "Start a blank song called “Map: Yellow”. Add its sections in order and give each one its bars, without typing any lyrics. Then look at the same map for a song of your own.",
+  "tools": [
+   "new",
+   "overview"
+  ],
+  "quiz": [
+   [
+    "It comes back each time with the same words and states the core of the song.",
+    [
+     "Bridge",
+     "Verse",
+     "Chorus",
+     "Intro"
+    ],
+    2,
+    "Returning with the same words is the chorus’s job."
+   ],
+   [
+    "It appears once, late, and shows the story from a new side.",
+    [
+     "Refrain",
+     "Post-chorus",
+     "Bridge",
+     "Pre-chorus"
+    ],
+    2,
+    "A bridge opens a new view before the last chorus."
+   ],
+   [
+    "One line that closes every verse, in a song with no big chorus.",
+    [
+     "Refrain",
+     "Outro",
+     "Pre-chorus",
+     "Hook riff"
+    ],
+    0,
+    "A refrain is a returning line, not a whole section."
+   ],
+   [
+    "It sits between verse and chorus and raises the energy.",
+    [
+     "Pre-chorus",
+     "Outro",
+     "Bridge",
+     "Post-chorus"
+    ],
+    0,
+    "Its job is the lift into the chorus."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Chorus or refrain",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   }
+  ]
+ },
+ {
+  "id": "song-1-3",
+  "no": "1.3",
+  "u": 0,
+  "t": "Hooks and titles",
+  "sum": "A hook is the part people carry home. It can be a melody, a lyric, a rhythm or an instrumental riff, and most songs stack more than one.",
+  "mins": 6,
+  "covers": [
+   [
+    "Melodic hook",
+    "A short tune you can hum without the words."
+   ],
+   [
+    "Lyric hook",
+    "A phrase people quote, often the title."
+   ],
+   [
+    "Rhythmic hook",
+    "A pattern you could clap and someone would name the song."
+   ],
+   [
+    "Instrumental hook",
+    "A riff that works with no voice at all."
+   ],
+   [
+    "Where the title goes",
+    "The first or last line of the chorus, or both. Those are the spots where people notice it."
+   ],
+   [
+    "A singable title",
+    "Say it, then sing it on one long note. If it’s awkward to hold, it’ll be awkward to remember."
+   ]
+  ],
+  "listen": [
+   [
+    "The White Stripes",
+    "Seven Nation Army",
+    "The riff in the intro is the hook, with no words."
+   ],
+   [
+    "Twenty One Pilots",
+    "Stressed Out",
+    "The title lands at the end of the chorus, where it sticks."
+   ]
+  ],
+  "drill": "Name every hook in two songs you know: its type and where it is. Then find the hook in one of your songs and write it in that song’s notes. If you can’t find one, write that down too.",
+  "tools": [
+   "song"
+  ],
+  "quiz": [
+   [
+    "A guitar line everyone hums before the singing starts.",
+    [
+     "Rhythmic hook",
+     "Lyric hook",
+     "Instrumental hook"
+    ],
+    2,
+    "No words are involved. The riff does the work."
+   ],
+   [
+    "Two stomps and a clap that a whole stadium repeats.",
+    [
+     "Lyric hook",
+     "Rhythmic hook",
+     "Melodic hook"
+    ],
+    1,
+    "There are no notes to sing, just a pattern in time."
+   ],
+   [
+    "A phrase from the chorus that ends up on T-shirts.",
+    [
+     "Rhythmic hook",
+     "Lyric hook",
+     "Instrumental hook"
+    ],
+    1,
+    "People carry the words home."
+   ],
+   [
+    "“Na na na” sung to a tune that won’t leave your head.",
+    [
+     "Lyric hook",
+     "Instrumental hook",
+     "Melodic hook"
+    ],
+    2,
+    "The syllables mean nothing. The tune is what sticks."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Where the title goes",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   },
+   {
+    "for": "Melodic hook",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
+  ]
+ },
+ {
+  "id": "song-1-4",
+  "no": "1.4",
+  "u": 0,
+  "t": "The rhythm of words",
+  "sum": "Words have their own stress pattern, and the melody should put stressed syllables on strong beats. Get that wrong and a line sounds clumsy even when the words are good.",
+  "mins": 6,
+  "covers": [
+   [
+    "Counting syllables",
+    "Rest a hand under your chin and say the line. Each drop is one syllable. Stanza also counts them beside each line."
+   ],
+   [
+    "Stressed and unstressed",
+    "In “guitar” you lean on TAR. In “table” you lean on TA. Dictionaries mark it, but your ear already knows."
+   ],
+   [
+    "Strong and weak beats",
+    "In 4/4, beats 1 and 3 are strong. A stressed syllable wants to land there."
+   ],
+   [
+    "When it goes wrong",
+    "You say “IN-teresting”. Set it so the beat falls on EST and the listener hears a mistake before they hear the word."
+   ]
+  ],
+  "listen": [
+   [
+    "Lorde",
+    "Royals",
+    "The first line of the first verse. It’s sung almost exactly the way you’d say it, so every stress falls where speech puts it."
+   ]
+  ],
+  "drill": "Say a line of yours out loud and mark the stresses. Tap the beat with Stanza’s metronome and check that each stress lands on a strong beat. Fix one that doesn’t.",
+  "tools": [
+   "music",
+   "sound"
+  ],
+  "quiz": [
+   [
+    "Where is the stress in “forever”?",
+    [
+     "ev",
+     "er",
+     "for"
+    ],
+    0,
+    "for-EV-er."
+   ],
+   [
+    "Where is the stress in “photograph”?",
+    [
+     "to",
+     "graph",
+     "pho"
+    ],
+    2,
+    "PHO-to-graph."
+   ],
+   [
+    "Where is the stress in “tonight”?",
+    [
+     "to",
+     "night"
+    ],
+    1,
+    "to-NIGHT."
+   ],
+   [
+    "Where is the stress in “umbrella”?",
+    [
+     "um",
+     "la",
+     "brel"
+    ],
+    2,
+    "um-BREL-la."
+   ],
+   [
+    "Where is the stress in “electricity”?",
+    [
+     "e",
+     "ty",
+     "tric",
+     "lec"
+    ],
+    2,
+    "e-lec-TRIC-i-ty."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Strong and weak beats",
+    "label": "Research",
+    "title": "When strong syllables land on strong beats, words are easier to take in",
+    "who": "Gordon and others, 2011",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22144972/"
+   },
+   {
+    "for": "When it goes wrong",
+    "label": "Taught by pros",
+    "title": "Setting words to music",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/setting-words-to-music"
+   }
+  ]
+ },
+ {
+  "id": "song-1-5",
+  "no": "1.5",
+  "u": 0,
+  "t": "Rhyme types",
+  "sum": "Rhyme is a sliding scale from perfect to loose. Loose rhymes sound more natural and give you far more words to choose from.",
+  "mins": 6,
+  "covers": [
+   [
+    "Perfect rhyme",
+    "Same vowel and same ending: night, light."
+   ],
+   [
+    "Family rhyme",
+    "Same vowel, related consonants: mad, cat. The ear accepts it because D and T are made the same way."
+   ],
+   [
+    "Additive and subtractive rhyme",
+    "One word has an extra sound at the end: free, feet."
+   ],
+   [
+    "Assonance",
+    "Only the vowel matches: home, stone cold."
+   ],
+   [
+    "Consonance",
+    "Only the end consonants match: luck, sick."
+   ],
+   [
+    "Rhyme schemes",
+    "Letters show which lines rhyme. AABB pairs neighbors, ABAB alternates, XAXA leaves every other line free."
+   ],
+   [
+    "When not to rhyme",
+    "An unrhymed line stands out. Use it where the thought shouldn’t feel neat."
+   ]
+  ],
+  "listen": [
+   [
+    "Queen",
+    "Bohemian Rhapsody",
+    "The opening lines. “Fantasy” and “reality” pair up on their endings, a loose rhyme that sounds natural."
+   ]
+  ],
+  "drill": "Take one perfect rhyme in your lyrics and swap it for a family rhyme or assonance that says the meaning better.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "What kind of rhyme is “light” and “night”?",
+    [
+     "Assonance",
+     "Perfect",
+     "Family",
+     "Consonance"
+    ],
+    1,
+    "Same vowel, same ending, different start."
+   ],
+   [
+    "What kind of rhyme is “sad” and “hat”?",
+    [
+     "Perfect",
+     "Family",
+     "Additive",
+     "Consonance"
+    ],
+    1,
+    "Same vowel, and D and T are close relatives."
+   ],
+   [
+    "What kind of rhyme is “hope” and “stone”?",
+    [
+     "Assonance",
+     "Family",
+     "Consonance",
+     "Perfect"
+    ],
+    0,
+    "Only the long O matches."
+   ],
+   [
+    "What kind of rhyme is “back” and “luck”?",
+    [
+     "Perfect",
+     "Family",
+     "Consonance",
+     "Assonance"
+    ],
+    2,
+    "The vowels differ and the final K matches."
+   ],
+   [
+    "What kind of rhyme is “cry” and “smile”?",
+    [
+     "Additive",
+     "Consonance",
+     "Perfect"
+    ],
+    0,
+    "The vowel matches and the second word adds an L."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Family rhyme",
+    "label": "Taught by pros",
+    "title": "Surviving rhyme: meeting the family",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-surviving-rhyme-meeting-the-family/"
+   },
+   {
+    "for": "Rhyme schemes",
+    "label": "Taught by pros",
+    "title": "Motion creates emotion",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/motion-creates-e-motion-in-songwriting/"
+   },
+   {
+    "for": "Perfect rhyme",
+    "label": "Taught by pros",
+    "title": "Questions on rhyme",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/q-and-a-on-rhyme-with-pat-pattison/"
+   }
+  ]
+ },
+ {
+  "id": "song-1-6",
+  "no": "1.6",
+  "u": 0,
+  "t": "Melody basics",
+  "sum": "A melody is shape over time: how high, how low, step or jump, how long each phrase runs. Big jumps feel like reaching, small steps feel like talking.",
+  "mins": 6,
+  "covers": [
+   [
+    "Range",
+    "The distance from your lowest note to your highest. Leave some of it unused in the verse."
+   ],
+   [
+    "Steps and leaps",
+    "Steps move to the next note of the scale. Leaps skip notes, and the ear remembers them."
+   ],
+   [
+    "Contour",
+    "The outline of a phrase: rising, falling, or an arch that goes up and comes back."
+   ],
+   [
+    "Repeated notes",
+    "Staying on one note puts all the attention on the words and the rhythm."
+   ],
+   [
+    "Phrase length",
+    "One breath is a good default. A much shorter or longer phrase stands out."
+   ],
+   [
+    "Verse low, chorus high",
+    "Keep the verse lower so the chorus has somewhere to go."
+   ]
+  ],
+  "listen": [
+   [
+    "Judy Garland",
+    "Over the Rainbow",
+    "The first word: an octave leap up, which sounds like reaching for something far away."
+   ]
+  ],
+  "drill": "Sing a melody into Stanza with nonsense vowels only. Then write down the contour of each phrase: up, down, flat or arch.",
+  "tools": [
+   "record",
+   "inbox"
+  ],
+  "quiz": [
+   [
+    "What is the contour of this phrase?",
+    [
+     "Falling",
+     "Flat",
+     "Arch",
+     "Rising"
+    ],
+    3,
+    "Every note is higher than the last.",
+    [],
+    null,
+    [
+     [
+      "Play the phrase",
+      "C4 D4 E4 G4 A4",
+      0.4
+     ]
+    ]
+   ],
+   [
+    "Which shape does this melody draw?",
+    [
+     "Arch",
+     "Flat",
+     "Falling",
+     "Rising"
+    ],
+    0,
+    "It climbs, peaks in the middle and comes back down.",
+    [],
+    null,
+    [
+     [
+      "Play the phrase",
+      "C4 E4 A4 E4 C4",
+      0.4
+     ]
+    ]
+   ],
+   [
+    "Which way does this line move?",
+    [
+     "Flat",
+     "Falling",
+     "Rising",
+     "Arch"
+    ],
+    1,
+    "It starts at its highest note and steps down.",
+    [],
+    null,
+    [
+     [
+      "Play the phrase",
+      "A4 G4 E4 D4 C4",
+      0.4
+     ]
+    ]
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Verse low, chorus high",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Range",
+    "label": "Taught by pros",
+    "title": "Singability",
+    "who": "Aaron Cheney",
+    "url": "https://thesonggarage.blogspot.com/2009/08/make-it-sing-right.html"
+   }
+  ]
+ },
+ {
+  "id": "song-1-7",
+  "no": "1.7",
+  "u": 0,
+  "t": "Chords as mood",
+  "sum": "Chords set the emotional weather under the words. The chord lessons teach how chords are built; this one is about choosing them for a feeling.",
+  "mins": 6,
+  "pre": [
+   "song-1-1"
+  ],
+  "covers": [
+   [
+    "Major or minor",
+    "Major tends to feel open and settled, minor darker or more inward. Melody and tempo can push either one the other way."
+   ],
+   [
+    "Loops",
+    "Four chords going round can carry a whole song, because the melody and words do the changing."
+   ],
+   [
+    "I-V-vi-IV",
+    "One very common loop. In C it’s C, G, Am, F."
+   ],
+   [
+    "How often chords change",
+    "Fast changes feel busy, slow ones feel spacious. This is called harmonic rhythm."
+   ],
+   [
+    "Where the loop starts",
+    "The same four chords feel brighter if they start on the major home chord and darker if they start on the minor one."
+   ]
+  ],
+  "listen": [
+   [
+    "The Axis of Awesome",
+    "4 Chords",
+    "Dozens of hits sung over one progression, which shows how much the melody and words carry."
+   ],
+   [
+    "The Beatles",
+    "Let It Be",
+    "The verse opens on that same progression, in a song that feels like a hymn."
+   ]
+  ],
+  "drill": "Write two short chord loops for one lyric line, one centered on a major chord and one on a minor chord. Record both and keep the one that fits the feeling you wrote in 1.1.",
+  "tools": [
+   "music",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Does this loop lean bright or dark?",
+    [
+     "Dark",
+     "Bright"
+    ],
+    1,
+    "It starts and settles on a major chord.",
+    [],
+    null,
+    [
+     [
+      "Play the loop",
+      "C3+C4+E4+G4 G3+B3+D4+G4 A3+C4+E4 F3+A3+C4+F4 C3+C4+E4+G4",
+      0.8
+     ]
+    ]
+   ],
+   [
+    "Which mood does this loop settle into?",
+    [
+     "Dark",
+     "Bright"
+    ],
+    0,
+    "Home is A minor, and it keeps going back there.",
+    [],
+    null,
+    [
+     [
+      "Play the loop",
+      "A3+C4+E4 D3+A3+D4+F4 E3+G3+B3+E4 A3+C4+E4",
+      0.8
+     ]
+    ]
+   ],
+   [
+    "Your loop feels too cheerful for the words. What’s the smallest change?",
+    [
+     "Start the same chords on the minor one",
+     "Play it louder",
+     "Add six more chords"
+    ],
+    0,
+    "Moving the starting point moves the feeling of home."
+   ]
+  ],
+  "chords": [
+   "major-scale",
+   "minor-scales"
+  ],
+  "sources": [
+   {
+    "for": "Major or minor",
+    "label": "Research",
+    "title": "Tempo and mode both change how happy or sad music sounds",
+    "who": "Dalla Bella and others, 2001",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11274986/"
+   }
+  ]
+ },
+ {
+  "id": "song-1-8",
+  "no": "1.8",
+  "u": 0,
+  "t": "Words and melody together",
+  "sum": "You can write words first or melody first. Melody first with dummy words usually sounds more natural, because the melody decides the rhythm.",
+  "mins": 6,
+  "pre": [
+   "song-1-4",
+   "song-1-6"
+  ],
+  "covers": [
+   [
+    "Dummy lyrics",
+    "Nonsense that fits the tune and holds its place until the real words come."
+   ],
+   [
+    "Fitting syllables to notes",
+    "One syllable per note is the default. Count both before you write."
+   ],
+   [
+    "Adding or cutting syllables",
+    "Too many? Cut a small word. Too few? Hold a note, or add a word that means something."
+   ],
+   [
+    "Melisma",
+    "One syllable stretched over several notes. It adds emotion, and it’s easy to overdo."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "Yesterday",
+    "Paul McCartney has said the melody came to him first, and he sang it with the stand-in words “scrambled eggs” until the real lyric came."
+   ]
+  ],
+  "drill": "Hum a melody, sing nonsense words over it, and record it. Then write real words that match the nonsense syllable for syllable.",
+  "tools": [
+   "record",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "The melody has 7 notes, one syllable each. Which line fits?",
+    [
+     "I left the porch light burning",
+     "I left the light on",
+     "I left the old porch light on burning for you"
+    ],
+    0,
+    "I-left-the-porch-light-burn-ing: seven syllables."
+   ],
+   [
+    "The line is one syllable too long. What do you try first?",
+    [
+     "Cut a small word like “just”",
+     "Sing it faster",
+     "Rewrite the melody"
+    ],
+    0,
+    "The smallest fix is usually a word that wasn’t doing much."
+   ],
+   [
+    "One syllable sung across several notes is called…",
+    [
+     "Melisma",
+     "A pickup",
+     "A dummy lyric"
+    ],
+    0,
+    "Used in the right spot, it stretches a word’s feeling."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Dummy lyrics",
+    "label": "One person’s view",
+    "title": "“Scrambled Eggs”",
+    "who": "Paul McCartney, quoted on The Paul McCartney Project",
+    "url": "https://www.the-paulmccartney-project.com/song/scrambled-eggs/"
+   }
+  ]
+ },
+ {
+  "id": "song-1-9",
+  "no": "1.9",
+  "u": 0,
+  "t": "Repetition as the anchor",
+  "sum": "If every part is new, a listener has nothing to hold on to. Something has to come back so they have ground to stand on.",
+  "mins": 6,
+  "covers": [
+   [
+    "Chorus return",
+    "The strongest anchor: words, melody and chords all come home together."
+   ],
+   [
+    "Refrain line",
+    "One line in the same place each verse can anchor a song with no chorus."
+   ],
+   [
+    "Repeated riff",
+    "An instrument can be the thing that returns."
+   ],
+   [
+    "A phrase inside a verse",
+    "Starting several lines with the same words builds pressure."
+   ],
+   [
+    "Too much",
+    "If nothing around it changes, repetition goes flat. Change what surrounds the anchor."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "Hey Jude",
+    "The coda, about the last four minutes. One simple phrase repeats for minutes, and it builds where it could have bored you."
+   ]
+  ],
+  "drill": "Find the anchor in one of your songs. If nothing comes back, choose one line or melody to repeat and add it.",
+  "tools": [
+   "song-write",
+   "overview"
+  ],
+  "quiz": [
+   [
+    "A guitar riff that returns between verses can be a song’s anchor.",
+    [
+     "True",
+     "False"
+    ],
+    0,
+    "An anchor doesn’t need words. It only needs to come back."
+   ],
+   [
+    "Every section having new words, melody and chords makes a stronger anchor.",
+    [
+     "True",
+     "False"
+    ],
+    1,
+    "Then nothing returns, and the listener has nothing to hold."
+   ],
+   [
+    "The same line closing each verse counts as an anchor.",
+    [
+     "True",
+     "False"
+    ],
+    0,
+    "That’s a refrain, and it can hold up a whole song."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Chorus return",
+    "label": "Research",
+    "title": "More repetitive lyrics were easier to take in, and those songs had better odds of reaching number one",
+    "who": "Nunes and others, 2015",
+    "url": "https://iris.unibocconi.it/handle/11565/3955321"
+   },
+   {
+    "for": "Chorus return",
+    "label": "Research",
+    "title": "Why repetition can turn almost anything into music",
+    "who": "Elizabeth Margulis, an essay in Aeon",
+    "url": "https://aeon.co/essays/why-repetition-can-turn-almost-anything-into-music"
+   }
+  ]
+ },
+ {
+  "id": "song-1-10",
+  "no": "1.10",
+  "u": 0,
+  "t": "Catching ideas",
+  "sum": "Ideas show up when they want, so the habit is to catch every one fast and judge them later.",
+  "mins": 6,
+  "covers": [
+   [
+    "A fishing session",
+    "20 to 30 minutes, acoustic only. You’re collecting, not writing a song."
+   ],
+   [
+    "Short takes",
+    "10 to 30 seconds each, into the Inbox. Long recordings never get listened to."
+   ],
+   [
+    "Naming",
+    "Key plus a word, like “Dm, cold hands”. You’ll know what it is in three months."
+   ],
+   [
+    "Scraps only",
+    "Half lines are fine. The moment you start fixing one, you’ve stopped fishing."
+   ],
+   [
+    "Sort later",
+    "Judging and catching use opposite moods, so do them on different days."
+   ]
+  ],
+  "listen": [
+   [
+    "The Rolling Stones",
+    "(I Can’t Get No) Satisfaction",
+    "The intro riff. A few notes, small enough to catch in one take and hum back a month later."
+   ]
+  ],
+  "drill": "One 20-minute fishing session. Record at least five takes into the Inbox and name every one.",
+  "tools": [
+   "record",
+   "inbox"
+  ],
+  "quiz": [
+   [
+    "You’re ten minutes into a fishing session and love take three. What now?",
+    [
+     "Finish the song",
+     "Name it and keep fishing",
+     "Delete the weaker takes"
+    ],
+    1,
+    "Catching comes first. The good one will still be there."
+   ],
+   [
+    "What comes last in a fishing session?",
+    [
+     "Sorting, on another day",
+     "Recording",
+     "Naming the takes"
+    ],
+    0,
+    "Play, record, name. Sort later."
+   ],
+   [
+    "Which take name helps you most in three months?",
+    [
+     "Dm, cold hands",
+     "New recording",
+     "good one!!",
+     "Idea 14"
+    ],
+    0,
+    "It gives the key and an image, so you can hear it again before pressing play."
+   ]
+  ]
+ },
+ {
+  "id": "song-1-11",
+  "no": "1.11",
+  "u": 0,
+  "t": "Finishing a song",
+  "sum": "A finished rough song teaches more than ten unfinished good ones. Done means someone can hear it start to end, even if it sounds rough.",
+  "mins": 6,
+  "covers": [
+   [
+    "Sorting keepers",
+    "Keep an idea if it fits a story you’re telling, or feels like you right now. Leave the rest in the Inbox."
+   ],
+   [
+    "Whole song on acoustic",
+    "Build it start to end on one instrument before any production."
+   ],
+   [
+    "The one-take demo",
+    "Play it through once, mistakes and all. It proves the song exists."
+   ],
+   [
+    "Next-day sing-through",
+    "Sing it cold the next day. The lines you trip on are the ones to fix."
+   ],
+   [
+    "When to stop",
+    "If your changes are only different, not better, it’s done."
+   ]
+  ],
+  "listen": [
+   [
+    "Daniel Johnston",
+    "True Love Will Find You in the End",
+    "A rough recording of a whole song. You can hear that it isn’t polished, and it’s finished anyway."
+   ]
+  ],
+  "drill": "Finish one song: full lyrics, full form, and one demo take recorded in Stanza.",
+  "tools": [
+   "song-write",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Which of these counts as finished?",
+    [
+     "Rough voice memo of the whole song, start to end",
+     "A perfect chorus with no verses",
+     "A polished 40-second intro",
+     "Full lyrics never sung"
+    ],
+    0,
+    "Someone can hear it start to end."
+   ],
+   [
+    "You keep swapping a word back and forth. What does that tell you?",
+    [
+     "The song needs a bridge",
+     "You need better equipment",
+     "The song is done"
+    ],
+    2,
+    "Different but not better means it’s time to stop."
+   ]
+  ],
+  "project": 1
+ },
+ {
+  "id": "song-2-1",
+  "no": "2.1",
+  "u": 1,
+  "t": "Show, don’t name",
+  "sum": "Naming a feeling (“I’m lonely”) tells the listener what to feel. An image or action makes them feel it. Plain naming still works when it’s rare and the music has earned it.",
+  "mins": 6,
+  "covers": [
+   [
+    "Image or label",
+    "A label gives the conclusion. An image gives the evidence and lets the listener conclude."
+   ],
+   [
+    "Action as emotion",
+    "What someone does with their hands says more than an adjective about their heart."
+   ],
+   [
+    "The earned plain line",
+    "After a song full of pictures, one direct sentence can hit hardest. One, not five."
+   ],
+   [
+    "Trust the listener",
+    "If the picture is clear, don’t explain it in the next line."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "Eleanor Rigby",
+    "The first verse. The face she keeps in a jar by the door shows loneliness without using the word."
+   ],
+   [
+    "Radiohead",
+    "Fake Plastic Trees",
+    "The last lines. A plain admission that lands because the song held back until then."
+   ]
+  ],
+  "drill": "Find one line in your song that names a feeling. Rewrite it as something a camera could film.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "“Two plates out, one still clean.”",
+    [
+     "Named",
+     "Shown"
+    ],
+    1,
+    "Nobody says lonely, but you can see it."
+   ],
+   [
+    "“I feel so empty without you.”",
+    [
+     "Shown",
+     "Named"
+    ],
+    1,
+    "It gives the conclusion and no picture."
+   ],
+   [
+    "“She reads his old texts at red lights.”",
+    [
+     "Shown",
+     "Named"
+    ],
+    0,
+    "An action carries the feeling."
+   ],
+   [
+    "“My heart is broken and I’m sad.”",
+    [
+     "Shown",
+     "Named"
+    ],
+    1,
+    "Two labels and nothing to look at."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Action as emotion",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Image or label",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
+  ]
+ },
+ {
+  "id": "song-2-2",
+  "no": "2.2",
+  "u": 1,
+  "t": "Concrete detail and the camera",
+  "sum": "One exact detail makes a whole scene believable. Think like a camera: choose what’s in frame and how close you are.",
+  "mins": 6,
+  "covers": [
+   [
+    "Specific or generic",
+    "“A car” could be anyone’s. “A rusted Civic” belongs to somebody."
+   ],
+   [
+    "Five senses",
+    "Most lines only see. A smell or a texture puts the listener in the room."
+   ],
+   [
+    "Objects that hold memory",
+    "A jacket or a mug can carry a whole person."
+   ],
+   [
+    "Close-up or wide",
+    "A close-up feels private. A wide shot gives place and distance."
+   ],
+   [
+    "Moving the camera",
+    "Start wide and push in, or the other way. A verse that stays at one distance feels still."
+   ]
+  ],
+  "listen": [
+   [
+    "Taylor Swift",
+    "All Too Well",
+    "The first verse. A scarf left at someone’s sister’s house carries the relationship, and the camera stays close on small objects."
+   ]
+  ],
+  "drill": "Pick a verse of yours and mark each line as close-up, mid or wide. Swap one generic noun for a specific one.",
+  "tools": [
+   "song-write",
+   "song"
+  ],
+  "quiz": [
+   [
+    "Which phrase is most specific?",
+    [
+     "Her things",
+     "Her cracked blue phone case",
+     "A personal item",
+     "Her phone"
+    ],
+    1,
+    "You can see it, and it isn’t everyone’s."
+   ],
+   [
+    "“The whole valley, one lit window.” What kind of shot is this?",
+    [
+     "Wide",
+     "Mid",
+     "Close-up"
+    ],
+    0,
+    "It takes in the whole place, with one small point to look at."
+   ],
+   [
+    "A verse has five lines and every one is something you’d see. What would help?",
+    [
+     "Bigger words",
+     "A sixth thing to see",
+     "A sound, smell or texture"
+    ],
+    2,
+    "Another sense puts the listener inside the scene."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Specific or generic",
+    "label": "Research",
+    "title": "People remember concrete words better than abstract ones",
+    "who": "Fliessbach and others, 2006",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16861011/"
+   },
+   {
+    "for": "Five senses",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
+  ]
+ },
+ {
+  "id": "song-2-3",
+  "no": "2.3",
+  "u": 1,
+  "t": "Fresh or dead language",
+  "sum": "A comparison works when it’s surprising and still true. Clichés and fake-deep lines are words the listener has heard so often they stop feeling anything.",
+  "mins": 6,
+  "covers": [
+   [
+    "Simile and metaphor",
+    "A simile says one thing is like another. A metaphor says it is the other. Pat Pattison calls a metaphor a collision between ideas that don’t get along. The friction is what you’re after."
+   ],
+   [
+    "Extended metaphor",
+    "One comparison carried through a verse or a song. Every new image has to belong to it."
+   ],
+   [
+    "Mixed metaphors",
+    "If you’re drowning in line one, don’t be on fire in line two unless the clash is the point."
+   ],
+   [
+    "Twisting a cliché",
+    "Take the phrase people expect and change its ending. The setup does half the work for you."
+   ],
+   [
+    "Fake-deep lines",
+    "Big words and no picture. If you can’t say what it means plainly, neither can the listener."
+   ],
+   [
+    "Greeting-card feeling and forced darkness",
+    "Both borrow an emotion that the song hasn’t shown."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Karma Police",
+    "The first verse. A person is compared to a buzzing fridge and a detuned radio, which is odd and exact at the same time."
+   ]
+  ],
+  "drill": "List every cliché in one of your songs. Stanza can flag well-worn phrases for you. Replace two with a comparison only you would make.",
+  "tools": [
+   "sound",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "“My heart is an ocean of fire.”",
+    [
+     "Fresh",
+     "Extended metaphor",
+     "Mixed metaphor"
+    ],
+    2,
+    "Ocean and fire cancel out, so there’s nothing to picture."
+   ],
+   [
+    "“Eternity bleeds through the void of truth.”",
+    [
+     "Fake-deep",
+     "Mixed metaphor",
+     "Fresh"
+    ],
+    0,
+    "Every word is big and none of them is a picture."
+   ],
+   [
+    "“He laughs like a car that won’t start.”",
+    [
+     "Fresh",
+     "Cliché",
+     "Fake-deep"
+    ],
+    0,
+    "You haven’t heard it before, and you can hear it now."
+   ],
+   [
+    "“Cold as ice”",
+    [
+     "Fresh",
+     "Fake-deep",
+     "Cliché"
+    ],
+    2,
+    "It was good once. Now it slides past."
+   ],
+   [
+    "“You hum like a vending machine at 3 a.m.”",
+    [
+     "Fake-deep",
+     "Fresh",
+     "Cliché"
+    ],
+    1,
+    "It’s specific, strange and true to life."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Simile and metaphor",
+    "label": "Taught by pros",
+    "title": "Making metaphors, part one",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/making-metaphors-part-one/"
+   },
+   {
+    "for": "Mixed metaphors",
+    "label": "Taught by pros",
+    "title": "Making metaphors, part one",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/making-metaphors-part-one/"
+   },
+   {
+    "for": "Fake-deep lines",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
+  ]
+ },
+ {
+  "id": "song-2-4",
+  "no": "2.4",
+  "u": 1,
+  "t": "Mining ideas",
+  "sum": "You can’t wait for good lines, you have to dig for them. Short timed writing about one object gives you a bank of raw images to pull from.",
+  "mins": 6,
+  "covers": [
+   [
+    "Object writing",
+    "Ten minutes on one object, using every sense, without stopping. Songwriting teacher Pat Pattison teaches this method."
+   ],
+   [
+    "Found phrases",
+    "People say good lines by accident. Write them down before you lose the exact wording."
+   ],
+   [
+    "A line bank",
+    "One place for loose lines. In Stanza that’s the Inbox."
+   ],
+   [
+    "Feeling first, story second",
+    "Start from the feeling, then invent a scene that would cause it."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "A Hard Day’s Night",
+    "The title. It’s a slip of the tongue that a careful writer would have corrected, and that’s why you remember it."
+   ]
+  ],
+  "drill": "Do 10 minutes of object writing. Pick the three best lines and save each one to your Inbox.",
+  "tools": [
+   "draft",
+   "inbox"
+  ],
+  "quiz": [
+   [
+    "Which is a good object-writing prompt?",
+    [
+     "Love",
+     "The meaning of time",
+     "Freedom",
+     "Your grandmother’s keys"
+    ],
+    3,
+    "You can touch it, hear it and smell it."
+   ],
+   [
+    "When do you judge what you wrote?",
+    [
+     "After each line",
+     "Before you start",
+     "After the timer ends"
+    ],
+    2,
+    "Stopping to judge is what dries it up."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Object writing",
+    "label": "Taught by pros",
+    "title": "Object writing, from Writing Better Lyrics",
+    "who": "Pat Pattison, in Writer’s Digest",
+    "url": "https://writersdigest.com/wd-books/writing-better-lyrics-excerpt"
+   }
+  ]
+ },
+ {
+  "id": "song-2-5",
+  "no": "2.5",
+  "u": 1,
+  "t": "Point of view and tense",
+  "sum": "Who’s talking, to whom, and when changes the whole song. Pick on purpose, and switch only when the switch means something.",
+  "mins": 6,
+  "covers": [
+   [
+    "First, second, third person",
+    "“I” is close, “you” points a finger or a hand, “she” or “he” watches from outside."
+   ],
+   [
+    "Who “you” is",
+    "One person, the listener, or the narrator talking to themselves. Know which, even if the listener doesn’t."
+   ],
+   [
+    "Past or present",
+    "Past has already made up its mind. Present doesn’t know what happens next."
+   ],
+   [
+    "A meaningful switch",
+    "Changing person or tense mid-song should mark a change in the story."
+   ]
+  ],
+  "listen": [
+   [
+    "Simon &amp; Garfunkel",
+    "The Boxer",
+    "First person for most of the song, then the last verse steps back into third person, like a camera pulling away."
+   ]
+  ],
+  "drill": "Rewrite one verse of yours in a different person or tense. Keep whichever version hits harder.",
+  "tools": [
+   "song-write",
+   "versions"
+  ],
+  "quiz": [
+   [
+    "“I’m counting the tiles on your kitchen floor.”",
+    [
+     "First person, past",
+     "First person, present",
+     "Third person, present"
+    ],
+    1,
+    "“I’m counting” is happening now."
+   ],
+   [
+    "“She sold the piano and drove north.”",
+    [
+     "Third person, present",
+     "Third person, past",
+     "First person, past"
+    ],
+    1,
+    "We’re watching her, and it’s over."
+   ],
+   [
+    "“You never call before noon.”",
+    [
+     "Second person, present",
+     "Second person, past",
+     "First person, present"
+    ],
+    0,
+    "It’s aimed at a “you”, and it’s still going on."
+   ],
+   [
+    "“I kept the ticket in my shoe.”",
+    [
+     "Second person, past",
+     "First person, past",
+     "First person, present"
+    ],
+    1,
+    "“I kept” is finished."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "First, second, third person",
+    "label": "Taught by pros",
+    "title": "Choosing the right point of view",
+    "who": "Erin Barra, at iZotope",
+    "url": "https://www.izotope.com/en/learn/songwriting-basics-choosing-the-right-point-of-view"
+   },
+   {
+    "for": "Who “you” is",
+    "label": "Taught by pros",
+    "title": "Direct address in songwriting",
+    "who": "Erin Chase, at Berklee Online",
+    "url": "https://online.berklee.edu/takenote/direct-address-in-songwriting-writing-lyrics-that-feel-like-conversations/"
+   },
+   {
+    "for": "A meaningful switch",
+    "label": "Taught by pros",
+    "title": "Lyric pitfalls",
+    "who": "Between the Rhymes, in American Songwriter",
+    "url": "https://americansongwriter.com/between-the-rhymes-lyric-pitfalls/"
+   }
+  ]
+ },
+ {
+  "id": "song-2-6",
+  "no": "2.6",
+  "u": 1,
+  "t": "Verse development",
+  "sum": "Each verse should move: time passes, the place changes, or the stakes rise. Verse 2 is where most songs stall.",
+  "mins": 6,
+  "covers": [
+   [
+    "What can change",
+    "The time, the place, who’s there, what the narrator knows, or what it costs."
+   ],
+   [
+    "Second-verse slump",
+    "Verse 2 often says verse 1 again in new words. If you could swap them, neither one moves."
+   ],
+   [
+    "The same chorus, more weight",
+    "When the verses move, identical chorus words mean more each time."
+   ]
+  ],
+  "listen": [
+   [
+    "Tracy Chapman",
+    "Fast Car",
+    "The verses move from a plan, to the escape, to the life that didn’t change, so the chorus feels different every time."
+   ]
+  ],
+  "drill": "Write one sentence on what changes in each verse of your song. If two verses have the same sentence, rewrite one.",
+  "tools": [
+   "feeling",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Verse 1: he can’t sleep. Verse 2: he’s tired and awake. Does verse 2 move?",
+    [
+     "Yes",
+     "No"
+    ],
+    1,
+    "It’s the same moment in different words."
+   ],
+   [
+    "Verse 1: she packs a bag. Verse 2: she’s at a gas station two states away. Does verse 2 move?",
+    [
+     "Yes",
+     "No"
+    ],
+    0,
+    "Time and place both changed."
+   ],
+   [
+    "Verse 1: they fight. Verse 2: he finds out she was right. Does verse 2 move?",
+    [
+     "Yes",
+     "No"
+    ],
+    0,
+    "He knows something new, and that changes the fight."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Second-verse slump",
+    "label": "Taught by pros",
+    "title": "Overcoming second verse hell",
+    "who": "Susan Cattaneo, in Guitar World",
+    "url": "https://www.guitarworld.com/acoustic-nation/acoustic-nation-songwriting-steps-overcoming-second-verse-hell"
+   },
+   {
+    "for": "What can change",
+    "label": "Taught by pros",
+    "title": "Lyric pitfalls",
+    "who": "Between the Rhymes, in American Songwriter",
+    "url": "https://americansongwriter.com/between-the-rhymes-lyric-pitfalls/"
+   },
+   {
+    "for": "The same chorus, more weight",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   }
+  ]
+ },
+ {
+  "id": "song-2-7",
+  "no": "2.7",
+  "u": 1,
+  "t": "Verse and chorus contrast",
+  "sum": "The chorus hits because it’s different from the verse. Change at least two things between them.",
+  "mins": 6,
+  "pre": [
+   "song-1-2"
+  ],
+  "covers": [
+   [
+    "Range",
+    "Put the chorus higher."
+   ],
+   [
+    "Rhythm",
+    "A wordy verse makes an open, long-noted chorus feel huge. It works the other way too."
+   ],
+   [
+    "Harmony",
+    "Start the chorus on a different chord, or change chords at a different speed."
+   ],
+   [
+    "Dynamics",
+    "Loud after quiet sounds louder than loud after loud."
+   ],
+   [
+    "Lyric zoom",
+    "Verses get specific, and the chorus steps back and says the general thing."
+   ],
+   [
+    "Rhyme scheme",
+    "Switching from ABAB to AABB makes a section feel new, even when nobody notices why."
+   ]
+  ],
+  "listen": [
+   [
+    "Nirvana",
+    "Smells Like Teen Spirit",
+    "From the first verse into the first chorus: quiet, then loud. The chords hardly change. The weight does."
+   ],
+   [
+    "Twenty One Pilots",
+    "Heavydirtysoul",
+    "The verses are fast and packed with words. The chorus opens up and holds its notes."
+   ]
+  ],
+  "drill": "List what changes between your verse and chorus. Stanza’s contrast meter compares them. If fewer than two things change, change one more.",
+  "tools": [
+   "contrast",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "What changes most between the two halves?",
+    [
+     "It gets slower",
+     "The range jumps up",
+     "The key changes"
+    ],
+    1,
+    "The second half sits much higher than the first.",
+    [],
+    null,
+    [
+     [
+      "Play both halves",
+      "C4 D4 C4 D4 E4 D4 r C5 E5 G5 E5",
+      0.35
+     ]
+    ]
+   ],
+   [
+    "The verse is all short, busy words. Which chorus gives more contrast?",
+    [
+     "Even more words",
+     "A few long notes",
+     "The same rhythm, louder"
+    ],
+    1,
+    "Long notes change the rhythm completely."
+   ],
+   [
+    "Verse and chorus share range, rhythm and chords. You can change two things. Which pair will be felt most?",
+    [
+     "Two adjectives",
+     "Tempo by 1 bpm and the last chord",
+     "Range and rhythm"
+    ],
+    2,
+    "Those are what the ear notices first."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Range",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Rhythm",
+    "label": "Taught by pros",
+    "title": "Use melodic contrast to make your songs more memorable",
+    "who": "Benjamin Samama, on the Sonicbids blog",
+    "url": "https://blog.sonicbids.com/songwriting-101-how-to-use-melodic-contrast-to-make-your-songs-way-more-memorable"
+   },
+   {
+    "for": "Lyric zoom",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
+  ]
+ },
+ {
+  "id": "song-2-8",
+  "no": "2.8",
+  "u": 1,
+  "t": "The bridge",
+  "sum": "A bridge opens a new door late in the song: a new view, a new chord or a new energy. Then the last chorus feels earned.",
+  "mins": 6,
+  "covers": [
+   [
+    "What it does",
+    "It breaks the pattern just as the listener has learned it. Pat Pattison says a bridge before the last chorus should give the why of the song, so that chorus matters most."
+   ],
+   [
+    "Middle eight",
+    "Another name for it, because it’s often eight bars long."
+   ],
+   [
+    "New chords or a new key area",
+    "Start on a chord the song hasn’t started a section on yet."
+   ],
+   [
+    "New point of view",
+    "Someone else speaks, time jumps, or the narrator admits something."
+   ],
+   [
+    "Doing without",
+    "If the song already changes enough, or its point is that nothing changes, skip it."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Creep",
+    "The bridge. The song turns to someone else leaving, and the vocal goes to its highest, loudest place."
+   ]
+  ],
+  "drill": "Write a bridge for one of your songs that changes one thing: who’s looking, the time, or the energy.",
+  "tools": [
+   "song-write",
+   "music"
+  ],
+  "quiz": [
+   [
+    "A song about waiting for someone. Which bridge opens a new door?",
+    [
+     "We hear it from the person who isn’t coming",
+     "The narrator waits some more",
+     "The chorus, louder"
+    ],
+    0,
+    "The view changes, so the last chorus means more."
+   ],
+   [
+    "When can a song do without a bridge?",
+    [
+     "When its sections already change enough",
+     "When it has a title",
+     "When it’s in a minor key"
+    ],
+    0,
+    "A bridge is a tool, not a rule."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "What it does",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   },
+   {
+    "for": "New point of view",
+    "label": "Taught by pros",
+    "title": "Building bridges, part 2",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-building-bridges-ii/"
+   }
+  ]
+ },
+ {
+  "id": "song-2-9",
+  "no": "2.9",
+  "u": 1,
+  "t": "Prosody",
+  "sum": "Prosody is the words and the music saying the same thing. Melody, rhythm and chords should move the way the meaning moves.",
+  "mins": 6,
+  "pre": [
+   "song-1-6",
+   "song-1-7"
+  ],
+  "covers": [
+   [
+    "Direction",
+    "Let the melody rise on hope and fall on defeat."
+   ],
+   [
+    "Stability",
+    "Put an unsure line over a chord that doesn’t feel like home. An odd number of lines, or lines of uneven length, can feel unfinished too."
+   ],
+   [
+    "Phrase length",
+    "Short, clipped phrases sound like panic. Long notes sound like longing."
+   ],
+   [
+    "Breaking it on purpose",
+    "A mismatch is fine if you mean it. 3.10 is about that."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Pyramid Song",
+    "The whole song. The rhythm is hard to count and seems to float, which suits words about drifting into an afterlife."
+   ]
+  ],
+  "drill": "Find the most important line in your song. Change one thing in its melody or chord so the music says what the words say.",
+  "tools": [
+   "song-write",
+   "music"
+  ],
+  "quiz": [
+   [
+    "The line is “I’m finally letting go.” Which setting has better prosody?",
+    [
+     "The climbing one",
+     "The falling one"
+    ],
+    1,
+    "The melody lets go when the words do.",
+    [],
+    null,
+    [
+     [
+      "Falling",
+      "G4 E4 D4 C4",
+      0.5
+     ],
+     [
+      "Climbing",
+      "C4 D4 E4 G4",
+      0.5
+     ]
+    ]
+   ],
+   [
+    "A line about being out of breath would suit…",
+    [
+     "One long held note",
+     "A slow, even melody",
+     "Short phrases with gaps"
+    ],
+    2,
+    "The rhythm sounds like what it describes."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Stability",
+    "label": "Taught by pros",
+    "title": "Pat Pattison, songwriting guru",
+    "who": "American Blues Scene",
+    "url": "https://www.americanbluesscene.com/?p=46791"
+   },
+   {
+    "for": "Stability",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
+  ]
+ },
+ {
+  "id": "song-2-10",
+  "no": "2.10",
+  "u": 1,
+  "t": "Melodic rhythm and phrasing",
+  "sum": "Where a phrase starts and stops matters as much as its notes. Starting before the beat, after it, or leaving gaps gives a melody its character.",
+  "mins": 6,
+  "pre": [
+   "song-1-4"
+  ],
+  "covers": [
+   [
+    "Pickup or downbeat",
+    "A pickup starts just before beat 1 and leans into it. A downbeat start sounds sure of itself."
+   ],
+   [
+    "Starting late",
+    "Coming in after beat 1 sounds casual or hesitant."
+   ],
+   [
+    "Syncopation",
+    "Accents between the beats. They push the melody forward. In a study of drum grooves, a medium amount felt best. Too little or too much did less."
+   ],
+   [
+    "Rests",
+    "A gap lets the line land, and it’s part of the melody."
+   ],
+   [
+    "Uneven phrases",
+    "A long phrase answered by a short one sounds more like talking."
+   ],
+   [
+    "The rhythm cell",
+    "One small pattern you repeat with different notes. It’s often the real hook."
+   ]
+  ],
+  "listen": [
+   [
+    "Michael Jackson",
+    "Billie Jean",
+    "The verses. Short phrases with gaps between them, often landing off the beat, so it sounds nervous and tight."
+   ]
+  ],
+  "drill": "Take one phrase of yours and move its start half a beat earlier or later. Record both and keep the better one.",
+  "tools": [
+   "melody",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "The loud click is beat 1. Where does this phrase start?",
+    [
+     "Before beat 1",
+     "After beat 1",
+     "On beat 1"
+    ],
+    0,
+    "The first note leans into the second loud click. That’s a pickup.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:r:q r:q r:q C4:q E4:q G4:q A4:h",
+      0.45
+     ]
+    ]
+   ],
+   [
+    "Where does the melody come in, counting from the loud click?",
+    [
+     "Before beat 1",
+     "After beat 1",
+     "On beat 1"
+    ],
+    2,
+    "Its first note lands with the loud click.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:E4:q G4:q A4:q G4:q E4:h r:h",
+      0.45
+     ]
+    ]
+   ],
+   [
+    "Is this phrase before, on or after the loud click?",
+    [
+     "After beat 1",
+     "Before beat 1",
+     "On beat 1"
+    ],
+    0,
+    "The click comes first, then the voice.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:r:e E4:e G4:q A4:q G4:q E4:h r:h",
+      0.45
+     ]
+    ]
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Pickup or downbeat",
+    "label": "Taught by pros",
+    "title": "The art of phrasing",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/art-of-phrasing"
+   },
+   {
+    "for": "Starting late",
+    "label": "Taught by pros",
+    "title": "The art of phrasing",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/art-of-phrasing"
+   },
+   {
+    "for": "Syncopation",
+    "label": "Research",
+    "title": "A medium amount of syncopation made people want to move most",
+    "who": "Witek and others, 2014",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24740381/"
+   }
+  ]
+ },
+ {
+  "id": "song-2-11",
+  "no": "2.11",
+  "u": 1,
+  "t": "Writing over a loop",
+  "sum": "Topline writing means writing melody and words over a beat or loop that already exists. The track sets the mood, and you write to it.",
+  "mins": 6,
+  "pre": [
+   "song-1-8"
+  ],
+  "covers": [
+   [
+    "The pocket",
+    "Where your rhythm sits against the drums. Sing “ooh”, “ah” and made-up words until it locks in, then build on the first real word that falls out."
+   ],
+   [
+    "Leaving room",
+    "If the loop is busy, sing less. Look for the gaps."
+   ],
+   [
+    "Several melodies",
+    "Record at least three before choosing. The first one is usually the obvious one."
+   ],
+   [
+    "Loop or acoustic",
+    "A loop is good for groove and mood. Acoustic is better for testing whether the song stands up alone."
+   ]
+  ],
+  "listen": [
+   [
+    "Rihanna",
+    "Umbrella",
+    "The drums barely change. Listen to where the voice fills the space over them, and where it leaves it."
+   ]
+  ],
+  "drill": "Loop four bars in Stanza. Record three different melodies over it, using nonsense words.",
+  "tools": [
+   "loop",
+   "band",
+   "record"
+  ],
+  "quiz": [
+   [
+    "What do you do first in a topline session?",
+    [
+     "Write the title",
+     "Mix the drums",
+     "Loop the track and hum"
+    ],
+    2,
+    "Melody and rhythm come before words."
+   ],
+   [
+    "You have one melody you like. What next?",
+    [
+     "Change the loop",
+     "Record two more, then compare",
+     "Write all the lyrics"
+    ],
+    1,
+    "You can’t tell if it’s the best one until it has competition."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "The pocket",
+    "label": "One person’s view",
+    "title": "What does it mean to be a topline songwriter?",
+    "who": "Nashville Songwriters Association",
+    "url": "https://nashvillesongwriters.com/node/383"
+   }
+  ]
+ },
+ {
+  "id": "song-2-12",
+  "no": "2.12",
+  "u": 1,
+  "t": "Line craft",
+  "sum": "The strongest word goes at the end of the line, and every filler word costs attention. Small changes in word order fix most weak lines.",
+  "mins": 6,
+  "pre": [
+   "song-2-3"
+  ],
+  "covers": [
+   [
+    "End-weight",
+    "The last word rings longest, so give it to the word that matters, and leave a little space after it."
+   ],
+   [
+    "Filler",
+    "“Just”, “really”, “that”, “so”. Take one out and see if anyone misses it."
+   ],
+   [
+    "Line length",
+    "A short line after long ones feels like a stop."
+   ],
+   [
+    "Where to break",
+    "Break before a surprise, so the listener waits for it."
+   ],
+   [
+    "Word order",
+    "Try the same words in three orders before you look for new ones."
+   ]
+  ],
+  "listen": [
+   [
+    "Johnny Cash",
+    "Hurt",
+    "His cover of the Nine Inch Nails song. Listen to the first sentence, sung over two lines. It holds its key word, about feeling, until the very end."
+   ]
+  ],
+  "drill": "Cut every filler word from one verse, then move one line’s strongest word to the end.",
+  "tools": [
+   "song-write",
+   "versions"
+  ],
+  "quiz": [
+   [
+    "Which version has the best end-weight?",
+    [
+     "On the stairs she left the ring",
+     "The ring is what she left there",
+     "She left the ring there on the stairs, I think"
+    ],
+    0,
+    "The object that matters is the last thing you hear."
+   ],
+   [
+    "“I just really need that you would stay.” What’s the first edit?",
+    [
+     "Make it rhyme",
+     "Cut the filler: “I need you to stay”",
+     "Add an adjective"
+    ],
+    1,
+    "The line was hiding under three words it didn’t need."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "End-weight",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Line length",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
+  ]
+ },
+ {
+  "id": "song-2-13",
+  "no": "2.13",
+  "u": 1,
+  "t": "Rewriting",
+  "sum": "Diagnose before you rewrite. Find the strongest and weakest lines, change the weakest with the smallest edit, and leave strong lines alone, even weird ones.",
+  "mins": 6,
+  "pre": [
+   "song-1-11"
+  ],
+  "covers": [
+   [
+    "Strongest and weakest",
+    "Name both first. It stops you from fixing what already works."
+   ],
+   [
+    "Smallest edit",
+    "Try one word, then the word order, then a syllable, before you replace a line."
+   ],
+   [
+    "Read aloud, then sing",
+    "Reading finds clumsy sense. Singing finds clumsy sound."
+   ],
+   [
+    "Sleep on it",
+    "You’ll hear tomorrow what you can’t hear tonight. Leonard Cohen said “Hallelujah” took ten years, and then that it might have been more."
+   ],
+   [
+    "Keep useful weirdness",
+    "If a strange line keeps sticking with you, that’s a reason to keep it."
+   ]
+  ],
+  "listen": [
+   [
+    "Leonard Cohen",
+    "Hallelujah",
+    "Leonard Cohen was known for finishing a verse before he let himself throw it away. What you hear is what was left."
+   ]
+  ],
+  "drill": "Rewrite the song you finished in Level 1 using what this level taught. Save the old version first, then compare the two.",
+  "tools": [
+   "versions",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Which line is weakest?",
+    [
+     "I feel so many things inside",
+     "Your coat still on the chair",
+     "The kettle clicks, I let it",
+     "I practise saying fine"
+    ],
+    0,
+    "It names nothing. The other three give you something to see or hear."
+   ],
+   [
+    "What’s the smallest fix for “The rain was falling down on the town”?",
+    [
+     "Write a new verse",
+     "Cut “down”",
+     "Change the key"
+    ],
+    1,
+    "Rain always falls down, so one word goes and the line gets tighter."
+   ],
+   [
+    "A strange line keeps sticking in your head. What do you do?",
+    [
+     "Explain it in the next line",
+     "Make it more normal",
+     "Leave it alone"
+    ],
+    2,
+    "Sticking is what a line is for."
+   ]
+  ],
+  "project": 1,
+  "sources": [
+   {
+    "for": "Strongest and weakest",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   },
+   {
+    "for": "Sleep on it",
+    "label": "One person’s view",
+    "title": "The art of revision",
+    "who": "On Leonard Cohen, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-art-of-revision/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-1",
+  "no": "3.1",
+  "u": 2,
+  "t": "Attention",
+  "sum": "A listener decides fast whether to stay. The opening has to give them something to notice, and the song can’t make them wait too long for its best part.",
+  "mins": 6,
+  "covers": [
+   [
+    "The first ten seconds",
+    "Give one clear thing to notice: a sound, a rhythm, a line."
+   ],
+   [
+    "Cold open or long intro",
+    "Starting straight on the voice grabs. A long intro has to earn its length with something changing."
+   ],
+   [
+    "First line as a hook",
+    "It’s the line most people will hear, so don’t spend it on weather."
+   ],
+   [
+    "Time to the first chorus",
+    "Time a few songs you love, then yours. Later is fine if something else pays off first."
+   ],
+   [
+    "The 30-second mark",
+    "Spotify counts a play once someone has listened for 30 seconds. That’s not a reason to rush, but something worth staying for should come before then."
+   ]
+  ],
+  "listen": [
+   [
+    "Billie Eilish",
+    "bad guy",
+    "The opening. A bass line you could hum, then the voice comes in close. There’s something to follow from the first beat."
+   ]
+  ],
+  "drill": "Time how long each of your songs takes to reach its first vocal and its first chorus. Cut or shorten one intro.",
+  "tools": [
+   "takes",
+   "overview"
+  ],
+  "quiz": [
+   [
+    "Which intro is most likely to keep a cold listener?",
+    [
+     "Forty seconds of one held chord",
+     "A slow fade up from silence",
+     "A riff you could hum by bar two"
+    ],
+    2,
+    "It gives them something to follow right away."
+   ],
+   [
+    "Your best line is in verse 3. What’s worth trying?",
+    [
+     "Open the song with it",
+     "Add a verse before it",
+     "Say it twice in verse 3"
+    ],
+    0,
+    "Many listeners never reach verse 3."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "The 30-second mark",
+    "label": "Taught by pros",
+    "title": "How your streams are counted",
+    "who": "Spotify for Artists",
+    "url": "https://support.spotify.com/us/artists/article/how-we-count-streams/"
+   },
+   {
+    "for": "The first ten seconds",
+    "label": "Taught by pros",
+    "title": "Songwriting methods",
+    "who": "Andrea Stolpe, on the Songfacts podcast",
+    "url": "https://www.songfacts.com/blog/podcast/songwriting-methodology-with-andrea-stolpe"
+   }
+  ]
+ },
+ {
+  "id": "song-3-2",
+  "no": "3.2",
+  "u": 2,
+  "t": "Open a question",
+  "sum": "People keep listening to find out. A song that raises a question early, and answers it late or never, pulls the listener forward.",
+  "mins": 6,
+  "covers": [
+   [
+    "The curiosity gap",
+    "Give enough to make them wonder and not enough to know."
+   ],
+   [
+    "Holding back who or what",
+    "“Don’t tell her I came by” works because we don’t know who, or why."
+   ],
+   [
+    "Slow reveals",
+    "Let each verse answer a bit and open something new."
+   ],
+   [
+    "Questions answered outside",
+    "A video, a title or another song can hold the answer."
+   ]
+  ],
+  "listen": [
+   [
+    "Eminem",
+    "Stan",
+    "The letters get darker verse by verse, and the listener works out what happened before the narrator does."
+   ]
+  ],
+  "drill": "Write down the question your song opens, in one line. If there isn’t one, add a line in verse 1 that opens one.",
+  "tools": [
+   "song",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Which opening line raises a question?",
+    [
+     "It’s raining today",
+     "I love you very much",
+     "There are two names on the lease"
+    ],
+    2,
+    "Whose names, and why does it matter?"
+   ],
+   [
+    "When should a song answer its question?",
+    [
+     "Before the first chorus",
+     "In the next line",
+     "Late, or never"
+    ],
+    2,
+    "Once it’s answered, the pull is gone."
+   ]
+  ]
+ },
+ {
+  "id": "song-3-3",
+  "no": "3.3",
+  "u": 2,
+  "t": "Expectation and surprise",
+  "sum": "Listeners guess what comes next. Most guesses should come true, so the few that don’t can hit hard.",
+  "mins": 6,
+  "pre": [
+   "song-1-9"
+  ],
+  "covers": [
+   [
+    "Prediction and reward",
+    "In one study, a chord pleased people most in two cases: when they were sure what was coming and it surprised them, or when they were unsure and it was what they’d expect."
+   ],
+   [
+    "Genre expectations",
+    "A country listener and a metal listener wait for different things. Know what yours is waiting for."
+   ],
+   [
+    "The deceptive move",
+    "Set up one chord, line or section and go somewhere else."
+   ],
+   [
+    "How much is too much",
+    "If everything surprises, nothing does, because there’s no pattern left to break. In another study people liked music best when it was neither very easy nor very hard to predict."
+   ]
+  ],
+  "listen": [
+   [
+    "Bill Withers",
+    "Ain’t No Sunshine",
+    "The middle. Where you’d expect more verse, he sings “I know” over and over. You wait for the next line, and it keeps not coming."
+   ]
+  ],
+  "drill": "Find the most predictable moment in your song and break one expectation there: a chord, a word or a missing beat.",
+  "tools": [
+   "music",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Where is the surprise in this phrase?",
+    [
+     "In the middle",
+     "At the start",
+     "At the end"
+    ],
+    2,
+    "It climbs step by step, then drops far below where you expected it to land.",
+    [],
+    null,
+    [
+     [
+      "Play the phrase",
+      "C4 D4 E4 F4 G4 A4 B4 Eb4",
+      0.4
+     ]
+    ]
+   ],
+   [
+    "Your song changes key, tempo and style in every section. What’s the problem?",
+    [
+     "There’s no pattern to break",
+     "It needs a longer intro",
+     "It needs more surprises"
+    ],
+    0,
+    "Surprise only works against something the listener has learned."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Prediction and reward",
+    "label": "Research",
+    "title": "Uncertainty and surprise in chords",
+    "who": "Cheung and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31708393/"
+   },
+   {
+    "for": "How much is too much",
+    "label": "Research",
+    "title": "Predictability and liking in music",
+    "who": "Gold and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31636112/"
+   },
+   {
+    "for": "The deceptive move",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
+  ]
+ },
+ {
+  "id": "song-3-4",
+  "no": "3.4",
+  "u": 2,
+  "t": "Repetition with one change",
+  "sum": "Repeat something until the listener knows it, then change one thing: the line itself, or the story around it. The part they can hold on to and the part that moves them become the same line.",
+  "mins": 6,
+  "pre": [
+   "song-1-9",
+   "song-2-6"
+  ],
+  "covers": [
+   [
+    "Say it, confirm it, change it",
+    "Twice is enough to set a pattern. The third time, the listener expects it again, so that is where a change lands. A study of the shape “same, same, different” found it more often in music than the other repeats it was compared with. Its experiments used jokes, where the third-time change got the most laughs."
+   ],
+   [
+    "Same words, new meaning",
+    "Leave the chorus alone and let the verses change it. Verse 1 can take the line literally, verse 2 can turn it into a metaphor, and the bridge can turn it again. Teachers at Berklee call this <b>recoloring</b>: each time the line comes back, it weighs more."
+   ],
+   [
+    "Change one small thing",
+    "Keep everything the same except one detail. In “Sirens” by The Weepies, two words repeat over and over, and then the rhythm shifts by half a beat. Pat Pattison calls that the moment that brought him to his feet. You can do it with a word too: “will” becomes “would”."
+   ]
+  ],
+  "listen": [
+   [
+    "Harry Chapin",
+    "Cat’s in the Cradle",
+    "The last verse and chorus. The same lines come back, but now the son is the one who’s too busy, and the meaning flips."
+   ],
+   [
+    "The Weepies",
+    "Sirens",
+    "The repeated words at the end of the chorus. Tap along: the very last one arrives late."
+   ]
+  ],
+  "drill": "Pick your chorus and change one word or one note in its last repeat. Record both and compare.",
+  "tools": [
+   "song-write",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "A chorus says “I’ll wait for you” three times. Which last chorus says the most with one change?",
+    [
+     "Oh, I’ll wait for you",
+     "I’ll wait right here for you",
+     "I waited for you"
+    ],
+    2,
+    "One change of tense tells us it’s over.",
+    [
+     "An “oh” adds feeling, but the promise is the same.",
+     "More words, same promise.",
+     null
+    ],
+    "Change one small thing"
+   ],
+   [
+    "Why keep everything else the same?",
+    [
+     "To save time",
+     "So people can dance to it",
+     "So the change stands out"
+    ],
+    2,
+    "The listener already knows the rest, so the one new thing gets their attention.",
+    [
+     "It does save time, but that isn’t what the listener feels.",
+     "Repeats can help a dance song, but that isn’t why the change works.",
+     null
+    ],
+    "Say it, confirm it, change it"
+   ],
+   [
+    "Your chorus has to stay exactly as it is. How can its last time still mean something new?",
+    [
+     "Sing it louder",
+     "Change what happens in the verse before it",
+     "Add a fourth chorus"
+    ],
+    1,
+    "The words stay, and the story around them moves. That is recoloring.",
+    [
+     "Louder can add force, but the words still mean what they meant.",
+     null,
+     "Another repeat with nothing new before it says the same thing again."
+    ],
+    "Same words, new meaning"
+   ],
+   [
+    "When is the earliest a listener can be surprised by a change in a repeat?",
+    [
+     "After hearing it once",
+     "After hearing it twice",
+     "After hearing it five times"
+    ],
+    1,
+    "Two times set the pattern. The third can break it.",
+    [
+     "Once isn’t a pattern yet, so there is nothing to break.",
+     null,
+     "It still works, but you have waited longer than you need to."
+    ],
+    "Say it, confirm it, change it"
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Say it, confirm it, change it",
+    "label": "Research",
+    "title": "The common AAB pattern in music and humor",
+    "who": "Rozin and colleagues, Emotion, 2006",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16938077/"
+   },
+   {
+    "for": "Same words, new meaning",
+    "label": "Taught by pros",
+    "title": "Songwriting Steps: Let’s Gain Weight!",
+    "who": "Susan Cattaneo, who credits Pat Pattison",
+    "url": "https://www.guitarworld.com/acoustic-nation/acoustic-nation-songwriting-steps-lets-gain-weight"
+   },
+   {
+    "for": "Change one small thing",
+    "label": "Taught by pros",
+    "title": "Down the Rabbit Hole",
+    "who": "Pat Pattison, American Songwriter, 2017",
+    "url": "https://americansongwriter.com/down-the-rabbit-hole-a-closer-look-at-phrasing-in-your-songwriting/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-5",
+  "no": "3.5",
+  "u": 2,
+  "t": "Build and release",
+  "sum": "Tension is wanting something the song holds back. Release is giving it. A strong song plans where energy rises and where it falls.",
+  "mins": 6,
+  "covers": [
+   [
+    "The pre-chorus lift",
+    "Rising melody, shorter phrases, and chords that lean forward."
+   ],
+   [
+    "Holding back the chorus",
+    "Delay it by a bar or a line, or save your highest note until it comes. Wanting it makes it bigger."
+   ],
+   [
+    "Drum drop-outs",
+    "Take the drums away just before you need them most."
+   ],
+   [
+    "Silence before a hit",
+    "Half a beat of nothing makes the next sound feel louder."
+   ],
+   [
+    "Energy map",
+    "Give every section a number from 1 to 10 and look at the line. Flat stretches are where people drift off."
+   ],
+   [
+    "Write for the stage",
+    "Tyler Joseph of Twenty One Pilots said they wrote Blurryface almost completely on the road. They asked what they loved, and what their live set still needed. Picture the room, and write the moment it’s missing."
+   ]
+  ],
+  "listen": [
+   [
+    "Phil Collins",
+    "In the Air Tonight",
+    "Wait for the drums. They come in well past the three-minute mark, after a long stretch without them, and that wait is why the fill hits."
+   ]
+  ],
+  "drill": "Draw the energy map of your song in Stanza. Find the flat spot and add a lift or a drop before it.",
+  "tools": [
+   "energy"
+  ],
+  "quiz": [
+   [
+    "Sections score 5, 6, 6, 6, 6, 9. Where does a listener get bored?",
+    [
+     "At the 5",
+     "At the 9",
+     "In the run of sixes"
+    ],
+    2,
+    "Nothing rises or falls there for four sections."
+   ],
+   [
+    "You want the last chorus to feel bigger without playing louder. What works?",
+    [
+     "Drop almost everything out just before it",
+     "Play the whole song louder",
+     "Add a second intro"
+    ],
+    0,
+    "Loud is relative. Make the bar before it small."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "The pre-chorus lift",
+    "label": "Taught by pros",
+    "title": "The pre-chorus",
+    "who": "60-Second Songwriting, in Guitar World",
+    "url": "https://www.guitarworld.com/blogs/60-second-songwriting-song-structure-basics-the-pre-chorus"
+   },
+   {
+    "for": "Holding back the chorus",
+    "label": "Taught by pros",
+    "title": "Writing a big chorus in 3 steps",
+    "who": "Clay Mills, in American Songwriter",
+    "url": "https://americansongwriter.com/the-music-lab-writing-a-big-explosive-chorus-in-3-steps"
+   },
+   {
+    "for": "Write for the stage",
+    "label": "One person’s view",
+    "title": "On writing Blurryface on tour",
+    "who": "Tyler Joseph, in Billboard",
+    "url": "https://www.billboard.com/?p=6583304"
+   }
+  ]
+ },
+ {
+  "id": "song-3-6",
+  "no": "3.6",
+  "u": 2,
+  "t": "Why sad songs feel good",
+  "sum": "Sadness in a song doesn’t cost you anything, so you can stay in it. People say it stirs memories, helps them handle feelings, and makes them feel for someone else.",
+  "mins": 6,
+  "pre": [
+   "song-1-6"
+  ],
+  "covers": [
+   [
+    "Sad without the cost",
+    "In a survey about sad music, people said it let them imagine, feel for someone, and steady themselves, with none of the cost of real sadness. The feeling they named most was nostalgia, not sadness."
+   ],
+   [
+    "Feeling understood",
+    "“Somebody else knows this” is a comfort in itself."
+   ],
+   [
+    "The clash that resolves",
+    "A note that rubs against the chord, then steps into it. It’s called an appoggiatura. Try one on the word that hurts, and judge by ear."
+   ],
+   [
+    "A sudden jump",
+    "Studies of chills often point to a change in loudness, or music that swells. A leap in range is worth trying too."
+   ],
+   [
+    "A new voice",
+    "A harmony, a choir or a second singer appearing for the first time. Studies have found chills at moments like that."
+   ]
+  ],
+  "listen": [
+   [
+    "Adele",
+    "Someone Like You",
+    "The chorus. Listen for the small notes that rub against the piano and then settle."
+   ]
+  ],
+  "drill": "Find the emotional peak of your song. Add one thing there: a clashing note that resolves, a swell, or a new voice.",
+  "tools": [
+   "melody",
+   "energy"
+  ],
+  "quiz": [
+   [
+    "What happens at the top of this phrase?",
+    [
+     "A new voice",
+     "A sudden jump in range",
+     "A clash that resolves"
+    ],
+    2,
+    "The top note rubs against the chord, then steps down into it. It happens twice.",
+    [],
+    null,
+    [
+     [
+      "Play it slowly",
+      "C3+E3+G3+F4 C3+E3+G3+E4 A2+E3+A3+D4 A2+E3+A3+C4",
+      0.9
+     ]
+    ]
+   ],
+   [
+    "What does this phrase do to get your attention?",
+    [
+     "A new voice",
+     "A sudden jump in range",
+     "A clash that resolves"
+    ],
+    1,
+    "It sits low, then leaps up more than an octave.",
+    [],
+    null,
+    [
+     [
+      "Play the phrase",
+      "C4 D4 C4 D4 E4 A5 G5",
+      0.45
+     ]
+    ]
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Sad without the cost",
+    "label": "Research",
+    "title": "The paradox of music-evoked sadness",
+    "who": "Taruffi and Koelsch, 2014",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25330315/"
+   },
+   {
+    "for": "A sudden jump",
+    "label": "Research",
+    "title": "Suppressing the chills (it sums up earlier studies)",
+    "who": "Bannister and Eerola, 2018",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30420822/"
+   },
+   {
+    "for": "A new voice",
+    "label": "Research",
+    "title": "Suppressing the chills (it sums up earlier studies)",
+    "who": "Bannister and Eerola, 2018",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30420822/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-7",
+  "no": "3.7",
+  "u": 2,
+  "t": "Why hooks stick",
+  "sum": "One study of earworms found that how well known a song is, how lately you heard it, its tempo and the shape of its melody all help predict whether it gets stuck. You can’t control the first two. Make the shape easy to carry, then give it one thing of its own.",
+  "mins": 6,
+  "pre": [
+   "song-1-3"
+  ],
+  "covers": [
+   [
+    "Contour",
+    "The outline of the tune is one of the things that helps predict an earworm. Keep yours simple enough to draw in one stroke."
+   ],
+   [
+    "One leap",
+    "Among small steps, one jump gives a hook an outline you can hum. Try it and see if you still know it tomorrow."
+   ],
+   [
+    "Rhythmic identity",
+    "If you can tap it on a table and be recognized, it’s strong."
+   ],
+   [
+    "Repeat with variation",
+    "Say it twice, and change the ending the second time."
+   ],
+   [
+    "Post-chorus hook",
+    "A second, simpler hook straight after the chorus."
+   ],
+   [
+    "Stacking hooks",
+    "A melodic hook over a rhythmic one, with a lyric on top. 1.3 names the types."
+   ]
+  ],
+  "listen": [
+   [
+    "Lady Gaga",
+    "Bad Romance",
+    "The chorus and the hooks around it. Count how many different ones you could hum without the others."
+   ]
+  ],
+  "drill": "Write three four-note hooks over one chord loop, each with a different leap. Record them, wait a day, and keep the one you still remember.",
+  "tools": [
+   "loop",
+   "record"
+  ],
+  "quiz": [
+   [
+    "Which melody is more likely to stick?",
+    [
+     "The second",
+     "The first"
+    ],
+    1,
+    "It repeats one short cell and has a single leap. The second wanders and never comes back.",
+    [],
+    null,
+    [
+     [
+      "First",
+      "C4 C4 D4 E4 r C4 C4 A4 G4",
+      0.3
+     ],
+     [
+      "Second",
+      "C4 F4 D4 B3 G4 E4 A3 D4 F4",
+      0.3
+     ]
+    ]
+   ],
+   [
+    "Your hook is four plain steps. What’s the best single change?",
+    [
+     "Slow it down",
+     "Make one step a leap",
+     "Add four more notes"
+    ],
+    1,
+    "One jump among small steps gives people something to recognize."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Contour",
+    "label": "Research",
+    "title": "Research on earworms",
+    "who": "Durham University, Music and Science",
+    "url": "https://musicscience.net/projects/music-memory/earworms/"
+   },
+   {
+    "for": "Repeat with variation",
+    "label": "Taught by pros",
+    "title": "Making your melodies memorable",
+    "who": "David Bawiec, at iZotope",
+    "url": "https://www.izotope.com/en/learn/songwriting-tips-making-your-melodies-memorable-part-2.html"
+   }
+  ]
+ },
+ {
+  "id": "song-3-8",
+  "no": "3.8",
+  "u": 2,
+  "t": "Room for the listener",
+  "sum": "Listeners step into a song when there’s space for them. Make the details specific enough to believe and the “you” open enough to belong to anyone.",
+  "mins": 6,
+  "pre": [
+   "song-2-2",
+   "song-2-5"
+  ],
+  "covers": [
+   [
+    "An open “you”",
+    "Leave the name out and the listener will fill it in."
+   ],
+   [
+    "Universal through specific",
+    "A detail from your kitchen reminds people of theirs. A line about “everyone” reminds them of no one."
+   ],
+   [
+    "Gaps",
+    "Skip the explanation of what happened. They’ll use their own."
+   ],
+   [
+    "Too much detail",
+    "Three names and a street address turn it into a story about strangers."
+   ]
+  ],
+  "listen": [
+   [
+    "Coldplay",
+    "Fix You",
+    "The “you” is never named, so anyone who has lost something can step into it."
+   ]
+  ],
+  "drill": "Read your chorus as if you were a stranger. Is there room for them? Open one line so a stranger could take it as theirs.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Which chorus idea leaves more room?",
+    [
+     "“Jessica, you moved to Leeds in June”",
+     "“I kept your side of the bed”"
+    ],
+    1,
+    "It’s specific, and the “you” could be anyone’s."
+   ],
+   [
+    "How do you make a line feel universal?",
+    [
+     "Use one believable detail",
+     "Take out every detail",
+     "Write “everybody feels this”"
+    ],
+    0,
+    "People find themselves in a real detail, not in a general claim."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Universal through specific",
+    "label": "Taught by pros",
+    "title": "Writing better lyrics",
+    "who": "Pat Pattison, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/pat-pattison-writing-better-lyrics"
+   }
+  ]
+ },
+ {
+  "id": "song-3-9",
+  "no": "3.9",
+  "u": 2,
+  "t": "Built for the replay",
+  "sum": "Songs often grow on people, up to a point. Write lines that change meaning once the listener knows more, so there’s a reason to come back.",
+  "mins": 6,
+  "covers": [
+   [
+    "Lines that flip",
+    "Innocent the first time, and heavy once you know the ending."
+   ],
+   [
+    "Hidden details",
+    "A quiet part or a small word that rewards a close listen."
+   ],
+   [
+    "First listen, tenth listen",
+    "The first gets the feeling and the hook. The tenth gets the clues. In one study people liked pieces more the more they heard them over four weeks. In another, hearing them again made people like them less. Give the tenth listen something new."
+   ]
+  ],
+  "listen": [
+   [
+    "The Police",
+    "Every Breath You Take",
+    "It sounds like devotion. Listen to what the narrator does in every line: he watches. Once you hear that, the whole song turns."
+   ]
+  ],
+  "drill": "Write one line in a song of yours that means one thing the first time and another once the listener knows the ending.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "The song ends with the narrator moving out. Which early line reads differently the second time?",
+    [
+     "“I’m labeling the boxes by room”",
+     "“I love this song”",
+     "“The sky was blue”"
+    ],
+    0,
+    "At first it sounds like tidying. Later it’s goodbye."
+   ],
+   [
+    "What does the mere-exposure effect say?",
+    [
+     "Loud music sticks",
+     "We only like new things",
+     "We tend to like what we’ve met before"
+    ],
+    2,
+    "It’s part of why a song grows on you. It has a limit: hear something too often and it can wear off."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "First listen, tenth listen",
+    "label": "Research",
+    "title": "Repeated listening increased liking",
+    "who": "A four-week listening study, 2017",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28408864/"
+   },
+   {
+    "for": "First listen, tenth listen",
+    "label": "Research",
+    "title": "Repeated hearing lowered liking",
+    "who": "Gold and others, 2019",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31636112/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-10",
+  "no": "3.10",
+  "u": 2,
+  "t": "Mood against meaning",
+  "sum": "Music sets the feeling before the words are understood. When the two disagree, the gap itself becomes the meaning.",
+  "mins": 6,
+  "pre": [
+   "song-1-7",
+   "song-2-9"
+  ],
+  "covers": [
+   [
+    "Happy music, sad words",
+    "People dance first and find out later, and finding out stings."
+   ],
+   [
+    "Beautiful sound, uncomfortable idea",
+    "A lovely melody can make a listener stay with something they’d normally avoid."
+   ],
+   [
+    "When matching is better",
+    "If the feeling is fragile or the words are subtle, let the music agree."
+   ],
+   [
+    "Irony",
+    "The song knows it’s smiling at the wrong moment, and lets you notice."
+   ]
+  ],
+  "listen": [
+   [
+    "OutKast",
+    "Hey Ya!",
+    "One of the most upbeat songs of its decade, with lyrics about a relationship that isn’t working."
+   ]
+  ],
+  "drill": "Take a dark lyric of yours and set it over a bright loop. Record a verse and decide whether the clash helps.",
+  "tools": [
+   "loop",
+   "music",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "A sunny ukulele tune about being fired. Do they agree?",
+    [
+     "They agree",
+     "They clash"
+    ],
+    1,
+    "The cheer makes the bad news feel stranger."
+   ],
+   [
+    "A slow piano ballad about a funeral. Do they agree?",
+    [
+     "They clash",
+     "They agree"
+    ],
+    1,
+    "The music and words point the same way."
+   ],
+   [
+    "A lullaby sung by someone making a threat. Do they agree?",
+    [
+     "They agree",
+     "They clash"
+    ],
+    1,
+    "The sweetness is what makes it frightening."
+   ],
+   [
+    "A fast punk song about being furious. Do they agree?",
+    [
+     "They clash",
+     "They agree"
+    ],
+    1,
+    "Speed and anger say the same thing."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Happy music, sad words",
+    "label": "Research",
+    "title": "Tempo and mode both change how happy or sad music sounds",
+    "who": "Dalla Bella and others, 2001",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11274986/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-11",
+  "no": "3.11",
+  "u": 2,
+  "t": "Voice and delivery",
+  "sum": "How a line is sung is part of what it means. A whisper, a belt, a crack or a breath can change a line more than rewriting it.",
+  "mins": 6,
+  "covers": [
+   [
+    "Close to the mic",
+    "You hear breath and lips, so it feels like someone beside you."
+   ],
+   [
+    "Whisper, belt, scream",
+    "The same words can be a secret, a plea or an accusation."
+   ],
+   [
+    "Falsetto",
+    "The light upper voice sounds fragile, because it nearly breaks."
+   ],
+   [
+    "Doubled vocals",
+    "Two takes of the same line sound bigger and less personal."
+   ],
+   [
+    "Spoken lines",
+    "Dropping the tune makes a line sound unplanned and true."
+   ],
+   [
+    "The crack",
+    "A break in the voice is often the best thing on the take. Don’t rush to fix it."
+   ]
+  ],
+  "listen": [
+   [
+    "Billie Eilish",
+    "when the party’s over",
+    "Sung soft and very close to the mic, so it feels like someone talking right next to you."
+   ]
+  ],
+  "drill": "Record one line three ways: whisper, normal, full voice. Keep the one that matches the meaning.",
+  "tools": [
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Breathy and very close to the mic feels…",
+    [
+     "Distant",
+     "Private",
+     "Triumphant"
+    ],
+    1,
+    "You only hear breath from someone near you."
+   ],
+   [
+    "A light falsetto at the edge of breaking feels…",
+    [
+     "Fragile",
+     "Bossy",
+     "Bored"
+    ],
+    0,
+    "It sounds as if it could give way."
+   ],
+   [
+    "The melody drops out and a line is just spoken. It feels…",
+    [
+     "Heroic",
+     "Honest and unplanned",
+     "Dreamy"
+    ],
+    1,
+    "It sounds as if the song stopped pretending."
+   ],
+   [
+    "Stacked, doubled vocals at full voice feel…",
+    [
+     "Big and shared",
+     "Like a secret",
+     "Uncertain"
+    ],
+    0,
+    "Several voices sound like a crowd."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Whisper, belt, scream",
+    "label": "Research",
+    "title": "Voices and music show emotion in many of the same ways",
+    "who": "Juslin and Laukka, 2003",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12956543/"
+   }
+  ]
+ },
+ {
+  "id": "song-3-12",
+  "no": "3.12",
+  "u": 2,
+  "t": "Endings",
+  "sum": "The ending is the last thing the listener takes home. Psychologists call it the peak-end rule: people judge an experience a lot by its strongest moment and its last one. It wasn’t worked out on songs, but it’s a good reason to polish both.",
+  "mins": 6,
+  "covers": [
+   [
+    "The biggest moment and the last",
+    "If you only have time to fix two places, fix these."
+   ],
+   [
+    "Fade or hard stop",
+    "A fade says it goes on without you. A stop says that’s all."
+   ],
+   [
+    "Unresolved endings",
+    "Finish away from the home chord and the feeling stays open."
+   ],
+   [
+    "A last line that changes the first",
+    "The listener rethinks the whole song in one second."
+   ],
+   [
+    "One repeated word",
+    "Repeat it until it stops being a word and becomes a sound."
+   ],
+   [
+    "Outro as aftermath",
+    "After the peak, let the listener stand in the room for a moment."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "A Day in the Life",
+    "The end. One huge piano chord is left to ring until it’s gone."
+   ],
+   [
+    "Panchiko",
+    "CUT",
+    "The last stretch. Notice how one word keeps returning, and what it feels like by the time the song lets it go."
+   ]
+  ],
+  "drill": "Play one of your songs for someone who hasn’t heard it. Note where their attention drops and how they react to the ending. Fix the weaker of those two spots.",
+  "tools": [
+   "takes",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "A song about a goodbye nobody finished. Which ending fits best?",
+    [
+     "It stops mid-phrase, off the home chord",
+     "A repeated happy chorus",
+     "A big final chord with cymbals"
+    ],
+    0,
+    "It’s unfinished, like the goodbye."
+   ],
+   [
+    "What does the peak-end rule suggest you polish first?",
+    [
+     "The second verse",
+     "Everything equally",
+     "The biggest moment and the last one"
+    ],
+    2,
+    "Those are what people tend to remember."
+   ]
+  ],
+  "project": 1,
+  "sources": [
+   {
+    "for": "The biggest moment and the last",
+    "label": "Research",
+    "title": "The peak-end rule",
+    "who": "Horwitz and others, 2024",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39018885/"
+   },
+   {
+    "for": "Fade or hard stop",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   }
+  ]
+ },
+ {
+  "id": "song-4-1",
+  "no": "4.1",
+  "u": 3,
+  "t": "Character and the unreliable narrator",
+  "sum": "The narrator doesn’t have to be you, or honest, or good. A character’s voice works when it stays consistent and lets slips show what they won’t say.",
+  "mins": 6,
+  "pre": [
+   "song-2-5"
+  ],
+  "covers": [
+   [
+    "Narrator and writer",
+    "You can sing “I” and mean somebody else. Decide who, before line one."
+   ],
+   [
+    "Villain narrators",
+    "They think they’re right. Write the excuse, not the evil."
+   ],
+   [
+    "Unreliable narrators",
+    "What they say and what we can see don’t match."
+   ],
+   [
+    "The slip",
+    "One detail too many, or an answer to a question nobody asked."
+   ],
+   [
+    "Consistency",
+    "Keep a short list of words they’d use and words they never would."
+   ]
+  ],
+  "listen": [
+   [
+    "Sufjan Stevens",
+    "John Wayne Gacy, Jr.",
+    "A gentle song about a serial killer that turns, in its last lines, onto the narrator himself."
+   ]
+  ],
+  "drill": "Take a song with a character narrator. Mark each line as what they say, what they hide, or a slip. Add one slip if there are none.",
+  "tools": [
+   "song-write",
+   "cast"
+  ],
+  "quiz": [
+   [
+    "Which line shows that a narrator can’t be trusted?",
+    [
+     "“She left in March.”",
+     "“I only drove past her house twice. Three times.”",
+     "“I miss her every day.”"
+    ],
+    1,
+    "The correction gives it away."
+   ],
+   [
+    "How do you write a convincing villain?",
+    [
+     "Avoid “I”",
+     "Let them believe they’re right",
+     "Have them say they’re evil"
+    ],
+    1,
+    "People justify themselves, and that’s what chills."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Unreliable narrators",
+    "label": "One person’s view",
+    "title": "A look back at Randy Newman",
+    "who": "NPR",
+    "url": "https://www.nhpr.org/2024-10-25/singer-songwriter-randy-newman-looks-back-on-his-decades-long-music-career"
+   },
+   {
+    "for": "Narrator and writer",
+    "label": "One person’s view",
+    "title": "Randy Newman on writing characters",
+    "who": "Songfacts",
+    "url": "https://www.songfacts.com/blog/interviews/randy-newman"
+   }
+  ]
+ },
+ {
+  "id": "song-4-2",
+  "no": "4.2",
+  "u": 3,
+  "t": "More than one voice",
+  "sum": "A song can hold several speakers. Each voice needs its own words, rhythm and sound so the listener always knows who’s talking.",
+  "mins": 6,
+  "pre": [
+   "song-2-5"
+  ],
+  "covers": [
+   [
+    "Duets",
+    "Two people, two views of the same thing. If they agree completely, you need only one."
+   ],
+   [
+    "Call and response",
+    "One voice throws, the other answers. The answer can disagree."
+   ],
+   [
+    "Quoted speech",
+    "One singer can carry both parts if the words are different enough."
+   ],
+   [
+    "Switching mid-song",
+    "Mark the switch with a change in range, rhythm or backing."
+   ]
+  ],
+  "listen": [
+   [
+    "Kendrick Lamar",
+    "Sing About Me, I’m Dying of Thirst",
+    "The first two verses are told from the point of view of two other people from his past."
+   ]
+  ],
+  "drill": "Write a short exchange between two characters in one of your songs. Give each a different range or rhythm, and record both.",
+  "tools": [
+   "song-write",
+   "takes",
+   "cast"
+  ],
+  "quiz": [
+   [
+    "One low voice speaks in short sentences. One high voice speaks in long ones. How many speakers, and how do you know?",
+    [
+     "Three: there are three verses",
+     "Two: range and rhythm differ",
+     "One: it’s one song"
+    ],
+    1,
+    "Each voice keeps its own pattern."
+   ],
+   [
+    "Two singers share every line and agree on everything. What’s missing?",
+    [
+     "A louder chorus",
+     "A third singer",
+     "A second point of view"
+    ],
+    2,
+    "A second voice should bring something the first one can’t."
+   ]
+  ]
+ },
+ {
+  "id": "song-4-3",
+  "no": "4.3",
+  "u": 3,
+  "t": "Motifs that change meaning",
+  "sum": "A word, image or melody that comes back can mean something new each time, because of what happened in between.",
+  "mins": 6,
+  "pre": [
+   "song-3-4"
+  ],
+  "covers": [
+   [
+    "Callbacks",
+    "A late line points to an early one, and the listener feels clever for noticing."
+   ],
+   [
+    "Refrain changed by its verses",
+    "The words stay still while the story moves under them."
+   ],
+   [
+    "Objects that come back",
+    "A coat given in verse 1 and returned in verse 3 tells the whole story."
+   ],
+   [
+    "Melodic motifs",
+    "A tune can return without its words, and people still hear the words."
+   ],
+   [
+    "Across songs",
+    "The same phrase in two songs ties them together."
+   ]
+  ],
+  "listen": [
+   [
+    "Kendrick Lamar",
+    "To Pimp a Butterfly (album)",
+    "A poem he recites a few lines at a time across the album, adding more each time and finishing on the last track, “Mortal Man”."
+   ]
+  ],
+  "drill": "Pick one object or phrase in your song. Make it come back twice, and make it mean something different the last time.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Which motif changes meaning?",
+    [
+     "The word “yeah” after each line",
+     "A spare key: a gift in verse 1, handed back in verse 3",
+     "The same drum fill in every chorus"
+    ],
+    1,
+    "The same object marks the start and the end."
+   ],
+   [
+    "What makes a returning line mean something new?",
+    [
+     "Singing it louder",
+     "What happened since we last heard it",
+     "Changing every word"
+    ],
+    1,
+    "The line can stay exactly the same."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Refrain changed by its verses",
+    "label": "Taught by pros",
+    "title": "Developing verse ideas",
+    "who": "Pat Pattison",
+    "url": "https://patpattison.com/developing-verse-ideas"
+   }
+  ]
+ },
+ {
+  "id": "song-4-4",
+  "no": "4.4",
+  "u": 3,
+  "t": "Ambiguity, restraint and the anchor",
+  "sum": "Weird and open can be strong, but the listener needs one concrete thing to hold. Good ambiguity has several clear readings. Confusion has none.",
+  "mins": 6,
+  "pre": [
+   "song-2-1",
+   "song-2-3"
+  ],
+  "covers": [
+   [
+    "Useful weirdness",
+    "You can’t explain it, but you can picture it."
+   ],
+   [
+    "Dream logic",
+    "Things that don’t follow, told as if they do."
+   ],
+   [
+    "Several readings",
+    "If you can name two, it’s ambiguous. If you can’t name one, it’s vague. Pat Pattison puts it the same way: ambiguity deepens a line, vagueness only confuses."
+   ],
+   [
+    "Restraint",
+    "Leave the line half said. Fragments make the listener lean in."
+   ],
+   [
+    "The concrete anchor",
+    "One physical thing in the middle of the fog."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Everything in Its Right Place",
+    "Very few words, mostly abstract, but the image of waking up sucking a lemon is physical enough to anchor the rest."
+   ]
+  ],
+  "drill": "Mark your song’s most abstract lines. For each, write the two readings you intend. If you can’t name two, add an anchor image or cut the line.",
+  "tools": [
+   "song-write",
+   "song"
+  ],
+  "quiz": [
+   [
+    "“The house is learning how to leave.”",
+    [
+     "Useful ambiguity",
+     "Plain confusion"
+    ],
+    0,
+    "You can picture it, and it could mean the family or the building."
+   ],
+   [
+    "“Infinite reasons of the never.”",
+    [
+     "Useful ambiguity",
+     "Plain confusion"
+    ],
+    1,
+    "There’s nothing to see and no reading to choose."
+   ],
+   [
+    "“I set a place for the weather.”",
+    [
+     "Plain confusion",
+     "Useful ambiguity"
+    ],
+    1,
+    "It’s odd, and there’s a table in it."
+   ],
+   [
+    "“Beyond becoming, we transcend.”",
+    [
+     "Plain confusion",
+     "Useful ambiguity"
+    ],
+    0,
+    "Every word is abstract, so there’s no anchor."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Several readings",
+    "label": "Taught by pros",
+    "title": "Structure creates expectations",
+    "who": "Pat Pattison",
+    "url": "https://www.patpattison.com/structure-creates-expectations"
+   }
+  ]
+ },
+ {
+  "id": "song-4-5",
+  "no": "4.5",
+  "u": 3,
+  "t": "Internal and hidden rhyme",
+  "sum": "Rhyme doesn’t have to sit at the line end. Rhymes inside the line, across several syllables, or buried in the middle make a verse feel tight without sounding stacked.",
+  "mins": 6,
+  "pre": [
+   "song-1-5"
+  ],
+  "covers": [
+   [
+    "Internal rhyme",
+    "Two words rhyme inside one line."
+   ],
+   [
+    "Multisyllabic rhyme",
+    "Two or more syllables match: “paper thin”, “later in”."
+   ],
+   [
+    "Rhyme chains",
+    "The same sound carries on past the line break into the next line."
+   ],
+   [
+    "Assonance webs",
+    "One vowel runs quietly through a verse and holds it together."
+   ],
+   [
+    "Stacked end rhymes",
+    "If every line ends on the same perfect rhyme, the listener can guess the next word."
+   ]
+  ],
+  "listen": [
+   [
+    "Eminem",
+    "Lose Yourself",
+    "The first verse. Rhymes of several syllables chain through the middle of lines, so almost every phrase links to the next."
+   ]
+  ],
+  "drill": "Take a verse of yours and turn on every rhyme color in Stanza. Move one end rhyme into the middle of a line and add one assonance link.",
+  "tools": [
+   "sound",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "“I heard the word before the bird had stirred.” How many words share the rhyme?",
+    [
+     "One",
+     "Two",
+     "Four"
+    ],
+    2,
+    "Heard, word, bird, stirred."
+   ],
+   [
+    "Which pair is a multisyllabic rhyme?",
+    [
+     "“open” and “shut”",
+     "“door” and “floor”",
+     "“open door” and “broken floor”"
+    ],
+    2,
+    "O-pen door, bro-ken floor: three syllables match."
+   ],
+   [
+    "Every line in your verse ends in a perfect rhyme and it sounds childish. What’s the best move?",
+    [
+     "Add more end rhymes",
+     "Speed it up",
+     "Move one rhyme inside a line"
+    ],
+    2,
+    "The sound stays and the predictability goes."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Stacked end rhymes",
+    "label": "Taught by pros",
+    "title": "Questions on rhyme",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/q-and-a-on-rhyme-with-pat-pattison/"
+   },
+   {
+    "for": "Multisyllabic rhyme",
+    "label": "Research",
+    "title": "On the metrical techniques of flow in rap",
+    "who": "Kyle Adams, Music Theory Online, 2009",
+    "url": "https://mtosmt.org/issues/mto.09.15.5/mto.09.15.5.adams.php"
+   }
+  ]
+ },
+ {
+  "id": "song-4-6",
+  "no": "4.6",
+  "u": 3,
+  "t": "How words feel to sing",
+  "sum": "Sounds carry feeling before meaning does. Vowels and consonants decide how a line feels to sing and to hear.",
+  "mins": 6,
+  "pre": [
+   "song-1-4"
+  ],
+  "covers": [
+   [
+    "Open and closed vowels",
+    "“Ah” and “oh” open the mouth. “Ee” and “oo” close it. Open ones are easier high and loud."
+   ],
+   [
+    "Bright and dark vowels",
+    "“Ee” is bright, “oo” is dark."
+   ],
+   [
+    "Long vowels on long notes",
+    "“Stay” can be held. “Stick” can’t."
+   ],
+   [
+    "Hard consonants",
+    "K, T, P and G hit like a drum."
+   ],
+   [
+    "Soft consonants",
+    "M, L, S and W let a line lean."
+   ],
+   [
+    "Sound links",
+    "Start a line with a sound from the end of the last one, and they join."
+   ]
+  ],
+  "listen": [
+   [
+    "Whitney Houston",
+    "I Will Always Love You",
+    "The final chorus. The big held “I” starts on an open vowel, which is the easiest sound to belt."
+   ],
+   [
+    "Rage Against the Machine",
+    "Killing in the Name",
+    "The final shouted refrain. Hard consonants turn the words into hits."
+   ]
+  ],
+  "drill": "Find your song’s highest or longest note and check its vowel. If it’s closed or awkward, swap the word for one with an open vowel that keeps the meaning.",
+  "tools": [
+   "melody",
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "Which word is easiest to hold on a high note?",
+    [
+     "“keep”",
+     "“stick”",
+     "“far”"
+    ],
+    2,
+    "The open “ah” lets the sound out."
+   ],
+   [
+    "Which line sounds more aggressive to say?",
+    [
+     "“Cut the talk and pack it up”",
+     "“Loose in the low warm sun”"
+    ],
+    0,
+    "K, T and P hit. L, S and W slide."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Open and closed vowels",
+    "label": "Taught by pros",
+    "title": "Singability",
+    "who": "Aaron Cheney",
+    "url": "https://thesonggarage.blogspot.com/2009/08/make-it-sing-right.html"
+   }
+  ]
+ },
+ {
+  "id": "song-4-7",
+  "no": "4.7",
+  "u": 3,
+  "t": "Flow and rhythmic delivery",
+  "sum": "In rap and rhythmic singing, the rhythm of the words carries as much as the words. Changing the flow changes the energy without changing the beat.",
+  "mins": 6,
+  "pre": [
+   "song-2-10"
+  ],
+  "covers": [
+   [
+    "The pocket",
+    "Sitting exactly on the beat, a little behind it, or a little ahead."
+   ],
+   [
+    "Syllable density",
+    "How many syllables you fit in a bar. More feels urgent, fewer feels heavy."
+   ],
+   [
+    "Triplet flow",
+    "Three even syllables per beat."
+   ],
+   [
+    "Flow switch",
+    "Change the pattern when the thought changes."
+   ],
+   [
+    "Rests",
+    "A gap makes the next word land harder."
+   ],
+   [
+    "Double time",
+    "Twice the syllables over the same beat."
+   ],
+   [
+    "Rhymes on the beat",
+    "Put the rhyming syllable on the snare and it hits twice."
+   ]
+  ],
+  "listen": [
+   [
+    "Kendrick Lamar",
+    "DNA.",
+    "Around the halfway point. The beat changes, and his flow changes with it."
+   ],
+   [
+    "Migos",
+    "Versace",
+    "Tap the beat and count three even syllables to each tap."
+   ]
+  ],
+  "drill": "Write four bars over one loop, then rewrite them in a triplet flow. Record both.",
+  "tools": [
+   "loop",
+   "song-write",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "How do the notes sit on the clicks here?",
+    [
+     "Triplet",
+     "It switches",
+     "Straight"
+    ],
+    2,
+    "Two even notes for every click.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:C4:e C4:e C4:e C4:e C4:e C4:e C4:e C4:e D4:e D4:e D4:e D4:e C4:h",
+      0.6
+     ]
+    ]
+   ],
+   [
+    "Is this flow straight or triplet?",
+    [
+     "Triplet",
+     "It switches",
+     "Straight"
+    ],
+    0,
+    "Three even notes for every click.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:C4:t C4:t C4:t C4:t C4:t C4:t C4:t C4:t C4:t C4:t C4:t C4:t D4:h",
+      0.6
+     ]
+    ]
+   ],
+   [
+    "Does this flow stay the same or switch?",
+    [
+     "It switches",
+     "Straight",
+     "Triplet"
+    ],
+    0,
+    "It starts with two notes a click and moves to three.",
+    [],
+    null,
+    [
+     [
+      "Play with the beat",
+      "beat:C4:e C4:e C4:e C4:e C4:e C4:e C4:e C4:e D4:t D4:t D4:t D4:t D4:t D4:t D4:t D4:t D4:t C4:q",
+      0.6
+     ]
+    ]
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Syllable density",
+    "label": "Research",
+    "title": "On the metrical techniques of flow in rap",
+    "who": "Kyle Adams, Music Theory Online, 2009",
+    "url": "https://mtosmt.org/issues/mto.09.15.5/mto.09.15.5.adams.php"
+   }
+  ]
+ },
+ {
+  "id": "song-4-8",
+  "no": "4.8",
+  "u": 3,
+  "t": "Harmony as storytelling",
+  "sum": "A chord change can say what the words won’t. Borrowed chords, notes that stay while chords move, and endings that don’t resolve all carry story.",
+  "mins": 6,
+  "pre": [
+   "song-1-7"
+  ],
+  "covers": [
+   [
+    "Borrowed chord",
+    "A chord from the minor version of your key. F minor in C major is the classic one."
+   ],
+   [
+    "Pedal tone",
+    "One note stays while the chords change over it, like someone refusing to move."
+   ],
+   [
+    "Chromatic line",
+    "A voice sliding by half steps. It sounds like something slipping."
+   ],
+   [
+    "A new chord in the last chorus",
+    "The words are the same and the ground isn’t."
+   ],
+   [
+    "Ending away from home",
+    "The story stops, but it isn’t settled."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Creep",
+    "The chord loop. A major chord turns minor at the end of each cycle, so the bright progression sinks every time."
+   ]
+  ],
+  "drill": "Change one chord in your last chorus so the harmony says something the words don’t. Record the old and the new version.",
+  "tools": [
+   "music",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Which chord is borrowed from the minor key?",
+    [
+     "The fourth",
+     "The third",
+     "The first",
+     "The second"
+    ],
+    0,
+    "C, A minor, F, then F minor. The fourth is the third one gone dark.",
+    [],
+    null,
+    [
+     [
+      "Play the four chords",
+      "C3+C4+E4+G4 A2+C4+E4+A4 F2+C4+F4+A4 F2+C4+F4+Ab4",
+      1.0
+     ]
+    ]
+   ],
+   [
+    "The words say “I’m fine.” How can the harmony say otherwise?",
+    [
+     "Use only major chords",
+     "End the line off the home chord",
+     "Play it louder"
+    ],
+    1,
+    "The listener feels it isn’t settled."
+   ]
+  ],
+  "chords": [
+   "borrowed"
+  ],
+  "sources": [
+   {
+    "for": "Borrowed chord",
+    "label": "Taught by pros",
+    "title": "Mode mixture",
+    "who": "Integrated Music Theory",
+    "url": "https://intmus.github.io/inttheory/16-mode-mixture/a1-ex-intromodemix.html"
+   }
+  ]
+ },
+ {
+  "id": "song-4-9",
+  "no": "4.9",
+  "u": 3,
+  "t": "Beyond verse and chorus",
+  "sum": "Breaking the form works when the song’s story needs it. Each new section has to earn its place, or it’s just a pile of parts.",
+  "mins": 6,
+  "pre": [
+   "song-1-2",
+   "song-1-9"
+  ],
+  "covers": [
+   [
+    "Through-composed",
+    "New music all the way, like a scene that never cuts back."
+   ],
+   [
+    "Multi-part songs",
+    "Several smaller songs joined by a mood or a story."
+   ],
+   [
+    "No chorus",
+    "A riff, a refrain or a rising arc has to do the anchoring."
+   ],
+   [
+    "False endings",
+    "Stop, let them think it’s over, then go again."
+   ],
+   [
+    "Sections that never return",
+    "If it happens once, make it worth missing."
+   ]
+  ],
+  "listen": [
+   [
+    "Queen",
+    "Bohemian Rhapsody",
+    "The whole song: a ballad, an opera section and a hard rock section with no repeating chorus, held together by one story."
+   ],
+   [
+    "Twenty One Pilots",
+    "Ode to Sleep",
+    "One writer said it feels like someone turning a radio dial. Styles change without warning, and the voice and the fear underneath stay the same."
+   ]
+  ],
+  "drill": "Write one sentence on the job of each section in a song of yours. Cut or rewrite any section without a job.",
+  "tools": [
+   "feeling",
+   "arrange"
+  ],
+  "quiz": [
+   [
+    "Which section has no job?",
+    [
+     "Verse 3: says verse 1 again",
+     "Bridge: she answers him",
+     "Outro: he’s alone with the riff",
+     "Verse 1: sets the scene"
+    ],
+    0,
+    "It adds nothing we don’t already have."
+   ],
+   [
+    "Your song has no chorus. What does it still need?",
+    [
+     "A chorus",
+     "Something that comes back or keeps building",
+     "A longer intro"
+    ],
+    1,
+    "The listener needs an anchor of some kind."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Multi-part songs",
+    "label": "One person’s view",
+    "title": "On “Ode to Sleep”",
+    "who": "Relix magazine",
+    "url": "https://relix.com/features/detail/twenty_one_pilots"
+   }
+  ]
+ },
+ {
+  "id": "song-4-10",
+  "no": "4.10",
+  "u": 3,
+  "t": "Arrangement as writing",
+  "sum": "Which instrument comes in, when, and what it plays is part of the writing. Arranging decides where the listener’s ear goes.",
+  "mins": 6,
+  "pre": [
+   "song-3-5"
+  ],
+  "covers": [
+   [
+    "Entries and exits",
+    "People notice change. Bring something in or take it out at each new section."
+   ],
+   [
+    "Counter-melody",
+    "A second tune in the gaps of the first."
+   ],
+   [
+    "Space",
+    "An empty register makes the one thing left feel close."
+   ],
+   [
+    "A part that answers",
+    "Guitar or strings reply after a vocal line."
+   ],
+   [
+    "Layers",
+    "Add one at a time so each one registers."
+   ],
+   [
+    "Writing for your band",
+    "Give every player one clear job per section."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Exit Music (For a Film)",
+    "It stays sparse for most of the song. Then the drums and a distorted bass come in for the climax."
+   ]
+  ],
+  "drill": "Map which instruments play in each section of your song. Take one instrument out of the section before the chorus and listen to the chorus again.",
+  "tools": [
+   "song",
+   "band"
+  ],
+  "quiz": [
+   [
+    "Guitar only, then guitar and bass, then guitar alone, then everyone. Where is the biggest moment?",
+    [
+     "When the bass enters",
+     "When everyone enters",
+     "At the start"
+    ],
+    1,
+    "It comes right after the smallest one."
+   ],
+   [
+    "Every instrument plays the whole time. What’s the cheapest improvement?",
+    [
+     "Turn everything up",
+     "Take something out of a verse",
+     "Add another guitar"
+    ],
+    1,
+    "You make a moment by leaving room for it."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Entries and exits",
+    "label": "Taught by pros",
+    "title": "Strong arrangements",
+    "who": "Mix Rescue, in Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/mix-rescue-strong-arrangements"
+   },
+   {
+    "for": "Space",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   },
+   {
+    "for": "Counter-melody",
+    "label": "Taught by pros",
+    "title": "Arranging pop",
+    "who": "Sound on Sound",
+    "url": "https://www.soundonsound.com/techniques/arranging-pop"
+   }
+  ]
+ },
+ {
+  "id": "song-4-11",
+  "no": "4.11",
+  "u": 3,
+  "t": "Albums and song cycles",
+  "sum": "Songs that make up one story still have to work alone. The lore can sit outside the lyrics, in videos, art and hidden extras.",
+  "mins": 6,
+  "pre": [
+   "song-4-3"
+  ],
+  "covers": [
+   [
+    "The cold test",
+    "Play it for someone who knows none of the story. Does it still land?"
+   ],
+   [
+    "Sequencing",
+    "Order by energy and key as well as by plot."
+   ],
+   [
+    "Shared sounds and words",
+    "One riff, phrase or sound that returns tells people the songs belong together."
+   ],
+   [
+    "Interludes and skits",
+    "Short and useful, or cut."
+   ],
+   [
+    "Story outside the songs",
+    "A website, a letter or a cover can hold what the lyrics shouldn’t explain."
+   ]
+  ],
+  "listen": [
+   [
+    "Twenty One Pilots",
+    "Trench (album)",
+    "It has a whole world around it, with a walled city and clues hidden outside the songs. “Jumpsuit” works as a song about anxiety with none of that."
+   ],
+   [
+    "Kendrick Lamar",
+    "good kid, m.A.A.d city (album)",
+    "Its cover calls it a short film. Skits and voicemails tie the songs into one day."
+   ]
+  ],
+  "drill": "For a story of yours, write each song’s one-line job and the feeling it carries alone. Name one sound shared across the songs.",
+  "tools": [
+   "story",
+   "song"
+  ],
+  "quiz": [
+   [
+    "Which song passes the cold test?",
+    [
+     "A song about being scared to go home, set in your world",
+     "A recap of the last song",
+     "A list of your world’s kings"
+    ],
+    0,
+    "A stranger can feel it without knowing the world."
+   ],
+   [
+    "Where should the complicated lore go?",
+    [
+     "In the first chorus",
+     "Outside the lyrics",
+     "In every bridge"
+    ],
+    1,
+    "People who want it will find it, and nobody else gets lost."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Story outside the songs",
+    "label": "One person’s view",
+    "title": "On Trench and its world",
+    "who": "NME",
+    "url": "https://www.nme.com/big-reads/twenty-one-pilots-interview-nme-big-read-2455816/"
+   }
+  ]
+ },
+ {
+  "id": "song-4-12",
+  "no": "4.12",
+  "u": 3,
+  "t": "Finding the angle",
+  "sum": "Most subjects have been written a thousand times. The angle, meaning who’s telling it, from where and when, is what makes yours new.",
+  "mins": 6,
+  "pre": [
+   "song-2-5",
+   "song-3-10"
+  ],
+  "covers": [
+   [
+    "Unexpected narrators",
+    "The breakup told by the friend who had to pick a side."
+   ],
+   [
+    "Before or after",
+    "Skip the big event. Write the morning after it."
+   ],
+   [
+    "An object’s view",
+    "What did the car, the phone or the house see?"
+   ],
+   [
+    "Small story, big theme",
+    "A lost key can be about a whole marriage."
+   ]
+  ],
+  "listen": [
+   [
+    "Foster the People",
+    "Pumped Up Kicks",
+    "A bright, catchy song told from inside the head of a troubled kid with a gun."
+   ]
+  ],
+  "drill": "Take a theme you’ve already written about and write a new verse and chorus from a different angle: another narrator, another time or another place.",
+  "tools": [
+   "new",
+   "study"
+  ],
+  "quiz": [
+   [
+    "A wedding song. Which angle is least expected?",
+    [
+     "The happy couple",
+     "The caterer who used to date the groom",
+     "The proud father"
+    ],
+    1,
+    "We haven’t heard that one, and it comes with a question."
+   ],
+   [
+    "You’re writing about a car crash. Which moment is freshest?",
+    [
+     "The crash itself",
+     "The sirens arriving",
+     "The voicemail still unplayed a week later"
+    ],
+    2,
+    "Everyone writes the event. The quiet after it is yours."
+   ]
+  ],
+  "project": 1
+ },
+ {
+  "id": "song-5-1",
+  "no": "5.1",
+  "u": 4,
+  "t": "Autopsy: “Paranoid Android”",
+  "sum": "A long song held together by mood and attitude instead of a chorus. Each section raises the stakes in a different way.",
+  "mins": 15,
+  "pre": [
+   "song-4-9",
+   "song-2-7",
+   "song-4-10"
+  ],
+  "covers": [
+   [
+    "Many parts (4.9)",
+    "Thom Yorke described it as a cross between “Bohemian Rhapsody” and The Beatles’ “Happiness Is a Warm Gun”, two songs that are also made of parts."
+   ],
+   [
+    "Contrast (2.7)",
+    "Each section changes speed, weight and density at once."
+   ],
+   [
+    "Dark humor as tone",
+    "The title is what Marvin, the depressed robot in The Hitchhiker’s Guide to the Galaxy, gets called. The song is bitter and funny together."
+   ],
+   [
+    "Building and breaking (4.10)",
+    "Instruments pile up, fall away, and come back heavier."
+   ],
+   [
+    "Rewriting (2.13)",
+    "Yorke has said he wrote its lyrics 30 or 40 times."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Paranoid Android",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through, without stopping. Write down where your attention jumped.",
+   "The acoustic opening: what makes it uneasy before it gets loud?",
+   "The heavier middle: what changed besides the volume?",
+   "The slow choral section: why does slowing down raise the stakes here?",
+   "The return of the heavy riff: what’s different now that you’ve heard the slow part?",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Take two unfinished ideas from your Inbox that share a mood. Sketch how they’d join as sections of one song, and what changes at the seam.",
+  "tools": [
+   "inbox",
+   "new"
+  ],
+  "quiz": [
+   [
+    "What order do the sections come in?",
+    [
+     "Slow choral, acoustic, heavy",
+     "Heavy, acoustic, slow choral",
+     "Acoustic, heavy, slow choral, heavy riff again"
+    ],
+    2,
+    "The slow part sits between the two heavy ones, so the return hits harder."
+   ],
+   [
+    "What does the slow choral section add?",
+    [
+     "Weight and grief before the riff returns",
+     "A key change for the solo",
+     "A chorus to sing along to"
+    ],
+    0,
+    "It drops the energy so the last riff has somewhere to come from."
+   ],
+   [
+    "With no chorus, what holds it together?",
+    [
+     "One mood and attitude",
+     "One tempo",
+     "One singer’s range"
+    ],
+    0,
+    "The parts differ, but they’re all angry at the same thing."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Many parts (4.9)",
+    "label": "One person’s view",
+    "title": "Radiohead on OK Computer",
+    "who": "Rolling Stone",
+    "url": "https://www.rollingstone.com/music/features/exclusive-thom-yorke-and-radiohead-on-ok-computer-w484570"
+   },
+   {
+    "for": "Rewriting (2.13)",
+    "label": "One person’s view",
+    "title": "Thom Yorke’s BBC interview",
+    "who": "SPIN",
+    "url": "https://www.spinmagazine.com/2017/06/thom-yorke-radiohead-bbc-interview/"
+   }
+  ]
+ },
+ {
+  "id": "song-5-2",
+  "no": "5.2",
+  "u": 4,
+  "t": "Autopsy: “Swimming Pools (Drank)”",
+  "sum": "One extended metaphor carries a whole song, and a second voice argues with the first.",
+  "mins": 15,
+  "pre": [
+   "song-2-3",
+   "song-3-10",
+   "song-4-2",
+   "song-4-7"
+  ],
+  "covers": [
+   [
+    "Extended metaphor (2.3)",
+    "Drinking becomes water you can dive into and drown in, and every image stays inside it."
+   ],
+   [
+    "A chorus that lies (3.10)",
+    "It sounds like a party chant and works as peer pressure."
+   ],
+   [
+    "Two voices (4.2)",
+    "A pitched voice speaks as his conscience."
+   ],
+   [
+    "Flow (4.7)",
+    "The delivery tightens as the pressure rises."
+   ]
+  ],
+  "listen": [
+   [
+    "Kendrick Lamar",
+    "Swimming Pools (Drank)",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through. Would you have called it a party song?",
+   "Verse 1: where does the drinking come from?",
+   "The chorus: who is speaking to whom?",
+   "The later verse: when does the second voice come in, and how do you know it’s someone else?",
+   "Listen to the chorus again after that verse. What changed?",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Write a chorus for one of your songs that sounds like celebration but means pressure or danger.",
+  "tools": [
+   "song-write",
+   "music"
+  ],
+  "quiz": [
+   [
+    "What does the chorus sound like, and what does it mean?",
+    [
+     "A party chant that means peer pressure",
+     "A warning that means celebration",
+     "A love song that means goodbye"
+    ],
+    0,
+    "The gap between the two is the point."
+   ],
+   [
+    "How does the song show that a second voice is speaking?",
+    [
+     "It’s pitched differently and argues back",
+     "It only hums",
+     "It’s in another language"
+    ],
+    0,
+    "The voice has its own sound and its own view."
+   ]
+  ]
+ },
+ {
+  "id": "song-5-3",
+  "no": "5.3",
+  "u": 4,
+  "t": "Autopsy: “Car Radio”",
+  "sum": "A small event, a stolen car radio, opens up a huge fear: the silence that forces you to think. The song gets louder as the thoughts get harder to escape.",
+  "mins": 15,
+  "pre": [
+   "song-4-12",
+   "song-3-5",
+   "song-3-11",
+   "song-3-12"
+  ],
+  "covers": [
+   [
+    "Small story, big theme (4.12)",
+    "The theft really happened: someone broke into Tyler Joseph’s car and took the radio. It’s small and ordinary, and it opens the door to everything else."
+   ],
+   [
+    "Build and release (3.5)",
+    "The arrangement rises almost the whole way."
+   ],
+   [
+    "Delivery (3.11)",
+    "From rapping to singing to screaming, over one song."
+   ],
+   [
+    "The callback (3.12)",
+    "The end lands back where it started."
+   ],
+   [
+    "No chorus (4.9)",
+    "There isn’t one. What holds it together is the rise, and the silence he keeps coming back to."
+   ]
+  ],
+  "listen": [
+   [
+    "Twenty One Pilots",
+    "Car Radio",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through. Mark where you first felt it wasn’t about a radio.",
+   "The quiet first verse: what do you know, and what are you wondering?",
+   "The build through the middle: list what enters, in order.",
+   "The screamed climax: why does it need a scream?",
+   "The ending: what does the radio mean now?",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Find a small, physical event that could carry the biggest feeling in one of your songs. Write a verse that starts from it.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "What are the small event and the big feeling?",
+    [
+     "A concert, and pride",
+     "A stolen radio, and fear of your own thoughts",
+     "A car crash, and grief"
+    ],
+    1,
+    "With no music in the car there’s nothing to drown the thoughts out."
+   ],
+   [
+    "Why does the song keep getting louder?",
+    [
+     "The thoughts get harder to escape",
+     "The verses get shorter",
+     "It’s about cars"
+    ],
+    0,
+    "The arrangement does what the narrator feels."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Small story, big theme (4.12)",
+    "label": "One person’s view",
+    "title": "Car Radio",
+    "who": "Wikipedia, on what Tyler Joseph has said",
+    "url": "https://en.wikipedia.org/wiki/Car_Radio_(song)"
+   },
+   {
+    "for": "No chorus (4.9)",
+    "label": "One person’s view",
+    "title": "Car Radio",
+    "who": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Car_Radio_(song)"
+   }
+  ]
+ },
+ {
+  "id": "song-5-4",
+  "no": "5.4",
+  "u": 4,
+  "t": "Autopsy: “Change (In the House of Flies)”",
+  "sum": "Abstract, dreamlike lyrics held down by one strange, physical image, with dynamics doing most of the emotional work.",
+  "mins": 15,
+  "pre": [
+   "song-4-4",
+   "song-2-7",
+   "song-3-11",
+   "song-4-10"
+  ],
+  "covers": [
+   [
+    "Ambiguity with an anchor (4.4)",
+    "Someone changing into a fly. You can’t explain it, but you can see it."
+   ],
+   [
+    "Quiet verse, heavy chorus (2.7)",
+    "The change in weight says what the words leave out."
+   ],
+   [
+    "Whisper to full voice (3.11)",
+    "The voice moves from close to wide."
+   ],
+   [
+    "Restraint (4.10)",
+    "The guitars hold back in the verses, so their entry means something."
+   ]
+  ],
+  "listen": [
+   [
+    "Deftones",
+    "Change (In the House of Flies)",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through, without looking up the words.",
+   "The verses: how much are the guitars not playing?",
+   "The first chorus: what opens up besides the volume?",
+   "The image of the fly: write two different readings of it.",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Take a song of yours with abstract lyrics and give it one strange, physical image that everything else can orbit.",
+  "tools": [
+   "song-write"
+  ],
+  "quiz": [
+   [
+    "What stops the lyrics from floating away?",
+    [
+     "A list of names",
+     "One strange physical image",
+     "A clear plot"
+    ],
+    1,
+    "Everything else orbits it."
+   ],
+   [
+    "Which argument is best supported by the song?",
+    [
+     "The dynamics do most of the emotional work",
+     "The tempo changes do",
+     "The rhymes do most of the work"
+    ],
+    0,
+    "The words stay unclear, while the shift from quiet to heavy is impossible to miss. You could still argue for the words."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Quiet verse, heavy chorus (2.7)",
+    "label": "One person’s view",
+    "title": "The story of White Pony",
+    "who": "Louder",
+    "url": "https://www.loudersound.com/music/albums/deftones-white-pony-the-story-of-the-album"
+   }
+  ]
+ },
+ {
+  "id": "song-5-5",
+  "no": "5.5",
+  "u": 4,
+  "t": "Autopsy: “Mr. Brightside”",
+  "sum": "The song sings almost the same verse, pre-chorus and chorus twice, with no bridge. The repetition is the meaning: jealousy that loops.",
+  "mins": 15,
+  "pre": [
+   "song-1-9",
+   "song-3-4",
+   "song-3-5",
+   "song-3-7"
+  ],
+  "covers": [
+   [
+    "Repetition as obsession (1.9, 3.4)",
+    "He can’t stop replaying it, so neither does the song."
+   ],
+   [
+    "Pre-chorus lift (3.5)",
+    "The phrases shorten and climb."
+   ],
+   [
+    "A hook that keeps rising (3.7)",
+    "The chorus melody keeps pushing upward."
+   ],
+   [
+    "Breaking a rule on purpose",
+    "The second verse doesn’t move (2.6), and here that’s right."
+   ]
+  ],
+  "listen": [
+   [
+    "The Killers",
+    "Mr. Brightside",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through. How many different verses did you think it had?",
+   "The first pass: verse, pre-chorus, chorus. Note the energy of each, from 1 to 10.",
+   "The second pass: what’s the same, and what did the band add?",
+   "Ask why it still builds when the words don’t change.",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Find a song of yours where repeating a whole section unchanged could mean something. Try it and record a demo.",
+  "tools": [
+   "arrange",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Why does it get away with no bridge and a repeated verse?",
+    [
+     "The narrator is stuck, so the song is too",
+     "It’s very short",
+     "The lyrics are hard to hear"
+    ],
+    0,
+    "The form tells the same story as the words."
+   ],
+   [
+    "The words repeat. What keeps the second pass from going flat?",
+    [
+     "A key change",
+     "A new singer",
+     "The band builds around it"
+    ],
+    2,
+    "1.9: change what surrounds the anchor."
+   ]
+  ]
+ },
+ {
+  "id": "song-5-6",
+  "no": "5.6",
+  "u": 4,
+  "t": "Autopsy: “How to Disappear Completely”",
+  "sum": "A song that says its feeling outright and still feels deep, because the music carries everything the words leave out.",
+  "mins": 15,
+  "pre": [
+   "song-2-1",
+   "song-3-10",
+   "song-4-8",
+   "song-4-10",
+   "song-1-9"
+  ],
+  "covers": [
+   [
+    "Plain naming that’s earned (2.1)",
+    "The central line is simple enough to say out loud on a bus."
+   ],
+   [
+    "Mood from sound (3.10)",
+    "You’d know the feeling with the words removed."
+   ],
+   [
+    "Strings as story (4.8, 4.10)",
+    "The strings drift, then slide into clashing clusters."
+   ],
+   [
+    "Repetition as self-talk (1.9)",
+    "The line sounds like something he’s telling himself until it works. Repeating it is the point."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "How to Disappear Completely",
+    "Go through it section by section with the steps below."
+   ]
+  ],
+  "steps": [
+   "Once straight through, with your eyes closed.",
+   "The repeated plain line: how does it change from the first time to the last?",
+   "The bass and guitar: what stays steady underneath?",
+   "The strings near the end: where do they stop being pretty?",
+   "Write down one thing you’d steal and one thing you’d do differently."
+  ],
+  "drill": "Write one plain, direct line that names a feeling in one of your songs. Then decide what the music has to do so the plain line earns its place.",
+  "tools": [
+   "song-write",
+   "music"
+  ],
+  "quiz": [
+   [
+    "Why doesn’t the direct line sound like a cliché here?",
+    [
+     "It’s sung in another language",
+     "It’s someone talking himself through it, and the music shows why",
+     "It rhymes"
+    ],
+    1,
+    "The line is plain and everything around it isn’t."
+   ],
+   [
+    "What do the strings do near the end?",
+    [
+     "Stop completely",
+     "Slide into clashing clusters",
+     "Play the vocal melody"
+    ],
+    1,
+    "The calm words stay while the sound falls apart."
+   ]
+  ]
+ },
+ {
+  "id": "song-5-7",
+  "no": "5.7",
+  "u": 4,
+  "t": "Finding your own voice",
+  "sum": "Take techniques from your influences and leave their sound behind. Your voice is the set of moves and obsessions that keep showing up only in your songs.",
+  "mins": 6,
+  "covers": [
+   [
+    "Influence or imitation",
+    "Influence borrows how something works. Imitation borrows how it sounds."
+   ],
+   [
+    "Move it somewhere new",
+    "Take a rap flow into a folk song, or a film cut into a verse."
+   ],
+   [
+    "Recurring themes",
+    "What do you keep writing about without meaning to?"
+   ],
+   [
+    "Signature moves",
+    "The things a friend would use to parody you. Those are yours."
+   ],
+   [
+    "Habits you copied",
+    "Anything you do because your favorite band does it. Keep it only if you’d choose it again."
+   ],
+   [
+    "Other genres",
+    "Writing one song in a genre you never touch shows which of your moves are really yours."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Kid A (album)",
+    "Listen after OK Computer. A guitar band moved toward electronics and away from the sound people expected, and kept the same eye for unease."
+   ]
+  ],
+  "drill": "Read through your Stanza songs and list five moves that are yours and three habits you picked up from someone else. For one copied habit, write a line that does the same job your way.",
+  "tools": [
+   "library",
+   "song"
+  ],
+  "quiz": [
+   [
+    "Two writers love the same band. Who borrowed a technique?",
+    [
+     "The one who tried its loud-quiet trick on a piano song",
+     "The one who bought the same pedals and sings in that accent"
+    ],
+    0,
+    "The idea moved, and the sound didn’t come with it."
+   ],
+   [
+    "You always end verses on a question. Your friends tease you about it. What is it?",
+    [
+     "A signature move",
+     "A copied habit",
+     "A mistake"
+    ],
+    0,
+    "If it’s yours and people notice, know it and use it on purpose."
+   ]
+  ]
+ },
+ {
+  "id": "song-5-8",
+  "no": "5.8",
+  "u": 4,
+  "t": "Editing like a producer",
+  "sum": "Step back from the lines and edit the whole song: what to cut, what’s too long, what’s missing. Most songs get better by taking things out.",
+  "mins": 6,
+  "pre": [
+   "song-2-13"
+  ],
+  "covers": [
+   [
+    "The whole-song pass",
+    "Listen with your hands off the instrument and only write down times."
+   ],
+   [
+    "Cutting sections",
+    "Mute one. If you don’t miss it, it’s gone."
+   ],
+   [
+    "Intros and outros",
+    "They’re usually twice as long as they need to be."
+   ],
+   [
+    "Reference track",
+    "Play a finished song you admire beside yours and compare length, energy and space."
+   ],
+   [
+    "A/B versions",
+    "Save both and listen the next day, without knowing which is which if you can."
+   ],
+   [
+    "When to stop",
+    "When cuts start to hurt, put the last one back."
+   ]
+  ],
+  "listen": [
+   [
+    "Radiohead",
+    "Nude",
+    "Listen for how little there is: a bass line, a voice, and room around both. Ask what you’d have added, and why they didn’t."
+   ]
+  ],
+  "drill": "Make an edited version of one of your songs that’s at least 20 percent shorter. Save the old one first, play both back to back, and keep the better one.",
+  "tools": [
+   "versions",
+   "arrange",
+   "takes"
+  ],
+  "quiz": [
+   [
+    "Intro 0:40, verse 0:30, chorus 0:25, verse 0:30, chorus 0:25. Which cut helps most?",
+    [
+     "The intro, to 0:10",
+     "The second verse",
+     "The first chorus"
+    ],
+    0,
+    "Nothing has started yet, and it’s the longest part."
+   ],
+   [
+    "You muted the third verse and nobody noticed. What now?",
+    [
+     "Leave it out",
+     "Move it to the start",
+     "Make it louder"
+    ],
+    0,
+    "A section nobody misses isn’t doing a job."
+   ]
+  ]
+ },
+ {
+  "id": "song-5-9",
+  "no": "5.9",
+  "u": 4,
+  "t": "Writing with others",
+  "sum": "Co-writing works when roles are clear and critique is specific. The song needs one person who makes the final call.",
+  "mins": 6,
+  "pre": [
+   "song-2-13"
+  ],
+  "covers": [
+   [
+    "Splitting roles",
+    "One takes story, words and melody, the other sound and arrangement. Swap next time."
+   ],
+   [
+    "Giving critique",
+    "Strongest line first, then the weakest, then the smallest fix."
+   ],
+   [
+    "Taking critique",
+    "Say thank you and write it down. Decide tomorrow."
+   ],
+   [
+    "Jam rules",
+    "Record everything. While ideas are coming, nobody says no. If you don’t like one, stay quiet and wait for the next."
+   ],
+   [
+    "The final call",
+    "Agree on who decides before you disagree."
+   ]
+  ],
+  "listen": [
+   [
+    "The Beatles",
+    "Getting Better",
+    "The chorus. A hopeful line gets a sour answer sung straight back at it, and the clash makes the song."
+   ]
+  ],
+  "drill": "Swap a song with a bandmate. Each of you writes the strongest line, the weakest line and one smallest fix for the other’s song, then talk it through.",
+  "tools": [
+   "song"
+  ],
+  "quiz": [
+   [
+    "Which critique is useful?",
+    [
+     "“It needs more vibe.”",
+     "“Line 3 explains line 2. Try cutting it.”",
+     "“I don’t really like slow songs.”"
+    ],
+    1,
+    "It names a place, a reason and a small fix."
+   ],
+   [
+    "“I’d never write a song about trains.” What kind of comment is that?",
+    [
+     "Taste",
+     "Critique"
+    ],
+    0,
+    "It’s about them, not about how the song works."
+   ]
+  ],
+  "sources": [
+   {
+    "for": "Jam rules",
+    "label": "Taught by pros",
+    "title": "Co-writing: the no-free zone",
+    "who": "Pat Pattison, in American Songwriter",
+    "url": "https://americansongwriter.com/songwriter-u-pat-pattison-on-co-writing-the-no-free-zone/"
+   },
+   {
+    "for": "Splitting roles",
+    "label": "Taught by pros",
+    "title": "Co-writing roles",
+    "who": "SongTown",
+    "url": "https://songtown.com/on-songwriting/roles-in-the-room-the-songwriters-guide-to-co-writing/"
+   }
+  ]
+ },
+ {
+  "id": "song-5-10",
+  "no": "5.10",
+  "u": 4,
+  "t": "Autopsy: your own song",
+  "sum": "Take apart one of your own songs the way you took apart the six before it: every layer, honestly.",
+  "mins": 30,
+  "covers": [
+   [
+    "What it says",
+    "Literal meaning, feeling, character, story and symbols."
+   ],
+   [
+    "How it’s said",
+    "Word choice, sound of the words, and rhythm."
+   ],
+   [
+    "What it plays",
+    "Melody, harmony, arrangement and production."
+   ],
+   [
+    "What’s around it",
+    "What it does to a listener, its context, and other readings."
+   ],
+   [
+    "What to do about it",
+    "The strongest moment, the weakest, and three changes ranked by impact."
+   ]
+  ],
+  "listen": [],
+  "drill": "Fill in the autopsy for one of your songs. Then make the top change and record it. The lesson finishes itself when the page is full and the change is recorded.",
+  "tools": [
+   "autopsy"
+  ],
+  "quiz": [],
+  "finish": "autopsy"
+ },
+ {
+  "id": "song-5-11",
+  "no": "5.11",
+  "u": 4,
+  "t": "Capstone: a two-song story",
+  "sum": "Finish two connected songs that each work alone, before taking on a whole album.",
+  "mins": 45,
+  "pre": [
+   "song-4-11",
+   "song-4-3",
+   "song-3-12",
+   "song-1-11"
+  ],
+  "covers": [
+   [
+    "The cold test (4.11)",
+    "Each song has to land for someone who hasn’t heard the other."
+   ],
+   [
+    "Something shared (4.3)",
+    "One sound, phrase or image that lives in both."
+   ],
+   [
+    "Endings (3.12)",
+    "The first can leave a question open. The second doesn’t have to answer it."
+   ],
+   [
+    "Finishing (1.11)",
+    "Two rough demos beat one perfect half."
+   ]
+  ],
+  "listen": [],
+  "drill": "Write and demo two connected songs, start to end. Each needs its feeling in one line, a cold test and at least one shared sound or motif.",
+  "tools": [
+   "new",
+   "library"
+  ],
+  "quiz": [],
+  "project": 1,
+  "finish": "capstone"
+ }
+]

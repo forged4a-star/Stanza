@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { sectionDisplayNames, type Recording } from '../../core/model';
 import { deleteAudio, playableUri } from '../../audio/storage';
@@ -241,7 +242,7 @@ export function TakesSheet({ visible, onClose, header }: { visible: boolean; onC
             onClose();
             router.push(`/take/${doc.song.id}`);
           }}
-          style={[styles.newTake, { borderColor: t.accent, borderStyle: 'solid', backgroundColor: alpha(t.accent, 0.1) }]}
+          style={[styles.newTake, { backgroundColor: alpha(t.record, 0.18) }]}
           accessibilityRole="button"
           testID="record-full"
         >
@@ -253,11 +254,11 @@ export function TakesSheet({ visible, onClose, header }: { visible: boolean; onC
             onClose();
             startCapture({ songId: doc.song.id, sectionId: activeSection?.id ?? null, label: activeSection ? names[doc.sections.indexOf(activeSection)] : 'Song' });
           }}
-          style={[styles.newTake, { borderColor: t.border }]}
+          style={[styles.newTake, { backgroundColor: alpha(t.surface2, 0.9) }]}
           accessibilityRole="button"
         >
           <Icon name="mic" size={18} color={t.record} />
-          <Text style={{ color: t.text, fontSize: font.body }}>Record a new take</Text>
+          <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>Record a new take</Text>
         </Pressable>
       </ScrollView>
     </BottomSheet>
@@ -268,5 +269,5 @@ const styles = StyleSheet.create({
   take: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 64 },
   play: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   progress: { height: 3, borderRadius: 2, marginTop: 4, overflow: 'hidden' },
-  newTake: { margin: space.lg, minHeight: 52, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  newTake: { margin: space.lg, minHeight: 54, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
 });

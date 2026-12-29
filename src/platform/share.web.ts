@@ -27,7 +27,8 @@ export async function sharePdf(html: string, _name: string): Promise<void> {
 }
 
 export async function pickFile(types: string[]): Promise<{ name: string; bytes: Uint8Array } | null> {
-  const res = await DocumentPicker.getDocumentAsync({ type: types });
+  // Windows lists only the kinds it is given, and hides Stanza's own files (.stanza-sync) if any filter is set
+  const res = await DocumentPicker.getDocumentAsync({ type: types.includes('*/*') ? '' : types });
   if (res.canceled || !res.assets?.[0]) return null;
   const a = res.assets[0];
   const buf = await (a.file ? a.file.arrayBuffer() : fetch(a.uri).then((r) => r.arrayBuffer()));

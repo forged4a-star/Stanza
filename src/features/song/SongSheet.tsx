@@ -1,6 +1,7 @@
+import { encodeShare } from '../../core/share/code';
+import { sharedSong } from '../../db/shared';
 import { useEffect, useState } from 'react';
-import { presetById } from '../../ui/presets';
-import { ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { openSong } from '../nav/openSong';
 import { router } from 'expo-router';
 import { SONG_STATUSES, type Folder } from '../../core/model';
@@ -12,7 +13,8 @@ import { useSettings } from '../../store/settings';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { askText, choose, confirm, toast } from '../../ui/Dialogs';
 import { linkViews } from '../stories/links';
-import { Button, Chip, Field, ListItem, Row, SectionTitle, Segmented, ToggleRow } from '../../ui/kit';
+import { useSongNotes } from './useSongNotes';
+import { Button, Chip, Field, ListItem, Row, SectionTitle, Segmented, ToggleRow, Group, IconButton, type IconName } from '../../ui/kit';
 import { font, space, useTheme } from '../../ui/theme';
 import { copyExport, copyWithToast, exportSong, type CopyKind, type ExportKind } from '../export/exportActions';
 import { VideoList } from '../video/VideoList';
@@ -23,13 +25,15 @@ import { MoveToWorld, type MoveTarget } from '../worlds/MoveToWorld';
 
 export type SongSheetAction = 'versions' | 'sound' | 'replay';
 
-export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onClose: () => void; onOpen: (a: SongSheetAction) => void }) {
+export type SongSheetTab = 'song' | 'view' | 'export';
+
+export function SongSheet({ visible, onClose, onOpen, start = 'song' }: { /** the part it opens on */ start?: SongSheetTab; visible: boolean; onClose: () => void; onOpen: (a: SongSheetAction) => void }) {
   const t = useTheme();
   const doc = useSong((s) => s.doc);
   const st = useSong.getState();
   const settings = useSettings();
   const [folders, setFolders] = useState<Folder[]>([]);
-  const [tab, setTab] = useState<'song' | 'view' | 'export'>('song');
+  const [tab, setTab] = useState<SongSheetTab>(start);
   const [moving, setMoving] = useState<MoveTarget | null>(null);
   const [bpmText, setBpmText] = useState('');
   const [keyText, setKeyText] = useState('');
@@ -92,6 +96,7 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         {tab === 'song' && (
           <View style={{ paddingHorizontal: space.lg }}>
+            <SongFeeling key={s.id} songId={s.id} />
             <SectionTitle>Status</SectionTitle>
             <Row>
               {SONG_STATUSES.map((x) => (
@@ -143,11 +148,11 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
               <Button compact title="−" onPress={() => st.setMeta({ capo: Math.max(0, s.capo - 1) })} />
               <Button compact title="+" onPress={() => st.setMeta({ capo: Math.min(11, s.capo + 1) })} />
             </Row>
-            <SectionTitle>Organise</SectionTitle>
           </View>
         )}
         {tab === 'song' && (
-          <>
+          <View style={{ paddingHorizontal: space.lg }}>
+            <Group title="Organise">
             <ListItem
               icon="folder-outline"
               title={folders.find((f) => f.id === s.folderId)?.name ?? 'No folder'}
@@ -186,6 +191,17 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
               testID="move-world"
             />
             <ListItem
+              icon="layers-outline"
+              title="Take this song apart"
+              subtitle="The autopsy: a note for every layer, then three changes"
+              onPress={async () => {
+                await flushSaves();
+                onClose();
+                router.push(`/autopsy/${s.id}` as never);
+              }}
+              testID="open-autopsy"
+            />
+            <ListItem
               icon="flag-outline"
               title="In the story"
               subtitle="Plot beats and story sections this song is linked to"
@@ -199,9 +215,8 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
               }}
               testID="song-story-links"
             />
-            <View style={{ paddingHorizontal: space.lg }}>
-              <SectionTitle>Share and perform</SectionTitle>
-            </View>
+            </Group>
+            <Group title="Share and perform">
             <ShareItem />
             <ListItem
               icon="easel-outline"
@@ -223,14 +238,12 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
               }}
               testID="open-mic"
             />
-            <View style={{ paddingHorizontal: space.lg }}>
-              <SectionTitle>History</SectionTitle>
-            </View>
+            </Group>
+            <Group title="History">
             <ListItem icon="time-outline" title="Versions" subtitle="Snapshots, compare, restore" onPress={() => onOpen('versions')} testID="open-versions" />
             <ListItem icon="play-circle-outline" title="Watch it being written" subtitle="Replay how the words came together" onPress={() => onOpen('replay')} testID="open-replay" />
-            <View style={{ paddingHorizontal: space.lg }}>
-              <SectionTitle>This song</SectionTitle>
-            </View>
+            </Group>
+            <Group title="This song">
             <ListItem
               icon="copy-outline"
               title="Duplicate song"
@@ -252,67 +265,55 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
                 router.replace('/library');
               }}
             />
-          </>
+            </Group>
+          </View>
         )}
         {tab === 'view' && (
-          <>
+          <View style={{ paddingHorizontal: space.lg }}>
+            <Group style={{ marginTop: space.sm }}>
             <ToggleRow label="Syllable counts" hint="In the margin; amber when a line differs from its twin in the previous section" value={settings.showSyllables} onChange={(v) => settings.set({ showSyllables: v })} testID="toggle-syllables" />
             <ToggleRow label="Stress pattern" hint="Dots under each syllable: big = strong, small = weak" value={settings.showStress} onChange={(v) => settings.set({ showStress: v })} testID="toggle-stress" />
             <ToggleRow label="Rhyme scheme letters" value={settings.showScheme} onChange={(v) => settings.set({ showScheme: v })} />
             <ToggleRow label="Sound highlighting" value={settings.highlight} onChange={(v) => settings.set({ highlight: v })} testID="toggle-highlight" />
             <ToggleRow label="Cliché and repetition flags" hint="Dotted underline on well-worn phrases, tired rhymes and over-used words" value={settings.clicheFlags} onChange={(v) => settings.set({ clicheFlags: v })} testID="toggle-cliches" />
             <ListItem icon="color-palette-outline" title="Highlight settings" subtitle="Rhyme types, sensitivity, colours" onPress={() => onOpen('sound')} />
-            {presetById(settings.preset).legacy && (
-            <View style={{ padding: space.lg }}>
-              <SectionTitle>Theme</SectionTitle>
-              <Segmented
-                value={settings.theme}
-                onChange={(v) => settings.set({ theme: v })}
-                options={[
-                  { value: 'system', label: 'System' },
-                  { value: 'light', label: 'Light' },
-                  { value: 'dark', label: 'Dark' },
-                ]}
-              />
-            </View>
-            )}
-          </>
+            </Group>
+          </View>
         )}
         {tab === 'export' && (
-          <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+          <View style={{ paddingHorizontal: space.lg }}>
             <SectionTitle>Lyric video</SectionTitle>
             <VideoList songId={s.id} />
-            <SectionTitle>Lyrics</SectionTitle>
-            <WithCopy onCopy={() => copy('txt')} testID="copy-lyrics">
-              <Button title="Text file (.txt)" icon="document-text-outline" onPress={() => run('txt')} busy={busy === 'txt'} testID="export-txt" />
-            </WithCopy>
-            <ToggleRow label="Title and [Verse] labels when copying" hint="Off: just the words, a blank line between sections" value={labels} onChange={setLabels} testID="copy-labels" />
-            <Button title="PDF lyric sheet" icon="document-outline" onPress={() => run('pdf-lyrics')} busy={busy === 'pdf-lyrics'} />
-            <Button title="Release kit (cards, video, caption)" icon="rocket-outline" onPress={() => doc && router.push({ pathname: '/kit/[songId]', params: { songId: doc.song.id } })} testID="open-kit" />
-            <Button title="Lyric card studio (pictures)" icon="image-outline" onPress={() => doc && router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id } })} testID="open-card-image" />
-            <SectionTitle>Chords and melody</SectionTitle>
-            <Row>
-              <Text style={{ color: t.textDim, flex: 1 }}>Transpose {transpose > 0 ? `+${transpose}` : transpose}</Text>
-              <Button compact title="−" onPress={() => setTranspose(Math.max(-11, transpose - 1))} />
-              <Button compact title="+" onPress={() => setTranspose(Math.min(11, transpose + 1))} />
-            </Row>
-            <ToggleRow label="Roman numerals on the chart" value={roman} onChange={setRoman} />
-            <WithCopy onCopy={() => copy('chordsheet')} testID="copy-chordsheet">
-              <Button title="Chord sheet as text (.txt)" icon="document-text-outline" onPress={() => run('chordsheet')} busy={busy === 'chordsheet'} testID="export-chordsheet" />
-            </WithCopy>
-            <Button title="PDF chord chart" icon="musical-notes-outline" onPress={() => run('pdf-chords')} busy={busy === 'pdf-chords'} />
-            <WithCopy onCopy={() => copy('chordpro')} testID="copy-chordpro">
-              <Button title="ChordPro (.cho)" icon="code-slash-outline" onPress={() => run('chordpro')} busy={busy === 'chordpro'} testID="export-chordpro" />
-            </WithCopy>
-            <Button title="MIDI (chords + melody)" icon="musical-note-outline" onPress={() => run('midi')} busy={busy === 'midi'} />
-            <SectionTitle>For a co-writer</SectionTitle>
-            <WithCopy onCopy={() => copy('handoff')} testID="copy-handoff">
-              <Button title="Hand-off note" icon="person-add-outline" onPress={() => run('handoff')} busy={busy === 'handoff'} testID="export-handoff" />
-            </WithCopy>
-            <ToggleRow label="Quote my locked lines in it" hint="Locked lines are the ones to leave alone. Off: it only says how many." value={quoteLocked} onChange={setQuoteLocked} testID="handoff-quote" />
-            <SectionTitle>Everything</SectionTitle>
-            <Button title="Project ZIP with all takes" icon="archive-outline" onPress={() => run('zip')} busy={busy === 'zip'} testID="export-zip" />
-            <Text style={{ color: t.textFaint, fontSize: font.small }}>The hand-off note lists what is done and what is still open. Single takes can be shared from the Takes page. The Copy buttons put the text on the clipboard to paste into a message, a note or a document.</Text>
+            <Group title="Lyrics">
+              <Out title="Text file" sub="Just the words, .txt" icon="document-text-outline" onPress={() => run('txt')} busy={busy === 'txt'} testID="export-txt" onCopy={() => copy('txt')} copyID="copy-lyrics" />
+              <ToggleRow label="Title and [Verse] labels when copying" hint="Off: just the words, a blank line between sections" value={labels} onChange={setLabels} testID="copy-labels" />
+              <Out title="PDF lyric sheet" icon="document-outline" onPress={() => run('pdf-lyrics')} busy={busy === 'pdf-lyrics'} />
+            </Group>
+            <Group title="To post">
+              <Out title="Release kit" sub="Cards, video and caption together" icon="rocket-outline" onPress={() => doc && router.push({ pathname: '/kit/[songId]', params: { songId: doc.song.id } })} testID="open-kit" />
+              <Out title="Lyric card studio" sub="Pictures with your words on them" icon="image-outline" onPress={() => doc && router.push({ pathname: '/card/[songId]', params: { songId: doc.song.id } })} testID="open-card-image" />
+            </Group>
+            <Group title="Chords and melody">
+              <Row style={{ paddingHorizontal: space.lg, minHeight: 60 }}>
+                <Text style={{ color: t.text, flex: 1, fontSize: font.body, fontWeight: '600' }}>Transpose {transpose > 0 ? `+${transpose}` : transpose}</Text>
+                <Button compact title="−" onPress={() => setTranspose(Math.max(-11, transpose - 1))} />
+                <Button compact title="+" onPress={() => setTranspose(Math.min(11, transpose + 1))} />
+              </Row>
+              <ToggleRow label="Roman numerals on the chart" value={roman} onChange={setRoman} />
+              <Out title="Chord sheet as text" sub="Chords over words, .txt" icon="document-text-outline" onPress={() => run('chordsheet')} busy={busy === 'chordsheet'} testID="export-chordsheet" onCopy={() => copy('chordsheet')} copyID="copy-chordsheet" />
+              <Out title="PDF chord chart" icon="musical-notes-outline" onPress={() => run('pdf-chords')} busy={busy === 'pdf-chords'} />
+              <Out title="ChordPro" sub="For chord apps, .cho" icon="code-slash-outline" onPress={() => run('chordpro')} busy={busy === 'chordpro'} testID="export-chordpro" onCopy={() => copy('chordpro')} copyID="copy-chordpro" />
+              <Out title="MIDI" sub="Chords and melody" icon="musical-note-outline" onPress={() => run('midi')} busy={busy === 'midi'} />
+            </Group>
+            <Group title="For a co-writer">
+              <Out title="Hand-off note" sub="What is done and what is still open" icon="person-add-outline" onPress={() => run('handoff')} busy={busy === 'handoff'} testID="export-handoff" onCopy={() => copy('handoff')} copyID="copy-handoff" />
+              <ToggleRow label="Quote my locked lines in it" hint="Locked lines are the ones to leave alone. Off: it only says how many." value={quoteLocked} onChange={setQuoteLocked} testID="handoff-quote" />
+            </Group>
+            <Group title="Everything">
+              <Out title="Copy as a code" sub="Paste it into another Stanza" icon="gift-outline" onPress={() => void copyWithToast(encodeShare({ songs: [sharedSong(useSong.getState().doc!)] }), 'Code copied')} testID="export-code" />
+              <Out title="Project ZIP with all takes" icon="archive-outline" onPress={() => run('zip')} busy={busy === 'zip'} testID="export-zip" />
+            </Group>
+            <Text style={{ color: t.textFaint, fontSize: font.small, lineHeight: 19, marginTop: space.lg }}>Single takes can be shared from the Takes page. The copy buttons put the text on the clipboard to paste into a message, a note or a document.</Text>
           </View>
         )}
       </ScrollView>
@@ -321,14 +322,22 @@ export function SongSheet({ visible, onClose, onOpen }: { visible: boolean; onCl
   );
 }
 
-/** A wide export button with a Copy button beside it. */
-function WithCopy({ children, onCopy, testID }: { children: React.ReactNode; onCopy: () => void; testID: string }) {
+/** One thing this song can leave as, with a copy button when it is text. */
+/** The one thing the song should make someone feel, and room for anything else about it. */
+function SongFeeling({ songId }: { songId: string }) {
+  const { n, set } = useSongNotes(songId);
+  if (!n) return null;
   return (
-    <Row>
-      <View style={{ flex: 1 }}>{children}</View>
-      <Button icon="copy-outline" title="Copy" onPress={onCopy} testID={testID} />
-    </Row>
+    <View style={{ gap: space.md, marginTop: space.md }}>
+      <Field label="The feeling, in one sentence" value={n.feeling} onChangeText={(feeling) => set({ feeling })} placeholder="What should someone feel when it ends?" testID="song-feeling" />
+      <Field label="Notes" value={n.notes} onChangeText={(notes) => set({ notes })} placeholder="The hook, the question it opens, who plays what" multiline style={{ minHeight: 88, textAlignVertical: 'top', paddingTop: space.sm }} testID="song-notes" />
+    </View>
   );
+}
+
+function Out({ title, sub, icon, onPress, busy, testID, onCopy, copyID }: { title: string; sub?: string; icon: IconName; onPress: () => void; busy?: boolean; testID?: string; onCopy?: () => void; copyID?: string }) {
+  const t = useTheme();
+  return <ListItem title={title} subtitle={sub} icon={icon} onPress={busy ? undefined : onPress} testID={testID} right={busy ? <ActivityIndicator color={t.accent} /> : onCopy ? <IconButton icon="copy-outline" label="Copy" size={20} onPress={onCopy} testID={copyID} /> : undefined} />;
 }
 
 function ShareItem() {

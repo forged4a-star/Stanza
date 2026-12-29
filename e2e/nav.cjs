@@ -34,8 +34,6 @@ const MORE = new Set([
   'open-chords', 'open-takes', 'open-shape', 'open-song-sheet',
   // songs list
   'toggle-trash', 'import', 'open-inbox-screen', 'open-scrapyard', 'open-setlists', 'library-views', 'library-folders', 'library-status',
-  // main bar
-  'nav-inbox', 'nav-sets', 'nav-songs', 'nav-capture',
 ]);
 
 /** Song page controls that sit on its Details sub-tab. */
@@ -176,10 +174,10 @@ async function clickTab(page, name) {
   await page.waitForTimeout(250);
 }
 
-/** Turn on screen modules (e.g. 'library.controls', 'views') from Settings → Interface. */
+/** Turn on screen modules (e.g. 'library.controls', 'views') from Appearance. */
 async function showModules(page, base, pairs) {
-  await page.goto(base + '/interface');
-  await page.getByTestId('interface-page').waitFor({ timeout: 30000 });
+  await page.goto(base + '/appearance');
+  await page.getByTestId('appearance-scroll').waitFor({ timeout: 30000 });
   for (const [slot, mod] of pairs) {
     const t = page.getByTestId(`mod-${slot}-${mod}`);
     if ((await t.getAttribute('aria-checked')) !== 'true') await t.click();
@@ -187,4 +185,14 @@ async function showModules(page, base, pairs) {
   await page.waitForTimeout(500);
 }
 
-module.exports = { showModules, clickTab, navId, closeTop, reach, viaMore, openEditor, WHERE };
+/** From the opening, go to the last panel, let the scroll settle, and press New world. */
+async function newWorld(page) {
+  await page.getByTestId('dot-more').click();
+  await page.waitForFunction(() => {
+    const e = document.querySelector('[data-testid="worlds-scroll"]');
+    return e && Math.abs(e.scrollTop + e.clientHeight - e.scrollHeight) < 2;
+  });
+  await page.getByTestId('new-world').click();
+}
+
+module.exports = { newWorld, showModules, clickTab, navId, closeTop, reach, viaMore, openEditor, WHERE };

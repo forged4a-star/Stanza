@@ -1,6 +1,7 @@
 /** Which lines go on the card, which words stand out, and how the words look. */
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import { EMPHASIS, FONT_IDS, type Align, type EmphasisStyle, type FontId, type TextCase, type Vertical } from '../../../core/cards/spec';
 import { MIN_SIZE } from '../../../core/cards/layout';
 import { useCardStudio } from '../../../store/cardStudio';

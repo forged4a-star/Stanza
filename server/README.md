@@ -19,7 +19,7 @@ STANZA_TOKEN=$(openssl rand -hex 24) PORT=8787 PUBLIC_URL=https://songs.example.
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
-| `POST /sync` | Bearer token | push changed songs, pull newer ones (cursor-based) |
+| `POST /sync` | Bearer token | push changed songs, pull newer ones (cursor-based); combine lesson progress and macros |
 | `PUT/GET/HEAD /blobs/:name` | Bearer token | audio takes |
 | `POST /rooms` | Bearer token | share a song: returns `/join/<room>?k=<key>` |
 | `GET /rooms/:id?k=` | room key | current shared document + comments |

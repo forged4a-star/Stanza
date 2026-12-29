@@ -24,4 +24,7 @@ export const FONT_FAMILIES: Record<FontKey, FontFamily> = {
   grotesk: { id: 'grotesk', label: 'Modern', regular: 'SpaceGrotesk_500Medium', bold: 'SpaceGrotesk_700Bold', scale: 0.98 },
 };
 
+/** the quiet hand of the writing page: part names (an italic of its own; Android will not slant a bundled face) */
+export const QUIET_ITALIC = 'Fraunces_500Medium_Italic';
+
 export const FONT_ORDER: FontKey[] = ['system', 'sans', 'serif', 'display', 'hand', 'mono', 'grotesk'];

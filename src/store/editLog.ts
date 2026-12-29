@@ -3,19 +3,13 @@
  * It only watches the song store and saves in batches a moment after you
  * stop typing, so writing is never slowed. Stored on this device only.
  */
-import { changesBetween, type EditEvent, type LyricState } from '../core/lyrics/replay';
-import type { SongDoc } from '../core/model';
+import { changesBetween, lyricStateOf, type EditEvent, type LyricState } from '../core/lyrics/replay';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
 import { useSong } from './song';
 
 const FLUSH_AFTER_MS = 700;
 const FLUSH_AT_MOST_MS = 4000;
-
-export const lyricStateOf = (doc: SongDoc): LyricState => ({
-  title: doc.song.title,
-  sections: doc.sections.map((s) => ({ id: s.id, kind: s.kind, label: s.label, lines: s.lines.map((l) => l.text) })),
-});
 
 let started = false;
 let pendingSong: string | null = null;

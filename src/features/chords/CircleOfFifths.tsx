@@ -18,7 +18,7 @@ export interface CircleProps {
   size: number;
   selected: string | null;
   onTap: (chord: string) => void;
-  onLongPress: (chord: string) => void;
+  onLongPress?: (chord: string) => void;
 }
 
 function wedge(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): string {
@@ -71,7 +71,7 @@ export function CircleOfFifths({ keySig, size, selected, onTap, onLongPress }: C
     const isSel = selected === chord;
     const fill = isHome ? t.accent : numeral ? t.accent + '55' : ring === 'o' ? t.surface2 : t.surface;
     return (
-      <G key={ring + i} onPress={() => onTap(chord)} onLongPress={() => onLongPress(chord)} accessibilityLabel={`${chord}${numeral ? `, ${numeral}` : ''}`}>
+      <G key={ring + i} onPress={() => onTap(chord)} onLongPress={() => onLongPress?.(chord)} accessibilityLabel={`${chord}${numeral ? `, ${numeral}` : ''}`}>
         <Path d={wedge(cx, cy, r0, r1, a0, a1)} fill={fill} stroke={isSel ? t.text : t.border} strokeWidth={isSel ? 2.5 : 1} />
         <SvgText x={ax} y={ay + (numeral ? -2 : 4)} fontSize={ring === 'o' ? (label.length > 3 ? 10 : 15) : 11} fontWeight="700" fill={isHome ? t.accentText : t.text} textAnchor="middle">
           {label}
@@ -94,7 +94,7 @@ export function CircleOfFifths({ keySig, size, selected, onTap, onLongPress }: C
         {Array.from({ length: 12 }, (_, i) => cell('i', i))}
         <Circle cx={cx} cy={cy} r={rIn} fill={t.bg} stroke={t.border} />
         {dim && (
-          <G onPress={() => onTap(dim)} onLongPress={() => onLongPress(dim)} accessibilityLabel={`${dim}, diminished`}>
+          <G onPress={() => onTap(dim)} onLongPress={() => onLongPress?.(dim)} accessibilityLabel={`${dim}, diminished`}>
             <Circle cx={cx} cy={cy} r={rIn - 6} fill={selected === dim ? t.surface2 : 'transparent'} />
             <SvgText x={cx} y={cy - 4} fontSize={12} fill={t.textDim} textAnchor="middle">
               {keySig?.mode === 'minor' ? 'ii°' : 'vii°'}

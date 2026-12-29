@@ -5,7 +5,8 @@
  * for you.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { toIpa } from '../../core/phonetics/arpabet';
 import { multiRhymes, nearRhymes, perfectRhymes, relatedWords, senses, synonyms, type WordHit } from '../../core/phonetics/lookup';
 import { previewSwap, swapBadge, swapWord } from '../../core/lyrics/swap';

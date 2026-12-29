@@ -47,11 +47,6 @@ export function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** Dark or light text, whichever reads better on `bg`. */
-export function readableOn(bg: string): string {
-  return contrast(bg, '#16151a') >= contrast(bg, '#ffffff') ? '#16151a' : '#ffffff';
-}
-
 export function toHsl(hex: string): [number, number, number] {
   const [r0, g0, b0] = parseHex(hex).map((c) => c / 255);
   const max = Math.max(r0, g0, b0);
@@ -78,15 +73,3 @@ export const shiftHue = (hex: string, deg: number) => {
   const [h, s, l] = toHsl(hex);
   return fromHsl(h + deg, s, l);
 };
-
-/** Move `fg` lighter or darker until it has at least `min` contrast on `bg` (keeps its hue). */
-export function ensureContrast(fg: string, bg: string, min = 4.5): string {
-  if (contrast(fg, bg) >= min) return fg;
-  const [h, s, l] = toHsl(fg);
-  const lighten = luminance(bg) < 0.5;
-  for (let i = 1; i <= 40; i++) {
-    const next = fromHsl(h, s, clamp(l + (lighten ? 1 : -1) * i * 0.025, 0, 1) as number);
-    if (contrast(next, bg) >= min) return next;
-  }
-  return lighten ? '#ffffff' : '#000000';
-}

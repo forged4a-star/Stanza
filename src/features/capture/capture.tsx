@@ -6,7 +6,8 @@
  */
 import { ensureMic } from '../../audio/micPermission';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import {
@@ -19,6 +20,7 @@ import { create } from 'zustand';
 import { adoptRecording } from '../../audio/storage';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
+import { packLevels, phrases } from '../../core/page/tape';
 import { useSong } from '../../store/song';
 import { toast } from '../../ui/Dialogs';
 import { Icon } from '../../ui/kit';
@@ -33,15 +35,24 @@ export interface CaptureTarget {
   label: string;
   /** the caller shows its own recording controls, so the floating bar stays hidden */
   hideBar?: boolean;
+  /** lay the take beside the words when it is done (the quiet page) */
+  lay?: boolean;
 }
 
 interface CaptureStore {
   target: CaptureTarget | null;
   phase: 'idle' | 'starting' | 'recording' | 'saving';
   request: { kind: 'start' | 'stop' | 'cancel'; n: number } | null;
+  /** the screen on show has its own recording controls, so the floating bar stays hidden */
+  own: boolean;
+  /** whole seconds recorded so far */
+  seconds: number;
 }
 
-const useCapture = create<CaptureStore>(() => ({ target: null, phase: 'idle', request: null }));
+const useCapture = create<CaptureStore>(() => ({ target: null, phase: 'idle', request: null, own: false, seconds: 0 }));
+
+/** how loud it is right now, 0..1 (read on every frame, so it is not state) */
+export const mic = { level: 0, /** every reading since the recording began */ all: [] as number[] };
 let reqN = 0;
 
 export function startCapture(target: CaptureTarget) {
@@ -56,6 +67,14 @@ export function startCapture(target: CaptureTarget) {
 export const stopCapture = () => useCapture.setState({ request: { kind: 'stop', n: ++reqN } });
 export const cancelCapture = () => useCapture.setState({ request: { kind: 'cancel', n: ++reqN } });
 export const useCapturePhase = () => useCapture((s) => s.phase);
+export const useCaptureSeconds = () => useCapture((s) => s.seconds);
+/** While `on`, this screen shows recording itself and the floating bar is hidden. */
+export function useOwnCaptureControls(on: boolean) {
+  useEffect(() => {
+    useCapture.setState({ own: on });
+    return () => useCapture.setState({ own: false });
+  }, [on]);
+}
 export const useCaptureTarget = () => useCapture((s) => s.target);
 
 const shortTime = (d: Date) =>
@@ -75,6 +94,7 @@ export function CaptureHost() {
   const phase = useCapture((s) => s.phase);
   const target = useCapture((s) => s.target);
   const request = useCapture((s) => s.request);
+  const own = useCapture((s) => s.own);
   const handled = useRef(0);
   const level = useRef(new Animated.Value(0)).current;
   const [levels, setLevels] = useState<number[]>([]);
@@ -85,6 +105,10 @@ export function CaptureHost() {
     const m = state.metering ?? -160;
     const v = Math.max(0, Math.min(1, (m + 55) / 55));
     level.setValue(v);
+    mic.level = v;
+    mic.all.push(v);
+    const seconds = Math.floor(state.durationMillis / 1000);
+    if (useCapture.getState().seconds !== seconds) useCapture.setState({ seconds });
     setLevels((l) => [...l.slice(-39), v]);
   }, [state.metering, state.durationMillis, phase, level]);
 
@@ -108,8 +132,10 @@ export function CaptureHost() {
       await recorder.prepareToRecordAsync();
       recorder.record();
       setLevels([]);
+      mic.level = 0;
+      mic.all = [];
       if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      useCapture.setState({ phase: 'recording' });
+      useCapture.setState({ phase: 'recording', seconds: 0 });
     } catch (e) {
       console.warn(e);
       toast('Could not start recording.');
@@ -147,8 +173,13 @@ export function CaptureHost() {
       });
       const title = tg.songId ? `${tg.label} take ${rec.takeNo}` : `Idea – ${shortTime(new Date(rec.createdAt))}`;
       await repo.updateRecording(db, rec.id, { title });
+      const levels = packLevels(mic.all, rec.durationMs);
+      if (levels.length > 4) await repo.saveLevels(db, rec.id, levels);
+      const song = useSong.getState();
+      const lay = tg.lay && song.doc?.song.id === tg.songId;
+      if (lay) song.layTake({ ...rec, title }, phrases(levels, rec.durationMs), tg.lineId ?? null);
       if (!tg.songId) await repo.addIdea(db, 'audio', '', rec.id, currentWorldId());
-      toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
+      if (!lay) toast(tg.songId ? `Saved: ${title}` : 'Saved to Inbox');
       if (tg.songId && useSong.getState().doc?.song.id === tg.songId) void useSong.getState().reloadRecordings();
     } catch (e) {
       console.warn(e);
@@ -158,7 +189,7 @@ export function CaptureHost() {
     }
   }
 
-  if (phase === 'idle' || target?.hideBar) return null;
+  if (phase === 'idle' || target?.hideBar || own) return null;
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end' }]}>
       <View

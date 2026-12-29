@@ -4,7 +4,8 @@
  * so the louder take does not win just for being louder.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { decodeStored } from '../../audio/decode';
 import { playableUri } from '../../audio/storage';

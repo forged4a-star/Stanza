@@ -212,7 +212,8 @@ async function main() {
     await id('open-library').click();
     await id('library-search').fill('morning');
     await id('song-Night Drive').waitFor();
-    assert.match(await id('song-Night Drive').innerText(), /morning/);
+    // the song is in the list before the search is done; its matching line comes with the result
+    await id('song-Night Drive').getByText(/morning/).first().waitFor();
     await shot('library');
   });
 
@@ -242,10 +243,13 @@ async function main() {
   });
 
   await check('dark theme', async () => {
-    await id('open-song-sheet').click();
-    await page.getByRole('tab', { name: 'View' }).click();
-    await page.getByRole('tab', { name: 'Dark' }).click();
-    await closeSheet();
+    const song = page.url();
+    await page.waitForTimeout(900);
+    await page.goto(new URL('/appearance', song).href);
+    await id('appearance-mode').getByRole('tab', { name: 'Dark' }).click();
+    await page.waitForTimeout(500);
+    await page.goto(song);
+    await id('lyric-page').waitFor();
     await id('toggle-stress').count();
     await shot('dark');
   });

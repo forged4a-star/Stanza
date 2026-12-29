@@ -4,7 +4,8 @@
  * "Tools" button. The words are still the song's own lines, so switching
  * back to the full view loses nothing.
  */
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { create } from 'zustand';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

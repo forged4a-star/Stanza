@@ -3,8 +3,10 @@
  * Pick a feel, set each part's energy, balance the three players, play it,
  * and save the whole song as a take to sing over or put under a lyric video.
  */
+import { repeatsOf } from '../../core/song/repeats';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { now as audioNow, outputRate, playPcm, stopAll } from '../../audio/engine';
@@ -185,6 +187,7 @@ export function BandScreen({ songId }: { songId: string }) {
                   <Row style={{ gap: space.xs, alignItems: 'center' }}>
                     <Text style={{ color: t.text, fontWeight: '600', flex: 1 }} numberOfLines={1}>
                       {names[i]} · {s.bars.length} {s.bars.length === 1 ? 'bar' : 'bars'}
+                      {repeatsOf(s) > 1 ? ` ×${repeatsOf(s)}` : ''}
                     </Text>
                     <IconButton icon={playing === s.id ? 'stop' : 'play'} label={playing === s.id ? 'Stop' : `Play the ${names[i]}`} onPress={() => (playing === s.id ? stop() : play(s.id, [s.id]))} testID={`band-play-${i}`} />
                   </Row>

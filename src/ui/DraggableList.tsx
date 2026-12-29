@@ -83,7 +83,8 @@ export function DraggableList<T>({ items, keyOf, rowHeight, renderRow, renderHan
           <Animated.View
             key={keyOf(item)}
             style={{
-              ...(NO_SELECT ?? {}),
+              // only the handle holds the page still, so a finger on a row can still scroll it
+              ...(Platform.OS === 'web' ? ({ userSelect: 'none' } as object) : null),
               height: rowHeight,
               zIndex: isDragged ? 10 : 0,
               transform: [{ translateY: isDragged ? dy : offset }],

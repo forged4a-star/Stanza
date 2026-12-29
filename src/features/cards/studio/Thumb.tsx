@@ -1,6 +1,7 @@
 /** A small picture of a preset with the writer's own words, drawn lazily from the same scene as the card. */
 import { memo, useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import type { Preset } from '../../../core/cards/presets';
 import { layoutCard } from '../../../core/cards/layout';
 import { buildScene } from '../../../core/cards/scene';

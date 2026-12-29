@@ -53,8 +53,8 @@ function serve(request) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1100,
-    height: 800,
+    width: 1440,
+    height: 900,
     minWidth: 380,
     minHeight: 520,
     backgroundColor: '#141414',
@@ -62,7 +62,22 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true },
   });
-  win.loadURL(ORIGIN + '/');
+  // on a computer Stanza opens in the studio; everything else is one step away
+  win.loadURL(ORIGIN + '/studio');
+  // store what is being worked on (and end a recording) before the window goes
+  let settled = false;
+  win.on('close', (event) => {
+    if (settled) return;
+    event.preventDefault();
+    const w = win;
+    const close = () => {
+      if (settled) return;
+      settled = true;
+      if (!w.isDestroyed()) w.close();
+    };
+    w.webContents.executeJavaScript('window.stanzaSettle ? window.stanzaSettle() : null').then(close, close);
+    setTimeout(close, 4000);
+  });
   // links to websites open in the normal browser; the app never navigates away from itself
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
@@ -77,6 +92,13 @@ function createWindow() {
   win.on('closed', () => (win = null));
 }
 
+/** Go to a page of the app, once what is open is stored. */
+async function go(to) {
+  if (!win) return;
+  await win.webContents.executeJavaScript('window.stanzaSettle ? window.stanzaSettle() : null').catch(() => {});
+  win?.loadURL(ORIGIN + to);
+}
+
 app.on('second-instance', () => {
   if (win) {
     if (win.isMinimized()) win.restore();
@@ -86,15 +108,26 @@ app.on('second-instance', () => {
 
 app.whenReady().then(() => {
   protocol.handle('stanza', serve);
-  // the microphone (recording takes, humming) is the only permission the app asks for, and only for itself
+  // the microphone and a plugged-in MIDI keyboard are the only things the app asks for, and only for itself
   const ours = (origin) => !!origin && origin.startsWith(ORIGIN);
-  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => callback(permission === 'media' && ours(details.requestingUrl)));
-  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => permission === 'media' && ours(requestingOrigin));
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => callback((permission === 'media' || permission === 'midi') && ours(details.requestingUrl)));
+  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => (permission === 'media' || permission === 'midi') && ours(requestingOrigin));
 
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
-      { role: 'editMenu' },
+      {
+        label: 'Go',
+        submenu: [
+          { label: 'Studio', accelerator: 'CmdOrCtrl+1', click: () => go('/studio') },
+          { label: 'Writing', accelerator: 'CmdOrCtrl+2', click: () => go('/worlds') },
+          { label: 'All songs', accelerator: 'CmdOrCtrl+3', click: () => go('/library') },
+          { type: 'separator' },
+          { role: process.platform === 'darwin' ? 'close' : 'quit' },
+        ],
+      },
+      // no shortcuts here: the page handles undo, copy and paste itself, in words and in the studio
+      { label: 'Edit', submenu: ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'].map((role) => ({ role, registerAccelerator: false })) },
       { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }] },
       { role: 'windowMenu' },
     ])

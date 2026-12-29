@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alpha, contrast, ensureContrast, fromHsl, isHex, luminance, mix, parseHex, readableOn, shiftHue, toHex, toHsl } from './color';
+import { alpha, contrast, fromHsl, isHex, luminance, mix, parseHex, shiftHue, toHex, toHsl } from './color';
 
 describe('colour toolkit', () => {
   it('parses and writes hex, including short and bad input', () => {
@@ -21,12 +21,6 @@ describe('colour toolkit', () => {
     expect(contrast('#777777', '#777777')).toBe(1);
     expect(luminance('#ffffff')).toBeCloseTo(1, 3);
   });
-  it('picks readable text for light and dark backgrounds', () => {
-    expect(readableOn('#ffffff')).toBe('#16151a');
-    expect(readableOn('#101010')).toBe('#ffffff');
-    expect(contrast('#f2b45a', readableOn('#f2b45a'))).toBeGreaterThan(7);
-    expect(contrast('#3b5bdb', readableOn('#3b5bdb'))).toBeGreaterThan(4.5);
-  });
   it('hsl round trips', () => {
     for (const c of ['#ff0000', '#00ff00', '#3b5bdb', '#f2b45a', '#808080']) {
       const [h, s, l] = toHsl(c);
@@ -40,11 +34,5 @@ describe('colour toolkit', () => {
     expect(toHsl(shifted)[2]).toBeCloseTo(l1, 1);
     expect(shifted).not.toBe('#3b5bdb');
     expect(shiftHue('#ff0000', 360)).toBe('#ff0000');
-  });
-  it('ensureContrast lifts weak colours and leaves good ones', () => {
-    expect(ensureContrast('#202020', '#141414', 4.5)).not.toBe('#202020');
-    expect(contrast(ensureContrast('#202020', '#141414', 4.5), '#141414')).toBeGreaterThanOrEqual(4.5);
-    expect(ensureContrast('#ffffff', '#141414')).toBe('#ffffff');
-    expect(contrast(ensureContrast('#dddddd', '#ffffff', 4.5), '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 });

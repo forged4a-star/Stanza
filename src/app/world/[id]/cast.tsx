@@ -1,8 +1,8 @@
 /** A world's characters and places: add, edit, search, drag to reorder, delete with undo. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WORLD_COLORS } from '../../../core/worlds/format';
 import { getDb } from '../../../db/client';
 import { deleteEntity, listEntities, reorderEntities, saveEntity, type EntityKind, type WorldEntity } from '../../../db/worlds';
@@ -11,8 +11,9 @@ import { useWorld } from '../../../features/worlds/useWorld';
 import { BottomSheet } from '../../../ui/BottomSheet';
 import { confirm, toast } from '../../../ui/Dialogs';
 import { DraggableList } from '../../../ui/DraggableList';
-import { Button, Empty, Field, Icon, IconButton, ListItem, Row, Segmented, cardStyle, pageStyle } from '../../../ui/kit';
-import { displayText, font, space, useTheme } from '../../../ui/theme';
+import { Button, Empty, Field, Icon, ListItem, Row, Segmented, cardStyle } from '../../../ui/kit';
+import { Page } from '../../../ui/Page';
+import { font, space, useTheme } from '../../../ui/theme';
 
 const ROW = 76;
 const WORDS: Record<EntityKind, { one: string; many: string; role: string; rolePh: string; descPh: string }> = {
@@ -22,7 +23,6 @@ const WORDS: Record<EntityKind, { one: string; many: string; role: string; roleP
 
 export default function Cast() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { world } = useWorld(id);
   const [kind, setKind] = useState<EntityKind>('character');
@@ -91,20 +91,8 @@ export default function Cast() {
   );
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]} testID="cast-page">
-      <Row style={{ minHeight: 52, paddingHorizontal: space.xs, alignItems: 'center' }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/world/${id}`))} testID="cast-back" />
-        <View style={{ flex: 1 }}>
-          <Text style={[{ color: t.text }, displayText(t, 22)]} accessibilityRole="header" numberOfLines={1}>
-            Characters & places
-          </Text>
-          <Text style={{ color: t.textDim, fontSize: font.small }} numberOfLines={1}>
-            {world?.name ?? ''}
-          </Text>
-        </View>
-        <Button compact kind="primary" icon="add" title="Add" onPress={() => setEdit({ kind, worldId: id })} testID="add-entity" />
-      </Row>
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xxl, maxWidth: 760, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+    <>
+      <Page title="Characters & places" sub={world?.name ?? ''} home={`/world/${id}`} backID="cast-back" testID="cast-page" right={<Button compact kind="primary" icon="add" title="Add" onPress={() => setEdit({ kind, worldId: id })} testID="add-entity" />}>
         <Segmented
           options={[
             { value: 'character', label: 'Characters' },
@@ -129,7 +117,7 @@ export default function Cast() {
         ) : (
           <DraggableList items={items} keyOf={(e) => e.id} rowHeight={ROW} onMove={(a, b) => void move(a, b)} renderHandle={() => <Icon name="reorder-three" size={24} color={t.textFaint} />} renderRow={(e, _i, handle) => row(e, handle)} />
         )}
-      </ScrollView>
+      </Page>
 
       <EntityEditor
         value={edit}
@@ -141,7 +129,7 @@ export default function Cast() {
         }}
         onDelete={(e) => void remove(e)}
       />
-    </View>
+    </>
   );
 }
 

@@ -1,30 +1,33 @@
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useColorScheme, type TextStyle } from 'react-native';
+import { backgroundOf, useBackgrounds } from '../store/backgrounds';
 import { useSettings } from '../store/settings';
-import { presetById } from './presets';
-import { resolveAppTheme, type Theme } from './themeEngine';
+import { themeFromBackground, type Theme } from './themeEngine';
 
 export type { Theme, PaletteName } from './themeEngine';
-export { resolveTheme, resolveAppTheme } from './themeEngine';
 
-/** Light or dark: fixed by the interface preset, or (on Legacy) from the person's choice and the phone's setting. */
+/** Whose background to draw with: a world's id or 'learn'. Null = the world in use. */
+export const ThemeScope = createContext<string | null>(null);
+
+/** True on pages meant for the night: dark unless the app is set to light. */
+export const NightScope = createContext(false);
+
 export function useIsDark(): boolean {
+  const night = useContext(NightScope);
   const pref = useSettings((s) => s.theme);
-  const preset = useSettings((s) => s.preset);
   const system = useColorScheme();
-  const p = presetById(preset);
-  if (!p.legacy) return p.dark;
-  return pref === 'dark' || (pref === 'system' && system === 'dark');
+  return pref === 'dark' || (pref === 'system' && (night || system === 'dark'));
 }
 
-/** The theme the app draws with. Rebuilt only when the look, its tweaks, the highlight colours or light/dark change. */
+/** The theme the app draws with: it follows the background of the world you are in. */
 export function useTheme(): Theme {
-  const look = useSettings((s) => s.look);
+  const own = useContext(ThemeScope);
+  const world = useSettings((s) => s.world);
+  const bg = useBackgrounds((s) => backgroundOf(s.by, own ?? world));
   const custom = useSettings((s) => s.custom);
   const palette = useSettings((s) => s.palette);
-  const preset = useSettings((s) => s.preset);
   const dark = useIsDark();
-  return useMemo(() => resolveAppTheme(preset, look, dark, custom, palette), [preset, look, dark, custom, palette]);
+  return useMemo(() => themeFromBackground(bg, dark, custom, palette), [bg, dark, custom, palette]);
 }
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
@@ -43,7 +46,7 @@ export const font = {
 /** The text style every lyric line must use (typeface, size, line height), so the editor and its overlay always line up. */
 export const lyricText = (t: Theme) => ({ fontFamily: t.lyric.fontFamily, fontSize: t.lyric.fontSize, lineHeight: t.lyric.lineHeight });
 
-/** Heading text in the look's display typeface (or bold system text). */
+/** Heading text in the chosen display typeface (or bold system text). */
 export const displayText = (t: Theme, size: number): TextStyle =>
-  // the line height leaves room for tall letters, so nothing is clipped at the top of a heading
-  t.fonts.displayBold ? { fontFamily: t.fonts.displayBold, fontWeight: 'normal', fontSize: size, lineHeight: Math.round(size * 1.28) } : { fontWeight: '700', fontSize: size, lineHeight: Math.round(size * 1.28) };
+  // the line height leaves room for tall letters, so nothing is clipped at the top of a heading, or the tail of a y or g at the bottom
+  t.fonts.displayBold ? { fontFamily: t.fonts.displayBold, fontWeight: 'normal', fontSize: size, lineHeight: Math.round(size * 1.42) } : { fontWeight: '700', fontSize: size, lineHeight: Math.round(size * 1.42) };

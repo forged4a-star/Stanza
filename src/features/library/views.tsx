@@ -3,21 +3,14 @@
  * saved views) and the grid, board and shelf views. The list view stays in
  * the library screen.
  */
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { songColor } from './songColor';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { boardColumns, groupSongs, LIB_GROUPS, LIB_SORTS, LIB_VIEWS, nextStatus, type LibGroup, type LibSort, type LibView, type SavedView } from '../../core/library/view';
 import type { Folder } from '../../core/model';
-import { songProgress } from '../../core/song/progress';
 import type * as repo from '../../db/repo';
 import { Chip, Icon, Row, cardStyle, type IconName } from '../../ui/kit';
-import { ACCENT_SWATCHES } from '../../ui/looks';
-import { ProgressRing } from '../../ui/ProgressRing';
 import { displayText, font, space, useTheme } from '../../ui/theme';
-
-export const songColor = (id: string) => {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return ACCENT_SWATCHES[h % ACCENT_SWATCHES.length];
-};
 
 const VIEW_INFO: Record<LibView, { label: string; icon: IconName }> = {
   list: { label: 'List', icon: 'reorder-four-outline' },
@@ -71,7 +64,6 @@ export function ViewBar({ view, sort, group, saved, onView, onSort, onGroup, onA
 
 export function SongTile({ s, width, onOpen, onMenu }: { s: repo.SongListItem; width: number; onOpen: () => void; onMenu: () => void }) {
   const t = useTheme();
-  const p = songProgress({ title: s.title, ...s.progress });
   return (
     <Pressable onPress={onOpen} onLongPress={onMenu} accessibilityRole="button" accessibilityHint="Long-press for options" testID={`grid-${s.title || 'untitled'}`} style={[cardStyle(t, { accentEdge: songColor(s.id), padded: true }), { width, minHeight: 120, borderRadius: t.r.lg }]}>
       <Row style={{ alignItems: 'flex-start' }}>
@@ -79,7 +71,6 @@ export function SongTile({ s, width, onOpen, onMenu }: { s: repo.SongListItem; w
           {s.pinned ? '📌 ' : ''}
           {s.title || 'Untitled'}
         </Text>
-        <ProgressRing done={p.done} total={p.total} size={22} label={false} />
       </Row>
       <Text style={{ color: t.textDim, fontSize: font.small, marginTop: 4 }} numberOfLines={3}>
         {s.match ?? (s.preview || 'Empty')}

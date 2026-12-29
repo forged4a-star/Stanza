@@ -16,6 +16,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { applyOp, hashDoc, type ClientMsg, type Comment, type Peer, type ServerMsg } from '../src/core/collab/ops.ts';
 import type { SongDoc } from '../src/core/model.ts';
+import { cleanStudio, mergeStudio } from '../src/core/studio/progress.ts';
 
 export interface ServerOptions {
   port?: number;
@@ -31,6 +32,7 @@ export function startServer(opts: ServerOptions) {
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS songs (id TEXT PRIMARY KEY, updated_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, seq INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS blobs (name TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, key TEXT NOT NULL, data TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, room TEXT NOT NULL, line_id TEXT, author TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL, resolved INTEGER NOT NULL DEFAULT 0);
@@ -125,7 +127,7 @@ export function startServer(opts: ServerOptions) {
 
       if (parts[0] === 'sync' && req.method === 'POST') {
         if (!authed(req)) return json(res, 401, { error: 'unauthorized' });
-        const body = JSON.parse((await readBody(req)).toString('utf8')) as { cursor: number; push: { id: string; updatedAt: number; deleted: boolean; doc: unknown }[] };
+        const body = JSON.parse((await readBody(req)).toString('utf8')) as { cursor: number; push: { id: string; updatedAt: number; deleted: boolean; doc: unknown }[]; studio?: unknown };
         const accepted = new Set<string>();
         const conflicts: string[] = [];
         for (const p of body.push ?? []) {
@@ -154,7 +156,14 @@ export function startServer(opts: ServerOptions) {
           pull.push({ id, updatedAt: Number(r.updated_at), deleted: !!r.deleted, doc: JSON.parse(String(r.data)) });
         }
         const cursor = Number((db.prepare(`SELECT v FROM meta WHERE k = 'seq'`).get() as { v: number }).v);
-        return json(res, 200, { cursor, pull, conflicts });
+        // learning progress and macros: one record, combined from every device
+        const had = db.prepare(`SELECT data FROM kv WHERE k = 'studio'`).get() as { data: string } | undefined;
+        let studio = had ? (JSON.parse(had.data) as unknown) : null;
+        if (body.studio) {
+          studio = mergeStudio(cleanStudio(body.studio), cleanStudio(studio));
+          db.prepare(`INSERT OR REPLACE INTO kv (k, data) VALUES ('studio', ?)`).run(JSON.stringify(studio));
+        }
+        return json(res, 200, { cursor, pull, conflicts, studio });
       }
 
       if (parts[0] === 'blobs' && parts[1]) {

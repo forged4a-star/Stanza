@@ -2,7 +2,8 @@
  * All persistence. Every function takes a driver so it can run standalone or
  * inside a transaction. Nothing here knows about React.
  */
-import { compact, type EditEvent } from '../core/lyrics/replay';
+import { compact, type EditEvent, changesBetween, type LyricState } from '../core/lyrics/replay';
+import { cleanSongNotes, type SongNotes } from '../core/studio/songNotes';
 import { parseGoal, type Goal } from '../core/song/goals';
 import { parseProject, type VideoProject } from '../core/video/types';
 import { parseSpec, type CardContent, type CardSpec } from '../core/cards/spec';
@@ -27,6 +28,7 @@ import {
   sectionDisplayNames,
 } from '../core/model';
 import { newId } from '../core/util/id';
+import type { Clip, Clips } from '../core/page/tape';
 import type { Db, SqlDriver, SqlParam } from './driver';
 
 type Row = Record<string, any>;
@@ -55,6 +57,7 @@ function songFromRow(r: Row, tags: string[] = []): Song {
     bpm: Number(r.bpm),
     timeSig: [a || 4, b || 4],
     capo: Number(r.capo) || 0,
+    feel: r.feel ?? '',
     createdAt: Number(r.created_at),
     updatedAt: Number(r.updated_at),
     openedAt: Number(r.opened_at),
@@ -72,6 +75,7 @@ function sectionFromRow(r: Row): Section {
     collapsed: !!r.collapsed,
     feeling: r.feeling,
     intensity: r.intensity == null ? null : Number(r.intensity),
+    repeats: Number(r.repeats) || 1,
     bars: parseJson<ChordBar[]>(r.bars, []),
     melody: parseJson<Note[]>(r.melody, []),
   };
@@ -174,7 +178,7 @@ export async function loadSong(d: SqlDriver, id: string): Promise<SongDoc | null
   };
 }
 
-export type SongPatch = Partial<Pick<Song, 'title' | 'folderId' | 'status' | 'pinned' | 'key' | 'bpm' | 'timeSig' | 'capo' | 'openedAt'>>;
+export type SongPatch = Partial<Pick<Song, 'title' | 'folderId' | 'status' | 'pinned' | 'key' | 'bpm' | 'timeSig' | 'capo' | 'feel' | 'openedAt'>>;
 
 export async function updateSong(d: SqlDriver, id: string, patch: SongPatch): Promise<void> {
   const sets: string[] = [];
@@ -191,6 +195,7 @@ export async function updateSong(d: SqlDriver, id: string, patch: SongPatch): Pr
   if (patch.bpm !== undefined) col('bpm', patch.bpm);
   if (patch.timeSig !== undefined) col('time_sig', patch.timeSig.join('/'));
   if (patch.capo !== undefined) col('capo', patch.capo);
+  if (patch.feel !== undefined) col('feel', patch.feel);
   if (patch.openedAt !== undefined) col('opened_at', patch.openedAt);
   if (!sets.length) return;
   // opening a song is not an edit
@@ -409,6 +414,7 @@ export interface NewSection {
   melody?: Note[];
   feeling?: string;
   intensity?: number | null;
+  repeats?: number;
   collapsed?: boolean;
 }
 
@@ -417,8 +423,8 @@ export async function insertSection(d: SqlDriver, songId: string, index: number,
   const id = s.id ?? newId();
   await d.run(`UPDATE sections SET sort = sort + 1 WHERE song_id = ? AND sort >= ?`, [songId, index]);
   await d.run(
-    `INSERT INTO sections (id, song_id, kind, label, sort, collapsed, feeling, intensity, bars, melody) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, songId, s.kind, s.label ?? '', index, s.collapsed ? 1 : 0, s.feeling ?? '', s.intensity ?? null, JSON.stringify(s.bars ?? []), JSON.stringify(s.melody ?? [])]
+    `INSERT INTO sections (id, song_id, kind, label, sort, collapsed, feeling, intensity, repeats, bars, melody) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, songId, s.kind, s.label ?? '', index, s.collapsed ? 1 : 0, s.feeling ?? '', s.intensity ?? null, s.repeats ?? 1, JSON.stringify(s.bars ?? []), JSON.stringify(s.melody ?? [])]
   );
   const lines: Line[] = [];
   const src = s.lines && s.lines.length ? s.lines : [{ text: '' }];
@@ -437,13 +443,14 @@ export async function insertSection(d: SqlDriver, songId: string, index: number,
     collapsed: !!s.collapsed,
     feeling: s.feeling ?? '',
     intensity: s.intensity ?? null,
+    repeats: s.repeats ?? 1,
     bars: s.bars ?? [],
     melody: s.melody ?? [],
     lines,
   };
 }
 
-export type SectionPatch = Partial<Pick<Section, 'kind' | 'label' | 'collapsed' | 'feeling' | 'intensity' | 'bars' | 'melody'>>;
+export type SectionPatch = Partial<Pick<Section, 'kind' | 'label' | 'collapsed' | 'feeling' | 'intensity' | 'repeats' | 'bars' | 'melody'>>;
 
 export async function updateSection(d: SqlDriver, id: string, patch: SectionPatch): Promise<void> {
   const sets: string[] = [];
@@ -453,6 +460,7 @@ export async function updateSection(d: SqlDriver, id: string, patch: SectionPatc
   if (patch.collapsed !== undefined) (sets.push('collapsed = ?'), params.push(patch.collapsed ? 1 : 0));
   if (patch.feeling !== undefined) (sets.push('feeling = ?'), params.push(patch.feeling));
   if (patch.intensity !== undefined) (sets.push('intensity = ?'), params.push(patch.intensity));
+  if (patch.repeats !== undefined) (sets.push('repeats = ?'), params.push(patch.repeats));
   if (patch.bars !== undefined) (sets.push('bars = ?'), params.push(JSON.stringify(patch.bars)));
   if (patch.melody !== undefined) (sets.push('melody = ?'), params.push(JSON.stringify(patch.melody)));
   if (!sets.length) return;
@@ -620,7 +628,8 @@ export function sameContent(a: SongDoc | null, b: SongDoc | null): boolean {
     JSON.stringify({
       t: doc.song.title,
       k: doc.song.key,
-      s: doc.sections.map((s) => [s.kind, s.label, s.bars, s.melody.map((n) => [n.pitch, n.start, n.length]), s.feeling, s.lines.map((l) => [l.text, l.alts, l.chords, l.locked])]),
+      f: doc.song.feel ?? '',
+      s: doc.sections.map((s) => [s.kind, s.label, s.bars, s.melody.map((n) => [n.pitch, n.start, n.length]), s.feeling, s.repeats ?? 1, s.lines.map((l) => [l.text, l.alts, l.chords, l.locked])]),
     });
   return strip(a) === strip(b);
 }
@@ -644,6 +653,38 @@ export async function deleteSnapshot(d: SqlDriver, id: string): Promise<void> {
   await d.run(`DELETE FROM snapshots WHERE id = ?`, [id]);
 }
 
+/** Put these sections in place of the ones the song has. */
+async function writeSections(d: SqlDriver, songId: string, sections: SongDoc['sections']): Promise<void> {
+  await d.run(`DELETE FROM sections WHERE song_id = ?`, [songId]);
+  for (let i = 0; i < sections.length; i++) {
+    const s = sections[i];
+    await insertSection(d, songId, i, {
+      id: s.id,
+      kind: s.kind,
+      label: s.label,
+      collapsed: s.collapsed,
+      feeling: s.feeling,
+      intensity: s.intensity,
+      repeats: s.repeats,
+      bars: s.bars,
+      melody: s.melody,
+      lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
+    });
+  }
+}
+
+/** New words for a song. The old ones are kept as a version, whose id comes back so this can be undone. */
+export async function replaceLyrics(db: Db, songId: string, sections: SongDoc['sections'], title?: string): Promise<string | null> {
+  const snap = await createSnapshot(db, songId, 'Before import', false);
+  await db.tx(async (d) => {
+    await writeSections(d, songId, sections);
+    if (title) await updateSong(d, songId, { title });
+    await touchSong(d, songId);
+    await refreshSearchText(d, songId);
+  });
+  return snap?.id ?? null;
+}
+
 /**
  * Restore a snapshot's lyrics, sections and song settings into the song.
  * The current state is saved as an automatic snapshot first, so a restore can
@@ -655,27 +696,14 @@ export async function restoreSnapshot(db: Db, snapshotId: string): Promise<SongD
   await createSnapshot(db, snap.songId, 'Before restore', true);
   await db.tx(async (d) => {
     const doc = snap.data;
-    await d.run(`DELETE FROM sections WHERE song_id = ?`, [snap.songId]);
-    for (let i = 0; i < doc.sections.length; i++) {
-      const s = doc.sections[i];
-      await insertSection(d, snap.songId, i, {
-        id: s.id,
-        kind: s.kind,
-        label: s.label,
-        collapsed: s.collapsed,
-        feeling: s.feeling,
-        intensity: s.intensity,
-        bars: s.bars,
-        melody: s.melody,
-        lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
-      });
-    }
+    await writeSections(d, snap.songId, doc.sections);
     await updateSong(d, snap.songId, {
       title: doc.song.title,
       key: doc.song.key,
       bpm: doc.song.bpm,
       timeSig: doc.song.timeSig,
       capo: doc.song.capo,
+      feel: doc.song.feel ?? '',
     });
     await refreshSearchText(d, snap.songId);
   });
@@ -691,7 +719,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
   const lineIdMap = new Map<string, string>();
   await db.tx(async (d) => {
     await d.run(
-      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, created_at, updated_at, opened_at, world_id) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO songs (id, title, folder_id, status, pinned, song_key, bpm, time_sig, capo, feel, created_at, updated_at, opened_at, world_id) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         songId,
         doc.song.title,
@@ -701,6 +729,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
         doc.song.bpm,
         doc.song.timeSig.join('/'),
         doc.song.capo,
+        doc.song.feel ?? '',
         opts.keepIds ? doc.song.createdAt : now,
         now,
         now,
@@ -722,6 +751,7 @@ export async function importSongDoc(db: Db, doc: SongDoc, opts: { keepIds?: bool
         collapsed: s.collapsed,
         feeling: s.feeling,
         intensity: s.intensity,
+        repeats: s.repeats,
         bars: s.bars,
         melody: s.melody.map((n) => ({ ...n, lineId: n.lineId ? (lineIdMap.get(n.lineId) ?? null) : null })),
         lines,
@@ -821,11 +851,39 @@ export async function listAllRecordings(d: SqlDriver): Promise<Recording[]> {
 }
 
 
+// ------------------------------------------------------------------ the tape beside the words
+
+export async function loadTape(d: SqlDriver, songId: string): Promise<Clips> {
+  const rows = await d.all<Row>(`SELECT line_id, recording_id, from_ms, to_ms FROM tape WHERE song_id = ?`, [songId]);
+  return Object.fromEntries(rows.map((r) => [r.line_id as string, { recordingId: r.recording_id as string, from: Number(r.from_ms), to: Number(r.to_ms) }]));
+}
+
+export async function saveClip(d: SqlDriver, songId: string, lineId: string, c: Clip | null): Promise<void> {
+  if (!c) return d.run(`DELETE FROM tape WHERE line_id = ?`, [lineId]);
+  await d.run(`INSERT OR REPLACE INTO tape (line_id, song_id, recording_id, from_ms, to_ms, updated_at) VALUES (?, ?, ?, ?, ?, ?)`, [lineId, songId, c.recordingId, Math.round(c.from), Math.round(c.to), Date.now()]);
+}
+
+export async function loadLevels(d: SqlDriver, recordingId: string): Promise<number[] | null> {
+  const r = await d.first<Row>(`SELECT levels FROM take_levels WHERE recording_id = ?`, [recordingId]);
+  return r ? parseJson<number[]>(r.levels, []) : null;
+}
+
+export async function saveLevels(d: SqlDriver, recordingId: string, levels: number[]): Promise<void> {
+  await d.run(`INSERT OR REPLACE INTO take_levels (recording_id, levels) VALUES (?, ?)`, [recordingId, JSON.stringify(levels)]);
+}
+
+/** Take back words just put among the scraps (the line they were cut from is back). */
+export async function unscrap(d: SqlDriver, songId: string, texts: string[]): Promise<void> {
+  for (const x of texts) if (x.trim()) await d.run(`DELETE FROM scraps WHERE song_id = ? AND text = ?`, [songId, x.trim()]);
+}
+
 /** Delete a recording row; returns its file so the caller can remove the audio. */
 export async function deleteRecording(d: SqlDriver, id: string): Promise<string | null> {
   const r = await d.first<Row>(`SELECT file FROM recordings WHERE id = ?`, [id]);
   if (!r) return null;
   await d.run(`DELETE FROM ideas WHERE recording_id = ?`, [id]);
+  await d.run(`DELETE FROM tape WHERE recording_id = ?`, [id]);
+  await d.run(`DELETE FROM take_levels WHERE recording_id = ?`, [id]);
   await d.run(`DELETE FROM recordings WHERE id = ?`, [id]);
   return r.file as string;
 }
@@ -965,8 +1023,8 @@ export async function replaceSongDoc(db: Db, doc: SongDoc, updatedAt: number, de
       ]);
     }
     await d.run(
-      `UPDATE songs SET title = ?, status = ?, pinned = ?, song_key = ?, bpm = ?, time_sig = ?, capo = ?, deleted_at = ? WHERE id = ?`,
-      [doc.song.title, doc.song.status, doc.song.pinned ? 1 : 0, doc.song.key, doc.song.bpm, doc.song.timeSig.join('/'), doc.song.capo, deletedAt, doc.song.id]
+      `UPDATE songs SET title = ?, status = ?, pinned = ?, song_key = ?, bpm = ?, time_sig = ?, capo = ?, feel = ?, deleted_at = ? WHERE id = ?`,
+      [doc.song.title, doc.song.status, doc.song.pinned ? 1 : 0, doc.song.key, doc.song.bpm, doc.song.timeSig.join('/'), doc.song.capo, doc.song.feel ?? '', deletedAt, doc.song.id]
     );
     await d.run(`DELETE FROM song_tags WHERE song_id = ?`, [doc.song.id]);
     for (const t of doc.song.tags) await d.run(`INSERT OR IGNORE INTO song_tags (song_id, tag) VALUES (?, ?)`, [doc.song.id, t]);
@@ -980,6 +1038,7 @@ export async function replaceSongDoc(db: Db, doc: SongDoc, updatedAt: number, de
         collapsed: s.collapsed,
         feeling: s.feeling,
         intensity: s.intensity,
+        repeats: s.repeats,
         bars: s.bars,
         melody: s.melody,
         lines: s.lines.map((l) => ({ id: l.id, text: l.text, locked: l.locked, alts: l.alts, chords: l.chords })),
@@ -1019,14 +1078,24 @@ export async function addEditEvents(d: SqlDriver, songId: string, events: EditEv
   for (const e of events) await d.run(`INSERT INTO edit_log (song_id, at, kind, data) VALUES (?, ?, ?, ?)`, [songId, e.at, e.kind, editData(e)]);
 }
 
+/** ('human' rows were marks for a feature that is gone; a song or a sync file from 3.2 or 3.3 may still have some) */
 export async function listEditEvents(d: SqlDriver, songId: string): Promise<EditEvent[]> {
-  const rows = await d.all<Row>(`SELECT at, kind, data FROM edit_log WHERE song_id = ? ORDER BY at, id`, [songId]);
+  const rows = await d.all<Row>(`SELECT at, kind, data FROM edit_log WHERE song_id = ? AND kind != 'human' ORDER BY at, id`, [songId]);
   return rows.map((r) => ({ at: Number(r.at), kind: r.kind, ...parseJson<Record<string, unknown>>(r.data, {}) }) as EditEvent);
 }
 
 export async function countEditEvents(d: SqlDriver, songId: string): Promise<number> {
-  const r = await d.first<Row>(`SELECT COUNT(*) AS n FROM edit_log WHERE song_id = ?`, [songId]);
+  const r = await d.first<Row>(`SELECT COUNT(*) AS n FROM edit_log WHERE song_id = ? AND kind != 'human'`, [songId]);
   return Number(r?.n ?? 0);
+}
+
+/** Remember, for the replay, words that arrived all at once while the song was not open. Returns when. */
+export async function recordArrival(d: SqlDriver, songId: string, before: LyricState | null, after: LyricState): Promise<number> {
+  const at = Date.now();
+  const from = before ?? { title: '', sections: [] };
+  if ((await countEditEvents(d, songId)) === 0) await addEditEvents(d, songId, [{ at: at - 1, kind: 'base', state: from }]);
+  await addEditEvents(d, songId, changesBetween(from, after, at));
+  return at;
 }
 
 export async function clearEditEvents(d: SqlDriver, songId: string): Promise<void> {
@@ -1261,19 +1330,33 @@ export async function listRecentMade(d: SqlDriver, limit = 8): Promise<MadeItem[
 
 // ------------------------------------------------------------------ release kit, coach, band (raw JSON; callers parse)
 
-async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string): Promise<unknown | null> {
+async function getJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes' | 'song_studios', songId: string): Promise<unknown | null> {
   const r = await d.first<Row>(`SELECT data FROM ${table} WHERE song_id = ?`, [songId]);
   return r ? parseJson<unknown>(r.data, null) : null;
 }
 
-async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands', songId: string, data: unknown): Promise<void> {
+async function putJson(d: SqlDriver, table: 'song_kits' | 'song_bands' | 'song_notes' | 'song_studios', songId: string, data: unknown): Promise<void> {
   await d.run(`INSERT INTO ${table} (song_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(song_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, [songId, JSON.stringify(data), Date.now()]);
 }
 
 export const getKit = (d: SqlDriver, songId: string) => getJson(d, 'song_kits', songId);
 export const saveKit = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_kits', songId, data);
+export const getStudio = (d: SqlDriver, songId: string) => getJson(d, 'song_studios', songId);
+export const saveStudio = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_studios', songId, data);
+/** When each song's studio session was last worked on. */
+export async function studioTimes(d: SqlDriver): Promise<Map<string, number>> {
+  return new Map((await d.all<Row>(`SELECT song_id, updated_at FROM song_studios`)).map((r) => [String(r.song_id), Number(r.updated_at)]));
+}
 export const getBand = (d: SqlDriver, songId: string) => getJson(d, 'song_bands', songId);
 export const saveBand = (d: SqlDriver, songId: string, data: unknown) => putJson(d, 'song_bands', songId, data);
+
+export const getSongNotes = async (d: SqlDriver, songId: string): Promise<SongNotes> => cleanSongNotes(await getJson(d, 'song_notes', songId));
+/** Changes only what is given: the song page and the autopsy can both be open on the same song. */
+export const patchSongNotes = (db: Db, songId: string, patch: Partial<SongNotes>): Promise<void> =>
+  db.tx(async (d) => {
+    const old = await getSongNotes(d, songId);
+    await putJson(d, 'song_notes', songId, { ...old, ...patch, layers: { ...old.layers, ...patch.layers } });
+  });
 
 export interface CoachRun {
   id: string;

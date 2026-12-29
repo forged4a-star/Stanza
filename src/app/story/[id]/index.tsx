@@ -5,7 +5,8 @@
  * arranges what the writer types.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,7 +44,7 @@ export default function StoryHome() {
     setTree(await S.loadTree(db, id));
     setActs(await S.loadPlot(db, id));
     const set = useSettings.getState();
-    if (set.lastSpace !== 'story' || set.world !== st.worldId) set.set({ lastSpace: 'story', world: st.worldId });
+    if (set.world !== st.worldId) set.set({ world: st.worldId });
   }, [id]);
   useFocusEffect(
     useCallback(() => {
@@ -89,9 +90,11 @@ export default function StoryHome() {
     const pick = await choose(story.title, [
       { label: 'Rename', value: 'rename' },
       { label: story.goalWords ? `Word goal (${story.goalWords})` : 'Set a word goal', value: 'goal' },
+      { label: 'Import text…', value: 'import' },
       { label: 'Export…', value: 'export' },
     ]);
-    if (pick === 'rename') {
+    if (pick === 'import') router.push(`/story/${id}/import`);
+    else if (pick === 'rename') {
       const title = await askText('Rename story', story.title, { ok: 'Rename' });
       if (title?.trim()) await act((db) => S.updateStory(db, id, { title }));
     } else if (pick === 'goal') {
@@ -169,7 +172,7 @@ export default function StoryHome() {
           <View style={{ height: 4, width: `${goalProgress(words, goal) * 100}%`, backgroundColor: t.preset.spaces.story }} />
         </View>
       )}
-      <View style={{ paddingHorizontal: t.preset.legacy ? space.lg : 0, paddingTop: space.sm }}>
+      <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
         <Segmented<Tab> options={[{ value: 'manuscript', label: 'Manuscript' }, { value: 'plot', label: 'Plot map' }]} value={tab} onChange={setTab} testID="story-tabs" />
       </View>
 
@@ -221,7 +224,7 @@ function Tree({
               accessibilityLabel={`${n.title}${folder ? (isClosed ? ', folder, closed' : ', folder') : ''}`}
               testID={`node-${n.title}`}
               style={({ pressed }) => [
-                { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP + 4, paddingLeft: depth * 18, borderBottomWidth: t.preset.legacy ? 0 : t.preset.line, borderBottomColor: alpha(t.border, 0.6) },
+                { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TAP + 4, paddingLeft: depth * 18, borderBottomWidth: t.preset.line, borderBottomColor: alpha(t.border, 0.6) },
                 pressed && { backgroundColor: alpha(t.accent, 0.08) },
               ]}
             >

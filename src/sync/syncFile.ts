@@ -7,9 +7,10 @@
  * Merging never throws work away:
  *  - songs: the newer copy wins; if that replaces yours, yours is kept first as
  *    a version ("Before sync file from <device>") in Versions
- *  - setlists, videos, cards, kits, band settings: the newer copy wins
+ *  - setlists, albums, videos, cards, kits, band settings, studio sessions: the newer copy wins
  *  - ideas, scraps, versions, history, coach runs, goals, folders, card styles:
  *    combined (nothing is overwritten, nothing is doubled)
+ *  - learning progress and macros: combined, nothing goes backwards
  *  - takes: combined, audio copied when this device doesn't have it
  * Device settings (like a sync server key) are never in the file. The look
  * and screen layout ride along, and are only applied if the person says so.
@@ -20,6 +21,7 @@ import type { Recording, SongDoc } from '../core/model';
 import type { Db, SqlDriver, SqlParam } from '../db/driver';
 import * as repo from '../db/repo';
 import { OPEN_WORLD } from '../db/worlds';
+import { cleanStudio, mergeStudio } from '../core/studio/progress';
 import { extForMime } from '../core/export/projectZip';
 
 export interface SyncBlobs {
@@ -49,6 +51,8 @@ export interface SyncBundle {
   tables: Record<string, Row[]>;
   /** look and screen layout (applied only when asked) */
   prefs: Record<string, unknown> | null;
+  /** learning progress and macros (files from before Learn have none) */
+  studio?: unknown;
   /** recording file name → path inside the zip */
   audio: Record<string, string>;
 }
@@ -71,7 +75,7 @@ export interface MergeReport {
 /** combined: rows are added if missing, never overwritten */
 const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals', 'story_versions'];
 /** the newer row wins (by updated_at), keyed by its primary key */
-const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id' };
+const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', albums: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id', song_notes: 'song_id', song_studios: 'song_id', tape: 'line_id' };
 
 const MANIFEST = 'stanza-sync.json';
 
@@ -84,7 +88,7 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
   }
   const recordings = await repo.listAllRecordings(db);
   const tables: Record<string, Row[]> = {};
-  for (const t of ['folders', 'worlds', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items', 'collection_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
+  for (const t of ['folders', 'worlds', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items', 'album_songs', 'collection_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
   const audio = new Map<string, Uint8Array>();
   const paths: Record<string, string> = {};
   if (blobs) {
@@ -108,7 +112,7 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
       audio.set(p, bytes);
     }
   }
-  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, audio: paths };
+  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, studio: await repo.getSetting(db, 'studio', null), audio: paths };
   return { bundle, audio };
 }
 
@@ -256,6 +260,7 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
       }
     }
     const itemCols = await columnsOf(d, 'setlist_items');
+    const albumCols = await columnsOf(d, 'album_songs');
     for (const [t, pk] of Object.entries(NEWER)) {
       const rows = tables[t];
       if (!Array.isArray(rows) || !rows.length) continue;
@@ -275,6 +280,11 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
           await d.run(`DELETE FROM setlist_items WHERE setlist_id = ?`, [row.id as SqlParam]);
           for (const it of tables.setlist_items ?? []) if (it && it.setlist_id === row.id) await insertRow(d, 'setlist_items', itemCols, it, 'REPLACE');
         }
+        if (t === 'albums') {
+          // so does an album; a song listed in it leaves the album it was in here
+          await d.run(`DELETE FROM album_songs WHERE album_id = ?`, [row.id as SqlParam]);
+          for (const it of tables.album_songs ?? []) if (it && it.album_id === row.id) await insertRow(d, 'album_songs', albumCols, it, 'REPLACE');
+        }
       }
     }
     // what is in each collection: added from either side, never removed by a file
@@ -287,8 +297,16 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
       else r.rowsSkipped++;
     }
     // anything in a world this device doesn't have goes to Open World, so it can't vanish
-    for (const t of ['songs', 'ideas', 'setlists', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id NOT IN (SELECT id FROM worlds)`, [OPEN_WORLD]);
+    for (const t of ['songs', 'ideas', 'setlists', 'albums', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id NOT IN (SELECT id FROM worlds)`, [OPEN_WORLD]);
   });
+  if (bundle.studio) {
+    const mine = cleanStudio(await repo.getSetting<unknown>(db, 'studio', null));
+    const both = mergeStudio(mine, cleanStudio(bundle.studio));
+    if (JSON.stringify(both) !== JSON.stringify(mine)) {
+      await repo.setSetting(db, 'studio', both);
+      r.rowsUpdated++;
+    }
+  }
   return r;
 }
 

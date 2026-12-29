@@ -4,7 +4,8 @@
  * rhyme and form section by section, and the lyrics shaded by pressure.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import Svg, { Line, Polyline, Rect } from 'react-native-svg';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -70,7 +71,7 @@ export default function StudyView() {
         </View>
         <IconButton icon="ellipsis-horizontal" label="Study options" onPress={() => void menu()} testID="study-view-menu" />
       </Row>
-      <View style={{ paddingHorizontal: t.preset.legacy ? space.lg : 0 }}>
+      <View style={{ paddingHorizontal: space.lg }}>
         <Segmented<Tab>
           options={[
             { value: 'overview', label: 'Overview' },

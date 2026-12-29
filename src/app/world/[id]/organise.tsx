@@ -3,17 +3,18 @@
  * type filters, stale drafts and moving things into a project world.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../../ui/motion';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getDb } from '../../../db/client';
 import * as repo from '../../../db/repo';
 import { addToCollection, collectionItems, createCollection, deleteCollection, listCollections, removeFromCollection, renameCollection, staleItems, type ItemType } from '../../../db/worlds';
 import { MoveToWorld, type MoveTarget } from '../../../features/worlds/MoveToWorld';
 import { useWorld } from '../../../features/worlds/useWorld';
 import { askText, choose, confirm, toast } from '../../../ui/Dialogs';
-import { Button, Chip, Empty, Field, Icon, IconButton, Row, cardStyle, pageStyle, type IconName } from '../../../ui/kit';
-import { displayText, font, space, useTheme } from '../../../ui/theme';
+import { Button, Chip, Empty, Field, Icon, IconButton, Row, cardStyle, type IconName, SectionTitle } from '../../../ui/kit';
+import { Page } from '../../../ui/Page';
+import { font, space, useTheme } from '../../../ui/theme';
 
 interface Item {
   type: ItemType;
@@ -35,7 +36,6 @@ const ago = (at: number) => {
 
 export default function Organise() {
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { world } = useWorld(id);
   const [items, setItems] = useState<Item[]>([]);
@@ -153,21 +153,10 @@ export default function Organise() {
   };
 
   return (
-    <View style={[pageStyle(t), { paddingTop: insets.top }]} testID="organise-page">
-      <Row style={{ minHeight: 52, paddingHorizontal: space.xs, alignItems: 'center' }}>
-        <IconButton icon="arrow-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/world/${id}`))} testID="organise-back" />
-        <View style={{ flex: 1 }}>
-          <Text style={[{ color: t.text }, displayText(t, 22)]} accessibilityRole="header" numberOfLines={1}>
-            Organise
-          </Text>
-          <Text style={{ color: t.textDim, fontSize: font.small }} numberOfLines={1}>
-            {world?.name ?? ''}
-          </Text>
-        </View>
-      </Row>
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xxl, maxWidth: 760, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+    <>
+      <Page title="Organise" sub={world?.name ?? ''} home={`/world/${id}`} backID="organise-back" testID="organise-page">
         <View style={[cardStyle(t, { padded: true }), { gap: space.sm }]}>
-          <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '700' }}>INBOX · QUICK CAPTURE</Text>
+          <Text style={{ color: t.text, fontSize: font.body, fontWeight: '700' }}>Quick capture</Text>
           <Row style={{ alignItems: 'center' }}>
             <View style={{ flex: 1 }}>
               <Field value={capture} onChangeText={setCapture} placeholder="A line, a title, a scene, a thought…" onSubmitEditing={() => void add()} returnKeyType="done" testID="org-capture" />
@@ -176,7 +165,7 @@ export default function Organise() {
           </Row>
         </View>
 
-        <Text style={{ color: t.textDim, fontSize: font.small, fontWeight: '700' }}>COLLECTIONS</Text>
+        <SectionTitle>Collections</SectionTitle>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Row style={{ gap: space.xs }}>
             <Chip label="Everything" selected={!coll} onPress={() => setColl(null)} testID="collection-all" />
@@ -211,7 +200,7 @@ export default function Organise() {
           <Empty icon="file-tray-outline" title={items.length ? 'Nothing matches' : 'Nothing here yet'} hint={items.length ? 'Try another filter.' : 'Capture an idea above, or write a song from Songs.'} />
         ) : (
           shown.map((i) => (
-            <Pressable key={`${i.type}:${i.id}`} onPress={() => open(i)} onLongPress={() => void itemMenu(i)} accessibilityRole="button" accessibilityHint="Long-press for options" testID={`org-item-${i.title}`} style={({ pressed }) => [cardStyle(t, { padded: true }), pressed && { opacity: 0.85 }]}>
+            <Pressable key={`${i.type}:${i.id}`} onPress={() => open(i)} onLongPress={() => void itemMenu(i)} accessibilityRole="button" accessibilityHint="Long-press for options" testID={`org-item-${i.title}`} style={({ pressed }) => [{ minHeight: 60, justifyContent: 'center' }, pressed && { opacity: 0.75 }]}>
               <Row style={{ alignItems: 'center' }}>
                 <Icon name={ICON[i.type]} size={20} color={t.accent} />
                 <View style={{ flex: 1 }}>
@@ -228,8 +217,8 @@ export default function Organise() {
           ))
         )}
         <Button icon="musical-notes" title="Go to Songs" onPress={() => router.push('/library')} kind="ghost" testID="org-songs" />
-      </ScrollView>
+      </Page>
       <MoveToWorld target={moving} onClose={() => setMoving(null)} onMoved={() => void load()} />
-    </View>
+    </>
   );
 }

@@ -3,7 +3,8 @@
  * and what to leave alone. Plain text, so it pastes into any message. It only
  * reports what is in the song; it never writes or suggests words.
  */
-import { SECTION_KIND_NAMES, sectionDisplayNames, type SongDoc } from '../model';
+import { headings } from '../song/repeats';
+import { SECTION_KIND_NAMES, type SongDoc } from '../model';
 import { keyName, parseKey } from '../music/theory';
 import { songProgress } from '../song/progress';
 
@@ -20,7 +21,7 @@ const lineWord = (n: number) => `${n} line${n === 1 ? '' : 's'}`;
 
 export function handoffSummary({ doc, takes, comments = [], includeLyrics = false }: HandoffInput): string {
   const s = doc.song;
-  const names = sectionDisplayNames(doc.sections);
+  const names = headings(doc.sections);
   const written = (i: number) => doc.sections[i].lines.filter((l) => l.text.trim());
   const hasChords = (i: number) => doc.sections[i].bars.length > 0 || doc.sections[i].lines.some((l) => l.chords.length > 0);
   const key = parseKey(s.key);

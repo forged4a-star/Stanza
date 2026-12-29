@@ -7,7 +7,7 @@
  * on load, so adding a module later only needs an entry here (it arrives
  * hidden for people who already arranged that screen).
  */
-export type SlotId = 'song.tools' | 'song.tabs' | 'library.controls' | 'app.nav' | 'music.tabs';
+export type SlotId = 'song.tools' | 'song.tabs' | 'library.controls' | 'music.tabs';
 
 export interface ModuleInfo {
   id: string;
@@ -39,6 +39,7 @@ export const SLOTS: Record<SlotId, SlotInfo> = {
     modules: [
       { id: 'words', name: 'Words', blurb: 'Rhymes, thesaurus and dictionary', calm: true },
       { id: 'highlight', name: 'Highlight', blurb: 'Sound highlighting and rhyme colours', calm: true },
+      { id: 'piano', name: 'Piano', blurb: 'Play it, name it, add it to the song', calm: true },
       { id: 'draft', name: 'Draft mode', blurb: 'A clean black page, every tool in one menu' },
       { id: 'sheet', name: 'Chord sheet', blurb: 'Read-only chord sheet view' },
       { id: 'cards', name: 'Rule cards', blurb: 'Write inside a rule' },
@@ -47,7 +48,7 @@ export const SLOTS: Record<SlotId, SlotInfo> = {
   },
   'song.tabs': {
     name: 'Song tabs',
-    screen: 'Song: the bar at the bottom',
+    screen: 'Song: the row of tabs',
     modules: [
       { id: 'write', name: 'Write', blurb: 'Your words', calm: true, fixed: true },
       { id: 'music', name: 'Music', blurb: 'Chords, play-along, band', calm: true },
@@ -68,17 +69,6 @@ export const SLOTS: Record<SlotId, SlotInfo> = {
       { id: 'shortcuts', name: 'Inbox, Scrapyard, Setlists', blurb: 'Shortcuts with counts' },
       { id: 'trash', name: 'Trash', blurb: 'Deleted songs' },
       { id: 'import', name: 'Import', blurb: 'Paste lyrics or a project file' },
-    ],
-  },
-  'app.nav': {
-    name: 'Main bar',
-    screen: 'The bar on Home and Songs',
-    modules: [
-      { id: 'home', name: 'Home', blurb: 'Your home blocks', calm: true, fixed: true },
-      { id: 'songs', name: 'Songs', blurb: 'All your songs', calm: true },
-      { id: 'capture', name: 'Capture', blurb: 'Record an idea fast', calm: true },
-      { id: 'inbox', name: 'Inbox', blurb: 'Ideas not in a song yet', calm: true },
-      { id: 'sets', name: 'Sets', blurb: 'Setlists for shows' },
     ],
   },
   'music.tabs': {

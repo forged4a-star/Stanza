@@ -7,11 +7,13 @@
  * scrolls to the end, and offers the next song of a setlist.
  * The screen stays awake.
  */
+import { headings } from '../../core/song/repeats';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { columnsFor, paginate, spreadsOf, standBlocks, type StandBlock } from '../../core/export/standLayout';
-import { sectionDisplayNames, type SongDoc } from '../../core/model';
+import { type SongDoc } from '../../core/model';
 import { keyPrefersFlats, mod12, parseKey, transposeChord } from '../../core/music/theory';
 import { useSettings } from '../../store/settings';
 import { Button, IconButton } from '../../ui/kit';
@@ -61,7 +63,7 @@ export function StagePage({ doc, onClose, openMic, initialTranspose = 0 }: { doc
   const songKey = parseKey(doc.song.key);
   const flats = songKey ? keyPrefersFlats({ tonic: mod12(songKey.tonic + transpose), mode: songKey.mode }) : undefined;
   const label = (c: string) => (transpose ? transposeChord(c, transpose, flats) : c);
-  const names = sectionDisplayNames(doc.sections);
+  const names = headings(doc.sections);
   const [size, setSize] = useState(Math.max(26, settings.sheetSize + 8) + (openMic ? 4 : 0));
   const [speed, setSpeed] = useState(1);
   const [running, setRunning] = useState(false);

@@ -25,6 +25,8 @@ export interface MixClick {
   time: number;
   accent: boolean;
   gain?: number;
+  /** a sound of its own (a drum, a bass note) in place of the click */
+  sound?: Float32Array;
 }
 
 export interface Chunk {
@@ -127,10 +129,10 @@ export function renderChunk(notes: MixNote[], clicks: MixClick[], chunk: Chunk, 
     last = Math.max(last, off + total);
   });
   const clickPlans: { off: number; data: Float32Array; gain: number }[] = [];
-  if (opts.click) {
+  {
     for (const c of clicks) {
-      if (!inChunk(c.time)) continue;
-      const data = opts.click(c.accent);
+      const data = inChunk(c.time) ? (c.sound ?? opts.click?.(c.accent)) : undefined;
+      if (!data) continue;
       const off = Math.round((c.time - chunk.start) * sr);
       clickPlans.push({ off, data, gain: c.gain ?? 1 });
       last = Math.max(last, off + data.length);

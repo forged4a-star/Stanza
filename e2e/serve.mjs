@@ -15,6 +15,8 @@ http
     res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Content-Type', types[path.extname(file)] ?? 'application/octet-stream');
-    fs.createReadStream(file).pipe(res);
+    // suites written for the older song screen run on it; a suite can set this to false first
+    if (path.basename(file) === 'index.html') res.end(fs.readFileSync(file, 'utf8').replace('<head>', '<head><script>window.STANZA_OLD_PAGE ??= true</script>'));
+    else fs.createReadStream(file).pipe(res);
   })
   .listen(port, () => console.log(`serving ${root} on http://localhost:${port}`));

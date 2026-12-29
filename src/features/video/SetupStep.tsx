@@ -1,6 +1,7 @@
 /** Step 1 of a lyric video: which part of the song, which sound, which stretch of it. Then time the lyrics. */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../../ui/motion';
 import { sectionDisplayNames, type Recording } from '../../core/model';
 import { consecutive } from '../../core/video/lyrics';
 import { MAX_SECONDS } from '../../core/video/types';

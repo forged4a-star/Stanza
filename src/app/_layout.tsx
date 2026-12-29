@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { DefaultTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as QuickActions from 'expo-quick-actions';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -13,7 +13,16 @@ import { CaptureHost } from '../features/capture/capture';
 import { useSettings } from '../store/settings';
 import { DialogHost } from '../ui/Dialogs';
 import { useAppFonts } from '../ui/fonts';
-import { useTheme } from '../ui/theme';
+import { NightScope, ThemeScope, useTheme } from '../ui/theme';
+import { PianoDock } from '../features/piano/PianoDock';
+import { LiveBackdrop } from '../ui/Backdrop';
+import { still } from '../ui/motion';
+import { stageFor, veilFor } from '../ui/motionMath';
+import { useStage } from '../store/stage';
+import { LEARN_SCOPE } from '../core/worlds/background';
+import { useBackgrounds } from '../store/backgrounds';
+import { useMix } from '../store/mix';
+import { useStudio } from '../store/studio';
 
 /** App-icon long-press → "Record idea" (iOS and Android). */
 function setupQuickActions() {
@@ -27,10 +36,35 @@ function setupQuickActions() {
   QuickActions.addListener(go);
 }
 
+/** the navigator paints nothing itself, so the backdrop shows through every screen */
+const CLEAR = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent', card: 'transparent' } };
+
+/** Whose background a page draws on: the world in its address, Learn, or the world in use. */
+export function scopeOf(path: string): string | null {
+  if (/^\/(learn|study)(\/|$)/.test(path)) return LEARN_SCOPE;
+  return /^\/world\/([^/]+)/.exec(path)?.[1] ?? null;
+}
+
 export default function RootLayout() {
+  const path = usePathname();
+  const quiet = useSettings((s) => s.writingPage === 'new');
+  return (
+    <ThemeScope.Provider value={scopeOf(path)}>
+      <NightScope.Provider value={quiet && (path.startsWith('/song/') || path === '/scrapyard' || path === '/drafts')}>
+        <Root />
+      </NightScope.Provider>
+    </ThemeScope.Provider>
+  );
+}
+
+function Root() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useTheme();
+  const path = usePathname();
+  const quiet = useSettings((s) => s.writingPage === 'new');
+  const stage = useStage((s) => s.stage);
+  const near = quiet ? stageFor(path, stage, still()) : null;
   // the bundled typefaces load in a moment; showing the app before then would flash the wrong font
   const fontsReady = useAppFonts();
 
@@ -39,6 +73,7 @@ export default function RootLayout() {
       try {
         await getDb();
         await useSettings.getState().load();
+        await Promise.all([useBackgrounds.getState().load(), useStudio.getState().load(), useMix.getState().load()]);
         setReady(true);
         setupQuickActions();
         // chord player volume: apply the saved level now and follow later changes
@@ -60,13 +95,25 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS === 'web') document.body.style.backgroundColor = t.bg;
   }, [t.bg]);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    // with a mouse, things you can press brighten a little before you do
+    const css = document.createElement('style');
+    css.textContent = '@media (hover: hover) { [role=button], [role=tab], [role=switch] { transition: filter 140ms ease-out } [role=button]:hover, [role=tab]:hover, [role=switch]:hover { filter: brightness(1.1) } }';
+    document.head.appendChild(css);
+    return () => css.remove();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
+        <LiveBackdrop t={t} veil={near?.veil ?? veilFor(path)} ms={near?.ms} alive={near?.alive} testID="backdrop" />
         {ready && fontsReady ? (
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg }, animation: 'fade' }} />
+          <ThemeProvider value={CLEAR}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }} />
+            <PianoDock />
+          </ThemeProvider>
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
             {error ? <Text style={{ color: t.danger, textAlign: 'center' }}>Could not open your songs: {error}</Text> : <ActivityIndicator color={t.accent} />}

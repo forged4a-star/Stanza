@@ -96,6 +96,8 @@ export function setAudioLatency(mode: AudioLatency) {
 }
 
 export const audioLatency = () => latency;
+/** the volume slider, 0..1 */
+export const getVolume = () => volume;
 
 /** 0..1, applied with a short ramp so it never clicks. */
 export function setVolume(v: number) {
@@ -345,6 +347,10 @@ export interface TransportOptions {
   metronome: boolean;
   loop: boolean;
   capo?: number;
+  /** move the hand as little as possible between piano chords */
+  smooth?: boolean;
+  /** drums and bass from these chords, mixed in */
+  band?: (sampleRate: number) => MixClick[];
   /** melody notes played with the chords: seconds from the start of the loop */
   extra?: { time: number; midi: number; dur: number }[];
   /** called (roughly on time, for display only) when each bar starts */
@@ -392,6 +398,7 @@ export function startTransport(bars: ChordBar[], opts: TransportOptions): Schedu
     ...extra.map((e) => ({ time: e.time, midi: e.midi, gain: 0.9 * chordGain(1), dur: e.dur, inst: 'piano' as Instrument })),
   ].sort((a, b) => a.time - b.time);
   const clicks: MixClick[] = opts.metronome ? schedule.clicks.map((k) => ({ time: k.time, accent: k.accent })) : [];
+  if (opts.band) clicks.push(...opts.band(sr));
   const ends = noteEnds(notes, opts.loop ? length : undefined);
   const chunks = planChunks(schedule.barTimes.length ? schedule.barTimes : [0], length, 4);
   const buffers: (AudioBuffer | null)[] = chunks.map(() => null);
@@ -464,6 +471,46 @@ export function startTransport(bars: ChordBar[], opts: TransportOptions): Schedu
 /** the sample rate sounds should be rendered at to play without resampling */
 export function outputRate(): number {
   return context().sampleRate;
+}
+
+/** A recorded voice, at its own loudness (the chord volume does not touch it). */
+export function playVoice(data: Float32Array, opts: { loop?: boolean; onEnd?: () => void } = {}): { stop: () => void; at: () => number } {
+  const c = context();
+  const src = c.createBufferSource();
+  src.buffer = toBuffer(data);
+  src.loop = !!opts.loop;
+  const g = c.createGain();
+  src.connect(g);
+  g.connect(c.destination);
+  const start = c.currentTime + 0.05;
+  const len = data.length / c.sampleRate;
+  let over = false;
+  src.start(start);
+  const end = opts.loop
+    ? null
+    : setTimeout(
+        () => {
+          over = true;
+          opts.onEnd?.();
+        },
+        (len + 0.05) * 1000
+      );
+  return {
+    stop: () => {
+      if (end) clearTimeout(end);
+      if (over) return;
+      over = true;
+      const t = c.currentTime;
+      g.gain.setValueAtTime(1, t);
+      g.gain.linearRampToValueAtTime(0, t + STOP_FADE);
+      src.stop(t + STOP_FADE + 0.01);
+    },
+    /** seconds into the sound */
+    at: () => {
+      const s = Math.max(0, c.currentTime - start);
+      return opts.loop ? s % len : Math.min(s, len);
+    },
+  };
 }
 
 /**

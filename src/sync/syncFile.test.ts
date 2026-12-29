@@ -52,6 +52,18 @@ describe('sync file', () => {
     expect(r.audioCopied).toBe(1);
   });
 
+  it('combines learning progress from both devices', async () => {
+    const a = await openTestDb();
+    const b = await openTestDb();
+    await repo.setSetting(a, 'studio', { done: { staff: 1 }, gone: { m1: 1 } });
+    await repo.setSetting(b, 'studio', { done: { keys: 1 }, macros: { m1: { name: 'x', n: [60], o: 0, t: 1 } } });
+    const file = await roundTrip(a, memBlobs());
+    await mergeSync(b, file.bundle, { audio: file.audio, blobs: null });
+    expect(await repo.getSetting(b, 'studio', null)).toMatchObject({ done: { staff: 1, keys: 1 }, macros: {} });
+    const again = await mergeSync(b, file.bundle, { audio: file.audio, blobs: null });
+    expect(again.rowsUpdated).toBe(0);
+  });
+
   it('importing the same file twice changes nothing the second time', async () => {
     const a = await deviceWithSong();
     const file = await roundTrip(a.db, a.blobs);

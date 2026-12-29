@@ -5,6 +5,8 @@ import { hasAudio, readAudio, writeAudioNamed } from '../audio/storage';
 import { getDb } from '../db/client';
 import * as repo from '../db/repo';
 import { flushSaves, useSong } from '../store/song';
+import { cleanStudio, mergeStudio } from '../core/studio/progress';
+import { flushStudio, useStudio } from '../store/studio';
 import { syncOnce, type SyncState } from './sync';
 
 export interface SyncConfig extends SyncState {
@@ -49,9 +51,16 @@ export function runSync(): Promise<void> {
     useSync.setState({ status: 'syncing', message: '' });
     try {
       await flushSaves();
+      await flushStudio();
       const db = await getDb();
       const r = await syncOnce(db, cfg, { read: readAudio, write: writeAudioNamed, has: hasAudio });
       await saveSyncConfig({ cursor: r.state.cursor, lastSyncAt: r.state.lastSyncAt });
+      if (r.studio) {
+        if (!useStudio.getState().loaded) await useStudio.getState().load();
+        // into what is on screen now, so an answer given while syncing is kept
+        const both = mergeStudio(useStudio.getState().s, cleanStudio(r.studio));
+        if (JSON.stringify(both) !== JSON.stringify(useStudio.getState().s)) useStudio.getState().edit((s) => void Object.assign(s, both));
+      }
       const bits = [`${r.pushed} sent`, `${r.pulled} received`];
       if (r.uploaded || r.downloaded) bits.push(`${r.uploaded + r.downloaded} takes`);
       if (r.conflicts) bits.push(`${r.conflicts} kept as versions`);

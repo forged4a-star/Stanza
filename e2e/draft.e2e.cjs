@@ -24,7 +24,8 @@ const shots = process.argv[2] || null;
     await id('home').waitFor({ timeout: 30000 });
 
     await check('Draft on Home opens a clean black page: no sections, no tab bar', async () => {
-      await id('quick-draft').click();
+      await id('world-menu').click();
+      await id('choice-draft').click();
       await id('draft-text-0').waitFor({ timeout: 15000 });
       const bg = await id('draft').evaluate((el) => getComputedStyle(el).backgroundColor);
       assert.equal(bg, 'rgb(0, 0, 0)');

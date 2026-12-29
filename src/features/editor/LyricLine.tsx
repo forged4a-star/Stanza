@@ -3,8 +3,8 @@
  * text field when tapped. Swipe left stashes the current wording as an
  * alternate; swipe right flips to the next alternate. Long-press for more.
  */
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputKeyPressEvent } from 'react-native';
+import { memo, useMemo, useRef, useState } from 'react';
+import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { Line } from '../../core/model';
 import type { Mark } from '../../core/phonetics/sound';

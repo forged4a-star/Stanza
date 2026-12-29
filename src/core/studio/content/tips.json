@@ -1,0 +1,623 @@
+[
+ [
+  "Practice",
+  "Ten minutes daily beats an hour on Sunday",
+  "Skill settles in between sessions, while you sleep. Short, frequent practice gives you more of those gaps. Attach it to something you already do, like coffee.",
+  null,
+  [
+   "#ear-intervals",
+   "Do one round now"
+  ]
+ ],
+ [
+  "Practice",
+  "Slow down until it’s perfect, then add 5 BPM",
+  "Your hands learn whatever you repeat, mistakes included. Find the tempo where you make none, play it three times, then nudge the metronome.",
+  null,
+  null
+ ],
+ [
+  "Practice",
+  "Loop the seam, not the section",
+  "If bar 7 goes wrong, the problem is usually the join between bars 6 and 7. Practice from the last beat of 6 to the first beat of 7, and then widen it.",
+  null,
+  null
+ ],
+ [
+  "Practice",
+  "Practice away from the instrument",
+  "Name the notes of random chords while you walk or wait for a bus. Theory that works without a keyboard is theory you actually own.",
+  null,
+  [
+   "#ear-keysigs",
+   "Drill key signatures"
+  ]
+ ],
+ [
+  "Ear",
+  "Hang every interval on a song you love",
+  "Borrowed references work, but your own work faster. Find a tune you know deeply for each interval and write the list down.",
+  [
+   "Perfect 4th: “Amazing Grace”",
+   "C4 F4",
+   0.6
+  ],
+  [
+   "#ear-intervals",
+   "Practice intervals"
+  ]
+ ],
+ [
+  "Ear",
+  "Sing it before you answer",
+  "If you can sing the gap, you can name it. Singing turns a vague impression into something you can measure, even quietly, even badly.",
+  null,
+  [
+   "#ear-melody",
+   "Echo a melody"
+  ]
+ ],
+ [
+  "Ear",
+  "Find the bass first",
+  "When you work out a song, follow the lowest note. It’s the root most of the time, and it narrows the chord to two or three candidates.",
+  [
+   "Hear a bass line under chords",
+   "C3+E4+G4 G2+D4+G4 A2+E4+A4 F2+F4+A4",
+   0.8
+  ],
+  [
+   "#ear-progs",
+   "Practice progressions"
+  ]
+ ],
+ [
+  "Ear",
+  "Test major or minor with one note",
+  "Unsure of a chord’s quality? Hum the note 4 semitones above the root. If it clashes, try 3. The one that melts in is your 3rd.",
+  [
+   "Major, then minor",
+   "C4+E4+G4 C4+Eb4+G4",
+   1
+  ],
+  [
+   "#ear-chords",
+   "Practice chords"
+  ]
+ ],
+ [
+  "Harmony",
+  "Any two notes can be harmonized with 3rds",
+  "To add an instant vocal harmony, follow the melody two scale steps higher. Where a 3rd fights the chord, use a 4th.",
+  [
+   "Melody, then with 3rds",
+   "E4 D4 C4 D4 E4 E4+G4 D4+F4 C4+E4 D4+F4 E4+G4",
+   0.32
+  ],
+  null
+ ],
+ [
+  "Harmony",
+  "Minor chord hiding in every major 7th",
+  "Cmaj7 is E minor with a C underneath. Am7 is C major with an A underneath. Think of rich chords as a simple triad over a bass note.",
+  [
+   "Em, then Em over C",
+   "E4+G4+B4 C3+E4+G4+B4",
+   1
+  ],
+  [
+   "#chords",
+   "Look up chords"
+  ]
+ ],
+ [
+  "Harmony",
+  "Half of a 7th chord is enough",
+  "Root plus 7th in the left hand and the 3rd on top gives a full, professional sound with three notes. Leave the 5th to the bass player.",
+  [
+   "Shells: Dm7 G7 Cmaj7",
+   "D3+C4+F4 G3+B3+F4 C3+B3+E4",
+   0.9
+  ],
+  [
+   "#learn-sevenths",
+   "Read about guide tones"
+  ]
+ ],
+ [
+  "Harmony",
+  "One finger changes major to minor",
+  "Find the middle note of a root-position triad and drop it a semitone. Keep everything else still.",
+  [
+   "F, then Fm",
+   "F4+A4+C5 F4+Ab4+C5",
+   0.9
+  ],
+  null
+ ],
+ [
+  "Harmony",
+  "Diminished chords are glue",
+  "Between two chords a whole step apart, slip in the diminished chord on the note between them. C, C♯°, Dm sounds instantly like old Hollywood.",
+  [
+   "C  C♯°7  Dm7",
+   "C4+E4+G4 C#4+E4+G4+Bb4 D4+F4+A4+C5",
+   0.8
+  ],
+  null
+ ],
+ [
+  "Harmony",
+  "Pedal the bass",
+  "Hold one bass note while the chords change above it. Each chord turns into something richer, and the tension takes care of itself.",
+  [
+   "C F G C over a C bass",
+   "C3+E4+G4+C5 C3+F4+A4+C5 C3+G4+B4+D5 C3+G4+C5+E5",
+   0.8
+  ],
+  null
+ ],
+ [
+  "Rhythm",
+  "Put the metronome on 2 and 4",
+  "Halve the tempo and hear each click as the backbeat. You must supply 1 and 3 yourself, which trains your inner clock faster than a click on every beat.",
+  null,
+  null
+ ],
+ [
+  "Rhythm",
+  "Good chords, wrong place?",
+  "Before you change a chord, try moving it. The same chord an eighth note early sounds like a new idea.",
+  null,
+  [
+   "#chords",
+   "Try the Charleston pattern"
+  ]
+ ],
+ [
+  "Rhythm",
+  "Speak rhythms as words",
+  "“Pine-ap-ple” is a triplet. “Wa-ter-mel-on” is four sixteenths. “Not dif-fi-cult” is three against two. Say it, then play it.",
+  null,
+  [
+   "#ear-rhythm",
+   "Practice rhythms"
+  ]
+ ],
+ [
+  "Rhythm",
+  "Leave holes",
+  "Silence is what makes a groove breathe. Mute one hit in every bar of your pattern and listen to what the others gain.",
+  null,
+  [
+   "#play",
+   "Edit the loop grid"
+  ]
+ ],
+ [
+  "Songwriting",
+  "Start on the wrong chord",
+  "If your progression sounds ordinary, keep the chords and begin somewhere else. I–V–vi–IV starting on vi turns from sunny to brooding.",
+  [
+   "From vi: Am F C G",
+   "A3+C4+E4 A3+C4+F4 G3+C4+E4 G3+B3+D4",
+   0.7
+  ],
+  [
+   "#chords",
+   "Rotate a progression"
+  ]
+ ],
+ [
+  "Songwriting",
+  "Swap one chord",
+  "Replace any chord with another that shares two of its notes. vi for I, ii for IV, iii for V. The melody will still fit.",
+  [
+   "C F G C, then C Dm G Am",
+   "C4+E4+G4 C4+F4+A4 B3+D4+G4 C4+E4+G4 C4+E4+G4 D4+F4+A4 B3+D4+G4 C4+E4+A4",
+   0.6
+  ],
+  null
+ ],
+ [
+  "Songwriting",
+  "Turn IV into iv",
+  "Right before returning home, make the IV chord minor. One falling semitone, a lot of feeling.",
+  [
+   "F  Fm  C",
+   "C4+F4+A4 C4+F4+Ab4 C4+E4+G4",
+   0.9
+  ],
+  [
+   "#learn-borrowed",
+   "Read about borrowed chords"
+  ]
+ ],
+ [
+  "Songwriting",
+  "Limit yourself",
+  "Write with three notes, or two chords, or one bar of rhythm. Restrictions make decisions for you and force the interesting ones.",
+  null,
+  [
+   "#play",
+   "Try the pentatonic grid"
+  ]
+ ],
+ [
+  "Memory",
+  "Learn keys in pairs",
+  "Keys whose sharps and flats add up to seven share a letter name: G has 1 sharp and G♭ has 6 flats, D has 2 sharps and D♭ has 5 flats. Learn one and you get the other free.",
+  null,
+  [
+   "#ear-keysigs",
+   "Test yourself"
+  ]
+ ],
+ [
+  "Memory",
+  "Every 3rd follows FACE GBD",
+  "Say F A C E G B D until it’s automatic. It’s every 3rd in music, in order. Any triad is three neighbors on that loop, and accidentals only adjust the quality.",
+  [
+   "F A C E G B D",
+   "F3 A3 C4 E4 G4 B4 D5",
+   0.3
+  ],
+  [
+   "#learn-triads",
+   "Read about triads"
+  ]
+ ],
+ [
+  "Beginners",
+  "You are allowed to be slow",
+  "Reading a note in five seconds is still reading. Speed comes from getting it right many times, not from hurrying.",
+  null,
+  [
+   "#ear-reading",
+   "Read ten notes"
+  ]
+ ],
+ [
+  "Beginners",
+  "Learn the keyboard even if you play something else",
+  "Guitarists, singers and drummers all benefit. A piano shows every note once, in order, and theory is written with that picture in mind.",
+  null,
+  [
+   "#learn-keyboard",
+   "Find your way around"
+  ]
+ ],
+ [
+  "Beginners",
+  "Say the reason, not just the answer",
+  "After each question, finish the sentence “because…”. If you can’t, read the explanation even when you were right. Lucky guesses fade by tomorrow.",
+  null,
+  [
+   "#learn",
+   "Go to the lessons"
+  ]
+ ],
+ [
+  "Beginners",
+  "Move on at 80 percent",
+  "You don’t need a perfect score to go to the next level. Come back tomorrow, and the last 20 percent will often have sorted itself out.",
+  null,
+  null
+ ],
+ [
+  "Reading",
+  "Read by distance",
+  "After the first note, stop naming letters. See “up one”, “down two”, “same again”. Good readers follow the shape, the way you read words and not letters.",
+  [
+   "Up one, up one, down two",
+   "G4 A4 B4 G4",
+   0.45
+  ],
+  [
+   "#ear-reading",
+   "Practice reading"
+  ]
+ ],
+ [
+  "Reading",
+  "Look ahead of your hands",
+  "Keep your eyes one beat ahead of what you are playing, then one bar. Cover the bar you are on with a card to force the habit.",
+  null,
+  null
+ ],
+ [
+  "Reading",
+  "Check four things before the first note",
+  "Clef, key signature, time signature, and the fastest notes in the piece. Those four take ten seconds and prevent most mistakes.",
+  null,
+  [
+   "#learn-keys",
+   "Read about key signatures"
+  ]
+ ],
+ [
+  "Reading",
+  "Lines go with lines",
+  "In a triad in root position, the notes sit all on lines or all in spaces. Spot three snowmen in a row and you can read chords at a glance.",
+  [
+   "Two neighboring triads",
+   "F4+A4+C5 G4+B4+D5",
+   0.9
+  ],
+  [
+   "#learn-triads",
+   "Read about triads"
+  ]
+ ],
+ [
+  "Ear",
+  "Sing the bass of everything",
+  "In a shop, in the car, at a concert: hum the lowest line, not the tune. After a few weeks you will hear chord changes without trying.",
+  null,
+  [
+   "#ear-progs",
+   "Practice progressions"
+  ]
+ ],
+ [
+  "Ear",
+  "Listen for the 7th",
+  "A plain triad sounds finished. If something shimmers or itches on top, there is a 7th. Shimmer is maj7, itch is a dominant 7.",
+  [
+   "C, Cmaj7, C7",
+   "C4+E4+G4 C4+E4+G4+B4 C4+E4+G4+Bb4",
+   1
+  ],
+  [
+   "#ear-chords",
+   "Practice sevenths"
+  ]
+ ],
+ [
+  "Ear",
+  "Transcribe four bars a week",
+  "Pick a riff you love and work it out by ear, however long it takes. Four bars a week is two hundred bars a year, and nothing trains the ear better.",
+  null,
+  [
+   "#ear-melody",
+   "Warm up with echoes"
+  ]
+ ],
+ [
+  "Harmony",
+  "Top note first",
+  "The ear hears the highest note of a chord as melody. When you choose voicings, decide on a good top line first and hang the chords below it.",
+  [
+   "Same chords, a singing top line",
+   "C3+G3+C4+E4 A2+G3+C4+E4 F2+A3+C4+F4 G2+B3+D4+G4",
+   0.8
+  ],
+  [
+   "#learn-voice-leading",
+   "Read about voice leading"
+  ]
+ ],
+ [
+  "Harmony",
+  "Low notes need space",
+  "Close intervals sound muddy at the bottom of the piano. Below C3, stick to octaves and 5ths, and put the 3rds higher up.",
+  [
+   "Muddy, then clear",
+   "C2+E2+G2 C2+G2+E4+C5",
+   1.2
+  ],
+  null
+ ],
+ [
+  "Harmony",
+  "The slash-chord upgrade",
+  "Put a chord’s 3rd in the bass when it falls between two others. C, G/B, Am walks down smoothly where C, G, Am jumps.",
+  [
+   "C  G/B  Am",
+   "C3+E4+G4 B2+D4+G4 A2+E4+A4",
+   0.9
+  ],
+  [
+   "#learn-inversions",
+   "Read about inversions"
+  ]
+ ],
+ [
+  "Harmony",
+  "Delay the 3rd",
+  "Before landing on a big chord, play it as sus4 for a beat. That one held note makes the arrival feel twice as good.",
+  [
+   "Gsus4, G, C",
+   "G3+C4+D4 G3+B3+D4 C3+C4+E4",
+   0.9
+  ],
+  [
+   "#learn-embellish",
+   "Read about suspensions"
+  ]
+ ],
+ [
+  "Rhythm",
+  "Subdivide the slow songs",
+  "Ballads fall apart because the beats are far apart. Keep eighth notes ticking silently in your head and the long notes will sit still.",
+  null,
+  [
+   "#ear-rhythm",
+   "Practice rhythms"
+  ]
+ ],
+ [
+  "Rhythm",
+  "Record yourself for one minute",
+  "You can’t judge your timing while you play. Record a minute with a click and listen back. You will hear at once whether you rush or drag.",
+  null,
+  null
+ ],
+ [
+  "Rhythm",
+  "Count odd meters in small groups",
+  "Never count to seven. Count 1-2, 1-2, 1-2-3. Your body can feel twos and threes, and nothing else.",
+  [
+   "7/8",
+   "drum:7/8"
+  ],
+  [
+   "#learn-odd-meter",
+   "Read about odd meters"
+  ]
+ ],
+ [
+  "Songwriting",
+  "Write the chorus first",
+  "The chorus has the strongest idea. If you have it, you know what the verse is leading to and how far down to start.",
+  null,
+  [
+   "#learn-form",
+   "Read about form"
+  ]
+ ],
+ [
+  "Songwriting",
+  "Let the title sit on the best note",
+  "Find the highest or longest note of your chorus and put the title there. If it falls somewhere else, move the tune or change the title.",
+  null,
+  null
+ ],
+ [
+  "Songwriting",
+  "Lift the chorus with range",
+  "Start the chorus melody at least a 3rd higher than the verse ends. The listener feels a lift even when the chords are the same.",
+  [
+   "Verse line, then chorus line",
+   "E4 D4 E4 C4 G4 A4 G4 E5",
+   0.35
+  ],
+  null
+ ],
+ [
+  "Songwriting",
+  "Steal the structure, not the song",
+  "Take a song you admire and note its section lengths, its chord rhythm and where the hook comes. Write something new on the same skeleton.",
+  null,
+  [
+   "#learn-analysis",
+   "Learn to analyze"
+  ]
+ ],
+ [
+  "Memory",
+  "Test yourself, don’t reread",
+  "Closing the book and trying to remember is uncomfortable, and that is why it works. Use the check at the end of a lesson again a week later.",
+  null,
+  [
+   "#learn",
+   "Repeat a check"
+  ]
+ ],
+ [
+  "Memory",
+  "Mix your topics",
+  "Five minutes each of intervals, chords and reading beats fifteen of one. It feels harder, and it lasts longer.",
+  null,
+  [
+   "#ear",
+   "Switch exercises"
+  ]
+ ],
+ [
+  "Memory",
+  "The key of the last sharp",
+  "One half step above the last sharp is home. For flats, home is the one before the last. Two sentences replace thirty flashcards.",
+  null,
+  [
+   "#ear-keysigs",
+   "Test yourself"
+  ]
+ ],
+ [
+  "Exams",
+  "Cross out by reason",
+  "On multiple choice, don’t hunt for the right answer first. Say why each wrong one is wrong. The one you can’t knock down is usually it.",
+  null,
+  [
+   "#learn",
+   "Practice with explained answers"
+  ]
+ ],
+ [
+  "Exams",
+  "Dictation: outside in",
+  "On the first hearing, write down the first and last notes and the shape. On the second, fill in the strong beats. Leave the details for the end.",
+  null,
+  [
+   "#ear-melody",
+   "Practice melodies"
+  ]
+ ],
+ [
+  "Exams",
+  "Part writing: check in a fixed order",
+  "Spelling, then spacing, then leading notes and 7ths, then parallels with the bass, then parallels between the rest. The same order each time means nothing gets skipped.",
+  null,
+  [
+   "#learn-satb",
+   "Read about part writing"
+  ]
+ ],
+ [
+  "Advanced",
+  "Upper triads over a bass",
+  "Play a simple major triad over a foreign bass note. D over C gives a Lydian sound, B♭ over C a soft sus. Complex chords, easy hands.",
+  [
+   "D/C, then B♭/C",
+   "C3+D4+F#4+A4 C3+D4+F4+Bb4",
+   1.2
+  ],
+  [
+   "#learn-altered",
+   "Read about chord-scales"
+  ]
+ ],
+ [
+  "Advanced",
+  "Slide in from a half step above",
+  "Any target chord can be approached by a dominant 7th a half step higher. It is a tritone substitute, and it works in funk as well as in jazz.",
+  [
+   "F7 to E minor",
+   "F3+A3+C4+Eb4 E3+G3+B3+E4",
+   1
+  ],
+  [
+   "#learn-tritone-sub",
+   "Read how it works"
+  ]
+ ],
+ [
+  "Advanced",
+  "Move one voice at a time",
+  "Hold a chord and lower a single note by a half step. Then another. You will stumble on progressions that no chart would suggest.",
+  [
+   "One note at a time",
+   "C4+E4+G4+C5 B3+E4+G4+C5 Bb3+E4+G4+C5 A3+E4+G4+C5 Ab3+E4+G4+C5 G3+E4+G4+C5",
+   0.75
+  ],
+  [
+   "#learn-reharm",
+   "Read about reharmonizing"
+  ]
+ ],
+ [
+  "Advanced",
+  "Borrow the last chorus from next door",
+  "Move the final chorus up a minor 3rd instead of a half step. One shared note keeps it connected, and it sounds less like a cliché.",
+  [
+   "C to E♭",
+   "G3+C4+E4 G3+Bb3+Eb4",
+   1.1
+  ],
+  [
+   "#learn-mediants",
+   "Read about mediants"
+  ]
+ ]
+]

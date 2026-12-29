@@ -27,6 +27,8 @@ export interface SyncResult {
   conflicts: number;
   uploaded: number;
   downloaded: number;
+  /** learning progress and macros from every device (older servers send none) */
+  studio: unknown;
   state: SyncState;
 }
 
@@ -45,9 +47,9 @@ export async function syncOnce(db: Db, state: SyncState, blobs: BlobStore | null
     if (!doc) continue;
     push.push({ id: c.id, updatedAt: c.updatedAt, deleted: c.deletedAt !== null, doc: { ...doc, recordings: await repo.listRecordings(db, c.id) } });
   }
-  const res = await fetchImpl(`${base}/sync`, { method: 'POST', headers, body: JSON.stringify({ cursor: state.cursor, push }) });
+  const res = await fetchImpl(`${base}/sync`, { method: 'POST', headers, body: JSON.stringify({ cursor: state.cursor, push, studio: await repo.getSetting<unknown>(db, 'studio', null) }) });
   if (!res.ok) throw new Error(res.status === 401 ? 'The server rejected the sync key.' : `Sync failed (${res.status})`);
-  const body = (await res.json()) as { cursor: number; pull: Wire[]; conflicts: string[] };
+  const body = (await res.json()) as { cursor: number; pull: Wire[]; conflicts: string[]; studio?: unknown };
 
   // ------------------------------------------------------------ audio up
   let uploaded = 0;
@@ -96,6 +98,7 @@ export async function syncOnce(db: Db, state: SyncState, blobs: BlobStore | null
     conflicts: body.conflicts.length,
     uploaded,
     downloaded,
+    studio: body.studio ?? null,
     state: { ...state, cursor: body.cursor, lastSyncAt: started },
   };
 }

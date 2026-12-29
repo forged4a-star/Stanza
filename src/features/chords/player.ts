@@ -1,9 +1,10 @@
 /** Which section (or the whole song) is playing, and which bar is sounding. */
 import { create } from 'zustand';
 import { startTransport, stopTransport } from '../../audio/engine';
-import type { CustomStrum } from '../../core/audio/strums';
+import { PATTERNS } from '../../core/audio/patterns';
+import { customPatternId, type CustomStrum } from '../../core/audio/strums';
 import type { ChordBar, SongDoc } from '../../core/model';
-import { sectionSteps } from '../../core/export/formats';
+import { sectionSteps, unroll } from '../../core/song/repeats';
 import { useSettings } from '../../store/settings';
 import { useSong } from '../../store/song';
 
@@ -35,6 +36,24 @@ export function melodyEvents(doc: SongDoc, sectionIds: string[]) {
   return out;
 }
 
+/** The rhythm the open song uses: its own, or the one last chosen. */
+export function currentPattern(): string {
+  const { pattern, customStrums } = useSettings.getState();
+  const feel = useSong.getState().doc?.song.feel;
+  const known = feel && (PATTERNS.some((p) => p.id === feel) || customStrums.some((c) => customPatternId(c) === feel));
+  return known ? feel : pattern;
+}
+export function usePattern(): string {
+  useSettings((s) => s.pattern);
+  useSong((s) => s.doc?.song.feel);
+  return currentPattern();
+}
+/** choosing a rhythm in a song keeps it with the song */
+export function choosePattern(id: string) {
+  useSettings.getState().set({ pattern: id });
+  if (useSong.getState().doc) useSong.getState().setMeta({ feel: id });
+}
+
 export function playScope(
   scope: string,
   opts: {
@@ -56,8 +75,10 @@ export function playScope(
     keepHooks?: boolean;
   } = {}
 ) {
-  const doc = useSong.getState().doc;
-  if (!doc) return;
+  const written = useSong.getState().doc;
+  if (!written) return;
+  // practising a slice of a part goes over it once
+  const doc = opts.bars ? written : unroll(written);
   if (!opts.keepHooks) for (const h of playerStopHooks) h();
   const settings = useSettings.getState();
   const sections = scope === 'song' ? doc.sections.filter((s) => s.bars.length || s.melody.length) : doc.sections.filter((s) => s.id === scope);
@@ -68,9 +89,12 @@ export function playScope(
     const barSteps = (doc.song.timeSig[0] * 16) / doc.song.timeSig[1];
     for (const s of sections) {
       const n = Math.max(s.bars.length, Math.ceil(sectionSteps(s, doc.song.timeSig) / barSteps));
+      // the playhead goes back to the first bar each time round
+      const one = written.sections.find((x) => x.id === s.id)!;
+      const once = Math.max(1, sectionSteps(one, doc.song.timeSig) / barSteps);
       for (let i = 0; i < n; i++) {
         bars.push(s.bars[i] ?? { chords: [] });
-        map.push({ sectionId: s.id, bar: i });
+        map.push({ sectionId: s.id, bar: i % once });
       }
     }
   }
@@ -79,12 +103,13 @@ export function playScope(
   const sched = startTransport(bars, {
     bpm: opts.bpm ?? doc.song.bpm,
     timeSig: doc.song.timeSig,
-    pattern: opts.pattern ?? settings.pattern,
+    pattern: opts.pattern ?? currentPattern(),
     customStrums: opts.customStrums ?? settings.customStrums,
     instrument: settings.instrument,
     metronome: opts.metronome ?? settings.metronome,
     loop: opts.loop ?? (opts.bars ? false : loop),
     capo: doc.song.capo,
+    smooth: settings.smooth,
     extra,
     onBar: (i) => usePlayer.setState({ bar: map[i]?.bar ?? (opts.highlight ? opts.highlight.offset + i : i), sectionId: map[i]?.sectionId ?? opts.highlight?.sectionId ?? null }),
     onEnd: () => (opts.onEnd ? opts.onEnd() : usePlayer.setState({ playing: false, scope: null, bar: null, sectionId: null })),

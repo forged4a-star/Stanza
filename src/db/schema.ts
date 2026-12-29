@@ -385,6 +385,67 @@ export const MIGRATIONS: string[] = [
   `
   UPDATE recordings SET analysis = 'done' WHERE analysis = 'pending';
   `,
+  // 12: each world has its own background (JSON, see core/worlds/background.ts; '' = its default)
+  `
+  ALTER TABLE worlds ADD COLUMN background TEXT NOT NULL DEFAULT '';
+  `,
+  // 13: parts that repeat, and the rhythm a song was written with
+  `
+  ALTER TABLE sections ADD COLUMN repeats INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE songs ADD COLUMN feel TEXT NOT NULL DEFAULT '';
+  `,
+  // 14: what the writer says about a song: its feeling, notes and autopsy
+  `
+  CREATE TABLE song_notes (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
+  // 15: the tape beside the words: which stretch of which take a line shows, and how loud each take is.
+  // Only new tables; lines and takes are stored as before. An empty recording_id = taken off that line.
+  // line_id has no reference on purpose: a cut line that comes back finds its tape again.
+  `
+  CREATE TABLE tape (
+    line_id TEXT PRIMARY KEY NOT NULL,
+    song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    recording_id TEXT NOT NULL DEFAULT '',
+    from_ms INTEGER NOT NULL DEFAULT 0,
+    to_ms INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX tape_song ON tape(song_id);
+  CREATE TABLE take_levels (recording_id TEXT PRIMARY KEY NOT NULL, levels TEXT NOT NULL);
+  `,
+  // 16: albums: songs of one world in a set order. Only new tables. A song is in one album at most (song_id is the key).
+  // Deleting is soft, so it can be undone and travels in a sync file; the songs themselves are never touched.
+  `
+  CREATE TABLE albums (
+    id TEXT PRIMARY KEY NOT NULL,
+    world_id TEXT NOT NULL DEFAULT 'open-world',
+    name TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0,
+    folded INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX albums_world ON albums(world_id, sort);
+  CREATE TABLE album_songs (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    album_id TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX album_songs_album ON album_songs(album_id, sort);
+  `,
+  // 17: the desktop studio: one session of tracks and clips for a song (JSON, see core/daw/project.ts)
+  `
+  CREATE TABLE song_studios (
+    song_id TEXT PRIMARY KEY NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

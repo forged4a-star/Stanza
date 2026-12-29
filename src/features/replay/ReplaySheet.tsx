@@ -3,8 +3,8 @@
  * of your edits. Pauses are squeezed so a long session plays in under a minute.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { buildTimeline, describeReplay, frameIndexAt, namesOf, stateAtTime, type EditEvent } from '../../core/lyrics/replay';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
+import { buildTimeline, describeReplay, frameIndexAt, namesOf, viewAtTime, type EditEvent } from '../../core/lyrics/replay';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
 import { flushEditLog, forgetEditBase } from '../../store/editLog';
@@ -21,6 +21,8 @@ const fmt = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+const day = (wall: number) => new Date(wall).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
 export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTheme();
   const doc = useSong((s) => s.doc);
@@ -29,6 +31,10 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
   const clock = useRef(0);
+  const seek = (ms: number) => {
+    clock.current = ms;
+    setNow(ms);
+  };
 
   const tl = useMemo(() => buildTimeline(events ?? []), [events]);
 
@@ -52,6 +58,7 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
     setSpeed(fit);
     clock.current = 0;
     setNow(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events]);
 
   useEffect(() => {
@@ -71,9 +78,20 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
   }, [playing, speed, tl.duration]);
 
   const enough = tl.frames.length >= 3;
-  const view = useMemo(() => stateAtTime(tl, now), [tl, now]);
+  const { state: view, caret } = useMemo(() => viewAtTime(tl, now), [tl, now]);
   const names = namesOf(view);
   const frame = tl.frames[Math.max(0, frameIndexAt(tl, now))];
+
+  // keep the line being written in sight
+  const scroll = useRef<ScrollViewInstance>(null);
+  const ys = useRef<Record<string, number>>({});
+  const tall = useRef(0);
+  const at = caret ? `${caret.id}:${caret.line}` : '';
+  useEffect(() => {
+    if (!playing || !at) return;
+    const y = (ys.current[at.slice(0, at.lastIndexOf(':'))] ?? 0) + (ys.current[at] ?? 0);
+    scroll.current?.scrollTo({ y: Math.max(0, y - tall.current * 0.55), animated: true });
+  }, [at, playing]);
 
   const clear = async () => {
     if (!doc || !(await confirm('Clear the replay history?', 'The song itself is not touched. Only the record of how it was written is removed.', 'Clear', true))) return;
@@ -97,18 +115,26 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
             <Text style={{ color: t.textDim, fontSize: font.small, paddingHorizontal: space.lg }} testID="replay-caption">
               {describeReplay(tl)}
             </Text>
-            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, gap: space.lg }} testID="replay-view">
+            <ScrollView ref={scroll} onLayout={(e) => (tall.current = e.nativeEvent.layout.height)} style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: 80, gap: space.lg }} testID="replay-view">
               <Text style={[{ color: t.text }, displayText(t, 26)]} testID="replay-title">
                 {view.title || 'Untitled'}
               </Text>
               {view.sections.map((s, i) => (
-                <View key={s.id} testID={`replay-section-${i}`}>
+                <View key={s.id} onLayout={(e) => (ys.current[s.id] = e.nativeEvent.layout.y)} testID={`replay-section-${i}`}>
                   <View style={{ alignSelf: 'flex-start', backgroundColor: alpha(t.accent, 0.14), borderRadius: t.r.pill, paddingHorizontal: 10, paddingVertical: 3, marginBottom: 6 }}>
                     <Text style={{ color: t.chord, fontSize: font.small - 1, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase' }}>{names[i]}</Text>
                   </View>
                   {s.lines.map((l, k) => (
-                    <Text key={k} style={{ color: t.text, fontSize: t.lyric.fontSize, lineHeight: t.lyric.lineHeight, fontFamily: t.lyric.fontFamily, minHeight: t.lyric.lineHeight }}>
-                      {l}
+                    <Text key={k} onLayout={(e) => (ys.current[`${s.id}:${k}`] = e.nativeEvent.layout.y)} style={{ color: t.text, fontSize: t.lyric.fontSize, lineHeight: t.lyric.lineHeight, fontFamily: t.lyric.fontFamily, minHeight: t.lyric.lineHeight }}>
+                      {caret && now < tl.duration && caret.id === s.id && caret.line === k ? (
+                        <>
+                          {l.slice(0, caret.col)}
+                          <Text style={{ color: t.accent }}>|</Text>
+                          {l.slice(caret.col)}
+                        </>
+                      ) : (
+                        l
+                      )}
                     </Text>
                   ))}
                 </View>
@@ -119,16 +145,16 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
                 value={tl.duration ? now / tl.duration : 0}
                 onChange={(v) => {
                   setPlaying(false);
-                  clock.current = v * tl.duration;
-                  setNow(clock.current);
+                  seek(v * tl.duration);
                 }}
                 label="Scrub through the writing"
                 testID="replay-slider"
               />
               <Row style={{ justifyContent: 'space-between' }}>
                 <Text style={{ color: t.textDim, fontSize: font.small }} testID="replay-time">
-                  {fmt(now)} / {fmt(tl.duration)} · {frame ? new Date(frame.wall).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+                  {fmt(now)} / {fmt(tl.duration)} · {frame ? day(frame.wall) : ''}
                 </Text>
+                <Button compact kind="ghost" title="Clear this history" onPress={() => void clear()} testID="replay-clear" />
               </Row>
               <Row style={{ flexWrap: 'wrap' }}>
                 <Button
@@ -145,7 +171,6 @@ export function ReplaySheet({ visible, onClose }: { visible: boolean; onClose: (
                   <Chip key={s} label={`${s}×`} selected={speed === s} onPress={() => setSpeed(s)} testID={`replay-speed-${s}`} />
                 ))}
               </Row>
-              <Button compact kind="ghost" title="Clear this history" onPress={() => void clear()} testID="replay-clear" />
             </View>
           </>
         )}
