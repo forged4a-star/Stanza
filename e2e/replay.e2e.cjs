@@ -86,8 +86,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8081';
     });
 
     await check('clear the history: it starts over, and the song itself is untouched', async () => {
-      await id('replay-menu').click();
-      await id('choice-clear').click();
+      await id('replay-clear').click();
       await id('dialog-ok').click();
       await id('replay-empty').waitFor();
       await closeTop(page);

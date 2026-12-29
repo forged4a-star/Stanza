@@ -5,7 +5,6 @@
  * letter by letter.
  */
 import { sectionDisplayNames, type SectionKind, type SongDoc } from '../model';
-import { humanSteps, type Caret } from './human';
 
 export interface LyricSection {
   id: string;
@@ -16,6 +15,14 @@ export interface LyricSection {
 export interface LyricState {
   title: string;
   sections: LyricSection[];
+}
+
+/** Where the writing is happening. */
+export interface Caret {
+  /** the section */
+  id: string;
+  line: number;
+  col: number;
 }
 
 export interface StructSection {
@@ -29,8 +36,6 @@ export type EditEvent = { at: number } & (
   | { kind: 'sec'; id: string; text: string }
   | { kind: 'struct'; sections: StructSection[] }
   | { kind: 'title'; title: string }
-  /** play what was pasted between these two times as if it had been typed; the real history is left as it is */
-  | { kind: 'human'; from: number; to: number }
 );
 
 export const lyricStateOf = (doc: Pick<SongDoc, 'song' | 'sections'>): LyricState => ({
@@ -44,8 +49,6 @@ export function applyEvent(state: LyricState, e: EditEvent): LyricState {
   switch (e.kind) {
     case 'base':
       return e.state;
-    case 'human':
-      return state;
     case 'title':
       return { ...state, title: e.title };
     case 'sec': {
@@ -78,10 +81,6 @@ export interface Frame {
   /** when it was really written */
   wall: number;
   state: LyricState;
-  /** where the writing is happening */
-  caret?: Caret | null;
-  /** one step of the typing made up for a paste */
-  human?: boolean;
   /** more words than anyone types between two saves: they were pasted, or here before the history began */
   pasted?: boolean;
 }
@@ -129,15 +128,10 @@ function paceOf(steps: { gap: number; added: number }[]): number {
 /**
  * Lay the events out in replay time. Gaps shorter than `idleCap` play at their
  * real length; longer ones (a coffee break, a night's sleep) take `idleCap`.
- *
- * A paste inside a 'human' stretch is typed out instead, at the writer's own
- * speed. It fills only the pause before that paste: every change that was really
- * made keeps its place and its time.
  */
 export function buildTimeline(events: EditEvent[], opts: { idleCap?: number } = {}): Timeline {
   const cap = opts.idleCap ?? 1500;
-  const spans = events.filter((e) => e.kind === 'human') as { from: number; to: number }[];
-  const sorted = events.filter((e) => e.kind !== 'human').sort((a, b) => a.at - b.at);
+  const sorted = [...events].sort((a, b) => a.at - b.at);
   const frames: Frame[] = [];
 
   // the changes made in one moment, with what each moment did
@@ -157,24 +151,6 @@ export function buildTimeline(events: EditEvent[], opts: { idleCap?: number } = 
   let clock = 0;
   let wall = sorted[0]?.at ?? 0;
   for (const m of moments) {
-    const at = m.list[m.list.length - 1].at;
-    const pasted = m.added >= PASTE_CHARS;
-    if (pasted && spans.some((s) => at >= s.from && at <= s.to)) {
-      const steps = humanSteps(m.before, m.after, { pace, cap });
-      const total = steps.reduce((n, x) => n + x.wait, 0);
-      const first = !frames.length;
-      // with nothing before it, the writing leads up to the paste; otherwise it shares out the real pause
-      const start = first ? at - total : wall;
-      if (first) frames.push({ at: 0, wall: start, state: m.before, human: true });
-      let into = 0;
-      for (const x of steps) {
-        into += x.wait;
-        frames.push({ at: clock + into, wall: Math.round(start + ((at - start) * into) / total), state: x.state, caret: x.caret, human: true });
-      }
-      clock += total;
-      wall = at;
-      continue;
-    }
     let s = m.before;
     for (const e of m.list) {
       if (frames.length) clock += Math.min(cap, Math.max(60, e.at - wall));
@@ -182,7 +158,7 @@ export function buildTimeline(events: EditEvent[], opts: { idleCap?: number } = 
       wall = e.at;
       frames.push({ at: clock, wall, state: s });
     }
-    if (pasted) frames[frames.length - 1].pasted = true;
+    if (m.added >= PASTE_CHARS) frames[frames.length - 1].pasted = true;
   }
   return { frames, duration: clock, realSpan: frames.length ? frames[frames.length - 1].wall - frames[0].wall : 0, pace };
 }
@@ -237,8 +213,8 @@ export function viewAtTime(tl: Timeline, t: number): { state: LyricState; caret:
   const i = frameIndexAt(tl, t);
   const next = tl.frames[i + 1];
   const cur = tl.frames[i];
-  const rest = { state: cur.state, caret: cur.caret ?? (i ? typing(tl.frames[i - 1].state, cur.state, 1).caret : null) };
-  if (!next || next.human) return rest;
+  const rest = { state: cur.state, caret: i ? typing(tl.frames[i - 1].state, cur.state, 1).caret : null };
+  if (!next) return rest;
   const into = t - (next.at - leadOf(tl, i + 1));
   return into > 0 ? typing(cur.state, next.state, into / leadOf(tl, i + 1)) : rest;
 }
@@ -251,16 +227,6 @@ export function leadOf(tl: Timeline, i: number): number {
   return Math.min(gap, natural);
 }
 export const stateAtTime = (tl: Timeline, t: number): LyricState => viewAtTime(tl, t).state;
-
-// ------------------------------------------------------------------ typing out what was pasted
-
-/** The pastes a stretch of the replay touches, and whether any of it is typing that was made up. */
-export function stretch(tl: Timeline, a: number, b: number): { pasted: Frame[]; human: Frame[] } {
-  return {
-    pasted: tl.frames.filter((f, i) => f.pasted && f.at >= a && f.at - leadOf(tl, i) <= b),
-    human: tl.frames.filter((f) => f.human && f.at >= a && f.at <= b),
-  };
-}
 
 /** Plain facts for the caption: how much was written, and over how long. */
 export function describeReplay(tl: Timeline): string {
@@ -280,8 +246,6 @@ export const namesOf = (s: LyricState) => sectionDisplayNames(s.sections);
 /** Fold the oldest events into one starting point, so a long history stays small. */
 export function compact(events: EditEvent[], keep: number): EditEvent[] {
   if (events.length <= keep + 1) return events;
-  const marks = events.filter((e) => e.kind === 'human');
-  if (marks.length) return [...compact(events.filter((e) => e.kind !== 'human'), keep), ...marks];
   const cut = events.length - keep;
   const base: EditEvent = { at: events[cut - 1].at, kind: 'base', state: stateAfter(events, cut) };
   return [base, ...events.slice(cut)];

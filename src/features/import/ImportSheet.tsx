@@ -13,7 +13,7 @@ import { SECTION_KIND_NAMES, SECTION_KINDS, sectionDisplayNames, type SectionKin
 import { newId } from '../../core/util/id';
 import { getDb } from '../../db/client';
 import * as repo from '../../db/repo';
-import { flushEditLog, humanizeLast } from '../../store/editLog';
+import { flushEditLog } from '../../store/editLog';
 import { flushSaves, useSong } from '../../store/song';
 import { lyricStateOf } from '../../core/lyrics/replay';
 import { replaceSections } from '../../core/lyrics/replaceSections';
@@ -55,8 +55,6 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
   const [sections, setSections] = useState<ImportedSection[] | null>(null);
   /** add to the song's end instead of replacing its words */
   const [atEnd, setAtEnd] = useState(false);
-  const [human, setHuman] = useState(false);
-  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [album, setAlbum] = useState<AlbumPlanRow[] | null>(null);
@@ -79,8 +77,6 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
       setSections(null);
       setAlbum(null);
       setAtEnd(false);
-      setHuman(false);
-      setMore(false);
     }
   }, [visible]);
 
@@ -160,7 +156,6 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
           const made = useSong.getState().doc!.sections.find((x) => x.id === id)!;
           s.lines.forEach((l, i) => l.chords.length && st.setLineChords(made.lines[i].id, l.chords));
         }
-        if (human) await humanizeLast(open.song.id);
         toast(`Added ${plural(sections.length, 'section')}`);
         onClose();
       } else if (mode === 'append' && open) {
@@ -171,7 +166,6 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
         const old = await repo.replaceLyrics(db, songId, replaceSections(useSong.getState().doc!, sections, newId), open.song.title.trim() ? undefined : title.trim());
         await useSong.getState().reload();
         await flushEditLog();
-        if (human) await humanizeLast(songId);
         toast('New words in. The old ones are in Versions.', {
           label: 'Undo',
           run: () =>
@@ -209,7 +203,6 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
         const db = await getDb();
         const made = await repo.importSongDoc(db, doc, { world: currentWorldId() });
         await repo.recordArrival(db, made.song.id, null, lyricStateOf(made));
-        if (human) await humanizeLast(made.song.id);
         onClose();
         openSong(made.song.id);
       }
@@ -329,21 +322,14 @@ export function ImportSheet({ visible, onClose, mode, onImported }: { visible: b
                 ))}
               </View>
             ))}
-            <Button compact kind="ghost" icon={more ? 'chevron-up' : 'chevron-down'} title="More options" onPress={() => setMore(!more)} style={{ alignSelf: 'flex-start', marginTop: space.md }} testID="import-more" />
-            {more && (
-              <View style={{ gap: space.sm }}>
-                <Row style={{ flexWrap: 'wrap' }}>
-                  <Chip label="Humanize the replay" selected={human} onPress={() => setHuman(!human)} testID="import-human" />
-                  {mode === 'append' && <Chip label="Add to the end instead" selected={atEnd} onPress={() => setAtEnd(!atEnd)} testID="import-at-end" />}
-                </Row>
-                <Text style={{ color: t.textDim, fontSize: font.small }}>Humanize: in “Watch it being written”, these words are typed out instead of appearing at once. You can do it later from there too.</Text>
-              </View>
-            )}
           </ScrollView>
           {mode === 'append' && (
-            <Text style={{ color: t.textDim, fontSize: font.small, paddingHorizontal: space.lg, paddingTop: space.sm }} testID="import-what">
-              {atEnd ? 'These go after the words you have.' : 'These replace the words in this song. The old ones are kept in Versions.'}
-            </Text>
+            <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xs, alignItems: 'flex-start' }}>
+              <Text style={{ color: t.textDim, fontSize: font.small }} testID="import-what">
+                {atEnd ? 'These go after the words you have.' : 'These replace the words in this song. The old ones are kept in Versions.'}
+              </Text>
+              <Chip label="Add to the end instead" selected={atEnd} onPress={() => setAtEnd(!atEnd)} testID="import-at-end" />
+            </View>
           )}
           <Row style={{ padding: space.lg, paddingTop: space.sm }}>
             <Button title="Back" onPress={() => setSections(null)} />

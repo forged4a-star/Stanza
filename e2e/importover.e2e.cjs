@@ -1,4 +1,4 @@
-/** Importing over a song that is under way, and typing out what was pasted in the replay. */
+/** Importing over a song that is under way: the words are replaced, can come back, and the replay keeps both. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const BASE = process.env.BASE_URL || 'http://localhost:8081';
@@ -41,13 +41,6 @@ I am only going over Jordan`;
     await page.mouse.click(b.x + b.width * f, b.y + b.height / 2);
     await wait(150);
   };
-  const drag = async (f, g) => {
-    const b = await id('replay-range').boundingBox();
-    await page.mouse.move(b.x + b.width * f, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(b.x + b.width * g, b.y + b.height / 2, { steps: 6 });
-    await page.mouse.up();
-  };
   try {
     await page.goto(BASE + '/write');
     await id('page-line-0').or(id('page-input-0')).first().waitFor({ timeout: 30000 });
@@ -64,8 +57,7 @@ I am only going over Jordan`;
       await id('import-analyse').click();
       await id('import-what').waitFor();
       assert.match(await id('import-what').innerText(), /replace the words/);
-      await id('import-more').click();
-      await id('import-human').waitFor();
+      await id('import-at-end').waitFor();
       await shot('1-import');
       await id('import-confirm').click();
       await page.getByText('New words in').waitFor();
@@ -87,11 +79,6 @@ I am only going over Jordan`;
       await page.getByText('Traveling through').first().waitFor();
       await wait(1200);
     });
-    let was = 0;
-    const length = async () => {
-      const [, a, b] = (await id('replay-time').innerText()).match(/\/ (\d+):(\d+)/);
-      return a * 60 + +b;
-    };
     await check('the replay kept what came before the import', async () => {
       await behind('replay');
       await id('replay-caption').waitFor();
@@ -99,55 +86,15 @@ I am only going over Jordan`;
       await frac('replay-slider', 0.2);
       assert.match(await words(), /my own/);
       assert.doesNotMatch(await words(), /Traveling/);
-      was = await length();
     });
-    await check('a part with nothing pasted in it has nothing to humanize', async () => {
-      await id('replay-menu').click();
-      await id('choice-human').click();
-      await id('replay-part').waitFor();
-      assert.match(await id('replay-part-what').innerText(), /pastes? in this part/);
-      await wait(300);
-      await shot('2-highlight');
-      const a = await id('replay-from').boundingBox();
-      const r = await id('replay-range').boundingBox();
-      await drag((a.x + a.width / 2 - r.x) / r.width, 0);
-      await drag(0.99, 0.12);
-      assert.match(await id('replay-part-what').innerText(), /Nothing was pasted/);
-      assert.equal(await id('replay-humanize').isDisabled(), true);
-      await shot('3-nothing');
-    });
-    await check('a highlighted paste is typed out, letter by letter, after the real writing', async () => {
-      const b = await id('replay-to').boundingBox();
-      const r = await id('replay-range').boundingBox();
-      await drag((b.x + b.width / 2 - r.x) / r.width, 1);
-      assert.equal(await id('replay-humanize').isDisabled(), false);
-      await id('replay-humanize').click();
-      await id('replay-play').waitFor();
-      assert.match(await id('replay-play').innerText(), /Pause/);
-      await wait(2500);
-      await shot('4-typing');
-      await id('replay-play').click();
-      const seen = new Set();
-      for (let i = 1; i < 20; i++) {
-        await frac('replay-slider', i / 20);
-        seen.add((await words()).length);
-      }
-      assert.ok(seen.size > 12, `${[...seen]}`);
-      assert.ok((await length()) > was + 30, `${was} → ${await length()}`);
+    await check('and ends on the new words', async () => {
       await frac('replay-slider', 0.999);
       assert.match(await words(), /my own first line[\s\S]*toil nor danger[\s\S]*going over Jordan/);
-    });
-    await check('it can go back to how it really went', async () => {
-      await id('replay-menu').click();
-      await id('choice-human').click();
-      await drag(0.99, 1);
-      await id('replay-real').click();
-      await page.getByText('Back to how it really went').waitFor();
-      await wait(200);
-      assert.equal(await length(), was);
+      assert.equal(await page.getByText(/humanize/i).count(), 0);
+      await shot('2-replay');
     });
     assert.deepEqual(errors, []);
-    console.log('humanize: all passed');
+    console.log('importover: all passed');
   } catch (e) {
     console.log('FAILED', e.message.slice(0, 700), errors.slice(0, 3));
     await shot('fail');

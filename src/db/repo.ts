@@ -1078,13 +1078,14 @@ export async function addEditEvents(d: SqlDriver, songId: string, events: EditEv
   for (const e of events) await d.run(`INSERT INTO edit_log (song_id, at, kind, data) VALUES (?, ?, ?, ?)`, [songId, e.at, e.kind, editData(e)]);
 }
 
+/** ('human' rows were marks for a feature that is gone; a song or a sync file from 3.2 or 3.3 may still have some) */
 export async function listEditEvents(d: SqlDriver, songId: string): Promise<EditEvent[]> {
-  const rows = await d.all<Row>(`SELECT at, kind, data FROM edit_log WHERE song_id = ? ORDER BY at, id`, [songId]);
+  const rows = await d.all<Row>(`SELECT at, kind, data FROM edit_log WHERE song_id = ? AND kind != 'human' ORDER BY at, id`, [songId]);
   return rows.map((r) => ({ at: Number(r.at), kind: r.kind, ...parseJson<Record<string, unknown>>(r.data, {}) }) as EditEvent);
 }
 
 export async function countEditEvents(d: SqlDriver, songId: string): Promise<number> {
-  const r = await d.first<Row>(`SELECT COUNT(*) AS n FROM edit_log WHERE song_id = ?`, [songId]);
+  const r = await d.first<Row>(`SELECT COUNT(*) AS n FROM edit_log WHERE song_id = ? AND kind != 'human'`, [songId]);
   return Number(r?.n ?? 0);
 }
 
@@ -1095,15 +1096,6 @@ export async function recordArrival(d: SqlDriver, songId: string, before: LyricS
   if ((await countEditEvents(d, songId)) === 0) await addEditEvents(d, songId, [{ at: at - 1, kind: 'base', state: from }]);
   await addEditEvents(d, songId, changesBetween(from, after, at));
   return at;
-}
-
-/** Take the made-up typing off the pastes between two times. */
-export async function removeHumanized(d: SqlDriver, songId: string, from: number, to: number): Promise<void> {
-  const rows = await d.all<Row>(`SELECT id, data FROM edit_log WHERE song_id = ? AND kind = 'human'`, [songId]);
-  for (const r of rows) {
-    const x = parseJson<{ from: number; to: number }>(r.data, { from: 0, to: 0 });
-    if (x.from <= to && x.to >= from) await d.run(`DELETE FROM edit_log WHERE id = ?`, [r.id]);
-  }
 }
 
 export async function clearEditEvents(d: SqlDriver, songId: string): Promise<void> {

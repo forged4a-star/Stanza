@@ -215,6 +215,14 @@ describe('writing history', () => {
     expect((list.at(-1) as { text: string }).text.length).toBe(60);
     expect(await repo.compactEditEvents(db, doc.song.id, 50, 20)).toBe(false); // already small
   });
+  it('leftover marks from the removed humanize feature are ignored', async () => {
+    const db = await openTestDb();
+    const doc = await repo.createSong(db, { title: 'Old marks' });
+    await repo.addEditEvents(db, doc.song.id, [ev(1, 'real')]);
+    await db.run(`INSERT INTO edit_log (song_id, at, kind, data) VALUES (?, 2, 'human', '{"from":1,"to":1}')`, [doc.song.id]);
+    expect((await repo.listEditEvents(db, doc.song.id)).map((e) => e.kind)).toEqual(['sec']);
+    expect(await repo.countEditEvents(db, doc.song.id)).toBe(1);
+  });
   it('the database migrates to the new version', async () => {
     const db = await openTestDb();
     const row = await db.first<{ user_version: number }>('PRAGMA user_version');

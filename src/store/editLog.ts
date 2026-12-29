@@ -82,11 +82,3 @@ export const flushEditLog = () => flush();
 
 /** Forget which songs already have a starting point (after their history is cleared). */
 export const forgetEditBase = (songId: string) => hasBase.delete(songId);
-
-/** Mark what just arrived in a song to be typed out in its replay. */
-export async function humanizeLast(songId: string) {
-  await flush();
-  const db = await getDb();
-  const last = (await repo.listEditEvents(db, songId)).filter((e) => e.kind !== 'human').at(-1);
-  if (last) await repo.addEditEvents(db, songId, [{ at: Date.now(), kind: 'human', from: last.at, to: last.at }]);
-}
