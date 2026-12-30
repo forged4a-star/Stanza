@@ -6,7 +6,7 @@ import { getDb } from '../db/client';
 import { shareFile } from '../platform/share';
 import { useSettings } from '../store/settings';
 import { askText, toast } from '../ui/Dialogs';
-import { makeSyncFile, openSyncFile } from '../features/sync/syncFileActions';
+import { openSyncFile } from '../features/sync/syncFileActions';
 import { shareSafetyCopy } from '../features/page/safety';
 import { VolumeSlider } from '../features/chords/VolumeSlider';
 import { engineStats, previewChord } from '../audio/engine';
@@ -69,14 +69,8 @@ export default function SettingsScreen() {
         <ListItem
           icon="phone-portrait-outline"
           title="Make a sync file"
-          subtitle="Every song, take, idea, setlist and your progress in one file. Send it to your tablet or PC (Quick Share, Drive, USB) and open it there."
-          onPress={async () => {
-            try {
-              toast(`Sync file made: ${await makeSyncFile()}`);
-            } catch (e) {
-              toast(String((e as Error).message ?? e));
-            }
-          }}
+          subtitle="Everything, or just some songs, albums, worlds or recordings, in one file. Send it to your tablet or PC (Quick Share, Drive, USB) and open it there."
+          onPress={() => router.push('/sync-file' as never)}
           testID="make-sync-file"
         />
         <ListItem

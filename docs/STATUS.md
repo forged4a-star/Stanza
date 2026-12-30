@@ -1133,3 +1133,17 @@ have Stanza split it into songs and sections, offline, without retyping.
 - Known limits: tested on an invented draft in the layout the other chat described,
   not yet on the real album text. Track numbers are shown in the preview but not
   stored on the song.
+
+## Sync files: choose what goes in (3.4.0, Dec 30)
+
+- **Where:** Settings > Make a sync file. Everything, Worlds, Albums, Songs or Just recordings, one or more at a time,
+  with or without recordings. The page says how much is in the file and its size.
+- **Only adds or updates.** A partial file holds nothing from the Trash, no look and no learning progress.
+- **Just recordings** has no lyrics in it. A take whose song is not on the other device waits in the Inbox as
+  "Song: Take 1", and goes to its song by itself when a later file brings the song.
+- **Fixed on the way:** opening a file with a newer copy of a world removed that world's characters and places that
+  were only on this device. Rows are now changed in place.
+- Partial files need 3.4.0 or later on the other device; an older one says to update. Files with everything still open there.
+- Code: `src/sync/scope.ts` (what is in a choice), `src/app/sync-file.tsx`. Tests: `src/sync/syncScope.test.ts` and `e2e/syncfile.e2e.cjs`.
+- Known limits: the optional server sync still sends every song. Clips and sound files picked for a lyric video are not
+  in sync files (they never were), only takes.

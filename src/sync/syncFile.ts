@@ -14,8 +14,10 @@
  *  - takes: combined, audio copied when this device doesn't have it
  * Device settings (like a sync server key) are never in the file. The look
  * and screen layout ride along, and are only applied if the person says so.
+ *
+ * A file can also hold just some worlds, albums or songs, or only recordings
+ * (see ./scope). Those only add or update what is in them.
  */
-import { artFiles } from '../db/comics';
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import type { Recording, SongDoc } from '../core/model';
 import type { Db, SqlDriver, SqlParam } from '../db/driver';
@@ -23,6 +25,7 @@ import * as repo from '../db/repo';
 import { OPEN_WORLD } from '../db/worlds';
 import { cleanStudio, mergeStudio } from '../core/studio/progress';
 import { extForMime } from '../core/export/projectZip';
+import { artIn, EVERYTHING, namesIn, songsIn, tablesIn, takesIn, type ScopeKind, type SyncScope } from './scope';
 
 export interface SyncBlobs {
   read(name: string): Promise<Uint8Array | null>;
@@ -43,7 +46,8 @@ export interface SyncSong {
 
 export interface SyncBundle {
   format: 'stanza-sync';
-  version: 1;
+  /** 2 = only part of Stanza, which older versions can't merge safely */
+  version: 1 | 2;
   exportedAt: number;
   device: string;
   songs: SyncSong[];
@@ -53,6 +57,10 @@ export interface SyncBundle {
   prefs: Record<string, unknown> | null;
   /** learning progress and macros (files from before Learn have none) */
   studio?: unknown;
+  /** what was chosen, when it is not everything */
+  scope?: { kind: ScopeKind; names: string[] };
+  /** song titles, for takes that arrive without their song */
+  takeSongs?: Record<string, string>;
   /** recording file name → path inside the zip */
   audio: Record<string, string>;
 }
@@ -76,19 +84,34 @@ export interface MergeReport {
 const UNION = ['ideas', 'scraps', 'snapshots', 'edit_log', 'card_styles', 'coach_runs', 'song_goals', 'story_versions'];
 /** the newer row wins (by updated_at), keyed by its primary key */
 const NEWER: Record<string, string> = { world_entities: 'id', comics: 'id', comic_pages: 'id', comic_panels: 'id', comic_lines: 'id', stories: 'id', studies: 'id', story_nodes: 'id', plot_acts: 'id', plot_beats: 'id', world_links: 'id', collections: 'id', setlists: 'id', albums: 'id', videos: 'id', song_cards: 'song_id', song_kits: 'song_id', song_bands: 'song_id', song_notes: 'song_id', song_studios: 'song_id', tape: 'line_id' };
+/** primary keys of the other tables that are not called id */
+const KEYS: Record<string, string> = { album_songs: 'song_id' };
 
 const MANIFEST = 'stanza-sync.json';
 
-export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { device: string; prefs: Record<string, unknown> | null }): Promise<{ bundle: SyncBundle; audio: Map<string, Uint8Array> }> {
+export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { device: string; prefs: Record<string, unknown> | null; scope?: SyncScope }): Promise<{ bundle: SyncBundle; audio: Map<string, Uint8Array> }> {
+  const scope = opts.scope ?? EVERYTHING;
+  const all = scope.kind === 'all';
+  const chosen = all ? null : new Set(await songsIn(db, scope));
   const songs: SyncSong[] = [];
   for (const c of await repo.songsChangedSince(db, -1)) {
+    if (chosen && !chosen.has(c.id)) continue;
     const doc = await repo.loadSong(db, c.id);
     const w = await db.first<Row>(`SELECT world_id FROM songs WHERE id = ?`, [c.id]);
     if (doc) songs.push({ id: c.id, updatedAt: c.updatedAt, deletedAt: c.deletedAt, doc, worldId: (w?.world_id as string) ?? OPEN_WORLD });
   }
-  const recordings = await repo.listAllRecordings(db);
-  const tables: Record<string, Row[]> = {};
-  for (const t of ['folders', 'worlds', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items', 'album_songs', 'collection_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
+  const recordings = await takesIn(db, scope);
+  let tables: Record<string, Row[]> = {};
+  if (chosen) tables = await tablesIn(db, scope, [...chosen], recordings);
+  else {
+    for (const t of ['folders', 'worlds', 'edit_log', ...UNION, ...Object.keys(NEWER), 'setlist_items', 'album_songs', 'collection_items']) tables[t] = await db.all<Row>(`SELECT * FROM ${t}`);
+    if (!scope.recordings) {
+      // these are nothing without the audio
+      tables.tape = [];
+      tables.song_studios = [];
+      tables.ideas = tables.ideas.filter((r) => r.recording_id == null);
+    }
+  }
   const audio = new Map<string, Uint8Array>();
   const paths: Record<string, string> = {};
   if (blobs) {
@@ -103,7 +126,7 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
     }
     // art attached to comic pages and panels
     let k = 0;
-    for (const name of await artFiles(db)) {
+    for (const name of await artIn(db, scope)) {
       if (paths[name]) continue;
       const bytes = await blobs.read(name);
       if (!bytes) continue;
@@ -112,7 +135,12 @@ export async function collectSync(db: Db, blobs: SyncBlobs | null, opts: { devic
       audio.set(p, bytes);
     }
   }
-  const bundle: SyncBundle = { format: 'stanza-sync', version: 1, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: opts.prefs, studio: await repo.getSetting(db, 'studio', null), audio: paths };
+  const bundle: SyncBundle = { format: 'stanza-sync', version: all ? 1 : 2, exportedAt: Date.now(), device: opts.device, songs, recordings, tables, prefs: all ? opts.prefs : null, studio: all ? await repo.getSetting(db, 'studio', null) : null, audio: paths };
+  if (!all) bundle.scope = { kind: scope.kind, names: await namesIn(db, scope) };
+  if (scope.kind === 'recordings') {
+    const titles = new Map((await db.all<Row>(`SELECT id, title FROM songs`)).map((r) => [String(r.id), String(r.title)]));
+    bundle.takeSongs = Object.fromEntries(recordings.flatMap((r) => (r.songId ? [[r.songId, titles.get(r.songId)?.trim() || 'Untitled']] : [])));
+  }
   return { bundle, audio };
 }
 
@@ -139,27 +167,70 @@ export function unpackSync(zip: Uint8Array): { bundle: SyncBundle; audio: Map<st
     throw new Error('This sync file is damaged.');
   }
   if (bundle?.format !== 'stanza-sync') throw new Error('This is not a Stanza sync file.');
-  if (bundle.version > 1) throw new Error('This sync file is from a newer version of Stanza. Update the app on this device first.');
+  if (bundle.version > 2) throw new Error('This sync file is from a newer version of Stanza. Update the app on this device first.');
   const audio = new Map<string, Uint8Array>();
   for (const p of Object.values(bundle.audio ?? {})) if (files[p]) audio.set(p, files[p]);
   return { bundle, audio };
+}
+
+/** "Album: Night Drive, 9 songs and 14 takes" */
+export function describeBundle(b: SyncBundle): string {
+  const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+  const songs = count(b.songs.filter((x) => x.deletedAt === null).length, 'song');
+  const takes = count(b.recordings.length, 'take');
+  const kind = b.scope?.kind ?? 'all';
+  const names = b.scope?.names ?? [];
+  const list = names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
+  if (kind === 'recordings') return `Just recordings${list ? ` (${list})` : ''}: ${takes}`;
+  if (kind === 'all') return `${songs} and ${takes}`;
+  const what = { worlds: 'World', albums: 'Album', songs: 'Song' }[kind] ?? 'Songs';
+  return `${what}${names.length === 1 ? '' : 's'}: ${list}, ${songs} and ${takes}`;
 }
 
 async function columnsOf(d: SqlDriver, table: string): Promise<Set<string>> {
   return new Set((await d.all<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name));
 }
 
-/** insert a row from the file using only the table's real columns */
+/**
+ * Insert a row from the file using only the table's real columns. REPLACE changes the row in place:
+ * INSERT OR REPLACE would delete it first, and take with it whatever belongs to it here (a world's characters).
+ */
 async function insertRow(d: SqlDriver, table: string, cols: Set<string>, row: Row, mode: 'NEW' | 'REPLACE', skip: string[] = []): Promise<boolean> {
   const keys = Object.keys(row).filter((k) => cols.has(k) && !skip.includes(k));
   if (!keys.length) return false;
   try {
-    await d.run(`${mode === 'NEW' ? 'INSERT' : 'INSERT OR REPLACE'} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`, keys.map((k) => row[k] as SqlParam));
+    const pk = KEYS[table] ?? NEWER[table] ?? 'id';
+    const change = keys.filter((k) => k !== pk).map((k) => `${k} = excluded.${k}`);
+    const clash = mode === 'NEW' ? '' : ` ON CONFLICT(${pk}) DO ${change.length ? `UPDATE SET ${change.join(', ')}` : 'NOTHING'}`;
+    await d.run(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})${clash}`, keys.map((k) => row[k] as SqlParam));
     return true;
   } catch {
     // e.g. a row about a song that was purged on the other device: skip just this row
     return false;
   }
+}
+
+const waitingId = (takeId: string) => `take-${takeId}`;
+
+/**
+ * Add a take. If its song isn't on this device, it waits in the Inbox under the song's name;
+ * when the song is here at a later merge, a take still waiting goes to it. True if it was new.
+ */
+async function addTake(db: Db, rec: Recording, titles: Record<string, string> = {}): Promise<boolean> {
+  const songHere = !rec.songId || !!(await db.first(`SELECT 1 AS x FROM songs WHERE id = ?`, [rec.songId]));
+  return db.tx(async (d) => {
+    if (!songHere) {
+      const added = await repo.upsertRecording(d, { ...rec, songId: null, sectionId: null, lineId: null, title: `${titles[rec.songId!] ?? 'Song'}: ${rec.title}` });
+      if (added) await d.run(`INSERT INTO ideas (id, kind, text, recording_id, created_at, world_id) VALUES (?, 'audio', '', ?, ?, ?)`, [waitingId(rec.id), rec.id, rec.createdAt, OPEN_WORLD]);
+      return added;
+    }
+    if (await repo.upsertRecording(d, rec)) return true;
+    if (rec.songId && (await d.first(`SELECT 1 AS x FROM ideas WHERE id = ? AND used_in_song_id IS NULL`, [waitingId(rec.id)]))) {
+      await d.run(`UPDATE recordings SET song_id = ?, section_id = ?, line_id = ?, title = ? WHERE id = ?`, [rec.songId, rec.sectionId, rec.lineId, rec.title, rec.id]);
+      await d.run(`DELETE FROM ideas WHERE id = ?`, [waitingId(rec.id)]);
+    }
+    return false;
+  });
 }
 
 const n = (x: unknown) => (typeof x === 'number' ? x : Number(x ?? 0)) || 0;
@@ -217,7 +288,7 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
 
   // ---- takes and their audio
   for (const rec of bundle.recordings ?? []) {
-    if (await repo.upsertRecording(db, rec)) r.takesAdded++;
+    if (await addTake(db, rec, bundle.takeSongs)) r.takesAdded++;
     const p = bundle.audio?.[rec.file];
     const bytes = p ? opts.audio.get(p) : undefined;
     if (bytes && opts.blobs && !(await opts.blobs.has(rec.file))) {
@@ -296,6 +367,8 @@ export async function mergeSync(db: Db, bundle: SyncBundle, opts: { audio: Map<s
       if (await insertRow(d, 'collection_items', ciCols, row, 'NEW')) r.rowsAdded++;
       else r.rowsSkipped++;
     }
+    // a take that was waiting for its song over there is already in its song here
+    await d.run(`DELETE FROM ideas WHERE id = 'take-' || recording_id AND used_in_song_id IS NULL AND recording_id IN (SELECT id FROM recordings WHERE song_id IS NOT NULL)`);
     // anything in a world this device doesn't have goes to Open World, so it can't vanish
     for (const t of ['songs', 'ideas', 'setlists', 'albums', 'collections', 'comics', 'stories', 'world_links']) await d.run(`UPDATE ${t} SET world_id = ? WHERE world_id NOT IN (SELECT id FROM worlds)`, [OPEN_WORLD]);
   });

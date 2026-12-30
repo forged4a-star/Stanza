@@ -22,11 +22,15 @@ const shots = process.argv[2] || null;
     await fn();
     console.log('ok');
   };
-  const makeFile = async (p) => {
+  const makeFile = async (p, pick = async () => {}, name = /^stanza-computer-\d{4}-\d\d-\d\d\.stanza-sync$/) => {
     await p.goto(BASE + '/settings');
     await p.getByTestId('make-sync-file').waitFor({ timeout: 30000 });
-    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.getByTestId('make-sync-file').click()]);
-    assert.match(dl.suggestedFilename(), /^stanza-computer-\d{4}-\d\d-\d\d\.stanza-sync$/);
+    await p.getByTestId('make-sync-file').click();
+    await p.getByTestId('sync-make').waitFor({ timeout: 15000 });
+    await pick(p);
+    await p.getByTestId('sync-summary').getByText(/MB/).waitFor({ timeout: 15000 });
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.getByTestId('sync-make').click()]);
+    assert.match(dl.suggestedFilename(), name);
     return dl.path();
   };
   const openFile = async (p, file, look) => {
@@ -62,7 +66,7 @@ const shots = process.argv[2] || null;
       await B('new-song').waitFor({ timeout: 30000 });
       const text = await openFile(b, file, 'No, keep this device as it is');
       assert.match(text, /Merge from your computer\?/);
-      assert.match(text, /1 songs/);
+      assert.match(text, /1 song and 0 takes/);
       await b.getByText(/1 new song/).waitFor({ timeout: 10000 });
       await shot(b, 'merged');
       await b.goto(BASE + '/library');
@@ -94,6 +98,50 @@ const shots = process.argv[2] || null;
       await B('open-versions').click();
       await b.getByText(/Before sync file from computer/).waitFor({ timeout: 10000 });
       await shot(b, 'versions');
+    });
+
+    await check('just one song: only it goes, and the rest of the tablet stays as it is', async () => {
+      await a.goto(BASE + '/write');
+      await A('lyric-page').waitFor({ timeout: 30000 });
+      await a.goto(BASE + '/library');
+      await A('new-song').click();
+      await A('lyric-page').waitFor({ timeout: 30000 });
+      await A('song-title').fill('Second Song');
+      await a.evaluate(() => document.activeElement && document.activeElement.blur());
+      await a.waitForTimeout(800);
+      const one = await makeFile(
+        a,
+        async (p) => {
+          await p.getByTestId('sync-kind-songs').click();
+          await p.getByText('Pick at least one.').waitFor();
+          assert.equal(await p.getByTestId('sync-make').isDisabled(), true);
+          await p.getByTestId('sync-pick-Second Song').click();
+          await p.getByTestId('sync-summary').getByText(/^1 song, 0 takes/).waitFor({ timeout: 10000 });
+          await shot(p, 'pick-song');
+        },
+        /^stanza-second-song-computer-/
+      );
+      const text = await openFile(b, one);
+      assert.match(text, /Song: Second Song, 1 song and 0 takes/);
+      assert.match(text, /Nothing else on this device changes/);
+      await b.getByText(/1 new song/).waitFor({ timeout: 10000 });
+      await b.goto(BASE + '/library');
+      await B('song-Second Song').waitFor({ timeout: 15000 });
+      await B('song-Travel Song').waitFor({ timeout: 15000 });
+    });
+
+    await check('worlds, albums and just recordings each show their own list', async () => {
+      await a.goto(BASE + '/sync-file');
+      await A('sync-kind-worlds').click();
+      await A('sync-pick-Open World').click();
+      await a.getByTestId('sync-summary').getByText(/^\d+ songs?, /).waitFor({ timeout: 10000 });
+      await A('sync-kind-albums').click();
+      await a.getByText('No albums yet').waitFor();
+      await A('sync-kind-recordings').click();
+      await a.getByTestId('sync-summary').getByText(/^0 takes/).waitFor({ timeout: 10000 });
+      assert.equal(await A('sync-make').isDisabled(), true);
+      await A('sync-all-takes').click();
+      await a.getByText('No recordings yet').waitFor();
     });
 
     await check('a file that is not a sync file is refused with a clear message', async () => {

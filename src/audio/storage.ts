@@ -69,6 +69,12 @@ export async function writeAudioNamed(name: string, bytes: Uint8Array): Promise<
   f.writeSync(bytes);
 }
 
+/** its size in bytes, without reading it; 0 when it isn't here */
+export async function audioSize(name: string): Promise<number> {
+  const f = new File(dir(), name);
+  return f.exists ? (f.size ?? 0) : 0;
+}
+
 export async function hasAudio(name: string): Promise<boolean> {
   return new File(dir(), name).exists;
 }

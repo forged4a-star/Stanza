@@ -58,6 +58,12 @@ export async function writeAudioNamed(name: string, bytes: Uint8Array): Promise<
   await db.run(`INSERT OR REPLACE INTO blobs (name, mime, data) VALUES (?, ?, ?)`, [name, mimeFor(ext), bytes]);
 }
 
+/** its size in bytes, without reading it; 0 when it isn't here */
+export async function audioSize(name: string): Promise<number> {
+  const db = await getDb();
+  return Number((await db.first<{ n: number }>(`SELECT length(data) AS n FROM blobs WHERE name = ?`, [name]))?.n ?? 0);
+}
+
 export async function hasAudio(name: string): Promise<boolean> {
   const db = await getDb();
   return !!(await db.first(`SELECT name FROM blobs WHERE name = ?`, [name]));

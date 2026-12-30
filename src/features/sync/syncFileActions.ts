@@ -14,7 +14,8 @@ import { normalizeModules } from '../../core/ui/modules';
 import { cleanTweaks } from '../../ui/tweaks';
 import { useBackgrounds } from '../../store/backgrounds';
 import { flushStudio, useStudio } from '../../store/studio';
-import { collectSync, describeMerge, mergeSync, packSync, unpackSync } from '../../sync/syncFile';
+import { EVERYTHING, type SyncScope } from '../../sync/scope';
+import { collectSync, describeBundle, describeMerge, mergeSync, packSync, unpackSync } from '../../sync/syncFile';
 
 const blobs = { read: readAudio, write: writeAudioNamed, has: hasAudio };
 
@@ -38,16 +39,22 @@ export function deviceKind(): string {
   return Math.min(width, height) >= 600 ? 'tablet' : 'phone';
 }
 
-export async function makeSyncFile(): Promise<string> {
+/** "stanza-computer-…" for everything; a part of it is named after what it holds */
+function fileName(scope: SyncScope, names: string[]): string {
+  const slug = (names.length === 1 ? names[0] : '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  const what = scope.kind === 'all' ? '' : scope.kind === 'recordings' ? `recordings${slug ? `-${slug}` : ''}-` : `${slug || scope.kind}-`;
+  return `stanza-${what}${deviceKind()}-${new Date().toISOString().slice(0, 10)}.stanza-sync`;
+}
+
+export async function makeSyncFile(scope: SyncScope = EVERYTHING): Promise<string> {
   await flushSaves();
   await flushStudio();
   const s = useSettings.getState();
   const prefs = Object.fromEntries(LOOK_KEYS.map((k) => [k, s[k]]));
-  const { bundle, audio } = await collectSync(await getDb(), blobs, { device: deviceKind(), prefs });
+  const { bundle, audio } = await collectSync(await getDb(), blobs, { device: deviceKind(), prefs, scope });
   const zip = packSync(bundle, audio);
-  await shareFile(`stanza-${deviceKind()}-${new Date().toISOString().slice(0, 10)}.stanza-sync`, 'application/zip', zip);
-  const live = bundle.songs.filter((x) => x.deletedAt === null).length;
-  return `${live} ${live === 1 ? 'song' : 'songs'}, ${bundle.recordings.length} ${bundle.recordings.length === 1 ? 'take' : 'takes'}`;
+  await shareFile(fileName(scope, bundle.scope?.names ?? []), 'application/zip', zip);
+  return describeBundle(bundle);
 }
 
 /** Returns a one-line summary for a toast, or null if nothing was opened. */
@@ -55,11 +62,14 @@ export async function openSyncFile(): Promise<string | null> {
   const picked = await pickFile(['application/zip', 'application/octet-stream', '*/*']);
   if (!picked) return null;
   const { bundle, audio } = unpackSync(picked.bytes);
-  const live = bundle.songs.filter((x) => x.deletedAt === null).length;
   const when = new Date(bundle.exportedAt).toLocaleString();
   const go = await confirm(
     `Merge from your ${bundle.device}?`,
-    `${live} songs and ${bundle.recordings.length} takes, made ${when}.\n\nNewer copies win. When a song here gets replaced, your copy is kept in its Versions first. Nothing is deleted except songs you deleted on the other device after editing them here.`,
+    `${describeBundle(bundle)}, made ${when}.\n\n${
+      bundle.scope?.kind === 'recordings'
+        ? 'Only recordings are added. Your songs stay as they are. A take whose song is not on this device goes to the Inbox.'
+        : `Newer copies win. When a song here gets replaced, your copy is kept in its Versions first. ${bundle.scope ? 'Nothing else on this device changes.' : 'Nothing is deleted except songs you deleted on the other device after editing them here.'}`
+    }`,
     'Merge'
   );
   if (!go) return null;
