@@ -250,7 +250,7 @@ const SONGS = [
       await id(k.replace('hit', 'play')).click();
       await page.waitForFunction((b) => /Stop/.test(document.querySelector(`[data-testid=${b}]`)?.getAttribute('aria-label')), k.replace('hit', 'play'));
       await id(k.replace('hit', 'open')).click();
-      await page.getByText('Inbox').first().waitFor();
+      await id('inbox-add-line').waitFor();
     });
   };
   const captureStop = async () => {
