@@ -3,7 +3,7 @@
  * app's size and every hit is identical run to run). Noise comes from a fixed
  * seed, so tests can compare sounds exactly.
  */
-export type DrumKind = 'kick' | 'snare' | 'hat' | 'open' | 'crash' | 'tom';
+export type DrumKind = 'kick' | 'snare' | 'hat' | 'open' | 'crash' | 'tom' | 'ride' | 'floor';
 export const DRUM_KINDS: DrumKind[] = ['kick', 'snare', 'hat', 'open', 'crash', 'tom'];
 
 function noise(seed: number) {
@@ -48,14 +48,33 @@ export function renderDrum(kind: DrumKind, sr: number): Float32Array {
       }
       break;
     }
-    case 'tom': {
-      x = new Float32Array(len(0.35));
+    case 'tom':
+    case 'floor': {
+      const low = kind === 'floor';
+      x = new Float32Array(len(low ? 0.55 : 0.35));
       let ph = 0;
       for (let i = 0; i < x.length; i++) {
         const t = i / sr;
-        ph += (2 * Math.PI * (110 + 60 * Math.exp(-t * 20))) / sr;
-        x[i] = 0.7 * Math.sin(ph) * Math.exp(-t * 9);
+        ph += (2 * Math.PI * (low ? 72 + 38 * Math.exp(-t * 18) : 110 + 60 * Math.exp(-t * 20))) / sr;
+        x[i] = 0.7 * Math.sin(ph) * Math.exp(-t * (low ? 6 : 9));
       }
+      break;
+    }
+    case 'ride': {
+      // tones that don't belong together, like bronze, with a stick on top and a thin wash under
+      x = new Float32Array(len(1.1));
+      const n = noise(19);
+      const bell = [523, 1187, 1913, 2741, 3517, 4409, 5333, 6521];
+      for (let i = 0; i < x.length; i++) {
+        const t = i / sr;
+        let y = 0;
+        for (let k = 0; k < bell.length; k++) y += Math.sin(2 * Math.PI * bell[k] * t + k) * Math.exp(-t * (3 + k)) * (k < 2 ? 0.35 : 1);
+        x[i] = 0.07 * y + n() * (0.5 * Math.exp(-t * 180) + 0.1 * Math.exp(-t * 4));
+      }
+      highPass(x, sr, 900);
+      let m = 1e-9;
+      for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+      for (let i = 0; i < x.length; i++) x[i] *= 0.5 / m;
       break;
     }
     case 'snare': {

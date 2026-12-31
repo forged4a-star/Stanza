@@ -27,6 +27,14 @@ export const BAND_PARTS: BandPart[] = [
   { id: 'together', name: 'Playing together', about: 'For everyone: space, dynamics, parts and rehearsals', icon: 'people-outline' },
 ];
 
+/** each part goes from nothing to master class; a lesson's `u` is its level */
+export const BAND_LEVELS: [string, string][] = [
+  ['From zero', 'Never done it? Start here.'],
+  ['Solid player', 'What a band needs from you every week.'],
+  ['Advanced', 'The techniques behind parts people remember.'],
+  ['Master class', 'How particular musicians do it, and how to make it yours.'],
+];
+
 export const BAND = data as unknown as BandLesson[];
 export const bandPart = (id: string | undefined) => BAND_PARTS.find((p) => p.id === id) ?? null;
 export const inPart = (id: BandPartId) => BAND.filter((l) => l.part === id);
@@ -63,5 +71,33 @@ export function placeOf(ref: string): Place | null {
 }
 
 const refsOf = (b: Block) => (typeof b === 'object' && 'uses' in b ? b.uses.map((u) => u[0]) : []);
+/** songwriting everyone in a band meets: what sections are for, making a chorus lift, arranging, writing together */
+const BAND_CRAFT = ['song-1-2', 'song-2-7', 'song-4-10', 'song-5-9'];
+const NEEDED = new Map<BandPartId, { music: Lesson[]; craft: typeof SONGCRAFT; ear: typeof DRILLS }>();
+/**
+ * What this player needs from the rest of Learn: everything their lessons link to, and whatever music theory
+ * that builds on, so nothing on the list is out of reach.
+ */
+export function neededFor(id: BandPartId) {
+  const had = NEEDED.get(id);
+  if (had) return had;
+  const refs = new Set(inPart(id).flatMap((l) => l.body.flatMap(refsOf)).map((r) => r.split('@')[0]));
+  const music = new Set<string>();
+  const add = (x: string) => {
+    const l = LESSONS.find((y) => y.id === x);
+    if (!l || music.has(x)) return;
+    music.add(x);
+    l.pre?.forEach(add);
+  };
+  refs.forEach(add);
+  const all = {
+    music: LESSONS.filter((l) => music.has(l.id)),
+    craft: SONGCRAFT.filter((l) => refs.has(l.id) || BAND_CRAFT.includes(l.id)),
+    ear: DRILLS.filter((d) => refs.has(`ear:${d.id}`)),
+  };
+  NEEDED.set(id, all);
+  return all;
+}
+
 /** Band lessons that put this lesson to use. */
 export const usedBy = (id: string): BandLesson[] => BAND.filter((l) => l.id !== id && l.body.some((b) => refsOf(b).some((r) => r.split('@')[0] === id)));

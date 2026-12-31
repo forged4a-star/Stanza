@@ -47,8 +47,8 @@ export const LEVELS: [string, string][] = [
 const drilled = (s: Studio, l: CraftLesson) => !l.project || !!s.drills[l.id];
 /** the quiz is passed and, for a level's project, the drill is done too */
 export const craftFull = (s: Studio, l: CraftLesson) => !!s.done[l.id] && drilled(s, l);
-export const craftDone = (s: Studio) => SONGCRAFT.filter((l) => s.done[l.id]).length;
-export const nextCraft = (s: Studio): CraftLesson | null => SONGCRAFT.find((l) => !craftFull(s, l)) ?? null;
+export const craftDone = (s: Studio, from = SONGCRAFT) => from.filter((l) => s.done[l.id]).length;
+export const nextCraft = (s: Studio, from = SONGCRAFT): CraftLesson | null => from.find((l) => !craftFull(s, l)) ?? null;
 
 /** Which part of a song a drill opens; null when it needs no song. */
 const IN_SONG = ['song', 'song-write', 'overview', 'energy', 'feeling', 'contrast', 'versions', 'arrange', 'sound', 'music', 'takes', 'melody', 'band', 'autopsy'] as const;

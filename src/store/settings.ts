@@ -1,6 +1,8 @@
 /** App-wide preferences, persisted in the settings table. */
 import { INSTRUMENTS, type Instrument } from '../core/audio/synth';
 import { cleanPiano, PIANO_DEFAULTS, type PianoPrefs } from '../core/studio/pianoPrefs';
+import type { BandPartId } from '../core/studio/band';
+import { PLAYS } from '../core/studio/plays';
 import { create } from 'zustand';
 import { DEFAULT_SOUND_SETTINGS, type SoundMode } from '../core/phonetics/sound';
 import { getDb } from '../db/client';
@@ -95,6 +97,8 @@ export interface Settings {
   drafts: string[];
   /** which buttons, tools and tabs each screen shows, in order (the rest are under More) */
   modules: ModulesLayout;
+  /** what you play: Learn shows only what that player needs; null shows everything */
+  plays: BandPartId | null;
   /** the world in use (see db/worlds.ts) */
   world: string;
 }
@@ -146,6 +150,7 @@ export const DEFAULT_SETTINGS: Settings = {
   safetyCopy: null,
   drafts: [],
   modules: defaultModules(),
+  plays: null,
   world: OPEN_WORLD_ID,
 };
 
@@ -188,6 +193,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
       cardFavs: Array.isArray(saved.cardFavs) ? saved.cardFavs.filter((x) => typeof x === 'string') : [],
       drafts: Array.isArray(saved.drafts) ? saved.drafts.filter((x) => typeof x === 'string').slice(-500) : [],
       modules: normalizeModules(saved.modules),
+      plays: PLAYS.find(([x]) => x === saved.plays)?.[0] ?? null,
       world: typeof saved.world === 'string' && saved.world ? saved.world : OPEN_WORLD_ID,
       loaded: true,
     });

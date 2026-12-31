@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BAND, BAND_PARTS, inPart, placeOf, usedBy } from './band';
+import { BAND, BAND_LEVELS, BAND_PARTS, inPart, neededFor, placeOf, usedBy } from './band';
+import { PLAYS } from './plays';
 import { LESSONS, lessonQuestions, plain, type Block } from './content';
 import { clipChords, hearPhrase, parseLine, staffPhrase, type Phrase } from './phrase';
 import { Plan } from './plan';
@@ -28,6 +29,30 @@ describe('band lessons', () => {
     expect(BAND_PARTS.reduce((n, p) => n + inPart(p.id).length, 0)).toBe(BAND.length);
     const ids = [...LESSONS, ...SONGCRAFT, ...BAND].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('every part goes from zero to master class, in that order', () => {
+    for (const p of BAND_PARTS) {
+      const levels = inPart(p.id).map((l) => l.u);
+      expect([...new Set(levels)], p.id).toEqual(BAND_LEVELS.map((_, i) => i));
+      expect(levels, p.id).toEqual([...levels].sort());
+      expect(levels.filter((u) => u === 3).length, p.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('the filter keeps what a player needs, and nothing they would get stuck on', () => {
+    expect(PLAYS.map((p) => p[0])).toEqual(BAND_PARTS.map((p) => p.id).filter((x) => x !== 'together'));
+    for (const [p] of PLAYS) {
+      const { music, craft, ear } = neededFor(p);
+      const ids = music.map((l) => l.id);
+      expect(ids).toEqual(LESSONS.map((l) => l.id).filter((x) => ids.includes(x)));
+      for (const l of music) for (const q of l.pre ?? []) expect(ids, `${p}: ${l.id} builds on ${q}`).toContain(q);
+      for (const l of inPart(p)) for (const b of l.body) if (typeof b === 'object' && 'uses' in b) for (const [ref] of b.uses) {
+        const at = ref.split('@')[0];
+        if (!at.startsWith('band-')) expect([...ids, ...craft.map((x) => x.id), ...ear.map((d) => `ear:${d.id}`)], `${p}: ${ref}`).toContain(at);
+      }
+      expect(music.length < LESSONS.length && craft.length < SONGCRAFT.length && ear.length > 0, p).toBe(true);
+    }
+    expect(neededFor('drums').music.map((l) => l.id)).not.toContain('modes');
+    expect(neededFor('lead').music.map((l) => l.id)).toContain('modes');
   });
   it('every lesson links to music theory, says what to listen to and what to try, and every link leads to a real place', () => {
     for (const l of BAND) {
@@ -69,7 +94,7 @@ describe('band lessons', () => {
         if (b.bass) expect(b.bass.split(' ').length, id).toBe(grooveLength(b));
         expect(grooveLength(b) % (b.row ?? 16), id).toBe(0);
       }
-      if ('hear' in b) for (const h of b.hear) (sound(hearPhrase(h[1], h[2]), h[0]), / to /.test(h[0]) && expect(clipChords(h[0], h[1])?.named, h[0]).toBe(true));
+      if ('hear' in b) for (const h of b.hear) (expect(h[0].length, h[0]).toBeLessThan(35), sound(hearPhrase(h[1], h[2]), h[0]), / to /.test(h[0]) && expect(clipChords(h[0], h[1])?.named, h[0]).toBe(true));
       if ('st' in b) {
         sound(staffPhrase(b.st, b.step), id);
         expect(staffSvg({ items: parseLine(b.st) }, { ink: '#111', line: '#999', hit: '#f00' }).xml).not.toMatch(/NaN|undefined/);
@@ -113,6 +138,16 @@ describe('tab and grooves', () => {
     expect(tabPhrase({ tab: '6/x+5/x' })[0]).toMatchObject({ dead: true, i: 0 });
     expect(() => parseTab('9')).toThrow();
     expect(() => parseTab('1/2:zz')).toThrow();
+  });
+  it('tunings, harmonics, taps and pre-bends sound where they should', () => {
+    const at = (tab: string, on?: 'openg' | 'dadgad' | 'dropd') => tabPhrase({ tab, on })[0];
+    expect(at('5/0+4/0+3/0+2/0+1/0', 'openg').m).toEqual([43, 50, 55, 59, 62]);
+    expect(at('1/0', 'dadgad').m).toEqual([62]);
+    expect(at('6/0', 'dropd').m).toEqual([38]);
+    expect([at('6/12o').m, at('6/7o').m, at('6/5o').m]).toEqual([[52], [59], [64]]);
+    expect(at('2/8d')).toMatchObject({ m: [67], from: 2 });
+    expect(at('2/8w')).toMatchObject({ m: [70], from: -3 });
+    expect(at('1/12t').m).toEqual([76]);
   });
   it('a dotted eighth delay lands three sixteenths later, quieter, and is not a step of its own', () => {
     const p = tabPhrase({ tab: '1/0', step: 0.4, echo: [0.75, 2, 0.5] });

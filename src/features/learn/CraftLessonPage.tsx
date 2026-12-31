@@ -2,9 +2,11 @@
 import { useRef, type ComponentRef } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { neededFor } from '../../core/studio/band';
 import { LESSONS } from '../../core/studio/content';
 import { craftFull, LEVELS, SONGCRAFT, TOOL_LABEL, type CraftLesson, type Source } from '../../core/studio/songcraft';
 import { drillsOf, mixOf } from '../../core/mix/lessons';
+import { useSettings } from '../../store/settings';
 import { useStudio } from '../../store/studio';
 import { Button, cardStyle, Row, ToggleRow } from '../../ui/kit';
 import { Pressable } from '../../ui/motion';
@@ -26,7 +28,10 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { mark, see } = useSpots(scroll, at);
   const mix = mixOf(L.id);
-  const next = SONGCRAFT[SONGCRAFT.indexOf(L) + 1];
+  const plays = useSettings((x) => x.plays);
+  const mine = plays ? neededFor(plays).craft : SONGCRAFT;
+  const path = mine.includes(L) ? mine : SONGCRAFT;
+  const next = path[path.indexOf(L) + 1];
   const H = ({ children }: { children: string }) => (
     <Text style={[{ color: t.text, marginTop: space.xl }, displayText(t, 25)]} accessibilityRole="header">
       {children}

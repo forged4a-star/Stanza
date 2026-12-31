@@ -15,7 +15,7 @@ import { Pressable } from '../../ui/motion';
 import { usePiano } from '../piano/store';
 
 let turn = 0;
-const hush = () => {
+export const hush = () => {
   turn++;
   stopPhrase();
 };

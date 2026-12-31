@@ -220,6 +220,11 @@ const DRUM: Record<DrumName, (sr: number) => Float32Array> = {
   kick: (sr) => renderDrum('kick', sr),
   snare: (sr) => renderDrum('snare', sr),
   hat: (sr) => renderDrum('hat', sr),
+  open: (sr) => renderDrum('open', sr),
+  ride: (sr) => renderDrum('ride', sr),
+  crash: (sr) => renderDrum('crash', sr),
+  tom: (sr) => renderDrum('tom', sr),
+  floor: (sr) => renderDrum('floor', sr),
   wood: (sr) => level(renderNote('acoustic', 96, 0.05, sr), 0.5),
   tick: (sr) => renderClick(sr, false),
   tick1: (sr) => renderClick(sr, true),
@@ -291,7 +296,7 @@ export function playPhrase(events: Phrase, { inst, onEvent, onEnd }: { inst?: Li
   stopTransport();
   const c = context();
   // sounds first, so a long render can't delay the notes
-  for (const e of events) for (const m of e.m ?? []) if (m >= 21 && m <= 108) noteSound(inst ?? instrument, m);
+  for (const e of events) for (const m of e.m ?? []) if (m >= 21 && m <= 108) noteSound(e.as ?? inst ?? instrument, m);
   const t0 = c.currentTime + 0.06;
   const p: NonNullable<typeof phrase> = { timers: [], onEnd };
   phrase = p;
@@ -303,7 +308,7 @@ export function playPhrase(events: Phrase, { inst, onEvent, onEnd }: { inst?: Li
       setTimeout(() => {
         if (e.drum) drumAt(e.drum, t0 + e.t, e.vel);
         const vel = (e.vel ?? 0.75) * Math.min(1, 4 / (e.m?.length || 1)) ** 0.25;
-        (e.m ?? []).forEach((m, k) => noteAt(m, t0 + e.t + k * (e.strum ?? 0), e.dur ?? 0.5, vel, inst, e));
+        (e.m ?? []).forEach((m, k) => noteAt(m, t0 + e.t + k * (e.strum ?? 0), e.dur ?? 0.5, vel, e.as ?? inst, e));
       }, Math.max(0, e.t * 1000 - 80))
     );
     if (onEvent) p.timers.push(setTimeout(() => onEvent(e), e.t * 1000 + 60));

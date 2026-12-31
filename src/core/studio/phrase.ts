@@ -1,7 +1,8 @@
 /** A short piece of music as data: what the lessons, exercises and scale cards play. */
+import type { Instrument } from '../audio/synth';
 import { T, type Spelled } from './theory';
 
-export type DrumName = 'kick' | 'snare' | 'hat' | 'wood' | 'tick' | 'tick1';
+export type DrumName = 'kick' | 'snare' | 'hat' | 'open' | 'ride' | 'crash' | 'tom' | 'floor' | 'wood' | 'tick' | 'tick1';
 export interface PhraseEvent {
   /** seconds from the start */
   t: number;
@@ -16,6 +17,8 @@ export interface PhraseEvent {
   /** seconds that takes */
   over?: number;
   vib?: boolean;
+  /** the sound that plays it, when a piece has more than one */
+  as?: Instrument | 'bass';
   /** a string touched, not pressed: a short thud */
   dead?: boolean;
   /** which staff item this is, to light it up while it sounds */

@@ -1148,6 +1148,19 @@ have Stanza split it into songs and sections, offline, without retyping.
 - Known limits: the optional server sync still sends every song. Clips and sound files picked for a lyric video are not
   in sync files (they never were), only takes.
 
+## Learn: BAND from zero to master class, and a filter for what you play (3.6.0, Dec 31)
+
+- **BAND** has 127 lessons (it had 47). Every part has four levels: From zero, Solid player, Advanced, Master class.
+  A lesson's level is `u` in `content/band.json`; the names are in `BAND_LEVELS`. The higher levels take particular
+  musicians apart (what they do, an example of our own in that manner, what to listen to).
+- **Examples can also use** open and dropped tunings, natural harmonics, tapping, pre-bends, and ride, crash, open hat and toms.
+- **Filter:** the chips above the tabs on Learn (All, SFX, Lead, Rhythm, Keys, Drums, Bass, Vocals). Music, ear training,
+  Songwriting and BAND then show only what that player needs, "Next" at the end of a lesson follows the same list,
+  and the choice is remembered (`plays` in settings). The list comes from the links in that part's lessons, plus the
+  theory those build on (`neededFor` in `src/core/studio/band.ts`), so adding a link adds the lesson.
+  The Textbook, search and Daily review still have everything.
+- Tests: `src/core/studio/band.test.ts`, `e2e/learnband.e2e.cjs`.
+
 ## Learn: BAND, and recorded guitars and bass (3.5.0, Dec 31)
 
 - **Where:** Learn > BAND. SFX guitar (6 lessons), Lead guitar (11), Rhythm guitar (5), Keys (5), Drums (5), Bass (4),

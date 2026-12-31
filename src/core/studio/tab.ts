@@ -1,20 +1,25 @@
 /** Guitar and bass tab, and drum grids, as short text a lesson can hold: drawn and played from the same line. */
 import type { DrumName, Phrase, PhraseEvent } from './phrase';
 
-export type Tuning = 'guitar' | 'bass';
+export type Tuning = 'guitar' | 'bass' | 'dropd' | 'openg' | 'opene' | 'dadgad';
 /** open strings from the thinnest (1) down */
-const OPEN: Record<Tuning, number[]> = { guitar: [64, 59, 55, 50, 45, 40], bass: [43, 38, 33, 28] };
-export const STRINGS: Record<Tuning, string[]> = { guitar: ['e', 'B', 'G', 'D', 'A', 'E'], bass: ['G', 'D', 'A', 'E'] };
+const OPEN: Record<Tuning, number[]> = { guitar: [64, 59, 55, 50, 45, 40], bass: [43, 38, 33, 28], dropd: [64, 59, 55, 50, 45, 38], openg: [62, 59, 55, 50, 43, 38], opene: [64, 59, 56, 52, 47, 40], dadgad: [62, 57, 55, 50, 45, 38] };
+export const STRINGS: Record<Tuning, string[]> = { guitar: ['e', 'B', 'G', 'D', 'A', 'E'], bass: ['G', 'D', 'A', 'E'], dropd: ['e', 'B', 'G', 'D', 'A', 'D'], openg: ['d', 'B', 'G', 'D', 'G', 'D'], opene: ['e', 'B', 'G♯', 'E', 'B', 'E'], dadgad: ['d', 'A', 'G', 'D', 'A', 'D'] };
+export const TUNING_NAMES: Partial<Record<Tuning, string>> = { dropd: 'Drop D', openg: 'Open G', opene: 'Open E', dadgad: 'DADGAD' };
 
 const BEATS: Record<string, number> = { w: 4, hd: 3, h: 2, qd: 1.5, q: 1, ed: 0.75, e: 0.5, t: 1 / 3, s: 0.25 };
 /** what a letter after the fret means */
 export const MARKS: Record<string, { sign: string; means: string; up?: number }> = {
   b: { sign: 'b', means: 'bend up a whole step', up: 2 },
   c: { sign: '½', means: 'bend up a half step', up: 1 },
+  w: { sign: 'b1½', means: 'bend up a step and a half', up: 3 },
+  d: { sign: 'r', means: 'start bent a whole step up, let it down' },
   h: { sign: 'h', means: 'hammer on' },
   p: { sign: 'p', means: 'pull off' },
   s: { sign: '/', means: 'slide into it' },
   v: { sign: '~', means: 'vibrato' },
+  t: { sign: 't', means: 'tap with the picking hand' },
+  o: { sign: '°', means: 'harmonic: touch the string, don’t press' },
 };
 
 export interface TabNote {
@@ -50,11 +55,15 @@ export function parseTab(s: string): TabStep[][] {
   );
 }
 
-export const midiOf = (n: TabNote, on: Tuning = 'guitar') => (n.fret === null ? null : OPEN[on][n.string - 1] + n.fret + (MARKS[n.mark ?? '']?.up ?? 0));
+/** how far above the open string a touched note rings */
+export const HARMONIC: Record<number, number> = { 12: 12, 7: 19, 5: 24 };
+export const midiOf = (n: TabNote, on: Tuning = 'guitar') => (n.fret === null ? null : OPEN[on][n.string - 1] + (n.mark === 'o' ? HARMONIC[n.fret] ?? NaN : n.fret + (MARKS[n.mark ?? '']?.up ?? 0)));
 
 export interface TabSpec {
   tab: string;
   on?: Tuning;
+  /** a capo at this fret: the numbers count from it */
+  capo?: number;
   /** seconds per beat */
   step?: number;
   /** a click on every beat */
@@ -64,7 +73,7 @@ export interface TabSpec {
 }
 
 /** `i` counts the steps through every bar, to light up the one sounding. */
-export function tabPhrase({ tab, on = 'guitar', step = 0.55, beat, echo }: TabSpec): Phrase {
+export function tabPhrase({ tab, on = 'guitar', capo = 0, step = 0.55, beat, echo }: TabSpec): Phrase {
   const ev: Phrase = [];
   let t = 0;
   let before: number | null = null;
@@ -78,7 +87,7 @@ export function tabPhrase({ tab, on = 'guitar', step = 0.55, beat, echo }: TabSp
       const midi = midiOf(n, on);
       if (midi === null) return;
       const how: Partial<PhraseEvent> | null =
-        n.mark === 'b' ? { from: -2, over: Math.min(0.22, dur * 0.4) } : n.mark === 'c' ? { from: -1, over: Math.min(0.18, dur * 0.4) } : n.mark === 's' ? { from: before !== null && before > midi ? 2 : -2, over: 0.09 } : n.mark === 'v' ? { vib: true } : n.mark === 'h' || n.mark === 'p' ? { vel: 0.66 } : null;
+        n.mark === 'b' ? { from: -2, over: Math.min(0.22, dur * 0.4) } : n.mark === 'c' ? { from: -1, over: Math.min(0.18, dur * 0.4) } : n.mark === 'w' ? { from: -3, over: Math.min(0.28, dur * 0.45) } : n.mark === 'd' ? { from: 2, over: Math.min(0.3, dur * 0.5) } : n.mark === 's' ? { from: before !== null && before > midi ? 2 : -2, over: 0.09 } : n.mark === 'v' ? { vib: true } : n.mark === 'h' || n.mark === 'p' || n.mark === 't' ? { vel: 0.66 } : null;
       if (how) ev.push({ t, m: [midi], ...base, ...how, i });
       else plain.push(midi);
       before = midi;
@@ -90,6 +99,7 @@ export function tabPhrase({ tab, on = 'guitar', step = 0.55, beat, echo }: TabSp
     t += dur;
   });
   if (beat) for (let c = 0; c * step < t - 1e-6; c++) ev.push({ t: c * step, drum: c % 4 ? 'tick' : 'tick1', vel: 0.35 });
+  if (capo) for (const e of ev) if (e.m) e.m = e.m.map((x) => x + capo);
   return ev.sort((a, b) => a.t - b.t);
 }
 
@@ -108,7 +118,7 @@ export interface GrooveSpec {
   /** times through */
   loop?: number;
 }
-export const ROW_NAMES: Record<DrumName, string> = { hat: 'Hat', snare: 'Snare', kick: 'Kick', wood: 'Rim', tick: 'Click', tick1: 'One' };
+export const ROW_NAMES: Record<DrumName, string> = { crash: 'Crash', ride: 'Ride', open: 'Open', tom: 'Tom', floor: 'Floor', hat: 'Hat', snare: 'Snare', kick: 'Kick', wood: 'Rim', tick: 'Click', tick1: 'One' };
 const LOUD: Record<string, number> = { X: 1, x: 0.72, o: 0.26 };
 
 export const grooveLength = (g: GrooveSpec) => Math.max(...Object.values(g.groove).map((r) => r.length), g.bass?.split(' ').length ?? 0);
@@ -127,7 +137,7 @@ export function groovePhrase(g: GrooveSpec, toMidi: (n: string) => number): Phra
       while (note && i + len < n && bass[i + len] === '.' && len < 6) len++;
       // every cell is an event, so the column lights up as it passes
       ev.push({ t, m: note ? [toMidi(note)] : [], dur: len * step * 0.9, vel: 0.85, i });
-      for (const [k, r] of Object.entries(g.groove)) if (LOUD[r[i]]) ev.push({ t, drum: k as DrumName, vel: LOUD[r[i]] * (k === 'hat' ? 0.7 : 1) });
+      for (const [k, r] of Object.entries(g.groove)) if (LOUD[r[i]]) ev.push({ t, drum: k as DrumName, vel: LOUD[r[i]] * (k === 'hat' || k === 'ride' || k === 'open' || k === 'crash' ? 0.7 : 1) });
     }
   return ev.sort((a, b) => a.t - b.t);
 }

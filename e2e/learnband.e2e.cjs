@@ -1,4 +1,4 @@
-/** The BAND track: seven parts, a lesson whose links open the exact theory it uses, tab and grooves that play, a finished lesson that counts. */
+/** The BAND track: eight parts from zero to master class, the filter for what you play, a lesson whose links open the exact theory it uses, tab and grooves that play, a finished lesson that counts. */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const BAND = require('../src/core/studio/content/band.json');
@@ -29,8 +29,8 @@ const shots = process.argv[2] || null;
     console.log('ok');
   };
   const open = async (to, want) => (await page.goto(BASE + to), await id(want).waitFor({ timeout: 30000 }));
-  const wideOK = async (what) => {
-    const over = await page.evaluate(() => [...document.querySelectorAll('[data-testid=tab],[data-testid=groove],[data-testid=lesson-uses]')].flatMap((e) => [...e.querySelectorAll('*')]).filter((e) => e.getBoundingClientRect().width && e.getBoundingClientRect().right > innerWidth + 1).length);
+  const wideOK = async (what, p = page) => {
+    const over = await p.evaluate(() => [...document.querySelectorAll('[data-testid=tab],[data-testid=groove],[data-testid=lesson-uses]')].flatMap((e) => [...e.querySelectorAll('*')]).filter((e) => e.getBoundingClientRect().width && e.getBoundingClientRect().right > innerWidth + 1).length);
     assert.equal(over, 0, `${what}: something runs off the side`);
   };
   try {
@@ -41,7 +41,39 @@ const shots = process.argv[2] || null;
       await shot('band-home');
       await id('band-lead').click();
       assert.equal(await id('band-title').innerText(), 'Lead guitar');
+      for (const u of [0, 1, 2, 3]) await id(`band-level-${u}`).waitFor();
       await shot('band-lead');
+    });
+    await check('the filter leaves only what a drummer needs in every tab, and is remembered', async () => {
+      await open('/learn?track=music', 'plays-all');
+      const n = () => page.locator('[data-testid^="lesson-"]').filter({ visible: true }).count();
+      const all = await n();
+      await id('plays-drums').click();
+      await page.getByTestId('lesson-modes').waitFor({ state: 'detached' });
+      const some = await n();
+      assert.ok(some > 5 && some < all, `${some} of ${all}`);
+      await id('lesson-meter').waitFor();
+      assert.equal(await page.getByTestId('learn-ear-chords').count(), 0);
+      await id('learn-ear-rhythm').waitFor();
+      await shot('filter-music', true);
+      await page.getByRole('tab', { name: 'Songwriting' }).click();
+      await id('craft-next').waitFor();
+      assert.ok((await n()) < 25);
+      await shot('filter-craft', true);
+      await page.getByRole('tab', { name: 'BAND' }).click();
+      assert.equal(await id('band-title').innerText(), 'Drums');
+      await id('band-together').waitFor();
+      assert.equal(await page.getByTestId('band-lead').count(), 0);
+      await shot('filter-band', true);
+      await page.waitForTimeout(500);
+      await open('/learn?track=music', 'plays-drums');
+      await page.getByTestId('lesson-modes').waitFor({ state: 'detached' });
+      assert.equal(await id('plays-drums').getAttribute('aria-selected'), 'true');
+      await id('lesson-odd-meter').waitFor();
+      await id('plays-all').click();
+      await id('lesson-modes').waitFor();
+      await page.waitForTimeout(500);
+      await open('/learn/band/lead', 'band-title');
     });
     await check('a lead guitar lesson links to the exact music theory it uses, and that lesson links back', async () => {
       await id('lesson-band-lead-modes').click();
@@ -111,12 +143,21 @@ const shots = process.argv[2] || null;
       assert.match(await id('band-bass').innerText(), /1\/\d/);
     });
     await check('every lesson opens on a small phone with nothing off the side', async () => {
-      await page.setViewportSize({ width: 340, height: 740 });
-      for (const l of BAND) {
-        await open(`/learn/lesson/${l.id}`, 'lesson-try');
-        assert.ok(await id('lesson-uses').count(), l.id);
-        await wideOK(l.id);
-      }
+      // three browsers share the lessons (one browser lets only one tab at the songs)
+      const todo = [...BAND];
+      await Promise.all([0, 1, 2].map(async () => {
+        const own = await browser.newContext({ colorScheme: 'dark' });
+        const p = await own.newPage();
+        p.on('pageerror', (e) => errors.push(e.message));
+        await p.setViewportSize({ width: 340, height: 740 });
+        for (let l; (l = todo.shift()); ) {
+          await p.goto(`${BASE}/learn/lesson/${l.id}`);
+          await p.getByTestId('lesson-try').filter({ visible: true }).first().waitFor({ timeout: 30000 }).catch(() => assert.fail(`${l.id} did not open`));
+          assert.ok(await p.getByTestId('lesson-uses').count(), l.id);
+          await wideOK(l.id, p);
+        }
+        await own.close();
+      }));
     });
     assert.deepEqual(errors, []);
     console.log('\nBand: all passed');

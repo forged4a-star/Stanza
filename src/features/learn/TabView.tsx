@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { plain } from '../../core/studio/content';
-import { grooveLength, groovePhrase, MARKS, parseTab, ROW_NAMES, STRINGS, tabPhrase, type GrooveSpec, type TabSpec } from '../../core/studio/tab';
+import { grooveLength, groovePhrase, MARKS, parseTab, ROW_NAMES, STRINGS, tabPhrase, TUNING_NAMES, type GrooveSpec, type TabSpec } from '../../core/studio/tab';
 import type { DrumName } from '../../core/studio/phrase';
 import { T } from '../../core/studio/theory';
 import { alpha } from '../../ui/color';
@@ -93,13 +93,14 @@ export function TabView({ b, wide }: { b: TabSpec & { cap?: string }; wide: numb
         </View>
         <Play label="Play this tab" onPress={() => hear(tabPhrase(b), setHit, on === 'bass' ? 'bass' : 'electric')} />
       </View>
+      {!!TUNING_NAMES[on] && <Text style={{ color: t.accent, fontSize: font.small + 1, fontWeight: '700' }} testID="tab-tuning">Tuning: {TUNING_NAMES[on]}, {[...strings].reverse().join(' ')}</Text>}
       {(marks.length > 0 || muted) && <Text style={{ color: t.textDim, fontSize: font.small + 1 }}>{[...marks.map((m) => `${MARKS[m].sign} ${MARKS[m].means}`), ...(muted ? ['× muted hit'] : [])].join('   ')}</Text>}
       {b.cap && <Rich html={b.cap} style={{ color: t.textDim, fontSize: 15, lineHeight: 22 }} />}
     </View>
   );
 }
 
-const ORDER: DrumName[] = ['hat', 'wood', 'snare', 'kick'];
+const ORDER: DrumName[] = ['crash', 'ride', 'open', 'hat', 'wood', 'tom', 'snare', 'floor', 'kick'];
 
 export function GrooveView({ b, wide }: { b: GrooveSpec & { cap?: string }; wide: number }) {
   const t = useTheme();
