@@ -6,11 +6,13 @@ import { LESSONS } from '../../core/studio/content';
 import { craftFull, LEVELS, SONGCRAFT, TOOL_LABEL, type CraftLesson, type Source } from '../../core/studio/songcraft';
 import { drillsOf, mixOf } from '../../core/mix/lessons';
 import { useStudio } from '../../store/studio';
-import { Button, cardStyle, IconButton, Row, ToggleRow } from '../../ui/kit';
+import { Button, cardStyle, Row, ToggleRow } from '../../ui/kit';
 import { Pressable } from '../../ui/motion';
 import { displayText, font, space, useTheme } from '../../ui/theme';
 import { Capstone } from './Capstone';
 import { LessonCheck } from './LessonCheck';
+import { ListenRow } from './ListenRow';
+import { UsedInBand } from './Places';
 import { useSpots } from './useSpots';
 import { openTool } from './openTool';
 import { LearnPage, Rich } from './parts';
@@ -67,18 +69,7 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
 
       {L.listen.length > 0 && <H>Listen</H>}
       {L.listen.map(([who, song, what]) => (
-        <View key={song} style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }} testID="lesson-listen">
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[{ color: t.text }, displayText(t, 21)]}>{song}</Text>
-            <Rich html={who} style={{ color: t.accent, fontSize: font.body, lineHeight: 22 }} />
-            <Rich html={what} />
-          </View>
-          <IconButton
-            icon="open-outline"
-            label={`Find ${song} on YouTube`}
-            onPress={() => void Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${who.replace('&amp;', '&')} ${song.replace(' (album)', '')}`)}`)}
-          />
-        </View>
+        <ListenRow key={song} who={who} song={song} what={what} />
       ))}
       {L.steps && (
         <View style={{ gap: space.md }} testID="lesson-steps">
@@ -125,6 +116,7 @@ export function CraftLessonPage({ L, at }: { L: CraftLesson; at?: string }) {
       {!L.finish && (s.done[L.id] ? <Text style={{ color: t.textDim, fontSize: font.body, marginTop: space.lg }} testID="lesson-passed">You passed this quiz. Take it again any time.</Text> : null)}
       {!L.finish && <LessonCheck L={L} onSee={see} />}
 
+      <UsedInBand id={L.id} />
       {next && (
         <View style={{ marginTop: space.lg, gap: space.sm }}>
           <Button kind={craftFull(s, L) ? 'primary' : 'plain'} icon="arrow-forward" title={`Next: ${next.t}`} onPress={() => router.replace(`/learn/lesson/${next.id}` as never)} style={{ alignSelf: 'flex-start' }} testID="lesson-next" />

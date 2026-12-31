@@ -25,7 +25,9 @@ import { noteEnds, planChunks, renderChunk, type MixClick, type MixNote } from '
 import { buildSchedule, chordGain, chordNotes, type PatternId, type Schedule } from '../core/audio/patterns';
 import type { CustomStrum } from '../core/audio/strums';
 import { softClipCurve } from '../core/audio/softclip';
+import { evenOut, soundKey } from '../core/audio/samples';
 import { renderClick, renderNote, type Instrument } from '../core/audio/synth';
+import { loadInstrument } from './instruments';
 import type { ChordBar } from '../core/model';
 
 /** Length of a cached note sound. Shorter notes fade out where they end. */
@@ -117,21 +119,12 @@ function toBuffer(data: Float32Array): AudioBuffer {
   return b;
 }
 
-/** Scale to a common peak so every instrument and pitch is equally loud. */
-function normalised(x: Float32Array, peak = 1): Float32Array {
-  let m = 1e-9;
-  for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
-  const g = peak / m;
-  for (let i = 0; i < x.length; i++) x[i] *= g;
-  return x;
-}
-
 function noteSample(inst: Instrument, midi: number): Float32Array {
-  const key = `${inst}:${midi}`;
+  const key = `${soundKey(inst)}:${midi}`;
   let s = noteCache.get(key);
   if (!s) {
     if (noteCache.size >= MAX_NOTES) noteCache.clear();
-    s = normalised(renderNote(inst, midi, NOTE_SECONDS, context().sampleRate));
+    s = evenOut(inst, renderNote(inst, midi, NOTE_SECONDS, context().sampleRate), 1);
     noteCache.set(key, s);
   }
   return s;
@@ -150,9 +143,10 @@ function clickSample(accent: boolean): Float32Array {
  * Render sounds for these pitches now, a couple at a time between event-loop
  * turns, so the UI never freezes. Call it ahead of when the sounds are needed.
  */
-export function prepare(inst: Instrument, midis: number[]): Promise<void> {
+export async function prepare(inst: Instrument, midis: number[]): Promise<void> {
   context();
-  const todo = [...new Set(midis)].filter((m) => !noteCache.has(`${inst}:${m}`));
+  await loadInstrument(inst);
+  const todo = [...new Set(midis)].filter((m) => !noteCache.has(`${soundKey(inst)}:${m}`));
   return new Promise((resolve) => {
     const step = () => {
       for (let k = 0; k < 2 && todo.length; k++) noteSample(inst, todo.shift()!);

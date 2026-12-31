@@ -181,6 +181,9 @@ function AudioInfo() {
           {info}
         </Text>
       )}
+      <Text style={{ color: t.textDim, fontSize: font.small }} testID="sound-credits">
+        Recorded instruments: electric guitar by FreePats. Acoustic guitar by the University of Iowa Electronic Music Studios and bass by Karoryfer Samples, from tonejs-instruments by N. Brosowsky (CC BY 3.0), retuned and leveled.
+      </Text>
     </View>
   );
 }

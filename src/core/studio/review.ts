@@ -1,11 +1,12 @@
 /** The daily review: what was missed in lessons and by ear, ten questions a day. */
 import { LESSONS, lessonQuestions, type Lesson, type Quiz } from './content';
+import { BAND } from './band';
 import { SONGCRAFT, type CraftLesson } from './songcraft';
 import { drillLevels, makeQuestion, type Question } from './drills';
 import { Plan } from './plan';
 import { dayKey, tally, type Studio } from './progress';
 
-const QUESTIONS = new Map([...LESSONS, ...SONGCRAFT].flatMap((lesson) => lessonQuestions(lesson).map((q) => [Plan.key(lesson.id, q[0]), { lesson, q }] as const)));
+const QUESTIONS = new Map([...LESSONS, ...SONGCRAFT, ...BAND].flatMap((lesson) => lessonQuestions(lesson).map((q) => [Plan.key(lesson.id, q[0]), { lesson, q }] as const)));
 const parse = (k: string) => {
   const [, drill, ...id] = k.split(':');
   return { drill, id: id.join(':') };

@@ -1147,3 +1147,18 @@ have Stanza split it into songs and sections, offline, without retyping.
 - Code: `src/sync/scope.ts` (what is in a choice), `src/app/sync-file.tsx`. Tests: `src/sync/syncScope.test.ts` and `e2e/syncfile.e2e.cjs`.
 - Known limits: the optional server sync still sends every song. Clips and sound files picked for a lyric video are not
   in sync files (they never were), only takes.
+
+## Learn: BAND, and recorded guitars and bass (3.5.0, Dec 31)
+
+- **Where:** Learn > BAND. SFX guitar (6 lessons), Lead guitar (11), Rhythm guitar (5), Keys (5), Drums (5), Bass (4) and
+  Playing together (4).
+- **Links:** every lesson ends with the parts of Learn it uses (music theory, ear training, songwriting, other band lessons).
+  A link goes to the exact heading. Music and songwriting lessons link back under "Put it to use in the band".
+  A test fails if a link leads nowhere.
+- **Tab and drum grids** that play and light up. Written as text in `content/band.json`; the format is described in `src/core/studio/tab.ts`.
+  Bends, slides and vibrato move the pitch. All examples are our own; solos by others are described, not copied.
+- **Sounds:** acoustic, electric and bass are recordings now, everywhere in the app (chords, piano dock, band, studio, exports).
+  Credits and how they were made: `docs/SOUNDS.md`. They load just after the app opens; the old generated sound is the
+  fallback, and its tuning is fixed (high notes were up to 13 cents out).
+- Tests: `src/core/studio/band.test.ts`, `src/core/audio/samples.test.ts`, `e2e/learnband.e2e.cjs` (measures the pitch of what plays).
+- Known limits: drums are still generated. The recordings have one loudness of pick stroke, scaled for soft and loud.

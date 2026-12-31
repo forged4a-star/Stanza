@@ -4,6 +4,7 @@
  * added sample by sample. A soft limiter keeps the peak at or under 0.98.
  */
 import { renderChunk, type Chunk } from '../audio/mixdown';
+import { evenOut, soundKey } from '../audio/samples';
 import { renderNote, type Instrument } from '../audio/synth';
 import type { Arrangement } from './arrange';
 import { renderBass } from './bass';
@@ -15,14 +16,11 @@ const noteCache = new Map<string, Float32Array>();
 
 function noteSample(sr: number) {
   return (inst: Instrument, midi: number) => {
-    const key = `${inst}:${midi}:${sr}`;
+    const key = `${soundKey(inst)}:${midi}:${sr}`;
     let s = noteCache.get(key);
     if (!s) {
       if (noteCache.size > 64) noteCache.clear();
-      s = renderNote(inst, midi, 2, sr);
-      let m = 1e-9;
-      for (let i = 0; i < s.length; i++) m = Math.max(m, Math.abs(s[i]));
-      for (let i = 0; i < s.length; i++) s[i] /= m;
+      s = evenOut(inst, renderNote(inst, midi, 2, sr), 1);
       noteCache.set(key, s);
     }
     return s;

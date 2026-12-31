@@ -11,6 +11,13 @@ export interface PhraseEvent {
   /** seconds between the notes of a chord */
   strum?: number;
   drum?: DrumName;
+  /** starts this many half steps away and moves to the note: a bend or a slide */
+  from?: number;
+  /** seconds that takes */
+  over?: number;
+  vib?: boolean;
+  /** a string touched, not pressed: a short thud */
+  dead?: boolean;
   /** which staff item this is, to light it up while it sounds */
   i?: number;
 }

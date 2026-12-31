@@ -1,4 +1,4 @@
-/** Learn: music and songwriting lessons, ear training, the daily review, and songs worth studying. */
+/** Learn: music, songwriting and band lessons, ear training, the daily review, and songs worth studying. */
 import { Text, View } from 'react-native';
 import { alpha } from '../../ui/color';
 import { Fill, Pressable, Rise } from '../../ui/motion';
@@ -8,6 +8,7 @@ import { LESSONS, UNITS } from '../../core/studio/content';
 import { DRILLS } from '../../core/studio/drills';
 import { streak } from '../../core/studio/progress';
 import { reviewDone, reviewPlan } from '../../core/studio/review';
+import { BandHome } from '../../features/learn/BandPath';
 import { CraftHero, CraftWays } from '../../features/learn/CraftPath';
 import { Step } from '../../features/learn/Step';
 import { LearnPage } from '../../features/learn/parts';
@@ -15,7 +16,8 @@ import { useStudio } from '../../store/studio';
 import { Button, cardStyle, Chip, Group, Icon, IconButton, ListItem, Segmented } from '../../ui/kit';
 import { displayText, font, space, useTheme } from '../../ui/theme';
 
-type Track = 'music' | 'songwriting';
+const TRACKS = ['music', 'songwriting', 'band'] as const;
+type Track = (typeof TRACKS)[number];
 /** the track you were on, while the app stays open */
 let last: Track = 'music';
 
@@ -24,7 +26,7 @@ export default function Learn() {
   const s = useStudio((x) => x.s);
   const go = (to: string) => router.push(to as never);
   const { track: want } = useLocalSearchParams<{ track?: string }>();
-  const [track, setTrack] = useState<Track>(want === 'songwriting' ? 'songwriting' : want === 'music' ? 'music' : last);
+  const [track, setTrack] = useState<Track>(TRACKS.find((x) => x === want) ?? last);
   last = track;
   const done = LESSONS.filter((l) => s.done[l.id]).length;
   const next = LESSONS.find((l) => !s.done[l.id]) ?? LESSONS[0];
@@ -38,10 +40,15 @@ export default function Learn() {
         options={[
           { value: 'music', label: 'Music' },
           { value: 'songwriting', label: 'Songwriting' },
+          { value: 'band', label: 'BAND' },
         ]}
         testID="learn-tracks"
       />
-      {track === 'songwriting' ? (
+      {track === 'band' ? (
+        <Rise key="band">
+          <BandHome />
+        </Rise>
+      ) : track === 'songwriting' ? (
         <Rise key="craft">
           <CraftHero />
           <CraftWays />

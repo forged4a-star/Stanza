@@ -1,4 +1,5 @@
 import { GLOSSARY, LESSONS, plain } from './content';
+import { BAND, bandPart } from './band';
 import { SONGCRAFT } from './songcraft';
 
 export interface LearnHit {
@@ -22,6 +23,7 @@ export function searchLearn(query: string, limit = 12): LearnHit[] {
   index ??= [
     ...GLOSSARY.map(([term, meaning, lesson]) => ({ hit: { kind: 'term' as const, title: term, note: plain(meaning), route: `/learn/lesson/${lesson}` }, name: term.toLowerCase(), text: plain(meaning).toLowerCase() })),
     ...LESSONS.map((l) => ({ hit: { kind: 'lesson' as const, title: l.t, note: plain(l.sum), route: `/learn/lesson/${l.id}` }, name: l.t.toLowerCase(), text: plain([l.sum, ...strings(l.body)].join(' ')).toLowerCase() })),
+    ...BAND.map((l) => ({ hit: { kind: 'lesson' as const, title: `${bandPart(l.part)!.name}: ${l.t}`, note: plain(l.sum), route: `/learn/lesson/${l.id}` }, name: l.t.toLowerCase(), text: plain([bandPart(l.part)!.name, l.sum, ...strings(l.body)].join(' ')).toLowerCase() })),
     ...SONGCRAFT.map((l) => ({ hit: { kind: 'lesson' as const, title: l.t, note: plain(l.sum), route: `/learn/lesson/${l.id}` }, name: l.t.toLowerCase(), text: plain([l.sum, ...strings([l.covers, l.listen, l.drill])].join(' ')).toLowerCase() })),
   ];
   const rank = (x: Entry) => (x.name.startsWith(q) ? 0 : x.name.includes(q) ? 1 : x.text.includes(q) ? 2 : 3);

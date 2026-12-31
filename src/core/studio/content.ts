@@ -4,6 +4,9 @@ import lessons from './content/lessons.json';
 import tips from './content/tips.json';
 import units from './content/units.json';
 
+import type { GrooveSpec, TabSpec } from './tab';
+import type { Tool } from './songcraft';
+
 /** [question, options, right index, why it is right, why not (per option), heading to go back to, something to hear first] */
 export type Quiz = [string, string[], number, string, (string | null)[]?, (string | null)?, [string, string, number?][]?];
 export type Block =
@@ -22,7 +25,14 @@ export type Block =
   | { st: string; clef?: 'treble' | 'bass' | 'grand'; key?: number; time?: [number, number]; beat?: number; step?: number; cap?: string }
   | { kb: [string, string]; cap?: string }
   | { circle: number; cap?: string }
-  | { task: { ask: string; seq?: string; set?: string } };
+  | { task: { ask: string; seq?: string; set?: string } }
+  | (TabSpec & { cap?: string })
+  | (GrooveSpec & { cap?: string })
+  /** places elsewhere in Learn this puts to use: [reference (see placeOf in band.ts), why] */
+  | { uses: [string, string][] }
+  /** [artist, song, what to listen for, where that is from] */
+  | { listen: [string, string, string, [string, string]?][] }
+  | { try: string; tools?: Tool[] };
 
 export interface Lesson {
   id: string;

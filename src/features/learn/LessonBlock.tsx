@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { linkTo, plain, type Block, type Quiz } from '../../core/studio/content';
 import { parseLine, phraseOf, staffPhrase } from '../../core/studio/phrase';
 import { parseKey } from '../../core/music/theory';
+import { TOOL_LABEL } from '../../core/studio/songcraft';
 import { T, type Spelled } from '../../core/studio/theory';
 import { Button, cardStyle, Icon, Row } from '../../ui/kit';
 import { displayText, font, space, useTheme } from '../../ui/theme';
@@ -15,6 +16,10 @@ import { Staff } from '../studio/Staff';
 import { ArpeggioRow, Clip, hearExample } from './Clip';
 import { hear, Rich } from './parts';
 import { QuizCard } from './QuizCard';
+import { ListenRow } from './ListenRow';
+import { openTool } from './openTool';
+import { Uses } from './Places';
+import { GrooveView, TabView } from './TabView';
 import { usePianoExercise } from './usePianoExercise';
 
 export function LessonBlock({ b, id, onMiss, onSee }: { b: Block; id: string; onMiss: (q: Quiz) => void; onSee: (h: string) => void }) {
@@ -200,6 +205,32 @@ export function LessonBlock({ b, id, onMiss, onSee }: { b: Block; id: string; on
       </View>
     );
   if ('task' in b) return <PlayTask task={b.task} />;
+  if ('tab' in b) return <TabView b={b} wide={wide} />;
+  if ('groove' in b) return <GrooveView b={b} wide={wide} />;
+  if ('uses' in b) return <Uses uses={b.uses} />;
+  if ('listen' in b)
+    return (
+      <View style={{ gap: space.lg, marginTop: space.lg }}>
+        <H>Listen</H>
+        {b.listen.map(([who, song, what, source]) => (
+          <ListenRow key={song} who={who} song={song} what={what} source={source} />
+        ))}
+      </View>
+    );
+  if ('try' in b)
+    return (
+      <View style={[cardStyle(t, { padded: true, accentEdge: t.accent }), { gap: space.md, marginTop: space.lg }]} testID="lesson-try">
+        <H>Try it in your band</H>
+        <Rich html={b.try} />
+        {b.tools && (
+          <Row style={{ flexWrap: 'wrap', gap: space.sm }}>
+            {b.tools.map((x, i) => (
+              <Button key={x} compact kind={i ? 'plain' : 'primary'} title={TOOL_LABEL[x]} onPress={() => void openTool(x)} testID={`drill-${x}`} />
+            ))}
+          </Row>
+        )}
+      </View>
+    );
   return null;
 }
 

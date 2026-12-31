@@ -1,4 +1,5 @@
 /** A bass line from a bar's chords: held roots (Low), root and fifth (Mid), pumping eighths (High). */
+import { renderSample, soundKey } from '../audio/samples';
 import { parseChord } from '../music/theory';
 import type { Energy } from './grooves';
 
@@ -41,11 +42,18 @@ export function bassLine(chords: string[], energy: Energy, barLen: number): Bass
 
 const cache = new Map<string, Float32Array>();
 
-/** a round electric-bass-like tone: a sine with a little second harmonic and a soft pluck */
+/** The recorded bass, or until it is loaded a round tone: a sine with a little second harmonic and a soft pluck */
 export function renderBass(midi: number, sr: number): Float32Array {
-  const key = `${midi}:${sr}`;
+  const key = `${soundKey('bass')}:${midi}:${sr}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  // a touch over the guitars, as a bass sits in a band
+  const real = renderSample('bass', midi, 3.4, sr, 1.2);
+  if (real) {
+    if (cache.size > 48) cache.clear();
+    cache.set(key, real);
+    return real;
+  }
   const f = 440 * 2 ** ((midi - 69) / 12);
   const x = new Float32Array(Math.floor(sr * 2.2));
   for (let i = 0; i < x.length; i++) {

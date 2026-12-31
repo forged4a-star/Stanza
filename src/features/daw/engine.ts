@@ -6,11 +6,13 @@
  * started a quarter of a second ahead from a timer.
  */
 import { softClipCurve } from '../../core/audio/softclip';
+import { evenOut, soundKey } from '../../core/audio/samples';
 import { isSteady, renderClick, renderNote, steadyLoop } from '../../core/audio/synth';
 import { renderBass } from '../../core/band/bass';
 import { DRUM_KINDS, renderDrum } from '../../core/band/drums';
 import { audible, barSteps, beatSteps, clipEnd, heard, songEnd, stepSec, type AudioClip, type Project, type Sound, type Track } from '../../core/daw/project';
 import { peaks } from '../../core/daw/wav';
+import { loadInstrument, loadInstruments } from '../../audio/instruments';
 import { readAudio } from '../../audio/storage';
 
 const RING = 3.2;
@@ -28,17 +30,14 @@ function toBuffer(x: Float32Array, sr: number): AudioBuffer {
   return b;
 }
 function noteSound(track: Track, p: number, sr: number): AudioBuffer {
-  const key = `${track.kind === 'drums' ? 'drums' : track.sound}:${p}:${sr}`;
+  const key = `${track.kind === 'drums' ? 'drums' : soundKey(track.sound)}:${p}:${sr}`;
   let b = sounds.get(key);
   if (!b) {
     if (track.kind === 'drums') b = toBuffer(renderDrum(DRUM_KINDS[p] ?? 'hat', sr), sr);
     else {
       const s = track.sound as Exclude<Sound, 'bass'>;
       const x = track.sound === 'bass' ? renderBass(p, sr).slice() : isSteady(s) ? steadyLoop(s, p, sr) : renderNote(s, p, RING, sr);
-      let m = 1e-9;
-      for (const v of x) m = Math.max(m, Math.abs(v));
-      for (let i = 0; i < x.length; i++) x[i] *= 0.9 / m;
-      b = toBuffer(x, sr);
+      b = toBuffer(evenOut(track.sound, x, 0.9), sr);
     }
     sounds.set(key, b);
   }
@@ -422,7 +421,7 @@ export function warm(p: Project) {
     noteSound(x[0], x[1], ctx?.sampleRate ?? 48000);
     setTimeout(next, 4);
   };
-  next();
+  void Promise.all([...new Set(all.map((x) => x[0].sound))].map(loadInstrument)).then(next);
 }
 
 // ------------------------------------------------------------------ playing by hand
@@ -567,6 +566,7 @@ export function finishRecording(): Recorded | null {
 /** The mix between two steps, as sound: every track, or just one. */
 export async function bounce(p: Project, a: number, b: number, only?: string, tail = 2.5): Promise<AudioBuffer> {
   const sr = 48000;
+  await loadInstruments(p.tracks.map((t) => t.sound));
   await Promise.all(p.tracks.flatMap((t) => t.clips.flatMap((c) => (c.kind === 'audio' ? [loadFile(c.file)] : []))));
   const sec = stepSec(p);
   const off = new OfflineAudioContext(2, Math.ceil(((b - a) * sec + tail) * sr), sr);

@@ -3,7 +3,9 @@ import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { playPhrase, stopPhrase } from '../../audio/live';
+import { liveInstrument, playPhrase, stopPhrase, wake, type LiveSound } from '../../audio/live';
+import { hasBank, isSampled } from '../../core/audio/samples';
+import { loadInstrument } from '../../audio/instruments';
 import { rich } from '../../core/studio/content';
 import type { Phrase } from '../../core/studio/phrase';
 import { Icon } from '../../ui/kit';
@@ -12,11 +14,28 @@ import { font, space, useTheme } from '../../ui/theme';
 import { Pressable } from '../../ui/motion';
 import { usePiano } from '../piano/store';
 
+let turn = 0;
+const hush = () => {
+  turn++;
+  stopPhrase();
+};
+
 /** Play it, light it on the piano if that is open, and say which staff note is sounding. */
-export function hear(p: Phrase, onStep?: (i: number | null) => void) {
+export function hear(p: Phrase, onStep?: (i: number | null) => void, inst?: LiveSound) {
+  const mine = ++turn;
+  const as = inst ?? liveInstrument();
+  if (isSampled(as) && !hasBank(as)) {
+    // the first press after opening the app can come before the recording is ready
+    wake();
+    void loadInstrument(as).then(() => mine === turn && start(p, onStep, inst));
+  } else start(p, onStep, inst);
+}
+function start(p: Phrase, onStep?: (i: number | null) => void, inst?: LiveSound) {
   playPhrase(p, {
+    inst,
     onEvent: (e) => {
-      if (e.drum) return;
+      // a drum or an echo sounds without being a step of its own
+      if (e.drum || (e.i === undefined && e.m?.length)) return;
       usePiano.setState({ glow: e.m ?? [] });
       onStep?.(e.i ?? null);
     },
@@ -42,7 +61,7 @@ export function Rich({ html, style, testID }: { html: string; style?: TextStyle;
 
 export function LearnPage({ title, right, children, testID, scroll, home = '/learn' }: { title: string; home?: string; right?: ReactNode; children: ReactNode; testID: string; scroll?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   // nothing keeps sounding on the page after this one
-  useFocusEffect(useCallback(() => stopPhrase, []));
+  useFocusEffect(useCallback(() => hush, []));
   return (
     <Page quiet title={title} home={home} backID="learn-back" right={right} testID={testID} scroll={scroll} width={720}>
       {children}

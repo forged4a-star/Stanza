@@ -11,6 +11,7 @@ import { AudioContext, type AudioBuffer, type AudioBufferSourceNode, type GainNo
 import { renderBass } from '../core/band/bass';
 import { renderDrum } from '../core/band/drums';
 import { softClipCurve } from '../core/audio/softclip';
+import { evenOut, soundKey } from '../core/audio/samples';
 import { isSteady, renderClick, renderNote, steadyLoop, type Instrument } from '../core/audio/synth';
 import type { DrumName, Phrase, PhraseEvent } from '../core/studio/phrase';
 import { getVolume, stopTransport } from './engine';
@@ -55,6 +56,9 @@ function context(): AudioContext {
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
+/** Call from a press: a browser only lets sound start from one, and a recording may still be loading. */
+export const wake = () => void context();
+export const liveInstrument = () => instrument;
 export const setLiveInstrument = (i: Instrument) => {
   instrument = i;
 };
@@ -90,7 +94,7 @@ function buffer(key: string, make: (sr: number) => Float32Array): AudioBuffer {
   return b;
 }
 const noteSound = (as: LiveSound, midi: number) =>
-  buffer(`${as}:${midi}`, (sr) => level(as === 'bass' ? renderBass(midi, sr) : isSteady(as) ? steadyLoop(as, midi, sr) : renderNote(as, midi, RING, sr), as === 'organ' ? 0.6 : 0.9));
+  buffer(`${soundKey(as)}:${midi}`, (sr) => evenOut(as, as === 'bass' ? renderBass(midi, sr).slice() : isSteady(as) ? steadyLoop(as, midi, sr) : renderNote(as, midi, RING, sr), as === 'organ' ? 0.6 : 0.9));
 
 /** Render these notes now, so the first touch isn't late. */
 export function warm(midis: number[], as: LiveSound = instrument) {
@@ -153,7 +157,7 @@ function drop(v: Voice, t: number) {
 }
 
 function sound(id: string, midi: number, when: number, vel: number, as: LiveSound): Voice {
-  return strike(id, noteSound(as, midi), when, vel * vel * 0.62, ATTACK[as] ?? 0, RELEASE[as], as !== 'bass' && isSteady(as), as === 'bass' ? 1.5 : RING);
+  return strike(id, noteSound(as, midi), when, vel * vel * 0.62, ATTACK[as] ?? 0, RELEASE[as], as !== 'bass' && isSteady(as), RING);
 }
 
 /** A key goes down. `id` is the finger or key; pressing it again replaces its note. */
@@ -182,11 +186,34 @@ export function allOff() {
 
 export const liveVoices = () => voices.length;
 
+/** Bends, slides and vibrato, on the note's own playing speed. It always settles on the exact pitch. */
+function shape(v: Voice, dur: number, how: Pick<PhraseEvent, 'from' | 'over' | 'vib'>) {
+  const rate = v.src.playbackRate;
+  const at = (semis: number) => 2 ** (semis / 12);
+  let t = v.start;
+  if (how.from) {
+    const over = how.over ?? 0.15;
+    rate.setValueAtTime(at(how.from), t);
+    rate.setValueAtTime(at(how.from), t + over * 0.25);
+    // slow, then quick, then easing in: how a finger pushes a string
+    for (let k = 1; k <= 8; k++) rate.linearRampToValueAtTime(at(how.from * (0.5 + 0.5 * Math.cos((Math.PI * k) / 8))), t + over * (0.25 + (0.75 * k) / 8));
+    t += over;
+  }
+  if (how.vib) {
+    // rings straight first, then a quarter of a half step either way, five times a second
+    t += 0.28;
+    const end = v.start + dur;
+    rate.setValueAtTime(1, t);
+    for (let k = 1; t + k * 0.0475 < end; k++) rate.linearRampToValueAtTime(at([0.22, 0, -0.22, 0][(k - 1) % 4] * Math.min(1, k / 6)), t + k * 0.0475);
+  }
+}
+
 /** A note with a known length, on the audio clock. */
-export function noteAt(midi: number, when: number, dur: number, vel = 0.75, as: LiveSound = instrument) {
+export function noteAt(midi: number, when: number, dur: number, vel = 0.75, as: LiveSound = instrument, how: Pick<PhraseEvent, 'from' | 'over' | 'vib' | 'dead'> = {}) {
   if (midi < 21 || midi > 108) return;
   const v = sound(`t${serial++}`, midi, when, vel, as);
-  release(v, v.start + dur);
+  if (how.from || how.vib) shape(v, dur, how);
+  release(v, v.start + dur, how.dead ? 0.02 : v.release);
 }
 
 const DRUM: Record<DrumName, (sr: number) => Float32Array> = {
@@ -258,7 +285,7 @@ export const isLooping = () => loop !== null;
 let phrase: { timers: ReturnType<typeof setTimeout>[]; onEnd?: () => void } | null = null;
 
 /** Play a short piece once. Starting another, or stopPhrase, ends this one. */
-export function playPhrase(events: Phrase, { inst, onEvent, onEnd }: { inst?: Instrument; onEvent?: (e: PhraseEvent) => void; onEnd?: () => void } = {}) {
+export function playPhrase(events: Phrase, { inst, onEvent, onEnd }: { inst?: LiveSound; onEvent?: (e: PhraseEvent) => void; onEnd?: () => void } = {}) {
   stopLoop();
   stopPhrase();
   stopTransport();
@@ -276,7 +303,7 @@ export function playPhrase(events: Phrase, { inst, onEvent, onEnd }: { inst?: In
       setTimeout(() => {
         if (e.drum) drumAt(e.drum, t0 + e.t, e.vel);
         const vel = (e.vel ?? 0.75) * Math.min(1, 4 / (e.m?.length || 1)) ** 0.25;
-        (e.m ?? []).forEach((m, k) => noteAt(m, t0 + e.t + k * (e.strum ?? 0), e.dur ?? 0.5, vel, inst));
+        (e.m ?? []).forEach((m, k) => noteAt(m, t0 + e.t + k * (e.strum ?? 0), e.dur ?? 0.5, vel, inst, e));
       }, Math.max(0, e.t * 1000 - 80))
     );
     if (onEvent) p.timers.push(setTimeout(() => onEvent(e), e.t * 1000 + 60));

@@ -10,6 +10,7 @@ import { Pressable } from '../../ui/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { now as audioNow, outputRate, playPcm, stopAll } from '../../audio/engine';
+import { loadInstruments } from '../../audio/instruments';
 import { writeAudio } from '../../audio/storage';
 import { encodeWav } from '../../audio/wav';
 import { INSTRUMENTS } from '../../core/audio/synth';
@@ -125,6 +126,7 @@ export function BandScreen({ songId }: { songId: string }) {
     setBusy(true);
     try {
       await new Promise((r) => setTimeout(r, 30));
+      await loadInstruments(['bass', band.chordSound]);
       const pcm = bounce(arr, BOUNCE_RATE, band);
       const file = await writeAudio(encodeWav(pcm, BOUNCE_RATE), 'wav');
       const db = await getDb();

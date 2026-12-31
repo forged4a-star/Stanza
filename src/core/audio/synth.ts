@@ -1,7 +1,8 @@
 /**
- * Small offline synthesiser: renders one note to PCM. No samples are bundled;
- * every sound is generated, so it works offline and costs no app size.
+ * Small offline synthesiser: renders one note to PCM. The guitars play from
+ * recordings once those are loaded (samples.ts); everything else is generated.
  */
+import { renderSample } from './samples';
 import { midiToFreq } from '../music/theory';
 
 export type Instrument = 'piano' | 'epiano' | 'acoustic' | 'electric' | 'organ' | 'strings' | 'pad';
@@ -58,7 +59,8 @@ function piano(f: number, dur: number, sr: number, vel: number): Float32Array {
 function pluck(f: number, dur: number, sr: number, vel: number, bright: number, sustain: number, seed: number): Float32Array {
   const len = Math.floor(sr * (dur + 0.3));
   const out = new Float32Array(len);
-  const period = sr / f;
+  // averaging two neighbours delays the string by half a sample; without that the high notes were 10 cents out
+  const period = sr / f - 0.5;
   const n = Math.max(2, Math.floor(period));
   const frac = period - n;
   const buf = new Float32Array(n + 1);
@@ -71,12 +73,15 @@ function pluck(f: number, dur: number, sr: number, vel: number, bright: number, 
     buf[i] = prev;
   }
   let idx = 0;
+  let last = 0;
   for (let i = 0; i < len; i++) {
+    // buf[idx] is n + 1 samples old, the next one n
     const a = buf[idx];
     const b = buf[(idx + 1) % (n + 1)];
-    const y = a * (1 - frac) + b * frac;
+    const y = b * (1 - frac) + a * frac;
     out[i] = y;
-    buf[idx] = sustain * 0.5 * (a + b);
+    buf[idx] = sustain * 0.5 * (y + last);
+    last = y;
     idx = (idx + 1) % (n + 1);
   }
   // normalise the pluck's level
@@ -194,6 +199,10 @@ function envelope(x: Float32Array, sr: number, att: number, dur: number, rel: nu
 
 export function renderNote(inst: Instrument, midi: number, dur: number, sr: number, vel = 0.8): Float32Array {
   const f = midiToFreq(midi);
+  if (inst === 'acoustic' || inst === 'electric') {
+    const x = renderSample(inst, midi, dur, sr, vel / 0.8);
+    if (x) return x;
+  }
   switch (inst) {
     case 'piano':
       return piano(f, dur, sr, vel);

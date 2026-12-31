@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { setAudioLatency, setVolume } from '../audio/engine';
+import { loadInstruments } from '../audio/instruments';
 import { startEditLog } from '../store/editLog';
 import { startAutoSync } from '../sync/runner';
 import { getDb } from '../db/client';
@@ -76,6 +77,8 @@ function Root() {
         await Promise.all([useBackgrounds.getState().load(), useStudio.getState().load(), useMix.getState().load()]);
         setReady(true);
         setupQuickActions();
+        // the recorded guitars and bass, once the first screen has settled
+        setTimeout(() => void loadInstruments(), 1500);
         // chord player volume: apply the saved level now and follow later changes
         setAudioLatency(useSettings.getState().audioMode === 'fast' ? 'interactive' : 'playback');
         setVolume(useSettings.getState().volume);

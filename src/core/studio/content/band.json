@@ -1,0 +1,5477 @@
+[
+ {
+  "id": "band-sfx-job",
+  "part": "sfx",
+  "u": 0,
+  "t": "Your job is the air",
+  "sum": "You play the things people feel before they notice them: width, depth, movement and strangeness.",
+  "mins": 6,
+  "body": [
+   "In a band with two or three guitars, one of them doesn’t have to sound like a guitar. That’s this chair. Ed O’Brien has it in Radiohead. Robin Guthrie had it in Cocteau Twins, and Kevin Shields built all of My Bloody Valentine around it.",
+   {
+    "h": "Start from what is missing"
+   },
+   "Don’t start from a pedal. Listen to the song without you and ask what it lacks.",
+   {
+    "table": [
+     [
+      "The song feels",
+      "It may need",
+      "Try"
+     ],
+     [
+      "Flat and close",
+      "Depth",
+      "A long reverb on single notes"
+     ],
+     [
+      "Narrow",
+      "Width",
+      "A quiet part panned away from the main guitar"
+     ],
+     [
+      "Static",
+      "Movement",
+      "Tremolo, slow phaser or a rhythmic delay"
+     ],
+     [
+      "Empty on top",
+      "Air",
+      "High octave notes, swelled in"
+     ],
+     [
+      "Too polite",
+      "Danger",
+      "Feedback, noise, a pitch slide"
+     ]
+    ]
+   },
+   {
+    "h": "Three layers, one is yours"
+   },
+   "Most arrangements have a front (voice, hook), a middle (chords, groove) and a back (atmosphere). You usually live at the back and step forward for a moment. If you and the singer are both at the front, one of you has to move.",
+   {
+    "uses": [
+     [
+      "sound@Four things you hear in any note",
+      "Tone color and loudness are your main tools, more than which note you pick."
+     ],
+     [
+      "song-4-10@Layers",
+      "How a song stacks parts, and where yours sits."
+     ],
+     [
+      "song-4-10@Space",
+      "What you leave empty makes the rest sound bigger."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Weird Fishes/Arpeggi",
+      "Several guitars picking patterns that fit between each other. Follow one, then let them blur."
+     ],
+     [
+      "Cocteau Twins",
+      "Cherry-Coloured Funk",
+      "Guitar as a wash. The effects are part of the chord."
+     ],
+     [
+      "Sigur Rós",
+      "Svefn-g-englar",
+      "An electric guitar played with a cello bow. No pick attack at all."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Turning on everything at once.",
+     "Five effects on every section is one sound. Save something for the chorus."
+    ]
+   },
+   {
+    "try": "Record a rough take of one of your songs without you in it. Listen twice and write one word for what’s missing. Make one sound that answers that word, and nothing else.",
+    "tools": [
+     "takes",
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Ask what the song lacks before you touch a pedal.",
+     "You mostly live at the back of the picture.",
+     "One sound with a reason beats five without."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A verse sounds flat and close, as if everyone is in a cupboard. What does it lack?",
+    [
+     "More distortion",
+     "Depth",
+     "A faster part"
+    ],
+    1,
+    "Flat and close means no sense of space behind the band. Reverb or a quiet, distant part adds it.",
+    [],
+    "Start from what is missing"
+   ],
+   [
+    "The singer has a busy line. Where should your part usually be?",
+    [
+     "At the back, simple and sustained",
+     "At the front, answering every word",
+     "Doubling the vocal melody loudly"
+    ],
+    0,
+    "Two busy things at the front fight. Stay behind it and wait for a gap.",
+    [],
+    "Three layers, one is yours"
+   ]
+  ]
+ },
+ {
+  "id": "band-sfx-delay",
+  "part": "sfx",
+  "u": 0,
+  "t": "Delay as a rhythm instrument",
+  "sum": "A delay pedal can play the notes between your notes. You only have to know how long to make it wait.",
+  "mins": 8,
+  "body": [
+   "A delay repeats what you play a moment later. Set by chance, it makes mud. Set to the song’s tempo, it becomes a second guitarist with perfect time.",
+   {
+    "h": "Doing the sum"
+   },
+   "One beat in milliseconds is <b>60000 ÷ BPM</b>. From there you take a part of it.",
+   {
+    "table": [
+     [
+      "Repeat",
+      "Part of a beat",
+      "At 120 BPM"
+     ],
+     [
+      "Quarter",
+      "1",
+      "500 ms"
+     ],
+     [
+      "Dotted eighth",
+      "¾",
+      "375 ms"
+     ],
+     [
+      "Eighth",
+      "½",
+      "250 ms"
+     ],
+     [
+      "Triplet eighth",
+      "⅓",
+      "167 ms"
+     ]
+    ]
+   },
+   {
+    "ex": {
+     "q": "Your song is at 100 BPM. What is the dotted eighth delay?",
+     "steps": [
+      "One beat is 60000 ÷ 100 = 600 ms.",
+      "A dotted eighth is three quarters of a beat: 600 × 0.75 = 450."
+     ],
+     "a": "450 ms, with the first repeat almost as loud as you."
+    }
+   },
+   {
+    "h": "The dotted eighth trick"
+   },
+   "Play plain eighth notes. Each repeat arrives three sixteenths later, which is always in a gap. Two slow hands make one fast pattern. Play these and compare.",
+   {
+    "tab": "3/7 2/8 1/7 2/8 3/7 2/8 1/7 2/8 | 3/7 2/8 1/10 2/8 3/7 2/8 1/10 2/8",
+    "step": 0.5,
+    "cap": "Dry: eighth notes at 120."
+   },
+   {
+    "tab": "3/7 2/8 1/7 2/8 3/7 2/8 1/7 2/8 | 3/7 2/8 1/10 2/8 3/7 2/8 1/10 2/8",
+    "step": 0.5,
+    "echo": [
+     0.75,
+     2,
+     0.62
+    ],
+    "cap": "The same notes with a dotted eighth delay."
+   },
+   "It only works if your own eighths are even. If you rush, every repeat rushes with you, so practise it to a click.",
+   {
+    "h": "Few notes, chosen for overlap"
+   },
+   "Repeats hang on top of your next note. Notes from one chord, or a shared pentatonic, blend. Half steps grind.",
+   {
+    "uses": [
+     [
+      "dots@Dots: half as much again",
+      "Why a dotted eighth is three sixteenths."
+     ],
+     [
+      "rhythm@Notes work by halving",
+      "The other lengths you can set a delay to."
+     ],
+     [
+      "triads",
+      "Chord notes overlap cleanly, so build delay parts from them."
+     ],
+     [
+      "ear:rhythm",
+      "Hear where a note falls inside the beat."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "U2",
+      "Where the Streets Have No Name",
+      "The intro. A simple picked pattern that the delay turns into a stream.",
+      [
+       "How the dotted eighth fills the gaps",
+       "https://www.guitarplayer.com/lessons/how-to-get-the-most-out-of-your-delay-pedal"
+      ]
+     ],
+     [
+      "Pink Floyd",
+      "Run Like Hell",
+      "Muted notes and a tight delay: the repeats are the riff."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Turning the repeats up until the time disappears.",
+     "For rhythm use one or two repeats. For fog, use many, but then stop playing and let them ring."
+    ]
+   },
+   {
+    "try": "Find your song’s tempo with the metronome in Stanza. Work out its dotted eighth, set your pedal, and play only two chord notes for a whole verse.",
+    "tools": [
+     "music",
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Beat = 60000 ÷ BPM. Dotted eighth = that × 0.75.",
+     "Play straight eighths and let the pedal fill the gaps.",
+     "Stick to notes that sound good on top of each other."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A song is at 80 BPM. How long is one beat?",
+    [
+     "480 ms",
+     "800 ms",
+     "750 ms"
+    ],
+    2,
+    "60000 ÷ 80 = 750 milliseconds.",
+    [],
+    "Doing the sum"
+   ],
+   [
+    "Why does a dotted eighth delay turn eighth notes into a busier pattern?",
+    [
+     "The repeats fall between your notes",
+     "The repeats are twice as loud",
+     "It doubles the tempo"
+    ],
+    0,
+    "Three sixteenths later is never where you are playing the next eighth, so every repeat fills a hole.",
+    [],
+    "The dotted eighth trick"
+   ],
+   [
+    "Which notes overlap most cleanly in a long delay?",
+    [
+     "Any chromatic run",
+     "Notes of the same chord",
+     "Two notes a half step apart"
+    ],
+    1,
+    "Old and new notes sound together, so they need to belong together.",
+    [],
+    "Few notes, chosen for overlap"
+   ]
+  ]
+ },
+ {
+  "id": "band-sfx-swells",
+  "part": "sfx",
+  "u": 0,
+  "t": "Swells, drones and sustain",
+  "sum": "Take away the pick attack and a guitar turns into strings, organ or weather.",
+  "mins": 7,
+  "body": [
+   "The ear knows a guitar mostly by the click at the start of each note. Remove the click and people stop hearing a guitar.",
+   {
+    "h": "Four ways to lose the attack"
+   },
+   {
+    "steps": [
+     "<b>Volume knob or pedal:</b> pick at zero, then roll up. Add delay and the swell never quite ends.",
+     "<b>EBow:</b> a small magnet device that keeps one string moving for as long as you like.",
+     "<b>Sustainer pickup:</b> the same idea built into the guitar. O’Brien’s Strat has one.",
+     "<b>Bow or slide:</b> no pick at all."
+    ]
+   },
+   {
+    "h": "One note over everything"
+   },
+   "Pick a note that fits every chord in the section, and hold it while the band moves. The note stays the same but its meaning changes with each chord. Here is G over a common loop in C.",
+   {
+    "table": [
+     [
+      "Chord",
+      "G is its",
+      "Feels"
+     ],
+     [
+      "C",
+      "5th",
+      "Settled"
+     ],
+     [
+      "G",
+      "root",
+      "Home"
+     ],
+     [
+      "Am",
+      "♭7",
+      "A little wistful"
+     ],
+     [
+      "F",
+      "9th",
+      "Open, floating"
+     ]
+    ]
+   },
+   {
+    "hear": [
+     [
+      "With G held on top",
+      "C3+C4+E4+G4 G2+B3+D4+G4 A2+C4+E4+G4 F2+A3+C4+G4",
+      1.1
+     ]
+    ]
+   },
+   "Now try C as the drone. Over the G chord it is the 4th, which wants to fall to B. That tension may be just what you want, or not. Listen first.",
+   {
+    "uses": [
+     [
+      "embellish@Pedal point",
+      "The old name for one note held while chords change."
+     ],
+     [
+      "song-4-8@Pedal tone",
+      "The same trick as a songwriting tool."
+     ],
+     [
+      "symbols@Suspended chords",
+      "Why a 4th sounds like a question."
+     ],
+     [
+      "diatonic",
+      "Which notes the chords of a key share."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "R.E.M.",
+      "E-Bow the Letter",
+      "The device is in the title. Listen to the long line under the talking voice."
+     ],
+     [
+      "Sigur Rós",
+      "Svefn-g-englar",
+      "Bowed notes with huge reverb, moving very slowly."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Changing the drone with every chord.",
+     "Then it is just a slow chord part. Hold still and let the band move under you."
+    ]
+   },
+   {
+    "try": "Take a four chord loop. Go through the notes of its key one at a time, holding each through the whole loop. Write down the two that you like best, and which chord makes each one glow.",
+    "tools": [
+     "loop",
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "No attack, no guitar.",
+     "Hold one shared note and the chords recolor it.",
+     "Move less than you think."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What makes a held G over C, G, Am and F work?",
+    [
+     "It is the root of all four",
+     "It is loud enough to hide the clashes",
+     "It is in, or a gentle color on, every chord"
+    ],
+    2,
+    "It is the 5th of C, the root of G, the ♭7 of Am and the 9th of F.",
+    [],
+    "One note over everything"
+   ],
+   [
+    "Why does a volume swell stop sounding like a guitar?",
+    [
+     "The pick attack is gone",
+     "The pitch changes",
+     "It gets quieter"
+    ],
+    0,
+    "The start of a note tells your ear what made it.",
+    [],
+    "Four ways to lose the attack"
+   ]
+  ]
+ },
+ {
+  "id": "band-sfx-pitch",
+  "part": "sfx",
+  "u": 0,
+  "t": "Bending the whole sound",
+  "sum": "Glide, whammy, chorus, phaser, tremolo: what each one moves, and what it is good for.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "What is moving?"
+   },
+   {
+    "table": [
+     [
+      "Effect",
+      "What moves",
+      "Good for"
+     ],
+     [
+      "Vibrato, whammy bar",
+      "Pitch",
+      "Seasick chords, a voice-like line"
+     ],
+     [
+      "Chorus",
+      "A copy, slightly out of tune",
+      "Wide clean chords"
+     ],
+     [
+      "Phaser, flanger",
+      "Notches sweeping through the tone",
+      "Slow motion under a long section"
+     ],
+     [
+      "Tremolo",
+      "Loudness",
+      "A pulse without playing more notes"
+     ],
+     [
+      "Whammy pedal",
+      "Pitch, by a set interval",
+      "Screams, octave jumps, fake synths"
+     ],
+     [
+      "Ring modulator",
+      "Adds notes unrelated to the key",
+      "Bells, robots, alarm"
+     ]
+    ]
+   },
+   {
+    "h": "Glide"
+   },
+   "Kevin Shields holds the tremolo arm in his strumming hand and keeps it moving while he strums, so whole chords slowly drift in and out of tune. With two strings on almost the same note, the drift makes them beat against each other.",
+   {
+    "tab": "3/9+2/5:h 3/7b+2/5:h | 3/9+2/5:q 3/7b+2/5:q 3/9+2/5:h",
+    "step": 0.6,
+    "cap": "The same E on two strings. On a real guitar, let one be a hair flat and hear it wobble."
+   },
+   {
+    "h": "Intervals on a pedal"
+   },
+   "A whammy pedal needs you to choose a distance. An octave is always safe. A 5th up sounds strong over the root and strange elsewhere. A 4th up turns a plain note into a sus sound. Set it by the chord you are on, not by luck.",
+   {
+    "uses": [
+     [
+      "intervals",
+      "Every pitch pedal setting is an interval."
+     ],
+     [
+      "intervals@Consonance and dissonance",
+      "Which settings blend and which bite."
+     ],
+     [
+      "sound@The octave: same note, higher up",
+      "Why an octave pedal never clashes."
+     ],
+     [
+      "ear:intervals",
+      "Learn to hear a 4th from a 5th before you set one."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "My Bloody Valentine",
+      "Only Shallow",
+      "The chords lean and sway as one mass.",
+      [
+       "Glide guitar",
+       "https://en.wikipedia.org/wiki/Glide_guitar"
+      ]
+     ],
+     [
+      "Rage Against the Machine",
+      "Killing in the Name",
+      "Tom Morello’s solo uses a whammy pedal: pitch jumps instead of fast fingers."
+     ],
+     [
+      "Radiohead",
+      "My Iron Lung",
+      "Jonny Greenwood’s main riff, thrown an octave up."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Setting modulation by looking at the knobs.",
+     "Set the speed to the song. A tremolo pulse in time is a part. Out of time it is a fault, unless you meant it."
+    ]
+   },
+   {
+    "try": "Play one chord for a minute. Change only one effect, only its speed, and record it. Pick the ten seconds you would keep.",
+    "tools": [
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Know what an effect moves: pitch, loudness, tone or a copy.",
+     "Pitch pedals are intervals. Choose them like notes.",
+     "Match the speed to the song."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Which effect gives you a pulse by changing loudness?",
+    [
+     "Chorus",
+     "Tremolo",
+     "Whammy"
+    ],
+    1,
+    "Tremolo turns the volume up and down. Vibrato moves pitch, even though the names get mixed up on guitars.",
+    [],
+    "What is moving?"
+   ],
+   [
+    "Which whammy setting is safest on any note of a song?",
+    [
+     "A 5th up",
+     "A 4th up",
+     "An octave up"
+    ],
+    2,
+    "An octave is the same note again, so it can’t clash with the key.",
+    [],
+    "Intervals on a pedal"
+   ]
+  ]
+ },
+ {
+  "id": "band-sfx-loops",
+  "part": "sfx",
+  "u": 0,
+  "t": "Loops and pedal order",
+  "sum": "Build a landscape out of small pieces, and know which pedal should hear which.",
+  "mins": 7,
+  "pre": [
+   "band-sfx-delay"
+  ],
+  "body": [
+   {
+    "h": "A sensible order"
+   },
+   "Each pedal changes what the one before it sends. This order keeps things clear. None of it is law.",
+   {
+    "steps": [
+     "Tuner, then pitch pedals and wah: they track best on a clean signal.",
+     "Drive and fuzz.",
+     "Chorus, phaser, flanger, tremolo.",
+     "Delay.",
+     "Reverb.",
+     "Looper last, if you want to change your sound between layers."
+    ]
+   },
+   "Now break it on purpose. Reverb <em>into</em> fuzz makes one huge blurred wall. Delay into drive makes the repeats crunch and melt together.",
+   {
+    "h": "Four layers, four jobs"
+   },
+   {
+    "steps": [
+     "<b>Floor:</b> one low, long note or two.",
+     "<b>Body:</b> two or three chord notes in the middle.",
+     "<b>Movement:</b> something that pulses.",
+     "<b>Surprise:</b> one odd thing that comes round once."
+    ]
+   },
+   "Give each layer its own octave. If two layers sit in the same place, mute one and see if you miss it.",
+   {
+    "tab": "6/0:h 6/0:h | 4/2+3/0:h 4/2+3/0:h | 2/0 1/0 2/0 1/3 2/0 1/0 2/0 1/3 | 1/12:hd r:q",
+    "step": 0.5,
+    "echo": [
+     0.75,
+     2,
+     0.5
+    ],
+    "cap": "Floor, body, movement, surprise, one after another. In a looper they would all sound together. Every note is from E minor pentatonic."
+   },
+   {
+    "h": "Loops in a song with a drummer"
+   },
+   "A loop doesn’t listen. Either the drummer plays to it, or your loop has no beat in it at all. Pads and drones can float over live drums. Rhythmic loops can’t, unless everyone hears a click.",
+   {
+    "uses": [
+     [
+      "pentatonic",
+      "Five notes that layer without clashing. The safest loop material."
+     ],
+     [
+      "modes@Making a mode stick",
+      "How a held bass note gives a loop its mood."
+     ],
+     [
+      "song-4-10@Entries and exits",
+      "When each layer should come and go."
+     ],
+     [
+      "song-2-11@Leaving room",
+      "A loop that is finished has no room for a singer."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Fripp & Eno",
+      "The Heavenly Music Corporation",
+      "One guitar and two tape machines, building on itself for twenty minutes."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Building the loop live while the audience waits.",
+     "Make the first layer good enough to stand alone, and have the band enter on it."
+    ]
+   },
+   {
+    "try": "Make a loop with four layers and no more than eight different notes in all. Then mute one layer every pass until only one is left. That ending may be better than the build.",
+    "tools": [
+     "loop",
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Pitch, drive, modulation, delay, reverb is a safe start.",
+     "One job and one octave per layer.",
+     "A rhythmic loop needs everyone on the same click."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "You want a clear, defined delay on a distorted sound. Which order?",
+    [
+     "Drive, then delay",
+     "Delay, then drive",
+     "It makes no difference"
+    ],
+    0,
+    "Delay after drive repeats the finished sound cleanly. The other way round, the drive squashes the repeats together.",
+    [],
+    "A sensible order"
+   ],
+   [
+    "Two loop layers sound muddy together. What should you try first?",
+    [
+     "Add a third to cover it",
+     "Turn both up",
+     "Mute one or move it to another octave"
+    ],
+    2,
+    "Mud is usually two things in the same place.",
+    [],
+    "Four layers, four jobs"
+   ]
+  ]
+ },
+ {
+  "id": "band-sfx-noise",
+  "part": "sfx",
+  "u": 0,
+  "t": "Noise on purpose",
+  "sum": "Feedback, scrapes and silence are parts too. They need a place in the song like any riff.",
+  "mins": 6,
+  "body": [
+   "Noise works because of what is around it. One second of it before a chorus can do more than a minute of it everywhere.",
+   {
+    "h": "Give noise a job"
+   },
+   {
+    "table": [
+     [
+      "Job",
+      "How"
+     ],
+     [
+      "Warn that something is coming",
+      "Feedback rising through the last bar"
+     ],
+     [
+      "Mark a change",
+      "One pick scrape or delay howl on the last beat"
+     ],
+     [
+      "Make a gap feel dangerous",
+      "Hiss and hum left open when the band stops"
+     ],
+     [
+      "Punch a chord",
+      "Muted strings hit just before it"
+     ]
+    ]
+   },
+   {
+    "tab": "6/x+5/x+4/x:q r:q 6/x+5/x+4/x r 6/x+5/x+4/x r | 6/3+5/5+4/5:w",
+    "step": 0.6,
+    "cap": "Dead hits, then the chord. The mutes make the chord feel bigger."
+   },
+   {
+    "h": "Learn your feedback"
+   },
+   "Stand in different places near the amp and hold one note. Feedback often settles on an octave or a 5th above it. Mark the spot on the floor. Now it’s a note you can play, not an accident.",
+   {
+    "h": "Stopping is a sound"
+   },
+   "Practise ending. Learn to kill every tail at once, on the beat. A sudden dry silence after a wall of sound is the strongest effect you own.",
+   {
+    "uses": [
+     [
+      "sound@One note is really many",
+      "Feedback picks out the notes hidden inside a note."
+     ],
+     [
+      "song-3-5@Silence before a hit",
+      "Why the gap makes the chorus hit harder."
+     ],
+     [
+      "song-3-3@Prediction and reward",
+      "Noise raises a question. The next section answers it."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Creep",
+      "The dead, crunching hits just before the chorus. Two gestures, and everyone remembers them."
+     ],
+     [
+      "Sonic Youth",
+      "Teen Age Riot",
+      "Odd tunings and open strings ringing against each other, still a pop song."
+     ],
+     [
+      "The Jesus and Mary Chain",
+      "Just Like Honey",
+      "A sweet, simple song inside a wall of fuzz. The contrast is the idea."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Making noise wherever the song feels weak.",
+     "A weak section needs a better idea, not more of everything. Fix the part, then add the noise."
+    ]
+   },
+   {
+    "try": "Choose one moment in one of your songs that should shock people. Put one noise there. Remove noise from everywhere else and record both versions.",
+    "tools": [
+     "energy",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Noise needs a place and a reason.",
+     "Feedback can be learned like a note.",
+     "Clean, sudden silence is an effect."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Where does a burst of noise usually do the most?",
+    [
+     "Through the whole song",
+     "Under the quietest lyric",
+     "Just before a big change"
+    ],
+    2,
+    "It raises tension, and the change releases it.",
+    [],
+    "Give noise a job"
+   ],
+   [
+    "A section of your song is dull. What first?",
+    [
+     "Fix the part itself",
+     "Add fuzz",
+     "Add a longer reverb"
+    ],
+    0,
+    "Effects make a good idea bigger. They make a weak one louder."
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-space",
+  "part": "lead",
+  "u": 0,
+  "t": "How not to overplay",
+  "sum": "The best lead players are known for what they leave out. Start here, before any scale.",
+  "mins": 7,
+  "body": [
+   "A solo is a melody that happens to be on guitar. If nobody could sing any of it, it was probably practice.",
+   {
+    "h": "Hear the difference"
+   },
+   "Same scale, same two bars. First with every gap filled, then with room to breathe.",
+   {
+    "tab": "1/8 1/5 2/8 2/5 3/7 3/5 4/7 4/5 | 3/5 3/7 2/5 2/8 1/5 1/8 1/5 2/8",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Busy. All the notes are right, and none of them matter."
+   },
+   {
+    "tab": "r:q 3/7 2/5 2/8v:h | r:h 2/5 3/7 3/5v:q",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Spaced. Two short phrases, each with somewhere to land."
+   },
+   {
+    "h": "Six habits"
+   },
+   {
+    "steps": [
+     "<b>Breathe.</b> Breathe out while you play a phrase. When you need air, stop playing.",
+     "<b>Sing first.</b> Hum a line, then find it. You won’t hum sixteen fast notes by accident.",
+     "<b>One idea at a time.</b> Repeat it, change one thing, then move on.",
+     "<b>Stay out of the voice.</b> Fill the gaps between lines, never the lines.",
+     "<b>Start low and slow.</b> Leave yourself somewhere to go.",
+     "<b>Stop early.</b> End on the best phrase, not after it."
+    ]
+   },
+   {
+    "h": "The one-in-three test"
+   },
+   "Record yourself. If you are playing more than about two thirds of the time, take out a third and listen again. It nearly always gets better.",
+   {
+    "uses": [
+     [
+      "song-2-10@Rests",
+      "A gap lets the last thing you said land."
+     ],
+     [
+      "melody@Motif: say it again, slightly differently",
+      "How to make one small idea last a whole solo."
+     ],
+     [
+      "song-4-10@A part that answers",
+      "Playing between the vocal lines, not over them."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "B.B. King",
+      "The Thrill Is Gone",
+      "Few notes, long gaps. He and the voice take turns."
+     ],
+     [
+      "Pink Floyd",
+      "Shine On You Crazy Diamond",
+      "The famous four notes near the start, and how long he waits after them."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Playing more because you are nervous.",
+     "Decide your first note and your last note before the solo starts. The middle gets calmer."
+    ]
+   },
+   {
+    "try": "Play a solo over one of your songs using only three notes. Any rhythm, any gaps. Then do it again with five notes and see whether you needed them.",
+    "tools": [
+     "band",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "If you can’t sing it, think again.",
+     "Gaps are part of the line.",
+     "Say one thing, then stop."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The singer is in the middle of a line. What should the lead guitar usually do?",
+    [
+     "Harmonize it fast",
+     "Wait for the gap",
+     "Play louder to be heard"
+    ],
+    1,
+    "Two melodies at once split the listener. The gap after the line is yours.",
+    [],
+    "Six habits"
+   ],
+   [
+    "Your solo has all the right notes but nobody remembers it. What is the likeliest cause?",
+    [
+     "Wrong scale",
+     "Not enough distortion",
+     "No repeated idea and no gaps"
+    ],
+    2,
+    "People remember a phrase they heard twice with space around it.",
+    [],
+    "Six habits"
+   ],
+   [
+    "When is a good time to end a solo?",
+    [
+     "On its best phrase",
+     "When you run out of bars",
+     "After one more fast run"
+    ],
+    0,
+    "What you play last is what they carry into the next verse.",
+    [],
+    "Six habits"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-box",
+  "part": "lead",
+  "u": 0,
+  "t": "The box, and which notes matter",
+  "sum": "Everyone learns the pentatonic shape. The skill is knowing which of its notes are home.",
+  "mins": 7,
+  "body": [
+   "Here is A minor pentatonic at the 5th fret. You may know it already. This time look at the names, not the dots.",
+   {
+    "tab": "6/5=A 6/8=C 5/5=D 5/7=E 4/5=G 4/7=A 3/5=C 3/7=D | 2/5=E 2/8=G 1/5=A 1/8=C 1/5v:h=A",
+    "step": 0.45,
+    "cap": "A C D E G. The three A’s are home."
+   },
+   {
+    "h": "Not all five are equal"
+   },
+   {
+    "table": [
+     [
+      "Note",
+      "Over Am it is",
+      "Use it to"
+     ],
+     [
+      "A",
+      "root",
+      "End a thought"
+     ],
+     [
+      "C",
+      "♭3",
+      "Sound clearly minor"
+     ],
+     [
+      "E",
+      "5th",
+      "Rest, but not finish"
+     ],
+     [
+      "G",
+      "♭7",
+      "Lean, sound bluesy"
+     ],
+     [
+      "D",
+      "4th",
+      "Hang in the air, pass through"
+     ]
+    ]
+   },
+   "Find every A, then every C and E. That’s an Am chord hiding inside the scale. Those three are safe to stop on. D and G want to move.",
+   {
+    "h": "The blue note"
+   },
+   "Between D and E sits E♭. Slide through it or bend into it. Don’t stop on it.",
+   {
+    "tab": "3/7 3/8 3/7 3/5 4/7v:h",
+    "step": 0.5,
+    "cap": "D, E♭, D, C, home to A."
+   },
+   {
+    "h": "The same shape in major"
+   },
+   "A minor pentatonic and C major pentatonic are the same five notes. If the song is in C, use the same box but treat C as home. Nothing under your fingers changes. Where you stop does.",
+   {
+    "uses": [
+     [
+      "pentatonic",
+      "Where the five notes come from."
+     ],
+     [
+      "pentatonic@The blue note",
+      "More on the sixth note."
+     ],
+     [
+      "minor-scales@Relative and parallel",
+      "Why Am and C share everything but home."
+     ],
+     [
+      "ear:scales",
+      "Tell a pentatonic from the full scales by ear."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Led Zeppelin",
+      "Stairway to Heaven",
+      "The solo lives mostly in this very box. When the F chord comes round, listen for him reaching outside it for an F."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Running the box up and down in order.",
+     "Skip a string, repeat a note, start in the middle. A scale is an alphabet, not a sentence."
+    ]
+   },
+   {
+    "try": "Loop an Am chord. Play freely in the box but end every phrase on A, C or E. Then do it over C and end on C, E or G.",
+    "tools": [
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Learn the names inside the shape.",
+     "Stop on chord notes, pass through the others.",
+     "Same box, new home: Am or C."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Over an Am chord, which pentatonic note sounds most finished to end on?",
+    [
+     "D",
+     "A",
+     "G"
+    ],
+    1,
+    "A is the root. D and G lean toward another note.",
+    [],
+    "Not all five are equal"
+   ],
+   [
+    "Your song is in C major. Which box can you use?",
+    [
+     "A minor pentatonic, treating C as home",
+     "A minor pentatonic, treating A as home",
+     "C minor pentatonic only"
+    ],
+    0,
+    "It has the same five notes as C major pentatonic: C D E G A.",
+    [],
+    "The same shape in major"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-chords",
+  "part": "lead",
+  "u": 0,
+  "t": "Follow the chords",
+  "sum": "Land on a note from the chord of the moment and even a slow line sounds like you know something.",
+  "mins": 8,
+  "pre": [
+   "band-lead-box"
+  ],
+  "body": [
+   "A scale fits the whole key. A chord only lasts a bar. The players who sound expensive aim at the chord.",
+   {
+    "h": "Aim for the 3rd"
+   },
+   "The root is safe but the bass has it already. The <b>3rd</b> says whether the chord is major or minor, so it carries the most color. Here are the 3rds in a common loop.",
+   {
+    "table": [
+     [
+      "Chord",
+      "Notes",
+      "3rd"
+     ],
+     [
+      "Am",
+      "A C E",
+      "C"
+     ],
+     [
+      "F",
+      "F A C",
+      "A"
+     ],
+     [
+      "C",
+      "C E G",
+      "E"
+     ],
+     [
+      "G",
+      "G B D",
+      "B"
+     ]
+    ]
+   },
+   {
+    "tab": "3/7:q 2/5:q 3/5v:h=C | 3/7:q 3/5:q 4/7v:h=A | 4/7:q 3/5:q 2/5v:h=E | 2/5:q 3/7:q 3/4v:h=B",
+    "step": 0.55,
+    "beat": 1,
+    "cap": "Am, F, C, G. Two short notes, then a long one: the 3rd of each chord."
+   },
+   "Play it again and hear the chords change even though nobody is playing them. The last note, B, isn’t in the A minor pentatonic box at all. You only find it by thinking about the G chord.",
+   {
+    "h": "Nearby, not far away"
+   },
+   "Don’t jump to a new shape at each chord. Look for the closest chord note to where your finger already is. Often it is one or two frets.",
+   {
+    "h": "A plan for any song"
+   },
+   {
+    "steps": [
+     "Write the chords down.",
+     "Under each, write its 3rd.",
+     "Play only those, one per chord, in time.",
+     "Join them with a scale step or two.",
+     "Now leave some out."
+    ]
+   },
+   {
+    "uses": [
+     [
+      "triads@One note changes everything",
+      "Why the 3rd decides the mood."
+     ],
+     [
+      "diatonic",
+      "The chords you’ll meet in a key, and their notes."
+     ],
+     [
+      "voice-leading@Four habits",
+      "Moving to the nearest note is the whole trick."
+     ],
+     [
+      "ear:chords",
+      "Hear major from minor instantly."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Beatles",
+      "Something",
+      "George Harrison’s solo leans on the notes of each chord as it goes by. There’s a whole lesson on it below."
+     ],
+     [
+      "Dire Straits",
+      "Sultans of Swing",
+      "Mark Knopfler’s fills outline the chord under them, right up to the arpeggios near the end."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Playing the 3rd late, after the chord has gone.",
+     "Know the next chord before it comes. Aim early."
+    ]
+   },
+   {
+    "try": "Take four chords from your own song. Do the five steps above and record the result, even if it is only four notes.",
+    "tools": [
+     "music",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "The scale fits the key. The 3rd fits the moment.",
+     "Move to the closest chord note.",
+     "Chord notes on strong beats, anything in between."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What is the 3rd of an F major chord?",
+    [
+     "C",
+     "F",
+     "A"
+    ],
+    2,
+    "F A C. The middle one is the 3rd.",
+    [],
+    "Aim for the 3rd"
+   ],
+   [
+    "Why aim at the 3rd more than the root?",
+    [
+     "It is louder",
+     "It tells you major or minor, and the bass already has the root",
+     "It is always in the pentatonic box"
+    ],
+    1,
+    "It carries the chord’s color. And no, it isn’t always in the box: B over G isn’t.",
+    [],
+    "Aim for the 3rd"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-guide",
+  "part": "lead",
+  "u": 0,
+  "t": "Guide tones: solo in two notes",
+  "sum": "Two notes per chord are enough to spell a whole progression. This is the shortcut into jazz and good fills.",
+  "mins": 7,
+  "pre": [
+   "band-lead-chords"
+  ],
+  "body": [
+   {
+    "h": "3rds and 7ths"
+   },
+   "In a four-note chord the 3rd and the 7th do the talking. Watch what they do when chords move in 4ths.",
+   {
+    "tab": "4/3+3/5:w=Dm7 | 4/3+3/4:w=G7 | 4/2+3/4:w=Cmaj7",
+    "step": 0.45,
+    "cap": "F and C, then F and B, then E and B. One finger moves one fret each time."
+   },
+   "The 7th of one chord falls a half step into the 3rd of the next. That half step is what makes the change feel like it had to happen.",
+   {
+    "h": "Turn them into a line"
+   },
+   "Take one of the two, and decorate the path to the next.",
+   {
+    "tab": "3/5:q 2/6 2/5 3/7 3/5:q 3/2 | 3/4:q 2/6 3/7 3/4:q 4/5:q | 4/2:q 3/0:q 3/4:h",
+    "step": 0.5,
+    "cap": "C over Dm7 falls to B over G7, then E and B over C."
+   },
+   "You don’t need jazz for this. Any 7th chord in a rock or soul song behaves the same way.",
+   {
+    "uses": [
+     [
+      "sevenths@Why the dominant 7th wants to move",
+      "The pull you are riding."
+     ],
+     [
+      "tritone-sub@Follow the guide tones",
+      "The same two notes, further into jazz."
+     ],
+     [
+      "voice-leading@Four habits",
+      "Smallest move wins."
+     ],
+     [
+      "ear:progs",
+      "Hear ii–V–I coming."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Steely Dan",
+      "Peg",
+      "Jay Graydon’s solo. Listen to how it bends into the chord changes instead of ignoring them."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Learning a scale for every chord before you can hear the changes.",
+     "Two notes per chord, slowly, in time. Scales can come later."
+    ]
+   },
+   {
+    "try": "Loop Dm7, G7, C. Play only 3rds and 7ths, half notes, no decoration, until you can sing them. Then add one passing note per bar.",
+    "tools": [
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "3rd and 7th spell the chord.",
+     "The 7th falls a half step to the next 3rd.",
+     "Decorate that path."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Which two notes are the guide tones of G7 (G B D F)?",
+    [
+     "G and D",
+     "B and D",
+     "B and F"
+    ],
+    2,
+    "B is the 3rd, F is the 7th.",
+    [],
+    "3rds and 7ths"
+   ],
+   [
+    "From Dm7 to G7, where does the C want to go?",
+    [
+     "Down to B",
+     "Up to D",
+     "It has to jump to G"
+    ],
+    0,
+    "The 7th of Dm7 falls a half step to the 3rd of G7.",
+    [],
+    "3rds and 7ths"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-touch",
+  "part": "lead",
+  "u": 0,
+  "t": "Bends, vibrato and phrasing",
+  "sum": "One note with a good bend says more than ten without.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Bend to a pitch, not a feeling"
+   },
+   "A bend is a slide to a real note. Play the target first, then bend up and match it. These are the same pitch.",
+   {
+    "tab": "1/5:q 2/8b:q 1/5:q 2/8b:q | 2/5:q 3/7b:q 2/5:q 3/7b:q",
+    "step": 0.6,
+    "cap": "A, then G bent up to A. E, then D bent up to E."
+   },
+   "Bend with three fingers, not one, and let your wrist turn. A flat bend sounds like a mistake. Slightly late sounds like singing.",
+   {
+    "h": "Vibrato is a signature"
+   },
+   "Slow and wide, or fast and narrow, but even. Let the note ring straight for a moment before you start. Practise it to a click, two wobbles to a beat, then three.",
+   {
+    "h": "Ask, then answer"
+   },
+   "Good solos talk in pairs. The first phrase ends somewhere open. The second starts the same way and comes home.",
+   {
+    "tab": "r 3/7 2/5 2/8 2/5v:h=open | r 3/7 2/5 3/7 4/7v:h=home",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Same start. The first ends on E, the second on A."
+   },
+   {
+    "uses": [
+     [
+      "phrases@The period: question and answer",
+      "The same idea in classical melody."
+     ],
+     [
+      "song-2-10@Starting late",
+      "Why both phrases start after the beat."
+     ],
+     [
+      "halfsteps@The smallest step",
+      "How far a one-fret or two-fret bend goes."
+     ],
+     [
+      "ear:melody",
+      "Copy phrases by ear, which is where phrasing comes from."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Jeff Beck",
+      "Cause We’ve Ended as Lovers",
+      "Volume swells and tiny bends that make the guitar sound like a voice."
+     ],
+     [
+      "Peter Green (Fleetwood Mac)",
+      "Need Your Love So Bad",
+      "Quiet, vocal phrasing. He sings and the guitar answers."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Vibrato on every single note.",
+     "Save it for the ones you hold. Straight notes make the others shine."
+    ]
+   },
+   {
+    "try": "Learn one vocal line from a song you love, by ear, on guitar. Copy the slides, the breaths and the late notes, not just the pitches.",
+    "tools": [
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Hear the target before you bend.",
+     "Straight first, then vibrato.",
+     "Phrase in questions and answers."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "You bend G on the B string up a whole step. What should it sound like?",
+    [
+     "A♭",
+     "A",
+     "B"
+    ],
+    1,
+    "A whole step above G is A. Check it against the A on the next string.",
+    [],
+    "Bend to a pitch, not a feeling"
+   ],
+   [
+    "What makes a phrase feel like a question?",
+    [
+     "It is louder",
+     "It is faster",
+     "It ends on a note that isn’t home"
+    ],
+    2,
+    "Ending on the 5th or the 2nd leaves it open, so the ear waits for the answer.",
+    [],
+    "Ask, then answer"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-modes",
+  "part": "lead",
+  "u": 0,
+  "t": "Modes without the panic",
+  "sum": "You need one extra note, not seven new scales.",
+  "mins": 8,
+  "pre": [
+   "band-lead-chords"
+  ],
+  "body": [
+   "Forget seven shapes. For each mode, know the <b>one note</b> that makes it different from the plain major or minor you already play.",
+   {
+    "table": [
+     [
+      "Mode",
+      "Take",
+      "Change",
+      "Use it over"
+     ],
+     [
+      "Dorian",
+      "Minor",
+      "Raise the 6th",
+      "Am to D"
+     ],
+     [
+      "Phrygian",
+      "Minor",
+      "Lower the 2nd",
+      "Am to B♭"
+     ],
+     [
+      "Lydian",
+      "Major",
+      "Raise the 4th",
+      "Fmaj7 to G"
+     ],
+     [
+      "Mixolydian",
+      "Major",
+      "Lower the 7th",
+      "G to F"
+     ]
+    ]
+   },
+   {
+    "h": "Hear the one note"
+   },
+   {
+    "tab": "3/7 2/5 2/7 2/5 3/7:h | 3/7 2/5 2/6 2/5 3/7:h",
+    "step": 0.5,
+    "cap": "Over Am: with F♯ (Dorian), then with F (natural minor). One fret."
+   },
+   "Over Am to D, F♯ is the 3rd of the D chord. So the mode wasn’t a choice out of nowhere. The chords told you.",
+   {
+    "h": "Let the chords decide"
+   },
+   {
+    "steps": [
+     "Look for the chord that doesn’t belong to the plain key.",
+     "Find its odd note.",
+     "Put that note in your scale while that chord is around.",
+     "Hit it on purpose, once or twice. That’s the flavor."
+    ]
+   },
+   {
+    "uses": [
+     [
+      "modes",
+      "All seven, properly."
+     ],
+     [
+      "modes@Making a mode stick",
+      "Why the bass note matters as much as the scale."
+     ],
+     [
+      "altered@Avoid notes",
+      "Notes to pass through rather than sit on."
+     ],
+     [
+      "ear:scales",
+      "Hear Dorian from minor."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Santana",
+      "Oye Como Va",
+      "Am7 to D9, round and round. Dorian all the way."
+     ],
+     [
+      "Joe Satriani",
+      "Flying in a Blue Dream",
+      "The bright, floating raised 4th of Lydian."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Practising modes as shapes without a chord behind them.",
+     "Without the chord underneath, C major and D Dorian are the same notes. Always loop the chords."
+    ]
+   },
+   {
+    "try": "Loop Am and D. Improvise in A minor pentatonic and add only F♯. Then loop Am and F and swap it for F natural.",
+    "tools": [
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "One changed note per mode.",
+     "The odd chord tells you which.",
+     "Hit the flavor note, then get back to melody."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What turns A natural minor into A Dorian?",
+    [
+     "F becomes F♯",
+     "C becomes C♯",
+     "G becomes G♯"
+    ],
+    0,
+    "Dorian raises the 6th. In A that is F to F♯.",
+    [],
+    "Hear the one note"
+   ],
+   [
+    "The song goes G to F, G to F. Which mode of G fits?",
+    [
+     "Lydian",
+     "Plain major",
+     "Mixolydian"
+    ],
+    2,
+    "The F chord has an F natural, the lowered 7th of G.",
+    [],
+    "Let the chords decide"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-numb",
+  "part": "lead",
+  "u": 0,
+  "t": "Solo autopsy: “Comfortably Numb”",
+  "sum": "David Gilmour, second solo. Mostly one five-note scale, and one of the most loved solos in rock. So it isn’t the scale.",
+  "mins": 8,
+  "pre": [
+   "band-lead-box"
+  ],
+  "body": [
+   "Put the song on and keep this open. Listen once just for pleasure. Then go through it part by part.",
+   {
+    "h": "What it is made of"
+   },
+   "The chords go round Bm, A, G, Em. Nearly everything he plays is B minor pentatonic: B D E F♯ A. Notes from outside it pass by quickly.",
+   {
+    "h": "Same notes, new meaning"
+   },
+   "He doesn’t change scale when the chord changes. But the chord changes the notes. Look at what D and A turn into.",
+   {
+    "table": [
+     [
+      "Chord",
+      "B is",
+      "D is",
+      "A is"
+     ],
+     [
+      "Bm",
+      "root",
+      "♭3",
+      "♭7"
+     ],
+     [
+      "A",
+      "9th",
+      "4th",
+      "root"
+     ],
+     [
+      "G",
+      "3rd",
+      "5th",
+      "9th"
+     ],
+     [
+      "Em",
+      "5th",
+      "♭7",
+      "4th"
+     ]
+    ]
+   },
+   "Stop on D over Bm, it’s sad. Stop on D over G, it’s settled. Knowing that lets you aim without moving your hand.",
+   {
+    "h": "What to listen for"
+   },
+   {
+    "steps": [
+     "How the first phrases stay low and short, with room after them.",
+     "Bends that arrive exactly in tune, then vibrato that starts late.",
+     "Ideas that come back with one change.",
+     "When he finally goes high. It feels earned because he waited.",
+     "Fast bursts that always end on a long note."
+    ]
+   },
+   {
+    "h": "What to steal"
+   },
+   "Not the notes. Steal the <em>shape</em>: low to high, short to long, saying something twice before moving on.",
+   {
+    "uses": [
+     [
+      "pentatonic",
+      "The five notes."
+     ],
+     [
+      "triads",
+      "How to work out what each note is over each chord."
+     ],
+     [
+      "song-3-5@Energy map",
+      "Draw the solo as a line that rises."
+     ],
+     [
+      "melody@Shape",
+      "Why one highest moment is enough."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Pink Floyd",
+      "Comfortably Numb",
+      "The second solo, after the last chorus, to the fade.",
+      [
+       "A closer look at the scale and chords",
+       "https://happybluesman.com/lessons/comfortably-numb-solo-ii/"
+      ]
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Learning it note for note and stopping there.",
+     "Learn one phrase, then write three of your own with the same rhythm."
+    ]
+   },
+   {
+    "try": "Loop Bm, A, G, Em. Solo for two minutes with one rule: nothing above the 10th fret in the first minute.",
+    "tools": [
+     "loop",
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "One scale can be enough if you know what each note becomes.",
+     "Wait before going high.",
+     "Copy the shape, not the notes."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "He stays on one scale while the chords move. What changes?",
+    [
+     "Nothing",
+     "The tuning",
+     "What each note means against the chord"
+    ],
+    2,
+    "D is the ♭3 of Bm but the 5th of G. The same fret feels different.",
+    [],
+    "Same notes, new meaning"
+   ],
+   [
+    "Why does the high part hit so hard?",
+    [
+     "He held it back",
+     "It is the fastest part",
+     "It uses a new scale"
+    ],
+    0,
+    "High notes feel high because of the low ones before them.",
+    [],
+    "What to listen for"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-something",
+  "part": "lead",
+  "u": 0,
+  "t": "Solo autopsy: “Something”",
+  "sum": "George Harrison writes a second melody for the song and plays it once.",
+  "mins": 7,
+  "pre": [
+   "band-lead-chords"
+  ],
+  "body": [
+   "This is the opposite approach to a blues jam. The chords here come from outside one key, so one box won’t cover them. He follows each chord instead.",
+   {
+    "h": "A tune, not a run"
+   },
+   "Try to sing the solo. You can, almost all of it. It sits over the verse chords and starts by nodding to the vocal melody, then goes its own way.",
+   {
+    "h": "Why one scale isn’t enough"
+   },
+   "The verse begins on C, then Cmaj7, then C7, then F. One note falls through those chords: C, B, B♭, A. Play it.",
+   {
+    "tab": "5/3+4/2+3/0+2/1:h=C 5/3+4/2+3/0+2/0:h=Cmaj7 | 5/3+4/2+3/3+2/1:h=C7 4/3+3/2+2/1:h=F",
+    "step": 0.7,
+    "cap": "The falling line C, B, B♭, A is inside the chords."
+   },
+   "B♭ isn’t in the C major scale. A solo that knows about the C7 can use it, and one that doesn’t will rub against it. Chord notes tell you when.",
+   {
+    "h": "What to listen for"
+   },
+   {
+    "steps": [
+     "Slides into notes, almost like slide guitar.",
+     "Which long notes belong to the chord under them. Most do.",
+     "How quiet and unhurried the rhythm is.",
+     "The end, which comes back down to a low resting point and hands the song back."
+    ]
+   },
+   {
+    "uses": [
+     [
+      "secondary",
+      "Why C7 leads to F."
+     ],
+     [
+      "song-4-8@Chromatic line",
+      "A line that falls by half steps through the chords."
+     ],
+     [
+      "sevenths",
+      "The three C chords in that verse."
+     ],
+     [
+      "melody",
+      "Chord tones and passing tones in a tune."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Beatles",
+      "Something",
+      "The solo after the middle section. Then listen to the bass under it.",
+      [
+       "Players on what makes it work",
+       "https://www.guitarworld.com/features/george-harrison-greatest-guitar-moments"
+      ]
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Assuming a solo has to be harder than the song.",
+     "It has to be as good as the song. Often that means simpler."
+    ]
+   },
+   {
+    "try": "Sing a new melody over your verse chords. Record it. Then learn it on guitar, with the slides. That’s your solo.",
+    "tools": [
+     "takes",
+     "melody"
+    ]
+   },
+   {
+    "recap": [
+     "Write a second tune.",
+     "When a chord leaves the key, follow it.",
+     "Come back down and hand the song over."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In C, Cmaj7, C7, F, which note falls by half steps?",
+    [
+     "E, E♭, D, D♭",
+     "C, B, B♭, A",
+     "G, F♯, F, E"
+    ],
+    1,
+    "The top voice of the chords moves C, B, B♭, and lands on A, the 3rd of F.",
+    [],
+    "Why one scale isn’t enough"
+   ],
+   [
+    "When does a one-scale solo stop working?",
+    [
+     "When the song is slow",
+     "When the singer is quiet",
+     "When a chord brings in a note from outside the scale"
+    ],
+    2,
+    "Then you either follow the chord or clash with it.",
+    [],
+    "Why one scale isn’t enough"
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-hotel",
+  "part": "lead",
+  "u": 0,
+  "t": "Solo autopsy: “Hotel California”",
+  "sum": "Two players take turns, then lock together in harmony. It is planned, and that is the point.",
+  "mins": 8,
+  "pre": [
+   "band-lead-chords"
+  ],
+  "body": [
+   "The chords come from the verse: Bm, F♯7, A, E, G, D, Em, F♯7. Eight chords, most of them lasting a bar or two. You can’t sleepwalk through that with one box.",
+   {
+    "h": "The chord that isn’t in the key"
+   },
+   "In plain B minor the fifth chord is F♯ <em>minor</em>, with an A. This song uses F♯7, with an A♯. That A♯ pulls to B. Every time F♯7 comes round, the good line knows it.",
+   {
+    "tab": "3/4:q 3/2:q 3/4:h=with_A | 3/4:q 3/3:q 3/4:h=with_A♯",
+    "step": 0.5,
+    "cap": "B, A, B is a gentle step. B, A♯, B leans hard on the way home."
+   },
+   {
+    "h": "Taking turns"
+   },
+   "Don Felder and Joe Walsh trade phrases. One finishes and the other picks up from there, so there are two voices but one conversation. When you share a solo, agree who ends and who begins.",
+   {
+    "h": "The harmony at the end"
+   },
+   "The last part is arpeggios: the notes of each chord, one at a time, played by both guitars about a 3rd apart. No scale thinking is needed, only chords. Here is the idea on Bm and F♯, not the part itself.",
+   {
+    "tab": "3/4 2/3 1/2 2/3 3/4 2/3 1/2 2/3 | 3/3 2/2 1/2 2/2 3/3 2/2 1/2 2/2",
+    "step": 0.4,
+    "cap": "Bm (B D F♯), then F♯ (A♯ C♯ F♯). One shape, two small moves."
+   },
+   {
+    "uses": [
+     [
+      "minor-scales@Harmonic minor: fixing the pull",
+      "Where the A♯ comes from."
+     ],
+     [
+      "cadences",
+      "Why F♯7 so badly wants Bm."
+     ],
+     [
+      "inversions",
+      "The arpeggio shapes are inversions close together."
+     ],
+     [
+      "intervals",
+      "What a 3rd apart means for harmony guitars."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Eagles",
+      "Hotel California",
+      "From the first solo to the fade. First follow one player, then the other, then the ending as one instrument.",
+      [
+       "Don Felder shows how it is built",
+       "https://www.guitarworld.com/lessons/don-felders-hotel-california-guitar-lesson-video"
+      ]
+     ],
+     [
+      "Thin Lizzy",
+      "The Boys Are Back in Town",
+      "Another band built on two guitars in harmony."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Harmonizing by moving the whole shape up three frets.",
+     "A 3rd in a key is sometimes three frets and sometimes four. Count scale notes, not frets."
+    ]
+   },
+   {
+    "try": "With your other guitarist: one plays a chord’s notes as an arpeggio, the other starts on the next chord note up. Go round your chorus chords until it is tight.",
+    "tools": [
+     "music",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Find the chord that leaves the key and use its note.",
+     "Plan who hands over to whom.",
+     "Arpeggios plus harmony beats speed."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The song is in B minor but uses F♯7. Which note does that bring in?",
+    [
+     "A♯",
+     "C",
+     "G♯"
+    ],
+    0,
+    "F♯7 is F♯ A♯ C♯ E. The A♯ pulls up to B.",
+    [],
+    "The chord that isn’t in the key"
+   ],
+   [
+    "How do you harmonize a line in 3rds and stay in key?",
+    [
+     "Move every note up three frets",
+     "Move every note up four frets",
+     "Go up two scale notes each time"
+    ],
+    2,
+    "Sometimes that is three frets, sometimes four. The scale decides."
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-short",
+  "part": "lead",
+  "u": 0,
+  "t": "Four solos that broke the rules",
+  "sum": "One note, no scale, the vocal tune again, or pure panic. All of them fit their song.",
+  "mins": 6,
+  "body": [
+   "Before you decide your solo needs to be impressive, look at these.",
+   {
+    "h": "Play the vocal melody"
+   },
+   "In “Smells Like Teen Spirit” Kurt Cobain mostly plays the verse and pre-chorus tune. No new idea is needed when the tune is that strong.",
+   {
+    "h": "Play one note"
+   },
+   "In “Cinnamon Girl” Neil Young stays on one pitch over moving chords. The rhythm and the attitude do the work, and the chords keep changing what that note means.",
+   {
+    "tab": "2/3 2/3 2/3:q 2/3 2/3 2/3v:q | 2/3 r 2/3 2/3 2/3v:h",
+    "step": 0.45,
+    "cap": "One note, D, two bars. Loop D, Am7 and G under it and listen to it change."
+   },
+   {
+    "h": "Play the feeling"
+   },
+   "Jonny Greenwood’s bursts in “Paranoid Android” sound like the song losing its temper. A clean, tasteful solo would be wrong there.",
+   {
+    "h": "Don’t play one"
+   },
+   "An instrumental gap can be a riff, a noise, a drum break, or the band dropping to nothing. Ask what the song needs in that place. Sometimes it is a second verse.",
+   {
+    "uses": [
+     [
+      "song-3-10",
+      "When what you play and what the words say pull against each other."
+     ],
+     [
+      "song-2-8",
+      "What the middle of a song is for."
+     ],
+     [
+      "song-5-1",
+      "The full autopsy of “Paranoid Android”."
+     ],
+     [
+      "embellish@Pedal point",
+      "Why one note works over many chords."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Nirvana",
+      "Smells Like Teen Spirit",
+      "The solo is a tune you already know."
+     ],
+     [
+      "Neil Young",
+      "Cinnamon Girl",
+      "The one-note solo."
+     ],
+     [
+      "Radiohead",
+      "Paranoid Android",
+      "The two solo outbursts, and how ugly they are willing to be."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Asking “what can I play here?”",
+     "Ask “what does the song want here?” first. The answer is shorter."
+    ]
+   },
+   {
+    "try": "Write three solos for the same gap: the vocal tune, one note, and pure feeling. Record all three and let the band vote without knowing which took you longest.",
+    "tools": [
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "The tune again is a real option.",
+     "One note is a real option.",
+     "So is nothing."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Why can a one-note solo work over moving chords?",
+    [
+     "The amp hides it",
+     "The chords keep changing what the note means",
+     "One note is always the root"
+    ],
+    1,
+    "It becomes the 5th, the root, the 9th and so on without moving.",
+    [],
+    "Play one note"
+   ],
+   [
+    "What should you ask first about a solo spot?",
+    [
+     "What the song wants there",
+     "Which scale fits",
+     "How long it can go on"
+    ],
+    0,
+    "Everything else follows from that."
+   ]
+  ]
+ },
+ {
+  "id": "band-lead-method",
+  "part": "lead",
+  "u": 0,
+  "t": "Take any solo apart",
+  "sum": "A way to learn from every solo you like, with one worked all the way through.",
+  "mins": 10,
+  "pre": [
+   "band-lead-chords",
+   "band-lead-touch"
+  ],
+  "body": [
+   {
+    "h": "Five passes"
+   },
+   {
+    "steps": [
+     "<b>Shape.</b> Draw a line: where is it low, high, quiet, loud?",
+     "<b>Phrases.</b> Mark every breath. Count them.",
+     "<b>Landings.</b> For each phrase, what is the last long note, and what is it in the chord under it?",
+     "<b>Ideas.</b> Which phrase comes back? What changed?",
+     "<b>Color.</b> Which notes are outside the box, and why there?"
+    ]
+   },
+   "You don’t need every note. Landings and ideas tell you most of it.",
+   {
+    "h": "A solo to practise on"
+   },
+   "This one was written for this lesson. Am, F, C, G, twice.",
+   {
+    "tab": "r:q 3/7 2/5 3/5v:h=C | r:q 3/7 3/5 4/7v:h=A | r:q 2/5 2/8 2/5v:h=E | r:h 3/7v:h=D",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Bars 1 to 4."
+   },
+   {
+    "tab": "2/5 2/8 1/5 1/8 1/5v:h=A | r 1/8 1/5 2/8 1/5v:h=A | 1/8b:q 1/8:q 2/8v:h=G | 2/5 3/7 3/4v:h=B r:q",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Bars 5 to 8."
+   },
+   {
+    "h": "What we find"
+   },
+   {
+    "table": [
+     [
+      "Bar",
+      "Chord",
+      "Lands on",
+      "Which is the"
+     ],
+     [
+      "1",
+      "Am",
+      "C",
+      "♭3"
+     ],
+     [
+      "2",
+      "F",
+      "A",
+      "3rd"
+     ],
+     [
+      "3",
+      "C",
+      "E",
+      "3rd"
+     ],
+     [
+      "4",
+      "G",
+      "D",
+      "5th"
+     ],
+     [
+      "5",
+      "Am",
+      "A",
+      "root"
+     ],
+     [
+      "6",
+      "F",
+      "A",
+      "3rd"
+     ],
+     [
+      "7",
+      "C",
+      "G",
+      "5th"
+     ],
+     [
+      "8",
+      "G",
+      "B",
+      "3rd"
+     ]
+    ]
+   },
+   "<b>Shape:</b> low for four bars, climbs in bar 5, highest note is the bend in bar 7, then down. <b>Phrases:</b> eight, with a breath in most bars. <b>Idea:</b> rest, two quick notes, one long. Bars 1 to 3 all use it. <b>Color:</b> one note outside the box, the B in bar 8, because the chord is G.",
+   "Every landing is a chord note. That is why it sounds sure of itself, even though it is easy to play.",
+   {
+    "h": "Now one you love"
+   },
+   "Slow it down, take one phrase, and write the landing note and its number. Do four phrases and you’ll know more about that player than a full tab would tell you.",
+   {
+    "uses": [
+     [
+      "analysis@The five passes",
+      "The same method for whole songs."
+     ],
+     [
+      "analysis@When a chord makes no sense",
+      "For when you can’t name what is under the solo."
+     ],
+     [
+      "ear:degrees",
+      "Practise hearing which note of the key a landing is."
+     ],
+     [
+      "band-lead-chords",
+      "Why landings matter so much."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Television",
+      "Marquee Moon",
+      "A long one. Mark only the phrases that come back."
+     ],
+     [
+      "Prince",
+      "Purple Rain",
+      "The closing solo. Find the short idea he keeps returning to."
+     ]
+    ]
+   },
+   {
+    "try": "Record your own solo and do the five passes on it. Be as honest as you would with someone else’s. Change one landing.",
+    "tools": [
+     "takes",
+     "study"
+    ]
+   },
+   {
+    "recap": [
+     "Shape, phrases, landings, ideas, color.",
+     "Landings on chord notes sound sure.",
+     "Do it to your own solos too."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In the practice solo, why is there a B in bar 8?",
+    [
+     "It is in the A minor pentatonic box",
+     "The chord there is G, and B is its 3rd",
+     "By accident"
+    ],
+    1,
+    "G B D. The chord gives permission for a note outside the box.",
+    [],
+    "What we find"
+   ],
+   [
+    "Which pass tells you what to steal from a solo?",
+    [
+     "Only the fastest notes",
+     "The exact gear",
+     "Landings and repeated ideas"
+    ],
+    2,
+    "They show how the player thinks, which works in your own songs.",
+    [],
+    "Five passes"
+   ],
+   [
+    "Where is the highest point of the practice solo?",
+    [
+     "Bar 7",
+     "Bar 1",
+     "Bar 4"
+    ],
+    0,
+    "The bend to D in bar 7. Everything before it leads there.",
+    [],
+    "What we find"
+   ]
+  ]
+ },
+ {
+  "id": "band-rhythm-hand",
+  "part": "rhythm",
+  "u": 0,
+  "t": "The right hand is the instrument",
+  "sum": "Chords are the easy part. The strumming hand is the part people move to.",
+  "mins": 7,
+  "body": [
+   "Lead gets the applause. Rhythm guitar decides whether anyone moves. Most of it is in the hand that isn’t making shapes.",
+   {
+    "h": "The hand never stops"
+   },
+   "Move down on every beat and up on every “and”, all the time, like a pendulum. You choose when to touch the strings. The missed strokes are what keep you in time.",
+   {
+    "tab": "4/2+3/0+2/0+1/0:q 4/2+3/0+2/0+1/0 2/0+1/0 r 2/0+1/0 4/2+3/0+2/0+1/0 2/0+1/0",
+    "step": 0.55,
+    "beat": 1,
+    "cap": "One bar of Em: down, down up, (miss) up, down up. The third beat is air, but your hand still goes down."
+   },
+   {
+    "h": "Mutes are your snare drum"
+   },
+   "Lift the fretting hand a little so the strings are touched but not pressed. Now strum. That dead click on 2 and 4 is a backbeat.",
+   {
+    "tab": "4/2+3/0+2/0 4/2+3/0+2/0 4/x+3/x+2/x r 4/2+3/0+2/0 4/2+3/0+2/0 4/x+3/x+2/x r",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Chord, chord, click."
+   },
+   {
+    "h": "Loud and soft inside one bar"
+   },
+   "Play eight even strums. Then play them with only 2 and 4 louder. Same notes, but now there is a song in there. Accents matter more than patterns.",
+   {
+    "uses": [
+     [
+      "rhythm@How to count",
+      "“One and two and”, the pendulum in words."
+     ],
+     [
+      "meter@Backbeat, syncopation and swing",
+      "Why 2 and 4, and what happens when you miss them."
+     ],
+     [
+      "ear:rhythm",
+      "Hear a bar and know which strokes it uses."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Rolling Stones",
+      "Brown Sugar",
+      "Keith Richards. The gaps swing as hard as the chords."
+     ],
+     [
+      "Bob Marley & The Wailers",
+      "Stir It Up",
+      "Short, choked chords on the off-beats, locked in with bass and drums."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Stopping your hand to wait for the next strum.",
+     "Then you have to guess when to start again. Keep it moving in the air."
+    ]
+   },
+   {
+    "try": "Set the metronome slow. Strum one chord for three minutes and change only where the accents are.",
+    "tools": [
+     "music"
+    ]
+   },
+   {
+    "recap": [
+     "The arm is a pendulum.",
+     "Mutes are percussion.",
+     "Accents make the groove."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Why keep strumming the air when you aren’t playing?",
+    [
+     "It looks good",
+     "It keeps your place in the beat",
+     "It mutes the strings"
+    ],
+    1,
+    "The motion counts for you.",
+    [],
+    "The hand never stops"
+   ],
+   [
+    "Your strumming pattern is right but feels lifeless. What first?",
+    [
+     "Learn a harder pattern",
+     "Play faster",
+     "Add accents and mutes"
+    ],
+    2,
+    "Eight equal strums have no shape.",
+    [],
+    "Loud and soft inside one bar"
+   ]
+  ]
+ },
+ {
+  "id": "band-rhythm-voicings",
+  "part": "rhythm",
+  "u": 0,
+  "t": "Fewer strings, better chords",
+  "sum": "Two guitars playing the same open G is one guitar and a mess. Learn to play the rest of the chord.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "You don’t need the root"
+   },
+   "The bass is playing it. A chord on three strings cuts through a band better than six, and leaves the low end clean.",
+   {
+    "h": "Three shapes on the top strings"
+   },
+   "C major as E G C, G C E and C E G. The same three notes, stacked in a different order each time.",
+   {
+    "tab": "3/9+2/8+1/8:w=E_G_C | 3/12+2/13+1/12:w=G_C_E | 3/5+2/5+1/3:w=C_E_G",
+    "step": 0.6,
+    "cap": "All C."
+   },
+   "Learn these three for major and three for minor. You can then play any song in three places on the neck.",
+   {
+    "h": "Move as little as you can"
+   },
+   "Pick the shape for the next chord that is nearest your hand. C, Am, F and G, all inside three frets.",
+   {
+    "tab": "3/5+2/5+1/3:h=C 3/5+2/5+1/5:h=Am | 3/5+2/6+1/5:h=F 3/4+2/3+1/3:h=G",
+    "step": 0.6,
+    "cap": "Watch how few fingers move between C, Am and F."
+   },
+   {
+    "h": "Splitting it with another guitarist"
+   },
+   {
+    "table": [
+     [
+      "If they play",
+      "You could play"
+     ],
+     [
+      "Open chords",
+      "Three-string shapes high up"
+     ],
+     [
+      "Power chords",
+      "One ringing chord note on top"
+     ],
+     [
+      "A busy riff",
+      "Single stabs on the changes"
+     ],
+     [
+      "Nothing",
+      "Now you may play the big open chord"
+     ]
+    ]
+   },
+   {
+    "uses": [
+     [
+      "inversions",
+      "The three shapes have a name."
+     ],
+     [
+      "voice-leading@Four habits",
+      "Moving to the nearest shape."
+     ],
+     [
+      "triads",
+      "The three notes you need."
+     ],
+     [
+      "band-together-space",
+      "The same idea for the whole band."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Red Hot Chili Peppers",
+      "Under the Bridge",
+      "John Frusciante plays bass note, chord and melody in the verse with small shapes."
+     ],
+     [
+      "Talking Heads",
+      "Once in a Lifetime",
+      "Tiny parts, each in its own place."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Both guitarists learning the song from the same chord sheet.",
+     "You’ll both play the same shape. Decide who is high and who is low before the first run."
+    ]
+   },
+   {
+    "try": "Take your chorus chords. Play them only on the top three strings, moving as little as possible. Record the band with and without your old part.",
+    "tools": [
+     "music",
+     "band"
+    ]
+   },
+   {
+    "recap": [
+     "Leave the root to the bass.",
+     "Three notes are a chord.",
+     "Nearest shape wins."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The bass plays C. Which guitar part keeps the low end clear?",
+    [
+     "A six-string barre chord",
+     "A power chord doubling the bass",
+     "E G C on the top strings"
+    ],
+    2,
+    "It adds the chord’s color without crowding the bass.",
+    [],
+    "You don’t need the root"
+   ],
+   [
+    "What are E G C, G C E and C E G?",
+    [
+     "Three inversions of C major",
+     "Three different chords",
+     "C, Em and G"
+    ],
+    0,
+    "Same notes in a different order.",
+    [],
+    "Three shapes on the top strings"
+   ]
+  ]
+ },
+ {
+  "id": "band-rhythm-riffs",
+  "part": "rhythm",
+  "u": 0,
+  "t": "Riffs and power chords",
+  "sum": "A riff is a small melody that thinks it is a drum.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "What is in a power chord"
+   },
+   "Root and 5th. No 3rd, so it is neither major nor minor. That is why it stays clear with distortion: heavy drive adds extra tones to whatever you play, and a 3rd low down turns to mud.",
+   {
+    "tab": "6/3+5/5:h=G5 5/3+4/5:h=C5 | 6/3+5/2+4/0+3/0:w=G_major",
+    "step": 0.6,
+    "cap": "Two power chords, then a full G. Try both with heavy distortion on your own amp."
+   },
+   {
+    "h": "How a riff sticks"
+   },
+   {
+    "steps": [
+     "Two to five different notes is plenty.",
+     "It has a hole in it.",
+     "One note lands where you don’t expect.",
+     "It sounds good on one string, unplugged."
+    ]
+   },
+   {
+    "tab": "6/0 6/0 6/3 r 6/0 5/2 r 6/3 | 6/0 6/0 6/3 r 6/5 r 6/3:q",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "E, G, B and A. The holes do the work."
+   },
+   "Take the holes out and play every eighth. It becomes a bass exercise.",
+   {
+    "h": "One change"
+   },
+   "Bar two starts the same and ends differently. Repeat enough that they learn it, change enough that they stay.",
+   {
+    "uses": [
+     [
+      "intervals@Quality: perfect, major, minor",
+      "What a 5th is, and why it is so stable."
+     ],
+     [
+      "sound@One note is really many",
+      "Why distortion likes some intervals and hates others."
+     ],
+     [
+      "song-3-4@Say it, confirm it, change it",
+      "The shape of nearly every great riff."
+     ],
+     [
+      "pentatonic",
+      "Where most rock riffs live."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Black Sabbath",
+      "Iron Man",
+      "A slow riff that everybody can sing."
+     ],
+     [
+      "Led Zeppelin",
+      "Kashmir",
+      "The guitar goes round in threes over drums in four."
+     ],
+     [
+      "The White Stripes",
+      "Seven Nation Army",
+      "One line, almost the whole song."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Turning the gain up to sound heavier.",
+     "Heavy comes from timing with the kick drum. Turn the gain down a little and play tighter."
+    ]
+   },
+   {
+    "try": "Clap a rhythm first, one bar, with at least two holes. Then put three notes on it. Not the other way round.",
+    "tools": [
+     "record",
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Root and 5th stay clear under distortion.",
+     "A riff needs a hole.",
+     "Repeat it, then change the end."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Why do power chords work with heavy distortion?",
+    [
+     "They are louder",
+     "They leave out the 3rd, which gets muddy",
+     "They have more notes"
+    ],
+    1,
+    "Root and 5th blend cleanly even when the sound is crushed.",
+    [],
+    "What is in a power chord"
+   ],
+   [
+    "Which part of a riff should you write first?",
+    [
+     "The rhythm",
+     "The solo over it",
+     "The amp sound"
+    ],
+    0,
+    "If the rhythm works on one note, the notes are easy."
+   ]
+  ]
+ },
+ {
+  "id": "band-rhythm-funk",
+  "part": "rhythm",
+  "u": 0,
+  "t": "Sixteenths: funk, pop and tight pulses",
+  "sum": "Small, quick and mostly muted. The hardest easy part there is.",
+  "mins": 7,
+  "pre": [
+   "band-rhythm-hand"
+  ],
+  "body": [
+   {
+    "h": "Four to a beat"
+   },
+   "Count “one e and a”. The hand moves down up down up, twice as fast as before, and most of the strokes are clicks.",
+   {
+    "tab": "3/9+2/8+1/8:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s 3/9+2/8+1/8:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s 3/9+2/8+1/8:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s 3/9+2/8+1/8:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s 3/9+2/8+1/8:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s 3/x+2/x+1/x:s",
+    "step": 0.7,
+    "beat": 1,
+    "cap": "Five chord hits and eleven clicks, on a small C chord."
+   },
+   {
+    "h": "Let go early"
+   },
+   "In this style the end of the note matters as much as the start. Press, strum, release. If it rings into the next stroke it is too long.",
+   {
+    "h": "Two notes will do"
+   },
+   "Nile Rodgers often plays only part of a chord at a time and keeps the hand moving across the rest. It leaves room for bass and vocal, and the chord still comes across.",
+   {
+    "uses": [
+     [
+      "rhythm@Notes work by halving",
+      "Quarter, eighth, sixteenth."
+     ],
+     [
+      "song-2-10@Syncopation",
+      "Hits that land between the beats."
+     ],
+     [
+      "inversions",
+      "Small shapes for quick changes."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Chic",
+      "Good Times",
+      "Nile Rodgers with Bernard Edwards on bass. Two parts that never bump into each other."
+     ],
+     [
+      "Prince",
+      "Kiss",
+      "A dry, quick guitar and almost nothing else."
+     ],
+     [
+      "Daft Punk",
+      "Get Lucky",
+      "Nile Rodgers again, more than thirty years later, same hand."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Tensing up to play faster.",
+     "Tight arms rush. Slow down until your wrist is loose, then go up a few BPM at a time."
+    ]
+   },
+   {
+    "try": "Loop a four-chord pattern slowly. Hit each chord only once per bar and make every other stroke a click. Add a second hit when the first feels easy.",
+    "tools": [
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Most strokes are clicks.",
+     "Release early.",
+     "Two or three strings are enough."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "How many sixteenth notes are in a 4/4 bar?",
+    [
+     "8",
+     "12",
+     "16"
+    ],
+    2,
+    "Four to a beat, four beats.",
+    [],
+    "Four to a beat"
+   ],
+   [
+    "A funk part sounds messy. What is the likeliest cause?",
+    [
+     "Chords ringing too long",
+     "Not enough distortion",
+     "Too few strings"
+    ],
+    0,
+    "The short, clean ending gives the groove its edge.",
+    [],
+    "Let go early"
+   ]
+  ]
+ },
+ {
+  "id": "band-rhythm-arrange",
+  "part": "rhythm",
+  "u": 0,
+  "t": "Build a song with one guitar part",
+  "sum": "Verse, chorus, bridge: same chords maybe, but not the same part.",
+  "mins": 6,
+  "body": [
+   "Rhythm guitar is the easiest place to make a chorus feel big. Mostly you do it by being smaller before.",
+   {
+    "table": [
+     [
+      "Section",
+      "Could be"
+     ],
+     [
+      "Intro",
+      "The riff alone"
+     ],
+     [
+      "Verse",
+      "Palm mutes, or two strings, or nothing"
+     ],
+     [
+      "Pre-chorus",
+      "Mutes open up little by little"
+     ],
+     [
+      "Chorus",
+      "Full, open, ringing"
+     ],
+     [
+      "Bridge",
+      "Picked notes, or a new voicing"
+     ],
+     [
+      "Last chorus",
+      "The same, plus one new thing"
+     ]
+    ]
+   },
+   {
+    "h": "Change one thing"
+   },
+   "You don’t need five parts. Take one and change its length, its height on the neck, or how hard you hit. Three changes give you a whole song.",
+   {
+    "tab": "6/3+5/5 6/3+5/5 6/3+5/5 6/3+5/5 6/3+5/5 6/3+5/5 6/3+5/5 6/3+5/5 | 6/3+5/2+4/0+3/0+2/0+1/3:w",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "Eighth notes, then one ringing chord. Mute the first bar with your palm on a real guitar."
+   },
+   {
+    "h": "The verse without you"
+   },
+   "Try dropping out for the first verse. When you come in, it is an event. If the song can’t stand without you, find out why.",
+   {
+    "uses": [
+     [
+      "form@What each section is for",
+      "What the verse and chorus are trying to do."
+     ],
+     [
+      "song-2-7",
+      "Making a chorus feel bigger without just turning up."
+     ],
+     [
+      "song-3-5@The pre-chorus lift",
+      "How to climb into it."
+     ],
+     [
+      "band-together-dynamics",
+      "Doing this as a band."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Pixies",
+      "Where Is My Mind?",
+      "The quiet and loud parts need each other."
+     ],
+     [
+      "Radiohead",
+      "Karma Police",
+      "Acoustic strumming that carries the song while the rest arrives."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Full chords from the first second.",
+     "Then the chorus has nowhere to go."
+    ]
+   },
+   {
+    "try": "Map one of your songs with the energy map. Write what your guitar does in each section in three words or less.",
+    "tools": [
+     "energy",
+     "arrange"
+    ]
+   },
+   {
+    "recap": [
+     "Small verse, big chorus.",
+     "Change length, height or force.",
+     "Not playing is an option."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What is the simplest way to make the chorus feel bigger?",
+    [
+     "Play less in the verse",
+     "Turn up the amp all song",
+     "Add more chords"
+    ],
+    0,
+    "Big only exists next to small."
+   ],
+   [
+    "You have one good part and three sections. What now?",
+    [
+     "Write two new parts",
+     "Vary its length, height or force",
+     "Play it the same in all"
+    ],
+    1,
+    "It stays one song, and it still moves.",
+    [],
+    "Change one thing"
+   ]
+  ]
+ },
+ {
+  "id": "band-keys-role",
+  "part": "keys",
+  "u": 0,
+  "t": "You are five instruments",
+  "sum": "Piano, organ, strings, synth, bells. Choose which one the song hired.",
+  "mins": 6,
+  "body": [
+   "Keys can do nearly anything. That’s the danger. In a band your first decision is which job you have in this section.",
+   {
+    "table": [
+     [
+      "Job",
+      "Sound",
+      "Plays"
+     ],
+     [
+      "Rhythm",
+      "Piano, electric piano, clav",
+      "Short chords in time"
+     ],
+     [
+      "Glue",
+      "Organ, soft pad",
+      "Long chords, few changes"
+     ],
+     [
+      "Hook",
+      "Synth, bells, piano",
+      "One line people remember"
+     ],
+     [
+      "Low end",
+      "Synth bass",
+      "What the bass player isn’t"
+     ],
+     [
+      "Weather",
+      "Textures, noise",
+      "Atmosphere behind it all"
+     ]
+    ]
+   },
+   {
+    "h": "One job per section"
+   },
+   "You have two hands and could do two jobs. Do one well. Change jobs when the section changes, and the song gets a new color for free.",
+   {
+    "h": "Watch your left hand"
+   },
+   "Alone, a pianist plays the bass. In a band there is somebody for that. If you both play low, neither is clear. Put your left hand in your lap for a verse and see how much better the band sounds.",
+   {
+    "kb": [
+     "E4",
+     "1 b3 b6"
+    ],
+    "cap": "C major without a low C: E G C. The bass has the root."
+   },
+   {
+    "uses": [
+     [
+      "keyboard@Which C do you mean?",
+      "The C you pick decides whose space you are in."
+     ],
+     [
+      "sound@Four things you hear in any note",
+      "Same note, another sound, another job."
+     ],
+     [
+      "song-4-10@Layers",
+      "Who is front, middle and back."
+     ],
+     [
+      "bass-clef",
+      "The range to leave to the bass."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Everything in Its Right Place",
+      "The keyboard is the whole song."
+     ],
+     [
+      "The Doors",
+      "Riders on the Storm",
+      "Ray Manzarek makes an electric piano sound like rain."
+     ],
+     [
+      "Coldplay",
+      "Clocks",
+      "A piano pattern as the hook."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Playing the whole song like a solo pianist.",
+     "You have help now. Play what is missing."
+    ]
+   },
+   {
+    "try": "Play one of your songs three times with three different jobs from the table. Record each. Which one did the song want?",
+    "tools": [
+     "takes",
+     "band"
+    ]
+   },
+   {
+    "recap": [
+     "Pick a job per section.",
+     "Keep the left hand out of the bass.",
+     "A new sound is a new part."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The band has a busy bass player. What should your left hand do?",
+    [
+     "Double the bass",
+     "Stay out of the low range",
+     "Play louder octaves"
+    ],
+    1,
+    "Two people in the low end make mud.",
+    [],
+    "Watch your left hand"
+   ],
+   [
+    "Which sound is best for glue behind a chorus?",
+    [
+     "A soft pad or organ",
+     "A sharp clav",
+     "A bell line"
+    ],
+    0,
+    "Long, soft-edged sounds fill the gaps without adding rhythm."
+   ]
+  ]
+ },
+ {
+  "id": "band-keys-voicings",
+  "part": "keys",
+  "u": 0,
+  "t": "Voicings for a band",
+  "sum": "Where you put the notes of a chord matters more than which chord you know.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "Closest shape"
+   },
+   "Playing C, F, G and Am all from the root makes your hand jump and the sound lurch. Keep the notes that are shared and move the others to the nearest place.",
+   {
+    "hear": [
+     [
+      "Jumping: C to F to G to C",
+      "C4+E4+G4 F4+A4+C5 G4+B4+D5 C4+E4+G4",
+      0.9
+     ],
+     [
+      "Smooth: C to F to G to C",
+      "G3+C4+E4 A3+C4+F4 G3+B3+D4 G3+C4+E4",
+      0.9
+     ]
+    ]
+   },
+   {
+    "st": "E4+G4+C5:h=C F4+A4+C5:h=F | D4+G4+B4:h=G E4+G4+C5:h=C ||",
+    "cap": "The top voice only moves between C and B. Press the chords."
+   },
+   {
+    "h": "Shell voicings"
+   },
+   "For 7th chords, play only the 3rd and 7th. Two notes, and the chord is all there. Add one more on top for color.",
+   {
+    "hear": [
+     [
+      "Shells: Dm7 to G7 to Cmaj7",
+      "F3+C4 F3+B3 E3+B3",
+      1
+     ],
+     [
+      "With a color note: Dm9 to G13 to Cmaj9",
+      "F3+C4+E4 F3+B3+E4 E3+B3+D4",
+      1
+     ]
+    ]
+   },
+   "The E stays on top of both first chords and turns from the 9th into the 13th.",
+   {
+    "h": "Low notes need room"
+   },
+   "Close notes low on the keyboard growl. Keep at least a 5th between the bottom two when you go below about C3. Higher up, close is lovely.",
+   {
+    "hear": [
+     [
+      "Close and low",
+      "C2+E2+G2",
+      1
+     ],
+     [
+      "Open and low",
+      "C2+G2+E3",
+      1
+     ]
+    ]
+   },
+   {
+    "uses": [
+     [
+      "inversions",
+      "The shapes behind the smooth version."
+     ],
+     [
+      "voice-leading@Four habits",
+      "Shared notes stay, others step."
+     ],
+     [
+      "sevenths",
+      "What the 7th is doing."
+     ],
+     [
+      "satb@Spacing",
+      "Why low notes need space, from choir writing."
+     ],
+     [
+      "altered@The menu of tensions",
+      "9ths, 11ths, 13ths."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Bill Evans",
+      "Peace Piece",
+      "Two left-hand chords and all the space in the world."
+     ],
+     [
+      "Stevie Wonder",
+      "Isn’t She Lovely",
+      "Listen to how each chord leans into the next."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Root at the bottom of every chord.",
+     "Only when you are alone. In a band, start from the 3rd or 5th."
+    ]
+   },
+   {
+    "try": "Take your chord progression. Find the start position where your hand moves least. Write the notes down.",
+    "tools": [
+     "music"
+    ]
+   },
+   {
+    "recap": [
+     "Shared notes stay put.",
+     "3rd and 7th are enough.",
+     "Wide low, close high."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Which two notes give you G7 with the least effort?",
+    [
+     "G and D",
+     "B and F",
+     "G and B"
+    ],
+    1,
+    "The 3rd and the 7th.",
+    [],
+    "Shell voicings"
+   ],
+   [
+    "C2, E2 and G2 together sound muddy. What helps?",
+    [
+     "Open them up: C2, G2, E3",
+     "Play them louder",
+     "Add another low note"
+    ],
+    0,
+    "Low notes need wide gaps.",
+    [],
+    "Low notes need room"
+   ]
+  ]
+ },
+ {
+  "id": "band-keys-pads",
+  "part": "keys",
+  "u": 0,
+  "t": "Pads, organ and long notes",
+  "sum": "The part nobody notices until you stop.",
+  "mins": 6,
+  "pre": [
+   "band-keys-voicings"
+  ],
+  "body": [
+   {
+    "h": "Find the note that stays"
+   },
+   "Look for a note that is in several chords in a row, and hold it. Change only what must change.",
+   {
+    "hear": [
+     [
+      "C stays: C to Am to F to Dm7",
+      "G3+C4+E4 A3+C4+E4 A3+C4+F4 A3+C4+D4+F4",
+      1.1
+     ]
+    ]
+   },
+   "Every one of those chords has a C. Only one note changes each time, and the last chord just adds one.",
+   {
+    "h": "Shape it"
+   },
+   {
+    "steps": [
+     "<b>Attack:</b> how slowly it fades in. Slow for ballads, quicker if the song is fast.",
+     "<b>Filter:</b> darker in the verse, open it up toward the chorus.",
+     "<b>Release:</b> short enough that the old chord is gone before the new one matters."
+    ]
+   },
+   "Moving the filter slowly over eight bars can lift a chorus without one new note.",
+   {
+    "h": "Organ is all on or off"
+   },
+   "An organ doesn’t fade by itself like a piano. You decide when it stops. Use a volume pedal and rests, and change the rotating speaker from slow to fast at the top of a section.",
+   {
+    "uses": [
+     [
+      "satb@Connecting two chords",
+      "Holding shared notes, the classical way."
+     ],
+     [
+      "embellish@Pedal point",
+      "One held note under or over it all."
+     ],
+     [
+      "song-3-5@Holding back the chorus",
+      "Opening the filter is one way to do it."
+     ],
+     [
+      "band-sfx-swells",
+      "The guitarist’s version. Agree who does it."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Pink Floyd",
+      "Shine On You Crazy Diamond",
+      "Richard Wright’s long opening chords. Nothing hurries."
+     ],
+     [
+      "Procol Harum",
+      "A Whiter Shade of Pale",
+      "The organ carries the tune."
+     ],
+     [
+      "Air",
+      "La femme d’argent",
+      "Slow keys over a bass that does the walking."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "A pad through the entire song.",
+     "The ear forgets it within a minute. Take it out so it can come back."
+    ]
+   },
+   {
+    "try": "Play one held note over your whole chorus. Then two. Stop when it is enough.",
+    "tools": [
+     "loop",
+     "band"
+    ]
+   },
+   {
+    "recap": [
+     "Hold what is shared.",
+     "Use the filter as a dynamic.",
+     "Take pads away so they can return."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Which note is in C, Am, F and Dm7?",
+    [
+     "E",
+     "G",
+     "C"
+    ],
+    2,
+    "C E G, A C E, F A C and D F A C all have it.",
+    [],
+    "Find the note that stays"
+   ],
+   [
+    "How can a pad lift into a chorus with no new notes?",
+    [
+     "Shorten the attack to nothing",
+     "Open the filter slowly",
+     "Drop an octave"
+    ],
+    1,
+    "The sound gets brighter, which feels like rising.",
+    [],
+    "Shape it"
+   ]
+  ]
+ },
+ {
+  "id": "band-keys-hooks",
+  "part": "keys",
+  "u": 0,
+  "t": "Lines, riffs and arpeggios",
+  "sum": "One hand, one line, and it might be the thing they hum.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Let the chord write it"
+   },
+   "Break a chord into single notes and give it a rhythm that doesn’t fit the bar evenly. Groups of three over four beats is a classic.",
+   {
+    "hear": [
+     [
+      "3 + 3 + 2, on C and G",
+      "G4 E4 C4 G4 E4 C4 G4 E4 D5 B4 G4 D5 B4 G4 D5 B4",
+      0.24
+     ]
+    ]
+   },
+   "The accent keeps landing somewhere new and meets the beat again at the bar line.",
+   {
+    "h": "Answer the singer"
+   },
+   "Two or three notes in the gap after a line. Use a bit of the vocal melody so it sounds like it belongs.",
+   {
+    "h": "Synth lines"
+   },
+   "A single-note synth has no chord to hide behind, so choose notes like a lead guitarist: chord notes on strong beats, steps in between, one clear high point.",
+   {
+    "uses": [
+     [
+      "odd-meter@Hemiola: two threes or three twos",
+      "Threes against the beat."
+     ],
+     [
+      "melody@Motif: say it again, slightly differently",
+      "Turning three notes into a hook."
+     ],
+     [
+      "song-3-7",
+      "Why some lines won’t leave your head."
+     ],
+     [
+      "song-4-10@Counter-melody",
+      "A second tune that helps the first."
+     ],
+     [
+      "band-lead-chords",
+      "The same thinking, from the guitar side."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Coldplay",
+      "Clocks",
+      "The 3 + 3 + 2 idea as a whole song."
+     ],
+     [
+      "Van Halen",
+      "Jump",
+      "Block chords as a hook."
+     ],
+     [
+      "Depeche Mode",
+      "Enjoy the Silence",
+      "A simple line that needs no solo."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Playing the hook under the vocal.",
+     "Give each its own space, or lower the hook an octave and thin it out."
+    ]
+   },
+   {
+    "try": "Take three notes from your first chord. Loop them as 3 + 3 + 2. Change only the notes that clash when the chord moves.",
+    "tools": [
+     "loop",
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Arpeggio + odd grouping = hook.",
+     "Answer in the gaps.",
+     "One clear high point."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What makes 3 + 3 + 2 interesting in 4/4?",
+    [
+     "It is faster",
+     "It changes key",
+     "The accents fall off the beat, then line up again"
+    ],
+    2,
+    "It pulls against the pulse and resolves every bar.",
+    [],
+    "Let the chord write it"
+   ],
+   [
+    "Where does a short answering line go best?",
+    [
+     "In the gap after a vocal line",
+     "Under the title words",
+     "Over the drum fill"
+    ],
+    0,
+    "There it adds and doesn’t compete.",
+    [],
+    "Answer the singer"
+   ]
+  ]
+ },
+ {
+  "id": "band-keys-color",
+  "part": "keys",
+  "u": 0,
+  "t": "Color chords and when to use them",
+  "sum": "A 9th here, a sus there. Seasoning, not the meal.",
+  "mins": 7,
+  "pre": [
+   "band-keys-voicings"
+  ],
+  "body": [
+   {
+    "h": "Four easy colors"
+   },
+   {
+    "table": [
+     [
+      "Color",
+      "Do this",
+      "Feels"
+     ],
+     [
+      "add9",
+      "Add the 2nd to a triad",
+      "Open, hopeful"
+     ],
+     [
+      "sus4",
+      "Swap the 3rd for the 4th",
+      "Waiting"
+     ],
+     [
+      "maj7",
+      "Add the note a half step under the root",
+      "Soft, a little sad"
+     ],
+     [
+      "m9",
+      "Minor 7 with a 9th on top",
+      "Night time"
+     ]
+    ]
+   },
+   {
+    "hear": [
+     [
+      "C to Cadd9",
+      "C3+E4+G4+C5 C3+E4+G4+D5",
+      1
+     ],
+     [
+      "Csus4 to C",
+      "C3+F4+G4+C5 C3+E4+G4+C5",
+      1
+     ],
+     [
+      "Cmaj7",
+      "C3+E4+G4+B4 r",
+      1
+     ],
+     [
+      "Am9",
+      "A2+G3+C4+E4+B4 r",
+      1
+     ]
+    ]
+   },
+   {
+    "h": "One borrowed chord"
+   },
+   "In C, play F then F minor, then C. One note moves: A falls to A♭ and then to G. It is a small, aching sound, and keys show it better than any instrument.",
+   {
+    "hear": [
+     [
+      "F to Fm to C",
+      "F3+A4+C5+F5 F3+Ab4+C5+F5 C3+G4+C5+E5",
+      1
+     ]
+    ]
+   },
+   {
+    "h": "Ask the others first"
+   },
+   "If the guitar plays a plain C and you play Csus4, there is an E and an F at once. That is a clash, not a color. Tell the band when you change a chord.",
+   {
+    "uses": [
+     [
+      "symbols@Suspended chords",
+      "sus2 and sus4."
+     ],
+     [
+      "borrowed@The IV to iv trick",
+      "F to F minor, explained."
+     ],
+     [
+      "altered@The menu of tensions",
+      "More colors than you’ll need."
+     ],
+     [
+      "reharm@Five tools, from mild to wild",
+      "New chords under an old tune."
+     ],
+     [
+      "song-1-7",
+      "What chords do to the mood of a lyric."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Creep",
+      "The fourth chord is the borrowed one: C minor in the key of G."
+     ],
+     [
+      "Steely Dan",
+      "Deacon Blues",
+      "Rich chords that still sound like a pop song."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Coloring every chord.",
+     "Color one, the one under the most important word."
+    ]
+   },
+   {
+    "try": "Find the key word in your chorus. Change only the chord under it. Try all four colors.",
+    "tools": [
+     "music",
+     "feeling"
+    ]
+   },
+   {
+    "recap": [
+     "add9, sus4, maj7, m9 go a long way.",
+     "IV to iv is one note falling.",
+     "Tell the guitarist."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In F to F minor to C, which note moves?",
+    [
+     "A to A♭ to G",
+     "C to B to A",
+     "F to E to D"
+    ],
+    0,
+    "It falls by half steps through the three chords.",
+    [],
+    "One borrowed chord"
+   ],
+   [
+    "Why can Csus4 clash with a guitar playing C?",
+    [
+     "It is too loud",
+     "The F rubs against the guitar’s E",
+     "It has no root"
+    ],
+    1,
+    "The guitar’s E is the note your F was meant to replace.",
+    [],
+    "Ask the others first"
+   ]
+  ]
+ },
+ {
+  "id": "band-drums-time",
+  "part": "drums",
+  "u": 0,
+  "t": "Time first",
+  "sum": "Nobody hires a drummer for fills. Being steady, and feeling good while you do it, is the job.",
+  "mins": 7,
+  "body": [
+   "Everyone on stage leans on you. If your time is solid the band sounds better than it is.",
+   {
+    "h": "Count and place"
+   },
+   "Here is the beat under a huge number of songs. Hat on every eighth, kick on 1 and 3, snare on 2 and 4.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X...",
+     "kick": "X.......X......."
+    },
+    "step": 0.15,
+    "per": 4,
+    "cap": "Columns are sixteenths. The numbers mark the beats."
+   },
+   {
+    "h": "Make the click disappear"
+   },
+   {
+    "steps": [
+     "Play the beat above to a click on all four beats.",
+     "Now have the click on 2 and 4 only.",
+     "Now on beat 1 only.",
+     "Now one click every two bars. You are the clock."
+    ]
+   },
+   "Every step takes away help. If you drift, go back one.",
+   {
+    "h": "Ahead, on, behind"
+   },
+   "The same beat can lean forward, sit on the click, or lie back a hair. Leaning forward excites. Lying back feels heavy. Choose one per song, and tell the bass player.",
+   {
+    "uses": [
+     [
+      "rhythm@Beat is not the same as rhythm",
+      "What you keep, and what you play on top."
+     ],
+     [
+      "rhythm@How to count",
+      "One e and a."
+     ],
+     [
+      "meter@Strong beats and bars",
+      "Why 1 is heavy and 2 and 4 are loud."
+     ],
+     [
+      "song-2-11@The pocket",
+      "The writer’s view of the same thing."
+     ],
+     [
+      "ear:rhythm",
+      "Copy bars by ear."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "AC/DC",
+      "Back in Black",
+      "Phil Rudd. Simple, and nobody else sounds like it."
+     ],
+     [
+      "Michael Jackson",
+      "Billie Jean",
+      "Leon “Ndugu” Chancler. One pattern, the whole song, never dull."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Speeding up in the chorus.",
+     "Excitement pushes you. Record it, check the tempo at the start and the end, and breathe out on the first beat of the chorus."
+    ]
+   },
+   {
+    "try": "Record two minutes of one beat with no click. Then put the metronome against it and find out where you moved.",
+    "tools": [
+     "record",
+     "music"
+    ]
+   },
+   {
+    "recap": [
+     "Steady beats clever.",
+     "Take the click away bit by bit.",
+     "Decide where you sit on the beat."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In the basic rock beat, where is the snare?",
+    [
+     "1 and 3",
+     "Every eighth",
+     "2 and 4"
+    ],
+    2,
+    "That’s the backbeat.",
+    [],
+    "Count and place"
+   ],
+   [
+    "Why practise with the click only on beat 1?",
+    [
+     "You have to keep the other beats yourself",
+     "It is easier",
+     "It makes you faster"
+    ],
+    0,
+    "Less help means your own clock gets stronger.",
+    [],
+    "Make the click disappear"
+   ]
+  ]
+ },
+ {
+  "id": "band-drums-ghosts",
+  "part": "drums",
+  "u": 0,
+  "t": "Ghost notes and feel",
+  "sum": "The quiet notes between the loud ones are why some grooves feel alive.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "Two heights"
+   },
+   "Backbeats come from high up. Ghost notes come from an inch above the drum. If your ghosts are audible at the back of the room, they are too loud. Listen to both.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X...",
+     "kick": "X.....x.x......."
+    },
+    "step": 0.16,
+    "per": 4,
+    "cap": "Without ghosts."
+   },
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X..o.o..X..o",
+     "kick": "X.....x.x......."
+    },
+    "step": 0.16,
+    "per": 4,
+    "cap": "With ghosts (the hollow dots)."
+   },
+   {
+    "h": "The half-time shuffle"
+   },
+   "Bernard Purdie’s famous groove. Count in triplets, three cells to a beat. The backbeat is only on 3, the hat plays the outside of each triplet, and ghost notes sit in the middle.",
+   {
+    "groove": {
+     "hat": "x.xx.xx.xx.x",
+     "snare": ".o..o.Xo..o.",
+     "kick": "X....x.....x"
+    },
+    "step": 0.17,
+    "per": 3,
+    "row": 12,
+    "cap": "Each box is one triplet. Twelve to the bar."
+   },
+   "Go painfully slowly. Hat alone, then ghosts, then the backbeat, then the kick. Your kick can be simpler than this one at first.",
+   {
+    "uses": [
+     [
+      "meter@Backbeat, syncopation and swing",
+      "What swing does to the spaces."
+     ],
+     [
+      "dots",
+      "The names for what lies between the beats."
+     ],
+     [
+      "song-3-3@Prediction and reward",
+      "Small surprises inside a steady pattern."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Steely Dan",
+      "Home at Last",
+      "Purdie playing his own shuffle.",
+      [
+       "Purdie on the shuffle",
+       "https://www.musicradar.com/news/bernard-purdie-shares-purdie-shuffle-notation-and-the-only-advice-you-need-to-play-it"
+      ]
+     ],
+     [
+      "Toto",
+      "Rosanna",
+      "Jeff Porcaro’s version, mixed with John Bonham’s and a Bo Diddley beat.",
+      [
+       "Where the Rosanna shuffle comes from",
+       "https://en.wikipedia.org/wiki/Rosanna_shuffle"
+      ]
+     ],
+     [
+      "Led Zeppelin",
+      "Fool in the Rain",
+      "Bonham’s take."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Ghost notes as loud as the backbeat.",
+     "Then there is no backbeat. Turn the ghosts down before you turn the backbeat up."
+    ]
+   },
+   {
+    "try": "Play the ghost groove for five minutes with your phone recording across the room. You should feel the ghosts more than hear them.",
+    "tools": [
+     "record"
+    ]
+   },
+   {
+    "recap": [
+     "Loud from high, quiet from low.",
+     "Ghosts fill, they don’t speak.",
+     "Half-time puts the backbeat on 3."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In a half-time groove, where is the main snare hit?",
+    [
+     "On 3",
+     "On 2 and 4",
+     "On 1"
+    ],
+    0,
+    "One backbeat a bar, so the tempo feels halved.",
+    [],
+    "The half-time shuffle"
+   ],
+   [
+    "Your ghost notes drown the groove. What do you change?",
+    [
+     "Play more of them",
+     "Lower the stick height for ghosts",
+     "Hit the backbeat on every beat"
+    ],
+    1,
+    "Height is volume.",
+    [],
+    "Two heights"
+   ]
+  ]
+ },
+ {
+  "id": "band-drums-parts",
+  "part": "drums",
+  "u": 0,
+  "t": "Write a drum part, not a beat",
+  "sum": "Beats keep time. Parts belong to one song.",
+  "mins": 7,
+  "pre": [
+   "band-drums-time"
+  ],
+  "body": [
+   {
+    "h": "Listen to the riff first"
+   },
+   "Put your kick where the riff or vocal is strong. If the guitar hits on 1, the “and” of 2 and 4, try your kick there. Play this under a riff with the same accents.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X...",
+     "kick": "X.....X.....x..."
+    },
+    "step": 0.15,
+    "per": 4,
+    "cap": "Kick on 1, the “and” of 2, and 4."
+   },
+   {
+    "h": "Move the voice, not the pattern"
+   },
+   {
+    "table": [
+     [
+      "Section",
+      "Same groove on"
+     ],
+     [
+      "Verse",
+      "Closed hat"
+     ],
+     [
+      "Pre-chorus",
+      "Hat opening, or floor tom"
+     ],
+     [
+      "Chorus",
+      "Ride or crash"
+     ],
+     [
+      "Bridge",
+      "Toms, or just kick and hat"
+     ]
+    ]
+   },
+   "Now the listener knows where they are with their eyes shut.",
+   {
+    "h": "Break one habit"
+   },
+   "Leave out the hat. Use no cymbals at all. Put the backbeat on a tom. One rule per song gives it a face.",
+   {
+    "groove": {
+     "wood": "x..x..x...x.x...",
+     "snare": "............X...",
+     "kick": "X.......X..x...."
+    },
+    "step": 0.15,
+    "per": 4,
+    "cap": "No hat. The kick and rim make the shape."
+   },
+   {
+    "uses": [
+     [
+      "form@What each section is for",
+      "What each part of the song needs from you."
+     ],
+     [
+      "song-3-5@Drum drop-outs",
+      "Taking the drums away on purpose."
+     ],
+     [
+      "song-4-10@Writing for your band",
+      "Fitting a part to the people playing."
+     ],
+     [
+      "band-bass-kick",
+      "The bass player’s half of this lesson."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "There There",
+      "Drums built on toms, with more than one player joining in."
+     ],
+     [
+      "The Beatles",
+      "Come Together",
+      "Ringo’s part is a hook. You could name the song from it."
+     ],
+     [
+      "Talking Heads",
+      "Psycho Killer",
+      "Plain, dry, exactly enough."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Using your favorite beat on every song.",
+     "Ask what the vocal rhythm is. Start there."
+    ]
+   },
+   {
+    "try": "Take one of your songs and write a groove with no cymbals. Keep whatever works when they come back.",
+    "tools": [
+     "band",
+     "arrange"
+    ]
+   },
+   {
+    "recap": [
+     "Kick with the riff.",
+     "Change the surface between sections.",
+     "One odd rule per song."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "How can the same groove mark a new section?",
+    [
+     "Play it faster",
+     "Add a fill in every bar",
+     "Move from hat to ride or toms"
+    ],
+    2,
+    "Same pattern, new color.",
+    [],
+    "Move the voice, not the pattern"
+   ],
+   [
+    "Where do you look first for a kick pattern?",
+    [
+     "The accents of the riff and vocal",
+     "Your favorite record",
+     "The tempo"
+    ],
+    0,
+    "Then the band hits as one.",
+    [],
+    "Listen to the riff first"
+   ]
+  ]
+ },
+ {
+  "id": "band-drums-fills",
+  "part": "drums",
+  "u": 0,
+  "t": "Fills and overplaying",
+  "sum": "A fill is a signpost. It says: something is about to change.",
+  "mins": 6,
+  "body": [
+   {
+    "h": "What is it for?"
+   },
+   "A fill leads somewhere: a chorus, a verse, the end. If nothing changes after it, you gave people directions to a place they already were.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.....",
+     "snare": "....X.......xxxX",
+     "kick": "X.......X......."
+    },
+    "step": 0.15,
+    "per": 4,
+    "loop": 2,
+    "cap": "Three beats of groove, one beat of fill."
+   },
+   {
+    "h": "Small fills first"
+   },
+   {
+    "steps": [
+     "One open hat on the last “and”.",
+     "A single extra snare before the 1.",
+     "Stop for one beat. Silence is a fill.",
+     "One beat of sixteenths.",
+     "Two beats. Save it for the biggest moment."
+    ]
+   },
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.....",
+     "snare": "....X...........",
+     "kick": "X.......X......."
+    },
+    "step": 0.15,
+    "per": 4,
+    "loop": 2,
+    "cap": "The gap as a fill: nothing on beat 4."
+   },
+   {
+    "h": "Land it"
+   },
+   "A plain fill that lands on 1 beats a brilliant one that arrives late. Sing the fill and the 1 after it before you play them.",
+   {
+    "uses": [
+     [
+      "phrases",
+      "Fills go where musical sentences end."
+     ],
+     [
+      "song-3-5@Silence before a hit",
+      "Why the gap works so well."
+     ],
+     [
+      "song-4-10@A part that answers",
+      "Filling around the voice, not over it."
+     ],
+     [
+      "band-lead-space",
+      "The same problem, on guitar."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Phil Collins",
+      "In the Air Tonight",
+      "One fill, after minutes of waiting. That’s why you know it."
+     ],
+     [
+      "Nirvana",
+      "Smells Like Teen Spirit",
+      "Dave Grohl’s fills launch each section and are simple enough to sing."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Filling every four bars out of habit.",
+     "Fill when the song turns. Eight or sixteen bars with none is fine."
+    ]
+   },
+   {
+    "try": "Play one of your songs with a limit of three fills. Choose the places first.",
+    "tools": [
+     "overview",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "A fill announces a change.",
+     "Silence counts.",
+     "Landing on 1 matters more than the fill."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "When is a fill most useful?",
+    [
+     "Every four bars",
+     "Just before a new section",
+     "While the singer sings the title"
+    ],
+    1,
+    "It points at what comes next.",
+    [],
+    "What is it for?"
+   ],
+   [
+    "Which of these is also a fill?",
+    [
+     "Leaving a beat empty",
+     "Speeding up",
+     "A louder hat all verse"
+    ],
+    0,
+    "A gap gets attention as well as any roll.",
+    [],
+    "Small fills first"
+   ]
+  ]
+ },
+ {
+  "id": "band-drums-odd",
+  "part": "drums",
+  "u": 0,
+  "t": "Odd time and two rhythms at once",
+  "sum": "Fives, sevens and threes over fours, without anyone having to count out loud.",
+  "mins": 8,
+  "pre": [
+   "band-drums-time"
+  ],
+  "body": [
+   {
+    "h": "Small groups"
+   },
+   "Every odd bar is made of twos and threes. 7/8 can be 2 + 2 + 3. Say it: one-two, one-two, one-two-three. Kick on the start of each group.",
+   {
+    "groove": {
+     "hat": "xxxxxxxxxxxxxx",
+     "kick": "X...x..X...x..",
+     "snare": "..X..X...X..X."
+    },
+    "step": 0.22,
+    "per": 2,
+    "row": 14,
+    "cap": "7/8 as 2 + 2 + 3, twice."
+   },
+   {
+    "groove": {
+     "hat": "xxxxxxxxxx",
+     "kick": "X..x..X...",
+     "snare": "........X."
+    },
+    "step": 0.22,
+    "per": 2,
+    "row": 10,
+    "cap": "5/4 as 3 + 2. Ten eighths to the bar."
+   },
+   {
+    "h": "Three over four"
+   },
+   "Keep the snare on 2 and 4 and let the kick go round every three sixteenths. After three bars they meet again. The body feels four, and something underneath is moving.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X.......X.......X.......X.......X...",
+     "kick": "X..x..x..x..x..x..x..x..x..x..x..x..x..x..x..x.."
+    },
+    "step": 0.14,
+    "per": 4,
+    "loop": 1,
+    "cap": "Three bars. Watch the kick drift."
+   },
+   {
+    "h": "Keep it danceable"
+   },
+   "Give people one steady thing. If the hat never changes, everything else can be strange.",
+   {
+    "uses": [
+     [
+      "odd-meter@Odd meters are groups of 2 and 3",
+      "The theory of it."
+     ],
+     [
+      "odd-meter@Polyrhythm",
+      "Two pulses at the same time."
+     ],
+     [
+      "odd-meter@Hemiola: two threes or three twos",
+      "Threes against twos."
+     ],
+     [
+      "meter@Reading the two numbers",
+      "What 7/8 says."
+     ],
+     [
+      "band-rhythm-riffs",
+      "Riffs that go round in threes."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "15 Step",
+      "In 5/4, and people still dance."
+     ],
+     [
+      "Pink Floyd",
+      "Money",
+      "Mostly in 7, and it still walks."
+     ],
+     [
+      "Led Zeppelin",
+      "Kashmir",
+      "Drums in four, riff in three."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Counting to seven.",
+     "Count the groups. Seven is long, 2 + 2 + 3 is a groove."
+    ]
+   },
+   {
+    "try": "Say your 2 + 2 + 3 until you can hold a conversation over it. Then play it.",
+    "tools": [
+     "music"
+    ]
+   },
+   {
+    "recap": [
+     "Odd = twos and threes.",
+     "Let one part stay plain.",
+     "Threes over four meet after three bars."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "How do you count 7/8 without getting lost?",
+    [
+     "To seven, quickly",
+     "In groups such as 2 + 2 + 3",
+     "As 4/4 with a mistake"
+    ],
+    1,
+    "Small groups are easy to feel.",
+    [],
+    "Small groups"
+   ],
+   [
+    "A pattern of 3 sixteenths starts with a 4/4 bar. When do they next start together?",
+    [
+     "After 1 bar",
+     "After 2 bars",
+     "After 3 bars"
+    ],
+    2,
+    "48 sixteenths is the first number of whole bars that divides by 3.",
+    [],
+    "Three over four"
+   ]
+  ]
+ },
+ {
+  "id": "band-bass-job",
+  "part": "bass",
+  "u": 0,
+  "t": "Two jobs at once",
+  "sum": "You tell people what the chord is, and you make them move. No one else does both.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "You choose the chord"
+   },
+   "The lowest note changes everything above it. Hear the same three notes with three different bass notes under them.",
+   {
+    "hear": [
+     [
+      "Same top: C to Am7 to Fmaj9",
+      "C2+E4+G4+C5 A1+E4+G4+C5 F1+E4+G4+C5",
+      1.1
+     ]
+    ]
+   },
+   "The guitarist didn’t move. You did. That is a lot of power, so talk before you use it.",
+   {
+    "h": "Start with the root, well"
+   },
+   "Roots on the beat are not boring if they are the right length. Play these two and listen to where each note <em>ends</em>.",
+   {
+    "tab": "3/3 3/3 3/3 3/3 3/3 3/3 3/3 3/3 | 4/1 4/1 4/1 4/1 4/3 4/3 4/3 4/3",
+    "on": "bass",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "C, then F and G. Even eighths."
+   },
+   {
+    "tab": "3/3 r 3/3 r 3/3 r 3/3 r | 4/1 r 4/1 r 4/3 r 4/3 r",
+    "on": "bass",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "The same roots, on the beat, with a gap after each."
+   },
+   {
+    "h": "Your hands decide the sound"
+   },
+   "Near the neck is round, near the bridge is tight. Fingers are soft, a pick is sharp. Do that before you touch the amp.",
+   {
+    "uses": [
+     [
+      "bass-clef",
+      "Read your own clef."
+     ],
+     [
+      "inversions@Why bother?",
+      "What happens when you don’t play the root."
+     ],
+     [
+      "symbols@How to read a symbol, left to right",
+      "C/E means you play the E."
+     ],
+     [
+      "sound@Four things you hear in any note",
+      "Length and tone are half your part."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Beatles",
+      "Something",
+      "Paul McCartney almost sings under the verse, and still gives you the chords."
+     ],
+     [
+      "Joy Division",
+      "She’s Lost Control",
+      "Peter Hook plays high and lets the bass be the melody."
+     ],
+     [
+      "U2",
+      "With or Without You",
+      "Four notes, the whole song."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Thinking simple means easy.",
+     "Eight even eighths, all the same length and volume, is hard. Record it and see."
+    ]
+   },
+   {
+    "try": "Play only roots through one of your songs. Then only change how long each note is, section by section.",
+    "tools": [
+     "music",
+     "band"
+    ]
+   },
+   {
+    "recap": [
+     "Your note names the chord.",
+     "Length is part of the note.",
+     "Tone starts in the hands."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A guitar holds E G C and you play A. What does the band sound like?",
+    [
+     "C major",
+     "Am7",
+     "E minor"
+    ],
+    1,
+    "A C E G is Am7. You turned the chord with one note.",
+    [],
+    "You choose the chord"
+   ],
+   [
+    "Roots feel dull. What should you change first?",
+    [
+     "How long each note lasts",
+     "Add a fast run",
+     "Turn up"
+    ],
+    0,
+    "Short and long notes give the same roots a new groove.",
+    [],
+    "Start with the root, well"
+   ]
+  ]
+ },
+ {
+  "id": "band-bass-kick",
+  "part": "bass",
+  "u": 0,
+  "t": "Lock with the kick",
+  "sum": "Bass and kick drum should sound like one big instrument.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "The same place at the same time"
+   },
+   "When your note and the kick start together, both sound bigger. Here the bass plays exactly the kick pattern.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X...",
+     "kick": "X.....X.X......."
+    },
+    "bass": "E1 . . . . . E1 . G1 . . . . . . .",
+    "step": 0.15,
+    "per": 4,
+    "cap": "Bass on every kick."
+   },
+   {
+    "h": "Three ways to relate"
+   },
+   {
+    "steps": [
+     "<b>Match:</b> play with every kick. Heavy.",
+     "<b>Fill:</b> play where the kick isn’t. Bouncy.",
+     "<b>Hold:</b> one long note over a busy kick. Big and calm."
+    ]
+   },
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X...",
+     "kick": "X.......X......."
+    },
+    "bass": "E1 . . E1 . . G1 . . . A1 . . B1 . .",
+    "step": 0.15,
+    "per": 4,
+    "cap": "Filling: notes between the kicks."
+   },
+   {
+    "h": "Let the snare breathe"
+   },
+   "Stop your note just before 2 and 4. The snare gets louder without being hit harder.",
+   {
+    "uses": [
+     [
+      "meter@Strong beats and bars",
+      "Where the weight of a bar is."
+     ],
+     [
+      "song-2-11@The pocket",
+      "What locking in does for a song."
+     ],
+     [
+      "band-drums-parts",
+      "Read what your drummer is reading."
+     ],
+     [
+      "ear:rhythm",
+      "Hear a kick pattern once and play it back."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Chic",
+      "Good Times",
+      "Bernard Edwards. The gaps are the part."
+     ],
+     [
+      "Queen",
+      "Another One Bites the Dust",
+      "Bass and kick, and not much else."
+     ],
+     [
+      "Rage Against the Machine",
+      "Bombtrack",
+      "Bass, drums and guitar hitting as one."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Listening to the guitar for time.",
+     "Stand next to the drummer. Watch the foot."
+    ]
+   },
+   {
+    "try": "With only your drummer, play one groove for ten minutes. No fills from anyone. Record the last two.",
+    "tools": [
+     "record",
+     "band"
+    ]
+   },
+   {
+    "recap": [
+     "Match, fill or hold. Choose.",
+     "End notes before the snare.",
+     "Watch the foot."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What makes the snare feel louder without the drummer changing?",
+    [
+     "You play an octave on it",
+     "You play through it",
+     "You stop just before it"
+    ],
+    2,
+    "The gap in the low end gives it room.",
+    [],
+    "Let the snare breathe"
+   ],
+   [
+    "The kick is busy. Which bass part can calm it down?",
+    [
+     "One long note",
+     "Matching every hit",
+     "Sixteenths"
+    ],
+    0,
+    "A held note ties a busy kick together.",
+    [],
+    "Three ways to relate"
+   ]
+  ]
+ },
+ {
+  "id": "band-bass-lines",
+  "part": "bass",
+  "u": 0,
+  "t": "Getting from chord to chord",
+  "sum": "The root on 1 is the easy bit. The good lines are in how you get to the next one.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "Aim at the next root"
+   },
+   "Use beat 4, or its “and”, to lead in. From a half step below, from a whole step above, or from the 5th.",
+   {
+    "tab": "3/3:q 3/3:q 3/3:q 3/2:q=lead | 4/5:h=Am r:h | 3/3:q 3/3:q 4/3:q 4/2:q=lead | 4/1:h=F r:h",
+    "on": "bass",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "C with a B leading down to A. Then C with a G♭ leading down to F."
+   },
+   {
+    "h": "Root, 5th, octave"
+   },
+   "These three fit nearly any chord, major or minor. Add the 3rd only when you know which it is.",
+   {
+    "tab": "3/3 r 1/5 r 2/5 r 1/5 r | 4/5 r 2/7 r 3/7 r 2/7 r",
+    "on": "bass",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "C: root, octave, 5th, octave. Then the same shape on A."
+   },
+   {
+    "h": "Walking"
+   },
+   "One note a beat. Chord notes mostly, and the last beat of every bar steps into the next root.",
+   {
+    "tab": "3/5:q=Dm7 2/3:q 4/5:q 4/4:q | 4/3:q=G7 3/2:q 3/5:q 3/4:q | 3/3:q=C 2/2:q 2/5:q 3/2:q | 3/3:w=C",
+    "on": "bass",
+    "step": 0.5,
+    "beat": 1,
+    "cap": "D F A, then A♭ slides into G. G B D, then C♯ slides into C. C E G, then B rises to C."
+   },
+   {
+    "uses": [
+     [
+      "triads",
+      "Root, 3rd, 5th: your first three choices."
+     ],
+     [
+      "halfsteps@The smallest step",
+      "The strongest way in is one fret away."
+     ],
+     [
+      "melody",
+      "A bass line is a tune with a job."
+     ],
+     [
+      "reharm@Bass lines first",
+      "Writing the bass before the chords."
+     ],
+     [
+      "ear:degrees",
+      "Know where you are in the key without looking."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Jackson 5",
+      "I Want You Back",
+      "A bass line people sing."
+     ],
+     [
+      "The Temptations",
+      "My Girl",
+      "Two notes start it, and you know the song."
+     ],
+     [
+      "Marvin Gaye",
+      "What’s Going On",
+      "James Jamerson, full of passing notes and never in the way.",
+      [
+       "How Jamerson played",
+       "https://www.guitarworld.com/features/the-sound-and-style-of-motown-master-james-jamerson"
+      ]
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "A walk-up into every chord.",
+     "Then none of them matter. Lead into the chorus and leave the rest plain."
+    ]
+   },
+   {
+    "try": "In one song, choose the two most important chord changes. Write a lead-in for those and play plain roots everywhere else.",
+    "tools": [
+     "music",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Beat 4 points at beat 1.",
+     "Root, 5th and octave are always safe.",
+     "Walk by steps into the next root."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "You are on C and the next chord is F. Which last note pulls hardest?",
+    [
+     "C again",
+     "A",
+     "G♭ or E, one fret away"
+    ],
+    2,
+    "A half step from either side leans into F.",
+    [],
+    "Aim at the next root"
+   ],
+   [
+    "You don’t know if the chord is major or minor. What is safe?",
+    [
+     "Root, 5th, octave",
+     "Root and 3rd",
+     "Any note from the major scale"
+    ],
+    0,
+    "Both kinds share those. Only the 3rd differs.",
+    [],
+    "Root, 5th, octave"
+   ]
+  ]
+ },
+ {
+  "id": "band-bass-melodic",
+  "part": "bass",
+  "u": 0,
+  "t": "Melodic bass without getting in the way",
+  "sum": "Sometimes the best tune in the song is yours.",
+  "mins": 7,
+  "pre": [
+   "band-bass-lines"
+  ],
+  "body": [
+   "Play melodically when there is space: under a held vocal note, between lines, in an intro. When the singer is busy, go back to your roots.",
+   {
+    "h": "Move under a still chord"
+   },
+   "The band holds one chord. You walk down. The chord seems to change though nobody else moved.",
+   {
+    "hear": [
+     [
+      "One chord, falling bass",
+      "A2+C4+E4+A4 G2+C4+E4+A4 F#2+C4+E4+A4 F2+C4+E4+A4",
+      1
+     ]
+    ]
+   },
+   "A, G, F♯, F under A minor. You have heard that line in a hundred songs.",
+   {
+    "h": "Stay on one note instead"
+   },
+   "The opposite works too. Hold the root while the chords change above you. Tension builds until you finally move.",
+   {
+    "h": "Up high"
+   },
+   "Above the 12th fret you are a second guitar. Someone must then cover the low end, or everybody agrees it is empty on purpose.",
+   {
+    "uses": [
+     [
+      "embellish@Pedal point",
+      "Holding one note under moving chords."
+     ],
+     [
+      "counterpoint@Four ways two voices can move",
+      "You and the singer are two voices."
+     ],
+     [
+      "song-4-8@Chromatic line",
+      "The falling line, as a story tool."
+     ],
+     [
+      "figures",
+      "Every bass note under a chord has a name."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "The National Anthem",
+      "One bass riff, and everything else is piled on top of it."
+     ],
+     [
+      "The Beatles",
+      "Dear Prudence",
+      "A line that falls while the guitar pattern stays."
+     ],
+     [
+      "The Cure",
+      "A Forest",
+      "Simon Gallup carries the song."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Being melodic at the same moment as the lead guitar.",
+     "Look at each other. One goes up, the other goes home."
+    ]
+   },
+   {
+    "try": "Take a section where one chord lasts two bars or more. Walk the bass down by step under it.",
+    "tools": [
+     "music",
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Move when others hold.",
+     "Hold when others move.",
+     "Say it out loud before you leave the low end."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The band holds Am. You play A, G, F♯, F. What happens?",
+    [
+     "The chord seems to change each time",
+     "Nothing",
+     "It becomes major"
+    ],
+    0,
+    "The bass note renames whatever is above it.",
+    [],
+    "Move under a still chord"
+   ],
+   [
+    "When should you go back to plain roots?",
+    [
+     "In the intro",
+     "When the vocal is busy",
+     "During a held chord"
+    ],
+    1,
+    "Then the song needs a floor, not a second tune."
+   ]
+  ]
+ },
+ {
+  "id": "band-together-space",
+  "part": "together",
+  "u": 0,
+  "t": "Five people, one sound",
+  "sum": "Most band problems aren’t playing problems. Everybody is in the same place at the same time.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Who lives where"
+   },
+   {
+    "table": [
+     [
+      "Area",
+      "Usually",
+      "Keep out"
+     ],
+     [
+      "Low",
+      "Kick, bass",
+      "Left hand of the keys, low guitar strings"
+     ],
+     [
+      "Low middle",
+      "Guitar body, warm keys",
+      "More than two at once"
+     ],
+     [
+      "Middle",
+      "Voice",
+      "Everyone, while they sing"
+     ],
+     [
+      "High",
+      "Hats, bright guitar, bells",
+      "Two at once at most"
+     ]
+    ]
+   },
+   {
+    "h": "Three ways to get out of the way"
+   },
+   {
+    "steps": [
+     "<b>Pitch:</b> move an octave.",
+     "<b>Time:</b> play in their gaps.",
+     "<b>Length:</b> if theirs are long, make yours short."
+    ]
+   },
+   "You only need one of the three. If two parts share all three, one of them should go.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.x.x.x.",
+     "snare": "....X.......X..o",
+     "kick": "X......xX......."
+    },
+    "bass": "E1 . . . . . . E1 G1 . . . . . A1 .",
+    "step": 0.15,
+    "per": 4,
+    "cap": "Four parts that fit. The hat fills, the snare answers, the bass and kick agree."
+   },
+   {
+    "h": "The mute test"
+   },
+   "Record a run. Mute one part at a time. If nobody misses it, change it or drop it. Take turns so it isn’t personal.",
+   {
+    "uses": [
+     [
+      "song-4-10@Space",
+      "Leaving room on purpose."
+     ],
+     [
+      "song-2-11@Leaving room",
+      "Room for the singer in a loop."
+     ],
+     [
+      "satb@The four voices",
+      "Four parts that each have a range, the old way."
+     ],
+     [
+      "band-rhythm-voicings",
+      "For the guitarists."
+     ],
+     [
+      "band-keys-voicings",
+      "For the keys."
+     ],
+     [
+      "band-sfx-job",
+      "For the SFX guitar."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Reckoner",
+      "Many small parts and lots of air."
+     ],
+     [
+      "Talking Heads",
+      "Once in a Lifetime",
+      "Nobody plays much. Together it never stops moving."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Turning up because you can’t hear yourself.",
+     "Then everyone does. Ask someone to move or play less instead."
+    ]
+   },
+   {
+    "try": "Pick one song. Each of you says in one sentence what your part is for. If two say the same thing, one of you changes.",
+    "tools": [
+     "band",
+     "arrange"
+    ]
+   },
+   {
+    "recap": [
+     "One area each.",
+     "Move by pitch, time or length.",
+     "Mute it and see who misses it."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Two parts clash. What is the smallest fix?",
+    [
+     "Both play louder",
+     "One changes octave, timing or note length",
+     "Drop the song"
+    ],
+    1,
+    "One difference is usually enough.",
+    [],
+    "Three ways to get out of the way"
+   ],
+   [
+    "What does the mute test tell you?",
+    [
+     "Who plays best",
+     "Which amp is broken",
+     "Whether a part is needed"
+    ],
+    2,
+    "If nobody misses it, it isn’t doing anything yet.",
+    [],
+    "The mute test"
+   ]
+  ]
+ },
+ {
+  "id": "band-together-dynamics",
+  "part": "together",
+  "u": 0,
+  "t": "Loud, quiet and stopping together",
+  "sum": "A band that can get quiet sounds twice as big when it doesn’t.",
+  "mins": 6,
+  "body": [
+   {
+    "h": "Four levels"
+   },
+   "Agree on four levels, 1 to 4, and give every section a number. Most bands live between 3 and 4. Practise 1.",
+   {
+    "table": [
+     [
+      "Level",
+      "Feels like"
+     ],
+     [
+      "1",
+      "You could talk over it"
+     ],
+     [
+      "2",
+      "Verse. Everyone holds back"
+     ],
+     [
+      "3",
+      "Chorus"
+     ],
+     [
+      "4",
+      "Once or twice in the song"
+     ]
+    ]
+   },
+   {
+    "h": "Fewer people, not softer people"
+   },
+   "The easiest way down is for someone to stop. Two players at full heart sound better than five playing timidly.",
+   {
+    "h": "Stops"
+   },
+   "Everyone cuts at exactly the same moment, and nobody touches a string. Then come back in as one. Practise the stop alone, ten times.",
+   {
+    "groove": {
+     "hat": "x.x.x.x.x.......",
+     "snare": "....X...........",
+     "kick": "X..x..x.X......."
+    },
+    "bass": "E1 . . E1 . . E1 . G1 . . . . . . .",
+    "step": 0.15,
+    "per": 4,
+    "loop": 2,
+    "cap": "Everyone stops after 3. Beat 4 is empty, and then the 1."
+   },
+   {
+    "uses": [
+     [
+      "song-3-5@Energy map",
+      "Draw the numbers."
+     ],
+     [
+      "song-3-5@Silence before a hit",
+      "Why the stop works."
+     ],
+     [
+      "song-2-7",
+      "What else separates a verse from a chorus."
+     ],
+     [
+      "band-drums-fills",
+      "The drummer usually leads the way back in."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Exit Music (For a Film)",
+      "One guitar and a voice, and by the end a wall."
+     ],
+     [
+      "Slint",
+      "Good Morning, Captain",
+      "Very quiet, very loud, nothing in between."
+     ],
+     [
+      "Nirvana",
+      "Heart-Shaped Box",
+      "Quiet verse, loud chorus, done with a plain setup."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Getting slower when you get quieter.",
+     "Quiet and slow are different things. Play level 1 with a click."
+    ]
+   },
+   {
+    "try": "Open the energy map for one song and give each section its number together. Then play it and be honest about whether anyone heard the difference.",
+    "tools": [
+     "energy",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Give each section a number.",
+     "Go down by dropping out.",
+     "Practise the stop."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What is the quickest way for a band to get smaller?",
+    [
+     "Everybody plays timidly",
+     "Slow down",
+     "Some players stop"
+    ],
+    2,
+    "Fewer parts with full energy still sound alive.",
+    [],
+    "Fewer people, not softer people"
+   ],
+   [
+    "What often goes wrong when a band plays quietly?",
+    [
+     "The tempo drops",
+     "The key changes",
+     "The drums get louder"
+    ],
+    0,
+    "Quiet doesn’t mean slow. Use a click to check."
+   ]
+  ]
+ },
+ {
+  "id": "band-together-rehearse",
+  "part": "together",
+  "u": 0,
+  "t": "Rehearse so it gets better",
+  "sum": "Playing the song six times isn’t rehearsing it.",
+  "mins": 6,
+  "body": [
+   {
+    "h": "Practice is alone, rehearsal is together"
+   },
+   "Learn your notes at home. In the room you work on what you can’t do alone: starts, stops, changes, balance.",
+   {
+    "h": "An hour that works"
+   },
+   {
+    "steps": [
+     "<b>5 min:</b> one groove, no song. Get in time.",
+     "<b>10 min:</b> run the song once and record it on a phone.",
+     "<b>5 min:</b> listen. Each person names one thing, about their own part first.",
+     "<b>25 min:</b> work on the two worst spots only. Slowly, and in small pieces.",
+     "<b>10 min:</b> run it again and record it.",
+     "<b>5 min:</b> write down what you decided."
+    ]
+   },
+   {
+    "h": "Fix the joins"
+   },
+   "Songs fall apart between sections. Practise the last two bars of the verse and the first two of the chorus as a piece of their own.",
+   {
+    "h": "How to say it"
+   },
+   "“The chorus loses me at the second line” helps. “Your part is boring” doesn’t. Talk about the song.",
+   {
+    "uses": [
+     [
+      "song-5-9@Giving critique",
+      "How to say it so it gets heard."
+     ],
+     [
+      "song-5-9@Jam rules",
+      "Rules that make jams turn into songs."
+     ],
+     [
+      "song-5-9@The final call",
+      "Who decides when you disagree."
+     ],
+     [
+      "song-5-8@A/B versions",
+      "Record both and compare."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Beatles",
+      "Get Back",
+      "The Get Back films show the song being found in the room, bit by bit."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Starting from the top after every mistake.",
+     "You end up with a great intro. Start at the mistake."
+    ]
+   },
+   {
+    "try": "Record your next rehearsal into Stanza and write three changes in the song’s notes before anyone leaves.",
+    "tools": [
+     "takes",
+     "song"
+    ]
+   },
+   {
+    "recap": [
+     "Notes at home, joins in the room.",
+     "Record, listen, fix two things.",
+     "Start at the mistake."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "The band keeps falling apart going into the chorus. What do you practise?",
+    [
+     "The bars around the join",
+     "The whole song again",
+     "The solo"
+    ],
+    0,
+    "Work on the problem, not on everything around it.",
+    [],
+    "Fix the joins"
+   ],
+   [
+    "What should each person bring to rehearsal?",
+    [
+     "A new amp",
+     "Their own notes already learned",
+     "A list of others’ mistakes"
+    ],
+    1,
+    "Time together is for what you can’t do alone.",
+    [],
+    "Practice is alone, rehearsal is together"
+   ]
+  ]
+ },
+ {
+  "id": "band-together-talk",
+  "part": "together",
+  "u": 0,
+  "t": "Speak each other’s language",
+  "sum": "Enough words that a drummer, a bassist and a keyboard player can fix a song in a minute.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Say chords as numbers"
+   },
+   "In C, the chords C, F, G and Am are 1, 4, 5 and 6 minor. If the singer needs it lower, the numbers stay and only the key changes.",
+   {
+    "table": [
+     [
+      "Numbers",
+      "In C",
+      "In G",
+      "In E"
+     ],
+     [
+      "1",
+      "C",
+      "G",
+      "E"
+     ],
+     [
+      "4",
+      "F",
+      "C",
+      "A"
+     ],
+     [
+      "5",
+      "G",
+      "D",
+      "B"
+     ],
+     [
+      "6 minor",
+      "Am",
+      "Em",
+      "C♯m"
+     ]
+    ]
+   },
+   {
+    "h": "Words that save time"
+   },
+   {
+    "words": [
+     [
+      "The one",
+      "the first beat of a bar"
+     ],
+     [
+      "The “and” of two",
+      "halfway between beats 2 and 3"
+     ],
+     [
+      "Pickup",
+      "notes before the one that lead into it"
+     ],
+     [
+      "Half-time",
+      "same tempo, backbeat half as often"
+     ],
+     [
+      "Stabs",
+      "short chords together"
+     ],
+     [
+      "Tag",
+      "repeat the last line to finish"
+     ],
+     [
+      "Lay out",
+      "don’t play here"
+     ]
+    ]
+   },
+   {
+    "h": "Sing it"
+   },
+   "If you can’t name it, sing it to them. It is quicker than explaining, and it is how nearly every band has done it.",
+   {
+    "uses": [
+     [
+      "diatonic",
+      "Where the numbers come from."
+     ],
+     [
+      "progressions",
+      "Common ones worth knowing by number."
+     ],
+     [
+      "modulation",
+      "Moving a song to another key."
+     ],
+     [
+      "cadences@Cadences: musical punctuation",
+      "Words for how a section ends."
+     ],
+     [
+      "ear:progs",
+      "Recognize the numbers by ear."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Buena Vista Social Club",
+      "Chan Chan",
+      "A roomful of players who need no explanation."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "“Make it more purple.”",
+     "Fine, but then add one thing they can do: quieter, higher, shorter, later."
+    ]
+   },
+   {
+    "try": "Write your songs’ chords as numbers and pin them up where you rehearse. Then play one in a new key.",
+    "tools": [
+     "music",
+     "library"
+    ]
+   },
+   {
+    "recap": [
+     "Numbers move with the key.",
+     "Learn seven words.",
+     "When in doubt, sing it."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A song is 1, 5, 6 minor, 4. What is that in G?",
+    [
+     "C G Am F",
+     "G D Em C",
+     "G C D Em"
+    ],
+    1,
+    "In G: 1 is G, 5 is D, 6 minor is Em, 4 is C.",
+    [],
+    "Say chords as numbers"
+   ],
+   [
+    "What does “lay out” mean?",
+    [
+     "Spread your gear out",
+     "Play a long chord",
+     "Don’t play in this part"
+    ],
+    2,
+    "It’s the polite way to ask for space.",
+    [],
+    "Words that save time"
+   ]
+  ]
+ }
+]
