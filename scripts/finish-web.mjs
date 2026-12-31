@@ -26,6 +26,8 @@ fs.writeFileSync(swPath, sw);
 
 // Pages shows 404.html for addresses it does not know; the app handles them, so it is the app
 fs.copyFileSync(path.join(dir, 'index.html'), path.join(dir, '404.html'));
+// a link to a song's parts is sent to people who have never seen the site: give it an address that exists
+fs.copyFileSync(path.join(dir, 'index.html'), path.join(dir, 'parts.html'));
 // without this file Pages ignores folders that start with an underscore (_expo)
 fs.writeFileSync(path.join(dir, '.nojekyll'), '');
 console.log(`web build ready: ${precache.length} files kept for offline use (version ${build})`);

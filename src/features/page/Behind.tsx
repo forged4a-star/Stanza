@@ -7,7 +7,7 @@ import { Icon, type IconName } from '../../ui/kit';
 import { Pressable, Rise } from '../../ui/motion';
 import { displayText, font, space, TAP, useTheme } from '../../ui/theme';
 
-export type BehindId = 'coach' | 'scraps' | 'versions' | 'saved' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old' | 'copy' | 'album';
+export type BehindId = 'coach' | 'scraps' | 'versions' | 'saved' | 'takes' | 'music' | 'shape' | 'words' | 'import' | 'export' | 'song' | 'look' | 'piano' | 'inbox' | 'cards' | 'replay' | 'sheet' | 'comments' | 'library' | 'old' | 'copy' | 'album' | 'parts';
 
 type Item = { id: BehindId; title: string; hint: string; icon: IconName };
 /** what a song is made with, then what you do with it */
@@ -23,7 +23,7 @@ const MAIN: Item[] = [
 ];
 /** the rest, the most used first */
 const REST: { name: string; items: { id: BehindId; title: string }[] }[] = [
-  { name: 'This song', items: [{ id: 'song', title: 'Details' }, { id: 'album', title: 'Album' }, { id: 'shape', title: 'Shape' }, { id: 'sheet', title: 'Chord sheet' }, { id: 'comments', title: 'Co-writers' }] },
+  { name: 'This song', items: [{ id: 'parts', title: 'Band parts' }, { id: 'song', title: 'Details' }, { id: 'album', title: 'Album' }, { id: 'shape', title: 'Shape' }, { id: 'sheet', title: 'Chord sheet' }, { id: 'comments', title: 'Co-writers' }] },
   { name: 'Versions', items: [{ id: 'versions', title: 'Older drafts' }, { id: 'saved', title: 'Name this one' }, { id: 'replay', title: 'Replay' }] },
   { name: 'Ideas', items: [{ id: 'inbox', title: 'Loose ideas' }, { id: 'import', title: 'Paste words in' }, { id: 'cards', title: 'Writing rules' }] },
   { name: 'App', items: [{ id: 'library', title: 'All songs' }, { id: 'look', title: 'Text and colors' }, { id: 'old', title: 'Old screen' }] },

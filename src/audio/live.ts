@@ -58,6 +58,8 @@ function context(): AudioContext {
 }
 /** Call from a press: a browser only lets sound start from one, and a recording may still be loading. */
 export const wake = () => void context();
+/** the clock `noteAt` and `drumAt` count in */
+export const liveNow = () => context().currentTime;
 export const liveInstrument = () => instrument;
 export const setLiveInstrument = (i: Instrument) => {
   instrument = i;

@@ -1175,3 +1175,10 @@ have Stanza split it into songs and sections, offline, without retyping.
   fallback, and its tuning is fixed (high notes were up to 13 cents out).
 - Tests: `src/core/studio/band.test.ts`, `src/core/audio/samples.test.ts`, `e2e/learnband.e2e.cjs` (measures the pitch of what plays).
 - Known limits: drums are still generated. The recordings have one loudness of pick stroke, scaled for soft and loud.
+
+## Band parts, hum to find, vanishing click (3.7.0, Dec 31)
+
+- **Band parts** (`/parts/[songId]`, from Share and "everything else"): `src/core/parts/parts.ts` turns chords, melody, tempo and section energy into a part for each chair, as ordinary lesson blocks, plus the band without that player to play along to. `src/core/parts/link.ts` packs the song into the part of the link after `#` (browsers never send that to a server). `/parts#chair.data` opens it for anyone; nothing is saved for them, and it opens even when the song database is locked by another tab. `finish-web.mjs` writes `parts.html` so the address exists on GitHub Pages.
+- **Hum to find** (`/hum`, from Search): `src/core/hum/match.ts`, a pitch ten times a second, compared by dynamic time warping in twelve keys. Recordings are only worked through when asked, six seconds at a time with a stop button, first four minutes of each, and kept in the `humIndex` setting. In the test, 39 of 40 made-up hums rank first. Real voices have not been measured.
+- **Vanishing click** (`/learn/click`): `src/core/click/vanish.ts`. The bars with a click give the player's normal offset, so phone delay cancels out. The pad uses raw touches because a press drops taps under 50 ms on the web.
+- Suite: `surprise`. None of it has been tried on a real phone.

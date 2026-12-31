@@ -125,6 +125,7 @@ export default function Learn() {
         More
       </Text>
       <Group style={{ marginTop: 0 }}>
+        <ListItem icon="timer-outline" title="Vanishing click" subtitle="The click goes silent. Find out if you keep time without it" onPress={() => go('/learn/click')} testID="learn-click" />
         <ListItem icon="school-outline" title="Study shelf" subtitle="Paste a song you admire and see how it is built" onPress={() => go('/study')} testID="learn-study" />
         <ListItem icon="book-outline" title="Glossary" subtitle="Every term in plain words" onPress={() => go('/learn/glossary')} testID="learn-glossary" />
         <ListItem icon="bulb-outline" title="Tips" subtitle="For practice, writing and listening" onPress={() => go('/learn/tips')} testID="learn-tips" />

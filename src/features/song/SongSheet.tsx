@@ -284,6 +284,9 @@ export function SongSheet({ visible, onClose, onOpen, start = 'song' }: { /** th
           <View style={{ paddingHorizontal: space.lg }}>
             <SectionTitle>Lyric video</SectionTitle>
             <VideoList songId={s.id} />
+            <Group title="For your band">
+              <Out title="Band parts" sub="A part for each player, sent as a link that opens on any phone" icon="people-outline" onPress={() => doc && router.push({ pathname: '/parts/[songId]', params: { songId: doc.song.id } })} testID="open-parts" />
+            </Group>
             <Group title="Lyrics">
               <Out title="Text file" sub="Just the words, .txt" icon="document-text-outline" onPress={() => run('txt')} busy={busy === 'txt'} testID="export-txt" onCopy={() => copy('txt')} copyID="copy-lyrics" />
               <ToggleRow label="Title and [Verse] labels when copying" hint="Off: just the words, a blank line between sections" value={labels} onChange={setLabels} testID="copy-labels" />

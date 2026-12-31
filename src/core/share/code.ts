@@ -70,7 +70,7 @@ const int = (v: unknown, lo: number, hi: number, or: number) => (typeof v === 'n
 const KEY = /^[A-G][#b]?m?$/;
 const chordsIn = (v: unknown) => (Array.isArray(v) ? v : []).filter((c): c is string => typeof c === 'string' && c.length < 24 && !!parseChord(c)).slice(0, 4);
 
-function cleanSong(s: Obj): SharedSong {
+export function cleanSong(s: Obj): SharedSong {
   const [a, b] = Array.isArray(s.timeSig) ? s.timeSig : [];
   return {
     title: str(s.title, 200).trim(),

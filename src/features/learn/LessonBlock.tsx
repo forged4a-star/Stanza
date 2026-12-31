@@ -25,7 +25,7 @@ import { usePianoExercise } from './usePianoExercise';
 export function LessonBlock({ b, id, onMiss, onSee }: { b: Block; id: string; onMiss: (q: Quiz) => void; onSee: (h: string) => void }) {
   const t = useTheme();
   const { width } = useWindowDimensions();
-  const wide = Math.min(width, 720) - space.lg * 2;
+  const wide = Math.min(width, 720) - space.xl * 2;
   const [hit, setHit] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [key, setKey] = useState('C');

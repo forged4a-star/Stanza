@@ -89,6 +89,8 @@ function Root() {
         startEditLog();
         void startAutoSync();
       } catch (e) {
+        // a part somebody sent needs none of the songs kept here
+        if (Platform.OS === 'web' && /\/parts\/?$/.test(window.location.pathname)) return setReady(true);
         console.error(e);
         setError(String(e));
       }

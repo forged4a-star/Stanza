@@ -60,6 +60,7 @@ export function SearchPage({ worldId }: { worldId?: string }) {
             />
           </View>
         )}
+        {!q.trim() && <ListItem icon="mic-outline" title="Hum it instead" subtitle="Hum a tune and find the song or recording it’s in" onPress={() => router.push('/hum')} testID="search-hum" />}
         {hits === null && <Text style={{ color: t.textDim, fontSize: font.body, padding: space.lg }}>{`Songs, story sections, beats, comic panels, characters and places${here ? ' in this world' : ' in every world, plus lessons and musical terms'}.`}</Text>}
         {nothing && (
           <Text style={{ color: t.textDim, fontSize: font.body, padding: space.lg }} testID="search-none">

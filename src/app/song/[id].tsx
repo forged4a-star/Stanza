@@ -282,6 +282,8 @@ export default function SongPage() {
         return router.push('/drafts');
       case 'saved':
         return setSheet('versions');
+      case 'parts':
+        return router.push(`/parts/${id}`);
       case 'takes':
       case 'music':
       case 'shape':
