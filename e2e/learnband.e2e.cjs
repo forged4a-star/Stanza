@@ -37,7 +37,7 @@ const shots = process.argv[2] || null;
     await check('BAND is a third tab with every part in it', async () => {
       await open('/learn', 'learn-page');
       await page.getByRole('tab', { name: 'BAND' }).click();
-      for (const p of ['sfx', 'lead', 'rhythm', 'keys', 'drums', 'bass', 'together']) await id(`band-${p}`).waitFor();
+      for (const p of ['sfx', 'lead', 'rhythm', 'keys', 'drums', 'bass', 'vocals', 'together']) await id(`band-${p}`).waitFor();
       await shot('band-home');
       await id('band-lead').click();
       assert.equal(await id('band-title').innerText(), 'Lead guitar');

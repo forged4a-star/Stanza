@@ -23,7 +23,7 @@ const sound = (p: Phrase, what: string) => {
 
 describe('band lessons', () => {
   it('every part has a few, in one id space with the rest of Learn', () => {
-    expect(BAND_PARTS.map((p) => p.name)).toEqual(['SFX guitar', 'Lead guitar', 'Rhythm guitar', 'Keys', 'Drums', 'Bass', 'Playing together']);
+    expect(BAND_PARTS.map((p) => p.name)).toEqual(['SFX guitar', 'Lead guitar', 'Rhythm guitar', 'Keys', 'Drums', 'Bass', 'Vocals', 'Playing together']);
     for (const p of BAND_PARTS) expect(inPart(p.id).length, p.id).toBeGreaterThanOrEqual(4);
     expect(BAND_PARTS.reduce((n, p) => n + inPart(p.id).length, 0)).toBe(BAND.length);
     const ids = [...LESSONS, ...SONGCRAFT, ...BAND].map((l) => l.id);

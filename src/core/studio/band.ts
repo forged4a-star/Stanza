@@ -8,7 +8,7 @@ import { SONGCRAFT } from './songcraft';
 export interface BandLesson extends Lesson {
   part: BandPartId;
 }
-export type BandPartId = 'sfx' | 'lead' | 'rhythm' | 'keys' | 'drums' | 'bass' | 'together';
+export type BandPartId = 'sfx' | 'lead' | 'rhythm' | 'keys' | 'drums' | 'bass' | 'vocals' | 'together';
 export interface BandPart {
   id: BandPartId;
   name: string;
@@ -23,6 +23,7 @@ export const BAND_PARTS: BandPart[] = [
   { id: 'keys', name: 'Keys', about: 'Voicings, pads, hooks and staying out of the guitars’ way', icon: 'musical-notes-outline' },
   { id: 'drums', name: 'Drums', about: 'Time, grooves, ghost notes, fills and playing the song', icon: 'disc-outline' },
   { id: 'bass', name: 'Bass', about: 'Roots, movement, and locking with the kick', icon: 'git-commit-outline' },
+  { id: 'vocals', name: 'Vocals', about: 'Breath, range, tone, phrasing, harmonies and the mic', icon: 'mic-outline' },
   { id: 'together', name: 'Playing together', about: 'For everyone: space, dynamics, parts and rehearsals', icon: 'people-outline' },
 ];
 

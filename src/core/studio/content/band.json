@@ -4902,6 +4902,1203 @@
   ]
  },
  {
+  "id": "band-vocals-breath",
+  "part": "vocals",
+  "u": 0,
+  "t": "Breath first",
+  "sum": "Most singing problems start before the note does. Fix the air and half of them go away.",
+  "mins": 7,
+  "body": [
+   "A voice is air passing two small folds that close and shake. You don’t push the note out. You let the air go slowly.",
+   {
+    "h": "Low and quiet"
+   },
+   "Put a hand on your belly and one on your chest. Breathe in without a sound. The lower hand should move, the upper one hardly at all, and your shoulders not at all.",
+   {
+    "h": "Let it out slowly"
+   },
+   {
+    "steps": [
+     "Breathe in for 4 counts.",
+     "Hiss like a slow leak for 8. Keep it perfectly even.",
+     "Do it again for 12, then 16.",
+     "Stop when it gets shaky. Do three of these a day."
+    ]
+   },
+   "The goal isn’t more air. It is the same small amount from the first word to the last.",
+   {
+    "h": "A five minute warm-up"
+   },
+   {
+    "steps": [
+     "Hum in the middle of your voice, very quietly.",
+     "Buzz your lips and slide up and down like a siren.",
+     "Sing five notes up and back on “mum”. Move up a half step and repeat.",
+     "Sing a verse at half volume."
+    ]
+   },
+   {
+    "hear": [
+     [
+      "Five notes, C",
+      "C4 D4 E4 F4 G4 F4 E4 D4 C4",
+      0.35
+     ],
+     [
+      "Up a half step",
+      "C#4 D#4 F4 F#4 G#4 F#4 F4 D#4 C#4",
+      0.35
+     ],
+     [
+      "Up again",
+      "D4 E4 F#4 G4 A4 G4 F#4 E4 D4",
+      0.35
+     ]
+    ]
+   },
+   {
+    "h": "Plan your breaths"
+   },
+   "Mark them in the lyrics like punctuation. A breath in the middle of a thought sounds like a mistake. A breath before an important word sounds like you mean it.",
+   {
+    "uses": [
+     [
+      "major-scale",
+      "The warm-up is its first five notes."
+     ],
+     [
+      "halfsteps@The smallest step",
+      "How far to move each time you repeat it."
+     ],
+     [
+      "song-1-6@Phrase length",
+      "Writing lines that a person can sing in one breath."
+     ],
+     [
+      "song-2-12@Where to break",
+      "Line breaks are often breaths."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Nude",
+      "Long, floating lines. Notice how little air you hear."
+     ],
+     [
+      "Bobby McFerrin",
+      "Don’t Worry, Be Happy",
+      "Everything you hear is voice and body, so the breath is the groove."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Taking the biggest breath you can.",
+     "A full chest goes stiff and wants to rush out. Take what the line needs."
+    ]
+   },
+   {
+    "try": "Open a song, read one verse aloud and mark every breath in the section notes. Record it once with those breaths and once without a plan.",
+    "tools": [
+     "feeling",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Belly moves, shoulders don’t.",
+     "Slow and even beats big.",
+     "Decide where you breathe."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What should move when you breathe in to sing?",
+    [
+     "Your shoulders",
+     "Your belly",
+     "Only your upper chest"
+    ],
+    1,
+    "Low breathing stays loose and is easier to let out slowly.",
+    [],
+    "Low and quiet"
+   ],
+   [
+    "What is the hiss exercise for?",
+    [
+     "Keeping the air even",
+     "Singing louder",
+     "Hitting high notes"
+    ],
+    0,
+    "If the hiss is steady, the air under your notes will be too.",
+    [],
+    "Let it out slowly"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-range",
+  "part": "vocals",
+  "u": 0,
+  "t": "Find your range and your key",
+  "sum": "The right key makes an ordinary singer sound great. The wrong one does the opposite.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "Chest, head and mix"
+   },
+   {
+    "table": [
+     [
+      "Name",
+      "Feels like",
+      "Good for"
+     ],
+     [
+      "Chest",
+      "Talking. You feel it in your chest",
+      "Low and middle notes, weight"
+     ],
+     [
+      "Head and falsetto",
+      "Lighter, higher up in your head",
+      "High notes, softness, ache"
+     ],
+     [
+      "Mix",
+      "Between the two",
+      "Strong high notes without shouting"
+     ]
+    ]
+   },
+   "Somewhere between chest and head your voice wants to flip. That’s normal. You can smooth it by sliding through it quietly, or use the flip as a sound.",
+   {
+    "h": "Three notes to know"
+   },
+   {
+    "steps": [
+     "Your lowest note that still has tone.",
+     "Your highest note that you can sing five times in a row without strain.",
+     "Your best note: the one that sounds most like you."
+    ]
+   },
+   "Find them on the piano in Stanza and write them down. They’ll move over the months.",
+   {
+    "h": "Move the song, not the singer"
+   },
+   "Find the highest note in the chorus. Put it a little under your limit, not on it. You have to sing it at the end of a show too.",
+   {
+    "ex": {
+     "q": "The song is in C and the chorus tops out at C5. Your comfortable top is A4. What key?",
+     "steps": [
+      "From C5 down to A4 is 3 half steps.",
+      "Move everything down the same 3 half steps: C becomes A."
+     ],
+     "a": "A major. Every chord moves by the same amount, so the numbers stay the same."
+    }
+   },
+   {
+    "hear": [
+     [
+      "In C, up at C5",
+      "E4 G4 A4 C5 B4 G4",
+      0.45
+     ],
+     [
+      "In A, up at A4",
+      "C#4 E4 F#4 A4 G#4 E4",
+      0.45
+     ]
+    ]
+   },
+   "Guitarists: a capo or a new shape will do it. It is much easier to move chords than to move a throat.",
+   {
+    "h": "Low verse, high chorus"
+   },
+   "If the verse sits low, the chorus feels higher without being high. Check that the verse isn’t so low that it disappears under the band.",
+   {
+    "uses": [
+     [
+      "sound@The octave: same note, higher up",
+      "What the 4 and 5 in C4 and C5 mean."
+     ],
+     [
+      "keyboard@Which C do you mean?",
+      "Find your three notes on the keys."
+     ],
+     [
+      "modulation",
+      "What happens to the chords when the key moves."
+     ],
+     [
+      "song-1-6@Range",
+      "How much range a melody needs."
+     ],
+     [
+      "song-1-6@Verse low, chorus high",
+      "The writing side of the same idea."
+     ],
+     [
+      "band-together-talk",
+      "Numbers make changing key quick for the band."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Radiohead",
+      "Creep",
+      "Low and held back in the verses, then the big high notes in the bridge."
+     ],
+     [
+      "Jeff Buckley",
+      "Lover, You Should’ve Come Over",
+      "Quiet and low, and by the end wide open."
+     ],
+     [
+      "Bon Iver",
+      "Skinny Love",
+      "A high, light voice that still sounds urgent."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Keeping the key because it suits the guitar.",
+     "People listen to the voice first. Pick the key for the singer."
+    ]
+   },
+   {
+    "try": "Find the highest note in one of your choruses. Move the song down two half steps and up two, record a chorus of each, and pick with your ears.",
+    "tools": [
+     "music",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Know your low, high and best note.",
+     "Put the chorus a little under your limit.",
+     "Change the key, not the singer."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A chorus in D tops out at D5. Your comfortable top is C5. Which key?",
+    [
+     "C",
+     "E",
+     "G"
+    ],
+    0,
+    "D5 down to C5 is a whole step, so the key goes down a whole step too.",
+    [],
+    "Move the song, not the singer"
+   ],
+   [
+    "Where should the highest chorus note be?",
+    [
+     "Exactly at your limit",
+     "A little under your limit",
+     "As low as possible"
+    ],
+    1,
+    "You need it to work when you are tired as well.",
+    [],
+    "Move the song, not the singer"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-pitch",
+  "part": "vocals",
+  "u": 0,
+  "t": "Singing in tune",
+  "sum": "Being in tune is mostly listening. The throat follows the ear.",
+  "mins": 8,
+  "body": [
+   {
+    "h": "Hear it, then sing it"
+   },
+   "Don’t slide around until it fits. Hear the note in your head first, then land on it. If you can’t imagine it, you can’t aim at it.",
+   {
+    "steps": [
+     "Play a note on the piano.",
+     "Wait two seconds in silence.",
+     "Sing it on “oo”, quietly.",
+     "Play it again and compare. Were you under or over?"
+    ]
+   },
+   {
+    "h": "Where you are in the chord"
+   },
+   "Every note has a job. The 1 feels like home, the 3 says happy or sad, the 5 is steady, and the 7 leans up to 1. Knowing which one you’re on tells you how it should feel.",
+   {
+    "hear": [
+     [
+      "The 1 over C",
+      "C3+E3+G3+C4 C4",
+      0.9
+     ],
+     [
+      "The 3 over C",
+      "C3+E3+G3+C4 E4",
+      0.9
+     ],
+     [
+      "The 5 over C",
+      "C3+E3+G3+C4 G4",
+      0.9
+     ],
+     [
+      "The 7 going home",
+      "C3+E3+G3+C4 B3 C4",
+      0.7
+     ]
+    ]
+   },
+   {
+    "h": "Why you go flat"
+   },
+   {
+    "table": [
+     [
+      "It happens",
+      "Often because",
+      "Try"
+     ],
+     [
+      "At the end of lines",
+      "The air runs out",
+      "Breathe earlier"
+     ],
+     [
+      "On high notes",
+      "You are reaching up for them",
+      "Think of the note as in front of you"
+     ],
+     [
+      "On long notes",
+      "You stopped listening",
+      "Keep hearing the chord"
+     ],
+     [
+      "When it gets quiet",
+      "The energy dropped with the volume",
+      "Keep the breath steady"
+     ]
+    ]
+   },
+   {
+    "h": "Leaps"
+   },
+   "Small steps are easy. Big leaps go wrong because you don’t hear the far note yet. Sing the notes in between silently, then leap.",
+   {
+    "hear": [
+     [
+      "Climb by step",
+      "C4 D4 E4 F4 G4 A4",
+      0.35
+     ],
+     [
+      "Now leap a sixth",
+      "C4 A4",
+      0.8
+     ]
+    ]
+   },
+   {
+    "uses": [
+     [
+      "major-scale@Every degree has a personality",
+      "What each note of the scale feels like."
+     ],
+     [
+      "intervals",
+      "Names for the leaps, so you can practise them."
+     ],
+     [
+      "triads",
+      "The 1, 3 and 5 you are aiming at."
+     ],
+     [
+      "song-1-6@Steps and leaps",
+      "Why most melodies mix the two."
+     ],
+     [
+      "ear:intervals",
+      "Name the leap you just heard."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Simon & Garfunkel",
+      "Scarborough Fair/Canticle",
+      "Calm, straight notes with nowhere to hide."
+     ],
+     [
+      "Queen",
+      "Somebody to Love",
+      "A gospel choir made from three voices recorded many times. It only works because they match."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Turning the pitch correction up instead of doing another take.",
+     "It can move the note but not the feeling. Sing it better first."
+    ]
+   },
+   {
+    "try": "Record a verse with only one held chord behind you. Listen back and mark the two words that sag. Work on those, not on the whole verse.",
+    "tools": [
+     "takes",
+     "music"
+    ]
+   },
+   {
+    "recap": [
+     "Imagine the note first.",
+     "Know if you are on the 1, 3 or 5.",
+     "Flat at the end usually means air."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "You keep going flat at the end of long lines. What do you check first?",
+    [
+     "The microphone",
+     "Your breath",
+     "The key signature"
+    ],
+    1,
+    "When the air runs out, the pitch sinks.",
+    [],
+    "Why you go flat"
+   ],
+   [
+    "Which note tells the ear if a chord is major or minor?",
+    [
+     "The 1",
+     "The 5",
+     "The 3"
+    ],
+    2,
+    "That is why a sour 3 sounds worse than any other.",
+    [],
+    "Where you are in the chord"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-tone",
+  "part": "vocals",
+  "u": 0,
+  "t": "Whisper, belt, scream",
+  "sum": "One voice, many colors. Choose them like a guitarist chooses pedals.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Your four sounds"
+   },
+   {
+    "table": [
+     [
+      "Sound",
+      "Says",
+      "Use it for"
+     ],
+     [
+      "Breathy",
+      "Secret, close",
+      "Verses, late at night lines"
+     ],
+     [
+      "Plain",
+      "I mean this",
+      "The line the song is about"
+     ],
+     [
+      "Belted",
+      "I can’t hold this in",
+      "Choruses, the last lap"
+     ],
+     [
+      "Falsetto",
+      "Fragile, far away",
+      "Hooks that ache, high harmonies"
+     ]
+    ]
+   },
+   "Give each section a sound before you record. If the whole song has the same color, the chorus has nowhere to go.",
+   {
+    "h": "Vowels carry, consonants kick"
+   },
+   "You can only hold a vowel. On high notes open it up a little: “see” moves toward “sih”. Consonants give rhythm, so put them right on the beat and get off them fast.",
+   {
+    "h": "Vibrato"
+   },
+   "A small, even wave in the pitch at the end of a held note. It comes from being relaxed. Start straight and let it in late. Straight all the way is also a choice, and in rock often the better one.",
+   {
+    "h": "Screaming without wrecking it"
+   },
+   "Good screamers aren’t shouting. The sound is smaller than it seems, and the mic makes it big.",
+   {
+    "steps": [
+     "Warm up first, always.",
+     "Start quiet. Volume is the last thing you add.",
+     "Short goes: a few minutes, then rest.",
+     "If it hurts, tickles or leaves you hoarse, stop for the day.",
+     "Take a few lessons with someone who teaches it. This one is hard to learn from text."
+    ]
+   },
+   {
+    "words": [
+     [
+      "Belt",
+      "a strong high note with chest weight"
+     ],
+     [
+      "Falsetto",
+      "the light, airy top of the voice"
+     ],
+     [
+      "Fry",
+      "the low creak you have when you wake up"
+     ],
+     [
+      "Run",
+      "many quick notes on one syllable"
+     ]
+    ]
+   },
+   {
+    "uses": [
+     [
+      "song-3-11@Whisper, belt, scream",
+      "What each one says to a listener."
+     ],
+     [
+      "song-3-11@Falsetto",
+      "When to go up there."
+     ],
+     [
+      "song-4-6@Open and closed vowels",
+      "Writing words that are kind to a high note."
+     ],
+     [
+      "song-4-6@Long vowels on long notes",
+      "Which words to hold."
+     ],
+     [
+      "song-1-8@Melisma",
+      "One syllable, several notes."
+     ],
+     [
+      "song-5-4@Whisper to full voice (3.11)",
+      "Hear Chino Moreno do the whole range in one song."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Deftones",
+      "Change (In the House of Flies)",
+      "From nearly a whisper to full voice."
+     ],
+     [
+      "Linkin Park",
+      "Given Up",
+      "Chester Bennington holds a scream for about 17 seconds."
+     ],
+     [
+      "Billie Eilish",
+      "when the party’s over",
+      "Barely above a breath, and you still hear every word."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Copying your favorite singer’s sound.",
+     "Borrow the choice, not the throat. Sing it in your own voice and see what’s left."
+    ]
+   },
+   {
+    "try": "Record the same chorus three times: breathy, plain and belted. Mix them: which line wants which?",
+    "tools": [
+     "takes",
+     "feeling"
+    ]
+   },
+   {
+    "recap": [
+     "Pick a color for each section.",
+     "Hold vowels, snap consonants.",
+     "Pain means stop."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "Which part of a word can you hold on a long note?",
+    [
+     "The consonant",
+     "The vowel",
+     "Either one"
+    ],
+    1,
+    "Consonants stop or squeeze the sound. Vowels let it ring.",
+    [],
+    "Vowels carry, consonants kick"
+   ],
+   [
+    "Your throat hurts after ten minutes of screaming. What now?",
+    [
+     "Drink something and carry on",
+     "Go louder to loosen up",
+     "Stop for the day"
+    ],
+    2,
+    "Pain is a warning, and singing on it can do real damage.",
+    [],
+    "Screaming without wrecking it"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-phrasing",
+  "part": "vocals",
+  "u": 0,
+  "t": "Phrasing: where you put the words",
+  "sum": "Two people sing the same notes. One of them makes you believe it. This is the difference.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Early, on, late"
+   },
+   "The band keeps the time, so you don’t have to. Late sounds relaxed or sad. Early sounds urgent. Right on sounds sure.",
+   {
+    "st": "C5:q C5:q A4:q G4:q ||",
+    "beat": 0.55,
+    "cap": "Every word on the beat."
+   },
+   {
+    "st": "r:q C5:q C5:q A4:q | G4:q r:q r:h ||",
+    "beat": 0.55,
+    "cap": "The same four notes, starting a beat late. They spill into the next bar."
+   },
+   {
+    "h": "Say it first"
+   },
+   "Speak the line as if to one person. Hear which word you lean on. Now sing it and lean on the same word. If the melody makes you stress “the”, move a note.",
+   {
+    "h": "Space"
+   },
+   "Leave a gap after the line that matters. The band can answer, or nobody does. Rushing into the next line tells people the last one wasn’t important.",
+   {
+    "h": "Not the same twice"
+   },
+   "Sing the melody straight the first time, so people learn it. Later you may bend it: one held word, one late entry, one note higher. One change is enough.",
+   {
+    "uses": [
+     [
+      "meter@Backbeat, syncopation and swing",
+      "What you are early or late against."
+     ],
+     [
+      "dots@Rests: counting silence",
+      "Silence has a length too."
+     ],
+     [
+      "song-2-10@Starting late",
+      "Writing the late entry into the tune."
+     ],
+     [
+      "song-1-4@Stressed and unstressed",
+      "Which syllables want the strong beat."
+     ],
+     [
+      "song-3-4@Say it, confirm it, change it",
+      "Why the change comes last."
+     ],
+     [
+      "band-lead-space",
+      "The guitarist is learning the same lesson."
+     ],
+     [
+      "ear:rhythm",
+      "Hear exactly where a note falls."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Billie Holiday",
+      "All of Me",
+      "She floats behind the beat and never loses it."
+     ],
+     [
+      "D’Angelo",
+      "Untitled (How Does It Feel)",
+      "Everything leans back, voices included."
+     ],
+     [
+      "The Strokes",
+      "Last Nite",
+      "Tossed off, as if it doesn’t matter. That takes work."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Adding runs to show you can.",
+     "If a run doesn’t say more than the plain note did, sing the plain note."
+    ]
+   },
+   {
+    "try": "Pick four lines. Record them once dead on the beat, once as late as you dare. The best version is usually in between.",
+    "tools": [
+     "takes",
+     "song"
+    ]
+   },
+   {
+    "recap": [
+     "Late, on and early all mean something.",
+     "Lean on the word you’d lean on when speaking.",
+     "Straight first, changes later."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "What does singing a little behind the beat usually suggest?",
+    [
+     "Relaxed or sad",
+     "Panic",
+     "A mistake in the tempo"
+    ],
+    0,
+    "The band holds the time while you lean back on it.",
+    [],
+    "Early, on, late"
+   ],
+   [
+    "When is the best time to change the melody?",
+    [
+     "In the first verse",
+     "Never",
+     "Once people know it"
+    ],
+    2,
+    "A change only works if they expected something else.",
+    [],
+    "Not the same twice"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-harmony",
+  "part": "vocals",
+  "u": 0,
+  "t": "Harmonies and backing vocals",
+  "sum": "The quickest way to make a chorus bigger is another voice on it. A little theory tells you which note.",
+  "mins": 10,
+  "body": [
+   {
+    "h": "Start a third above"
+   },
+   "Sing the same shape as the melody, two scale steps higher. In C, over E D C you sing G F E. Stay in the scale and the third will be major or minor by itself.",
+   {
+    "st": "E4:q E4:q F4:q E4:q | D4:h C4:h ||",
+    "step": 0.55,
+    "cap": "The melody."
+   },
+   {
+    "st": "E4+G4:q E4+G4:q F4+A4:q E4+G4:q | D4+F4:h C4+E4:h ||",
+    "step": 0.55,
+    "cap": "With a third above."
+   },
+   {
+    "h": "Then check the chord"
+   },
+   "A third above isn’t always right. When you land on a long note, it should belong to the chord. Over a C chord, if the melody is G, a third above is B. That gives you a dreamy major seventh. Want it solid? Sing C instead.",
+   {
+    "hear": [
+     [
+      "G with B over C",
+      "C3+E3+G3+G4+B4",
+      1.6
+     ],
+     [
+      "G with C over C",
+      "C3+E3+G3+G4+C5",
+      1.6
+     ]
+    ]
+   },
+   {
+    "h": "Below works too"
+   },
+   "Too high to sing? Drop the same harmony an octave. A third above becomes a sixth below. It is warmer and easier to tuck under the lead.",
+   {
+    "hear": [
+     [
+      "Third above",
+      "E4+G4 D4+F4 C4+E4",
+      0.8
+     ],
+     [
+      "Sixth below",
+      "G3+E4 F3+D4 E3+C4",
+      0.8
+     ]
+    ]
+   },
+   {
+    "h": "Four jobs for backing vocals"
+   },
+   {
+    "table": [
+     [
+      "Job",
+      "What you sing",
+      "Where"
+     ],
+     [
+      "Double",
+      "The same melody",
+      "Chorus, hook"
+     ],
+     [
+      "Harmony",
+      "Another chord note",
+      "Last chorus, key words"
+     ],
+     [
+      "Pad",
+      "Long “ooh” or “ahh”",
+      "Behind verse two, bridge"
+     ],
+     [
+      "Answer",
+      "A short reply in the gap",
+      "Between lines"
+     ]
+    ]
+   },
+   {
+    "h": "Blend"
+   },
+   {
+    "steps": [
+     "Sing quieter than the lead. Always.",
+     "Use the same vowel shape at the same time.",
+     "Cut off together. Agree who sings the final “s”, and let only one do it.",
+     "Less vibrato than you would use alone."
+    ]
+   },
+   {
+    "uses": [
+     [
+      "intervals",
+      "Thirds and sixths, and why they sound sweet."
+     ],
+     [
+      "intervals@Flip it over",
+      "Why a third turns into a sixth."
+     ],
+     [
+      "triads",
+      "The notes that are safe over each chord."
+     ],
+     [
+      "diatonic",
+      "Staying in the key while the chords change."
+     ],
+     [
+      "voice-leading@Four habits",
+      "Smooth second and third voices."
+     ],
+     [
+      "counterpoint@Four ways two voices can move",
+      "When to stop moving in parallel."
+     ],
+     [
+      "song-4-2@Call and response",
+      "Writing the answers."
+     ],
+     [
+      "ear:chords",
+      "Hear major from minor before you add a note."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "The Everly Brothers",
+      "All I Have to Do Is Dream",
+      "Two voices in close harmony, start to finish."
+     ],
+     [
+      "The Beatles",
+      "This Boy",
+      "Three-part harmony, sung close and sweet."
+     ],
+     [
+      "Fleetwood Mac",
+      "The Chain",
+      "Stacked voices that turn a chorus into a wall."
+     ],
+     [
+      "Alice in Chains",
+      "Would?",
+      "Two voices, dark harmony, no sweetness."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Harmony on every line.",
+     "Save it. The first harmony of the song should make people look up."
+    ]
+   },
+   {
+    "try": "Record the lead of a chorus. On a second take sing a third above, on a third take an “ooh” on one chord note. Bring them in one at a time.",
+    "tools": [
+     "record",
+     "loop"
+    ]
+   },
+   {
+    "recap": [
+     "Third above, inside the scale.",
+     "On long notes, check the chord.",
+     "Quieter than the lead, same vowels."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "In C major the melody sings A. What is the third above it?",
+    [
+     "B",
+     "C",
+     "D"
+    ],
+    1,
+    "Count two scale steps up: A, B, C.",
+    [],
+    "Start a third above"
+   ],
+   [
+    "The melody holds G over a C chord. Which harmony note sounds most solid?",
+    [
+     "B",
+     "F",
+     "C"
+    ],
+    2,
+    "C is in the chord. B makes a major seventh, and F rubs against the E.",
+    [],
+    "Then check the chord"
+   ],
+   [
+    "How loud should a harmony be?",
+    [
+     "Quieter than the lead",
+     "The same",
+     "Louder, so people notice"
+    ],
+    0,
+    "People should feel it before they notice it.",
+    [],
+    "Blend"
+   ]
+  ]
+ },
+ {
+  "id": "band-vocals-mic",
+  "part": "vocals",
+  "u": 0,
+  "t": "The microphone, the take and the stage",
+  "sum": "The mic is part of your instrument. Learn to play it.",
+  "mins": 7,
+  "body": [
+   {
+    "h": "Distance is a tone knob"
+   },
+   {
+    "table": [
+     [
+      "Distance",
+      "Sound"
+     ],
+     [
+      "Almost touching",
+      "Deep, close, every breath"
+     ],
+     [
+      "A hand away",
+      "Natural. A good place to start"
+     ],
+     [
+      "Two hands away",
+      "Thinner, more room"
+     ]
+    ]
+   },
+   "Come closer for quiet lines and back off for loud ones. Turn a little to the side on P and B so the puff of air misses the mic.",
+   {
+    "h": "Get a take worth keeping"
+   },
+   {
+    "steps": [
+     "Warm up. Then sing the whole song three times without stopping.",
+     "Listen once. Choose the best verse, chorus and bridge.",
+     "Redo only lines that lose the feeling.",
+     "Stop while it’s still good. Voices get tired before singers notice."
+    ]
+   },
+   "The first whole take is often the one. Always record the warm-up.",
+   {
+    "h": "Doubles and stacks"
+   },
+   "Sing the same line again as exactly as you can. Both together sound thicker. Put doubles low under the lead for body, or one on each side for width. A copy of the same take doesn’t work. It has to be sung twice.",
+   {
+    "h": "With a loud band"
+   },
+   {
+    "steps": [
+     "Put your own voice in front of you, and never point the mic at a speaker.",
+     "If you can’t hear yourself, ask the band to come down before you go up.",
+     "Hold the mic by its body. A hand around the top makes it squeal and sound dull.",
+     "Drink water during the day, not only on stage."
+    ]
+   },
+   {
+    "uses": [
+     [
+      "song-3-11@Close to the mic",
+      "What close does to a listener."
+     ],
+     [
+      "song-3-11@Doubled vocals",
+      "Where doubling helps and where it hides you."
+     ],
+     [
+      "song-1-11@The one-take demo",
+      "Why a whole take beats a perfect patchwork."
+     ],
+     [
+      "sound@Four things you hear in any note",
+      "Distance changes loudness and color at once."
+     ],
+     [
+      "band-together-space",
+      "What the band can do so you are heard."
+     ],
+     [
+      "band-together-dynamics",
+      "Asking everyone to come down."
+     ]
+    ]
+   },
+   {
+    "listen": [
+     [
+      "Elliott Smith",
+      "Between the Bars",
+      "Close, quiet and doubled."
+     ],
+     [
+      "Frank Sinatra",
+      "In the Wee Small Hours of the Morning",
+      "A singer who treated the mic as an instrument."
+     ],
+     [
+      "Portishead",
+      "Roads",
+      "A small voice in a big space, and you can’t look away."
+     ]
+    ]
+   },
+   {
+    "slip": [
+     "Covering a weak take with reverb.",
+     "Reverb makes a good take bigger and a weak one further away. Sing it again, dry."
+    ]
+   },
+   {
+    "try": "Record one verse three times: nearly touching, a hand away, two hands away. Then double the best one.",
+    "tools": [
+     "record",
+     "takes"
+    ]
+   },
+   {
+    "recap": [
+     "Close for quiet, back for loud.",
+     "Whole takes first, repairs after.",
+     "A real double is sung twice."
+    ]
+   }
+  ],
+  "quiz": [
+   [
+    "A loud note is coming. What do you do with the mic?",
+    [
+     "Move back a little",
+     "Cup it with your hand",
+     "Move closer"
+    ],
+    0,
+    "Backing off evens out the volume.",
+    [],
+    "Distance is a tone knob"
+   ],
+   [
+    "How do you make a vocal double?",
+    [
+     "Copy the take",
+     "Sing it a second time",
+     "Add echo"
+    ],
+    1,
+    "The tiny differences between two real takes are what makes it thick.",
+    [],
+    "Doubles and stacks"
+   ],
+   [
+    "You can’t hear yourself at rehearsal. What first?",
+    [
+     "Sing harder",
+     "Stand by the drums",
+     "Ask the band to come down"
+    ],
+    2,
+    "Singing over a loud band is how voices get hurt.",
+    [],
+    "With a loud band"
+   ]
+  ]
+ },
+ {
   "id": "band-together-space",
   "part": "together",
   "u": 0,

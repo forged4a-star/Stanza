@@ -1150,8 +1150,8 @@ have Stanza split it into songs and sections, offline, without retyping.
 
 ## Learn: BAND, and recorded guitars and bass (3.5.0, Dec 31)
 
-- **Where:** Learn > BAND. SFX guitar (6 lessons), Lead guitar (11), Rhythm guitar (5), Keys (5), Drums (5), Bass (4) and
-  Playing together (4).
+- **Where:** Learn > BAND. SFX guitar (6 lessons), Lead guitar (11), Rhythm guitar (5), Keys (5), Drums (5), Bass (4),
+  Vocals (7) and Playing together (4).
 - **Links:** every lesson ends with the parts of Learn it uses (music theory, ear training, songwriting, other band lessons).
   A link goes to the exact heading. Music and songwriting lessons link back under "Put it to use in the band".
   A test fails if a link leads nowhere.
